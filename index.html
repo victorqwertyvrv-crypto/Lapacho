@@ -2938,6 +2938,36 @@ li.lp-flash{animation:lpFlash 1.2s ease-out}
 .ixc-mv .btn{min-width:40px;min-height:40px}
 @media (max-width:480px){.ixc-it{grid-template-columns:64px 1fr}.ixc-it img{width:64px;height:40px}.ixc-mv{grid-column:1/-1;justify-content:flex-end}}
 
+/* v97: rótulos propios, buscador de escenas, cambio de rótulos y serie de la clase */
+.ix-rp{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.ix-rp-t{margin:0 0 4px;font-weight:700}
+.ix-rp .hint{margin:0 0 8px}
+.ix-rp-l{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:6px}
+.ix-rp-it{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ix-rp-it input{flex:1 1 160px;min-width:0;min-height:40px}
+.ix-rp-b{display:flex;flex-wrap:wrap;gap:4px}
+.ix-rp-b .btn,.ix-rp>.btn{min-height:40px}
+.ix-rp-b .btn[aria-pressed="true"]{background:#b83c74;color:#fff;border-color:#b83c74}
+.ix-prev.ix-apuntar{cursor:crosshair;outline:3px dashed #b83c74;outline-offset:2px}
+.ix-prev.ix-apuntar:focus-visible{outline:3px solid #b83c74}
+.ix-busca-n{margin:4px 0;font-size:.85rem;color:var(--muted)}
+.ix-busca-n:empty{display:none}
+.ix-busca-r{display:flex;flex-wrap:wrap;gap:6px}
+.ix-busca-r:empty{display:none}
+.ix-busca-b{border:1px solid var(--line);border-radius:999px;background:var(--surface);color:inherit;font:inherit;font-size:.85rem;padding:8px 12px;min-height:40px;cursor:pointer;text-align:left}
+.ix-busca-b span{color:var(--muted);font-size:.78rem}
+.ix-busca-b:hover,.ix-busca-b:focus-visible{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.ix-cam{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.ix-cam>summary{cursor:pointer;padding:10px 12px;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ix-cam>:not(summary){margin-left:12px;margin-right:12px}
+.ix-cam>.linkbtn{margin-bottom:10px;min-height:40px}
+.ixs-l{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-height:60vh;overflow:auto}
+.ixs-it{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface);display:flex;flex-direction:column;gap:6px;min-width:0}
+.ixs-ck{display:flex;gap:8px;align-items:flex-start;min-height:40px}
+.ixs-ck input{width:20px;height:20px;flex:none;margin-top:2px}
+.ixs-prev{background:#fff;border-radius:6px;overflow:hidden}
+.ixs-prev svg{display:block;width:100%;height:auto;max-height:180px}
+
 @media (max-width:999px){.linkbtn{min-height:24px}.pn-tile{min-height:72px}}
 
 @media (max-width:999px){
@@ -3878,7 +3908,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-1c3e8afac8.js"></script>
+<script src="app-a1e053c00d.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
