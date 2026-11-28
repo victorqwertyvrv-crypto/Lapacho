@@ -1783,6 +1783,12 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28k", fecha:"2026-11-28", items:[
+    "Los rótulos propios se arrastran con el dedo o el mouse, igual que las puntas de las flechas.",
+    "Cada rótulo puede ser un rótulo simple, con recuadro, una medida entre dos puntos o una zona resaltada, en cuatro colores y tres tamaños.",
+    "«Deshacer» vuelve atrás los últimos cambios de los rótulos.",
+    "8 escenas nuevas (68 en total): la calesita (movimiento circular), la lupa, una onda en una soga, el corazón y la circulación, el salto en largo, las partes de la noticia, el sistema solar y los puntos cardinales."
+  ]},
   {id:"2026-11-28j", fecha:"2026-11-28", items:[
     "Rótulos y flechas propios en las escenas: tocás el dibujo para ubicar cada rótulo y adónde apunta su flecha (también con las flechas del teclado).",
     "«Cambiar el texto de los rótulos»: adaptás cada rótulo de la escena a tu clase o lo sacás.",
@@ -13700,7 +13706,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "97 (28/11/2026)";
+const LAPACHO_VERSION = "98 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -30367,7 +30373,7 @@ function ixConCambios(svg, C){
     const n = String(C[k] ?? "").trim(); return n ? a + ixE(n) + c : "";
   });
 }
-function ixExtrasSvg(L, W, H){
+function ixExtrasSvgV97(L, W, H){
   return (L || []).filter(r => r && String(r.t || "").trim()).map(r => {
     const t = String(r.t).trim(), w = t.length * 7.6, x = ixLim(r.x, 10 + w / 2, W - 10 - w / 2), y = ixLim(r.y, 20, H - 8);
     let s = "";
@@ -30394,11 +30400,11 @@ function ixAlt(S){
 
 /* ---------- Editor: rótulos propios sobre la vista previa ---------- */
 const IXR = {modo:null, cx:400, cy:200};
-function ixRpLista(){
+function ixRpListaV97(){
   const L = (IX.spec && IX.spec.extra) || [], m = IXR.modo;
   return L.map((r, i) => `<li class="ix-rp-it"><input type="text" data-ixrpt="${i}" value="${esc(r.t || "")}" aria-label="Texto del rótulo ${i + 1}" autocomplete="off" maxlength="60"><span class="ix-rp-b"><button type="button" class="btn btn-sm" data-ixrp="pos|${i}" aria-pressed="${!!(m && m.i === i && m.que === "pos")}">Ubicar</button><button type="button" class="btn btn-sm" data-ixrp="fl|${i}" aria-pressed="${!!(m && m.i === i && m.que === "fl")}">${r.ax != null ? "Mover la flecha" : "Agregar flecha"}</button>${r.ax != null ? `<button type="button" class="btn btn-sm" data-ixrp="sinfl|${i}">Sin flecha</button>` : ""}<button type="button" class="btn btn-sm" data-ixrp="del|${i}" aria-label="Quitar el rótulo ${i + 1}">Quitar</button></span></li>`).join("");
 }
-function ixRpMarca(){
+function ixRpMarcaV97(){
   const box = $("ixf-prev"), svg = box && box.querySelector("svg"); if (!svg) return;
   const old = svg.querySelector("#ix-rp-marca"); if (old) old.remove();
   if (!IXR.modo) return;
@@ -30406,7 +30412,7 @@ function ixRpMarca(){
   g.innerHTML = `<circle cx="${IXR.cx}" cy="${IXR.cy}" r="14" fill="none" stroke="#b83c74" stroke-width="3"/><path d="M${IXR.cx - 24} ${IXR.cy} h48 M${IXR.cx} ${IXR.cy - 24} v48" stroke="#b83c74" stroke-width="2"/>`;
   svg.appendChild(g);
 }
-function ixRpPintar(){
+function ixRpPintarV97(){
   const P = $("ix-rp"); if (!P) return;
   P.querySelector(".ix-rp-l").innerHTML = ixRpLista();
   const m = IXR.modo, h = $("ix-rp-h"), n = ((IX.spec && IX.spec.extra) || []).length;
@@ -30422,13 +30428,13 @@ function ixRpPunto(e){
   const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(M.inverse());
   return [Math.round(q.x), Math.round(q.y)];
 }
-function ixRpModo(i, que, nuevo){
+function ixRpModoV97(i, que, nuevo){
   const r = ((IX.spec && IX.spec.extra) || [])[i]; if (!r) return;
   IXR.modo = {i, que, nuevo:!!nuevo};
   if (que === "pos"){ IXR.cx = Math.round(r.x); IXR.cy = Math.round(r.y); } else { IXR.cx = Math.round(r.ax ?? r.x); IXR.cy = Math.round(r.ay ?? (r.y + 60)); }
   ixRpPintar(); const box = $("ixf-prev"); if (box) box.focus();
 }
-function ixRpFijar(x, y){
+function ixRpFijarV97(x, y){
   const m = IXR.modo; if (!m) return;
   const S = ixDesdeForm(); S.extra = (S.extra || []).map(o => ({...o})); IX.spec = S;
   const r = S.extra[m.i]; IXR.modo = null;
@@ -30438,7 +30444,7 @@ function ixRpFijar(x, y){
   if (f){ f.focus(); if (f.select) f.select(); }
   toast(m.que === "pos" ? "Rótulo ubicado." : "Flecha ubicada.");
 }
-function ixRpAccion(a){
+function ixRpAccionV97(a){
   const [que, si] = a.split("|"), i = +si;
   const S = ixDesdeForm(); S.extra = (S.extra || []).map(o => ({...o})); IX.spec = S;
   if (que === "add"){
@@ -30598,6 +30604,265 @@ function init110(){
       if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); const m = IXR.modo; IXR.modo = null; ixRpPintar(); const b = document.querySelector(`[data-ixrp="${m.que}|${m.i}"]`); if (b) b.focus(); }
     });
   } catch (err) { registrarError("init110", err, "aviso"); }
+}
+
+/* ============================================================
+   Versión 98: rótulos con forma, color y tamaño, arrastrar y deshacer
+   - Cada rótulo propio puede ser: rótulo (con flecha opcional), rótulo con recuadro,
+     medida entre dos puntos (cota) o zona resaltada (óvalo).
+   - Color (magenta, azul, verde o negro) y tamaño (chico, normal o grande).
+   - Los rótulos, las puntas de las flechas y los extremos se arrastran con el dedo o el mouse.
+   - «Deshacer» los últimos cambios de los rótulos.
+   - 8 escenas nuevas (68): movimiento circular, lupa, ondas en una soga, sistema circulatorio,
+     salto en largo, partes de la noticia, sistema solar y puntos cardinales.
+   ============================================================ */
+Object.assign(IX_ESCENAS, {
+  calesita:{t:"La calesita vista desde arriba: movimiento circular", lugar:"afuera", hablan:[100, 720], dib:N => {
+    const cx = 400, cy = 196, r = 128, a = -35 * Math.PI / 180, px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+    let o = `<circle cx="${cx}" cy="${cy}" r="${r + 14}" fill="#f2e3c4" stroke="#b9733a" stroke-width="4"/>`;
+    for (let i = 0; i < 8; i++){ const b = i * Math.PI / 4; o += `<path d="M${cx} ${cy} L${(cx + (r + 14) * Math.cos(b)).toFixed(1)} ${(cy + (r + 14) * Math.sin(b)).toFixed(1)}" stroke="#d9b27c" stroke-width="2"/>`; }
+    o += `<circle cx="${cx}" cy="${cy}" r="18" fill="#b9573a"/>`;
+    [0, 2, 4, 6].forEach(i => { const b = -35 * Math.PI / 180 + i * Math.PI / 4; o += `<circle cx="${(cx + r * Math.cos(b)).toFixed(1)}" cy="${(cy + r * Math.sin(b)).toFixed(1)}" r="13" fill="${IX_BORDES[i]}" stroke="#ffffff" stroke-width="2"/>`; });
+    o += `<path d="M${cx - 60} ${cy + 152} A160 160 0 0 0 ${cx + 60} ${cy + 152}" fill="none" stroke="${IX_SUAVE}" stroke-width="2" stroke-dasharray="6 5"/>` + ixFlecha(cx + 40, cy + 156, cx + 62, cy + 150, IX_SUAVE);
+    o += ixPersona2(100, G0, 0, 1, "senala") + ixPersona2(720, G0, 1, -1);
+    if (N){ const tx = Math.sin(a), ty = -Math.cos(a);
+      o += ixFlecha(px, py, px + 70 * tx, py + 70 * ty, IX_NOTA) + ixRot(px + 70 * tx + 10, py + 70 * ty - 2, "v (tangente)", {fs:14, c:IX_NOTA});
+      o += ixFlecha(px, py, px + (cx - px) * 0.42, py + (cy - py) * 0.42, IX_NOTA) + ixRot(cx + 30, cy + 36, "aceleración hacia el centro", {fs:14, c:IX_NOTA});
+      o += ixRot(cx - 70, cy + 40, "radio", {a:"middle", fs:14, c:IX_NOTA}) + `<path d="M${cx} ${cy} L${(cx + r * Math.cos(Math.PI * 0.75)).toFixed(1)} ${(cy + r * Math.sin(Math.PI * 0.75)).toFixed(1)}" stroke="${IX_NOTA}" stroke-width="2" stroke-dasharray="5 4"/>`;
+      o += ixRot(400, 384, "da una vuelta en un período (T)", {a:"middle", fs:14, c:IX_NOTA}); }
+    return o; }},
+  lupa:{t:"Una lupa que concentra la luz del Sol", lugar:"afuera", sol:false, hablan:[110, 700], dib:N => {
+    let o = IX_OBJ.sol(400, 34);
+    [340, 370, 400, 430, 460].forEach(x => { o += `<path d="M${x} 92 V168" stroke="#f2c230" stroke-width="2.5"/><path d="M${x} 176 L400 300" stroke="#f2c230" stroke-width="2.5"/>`; });
+    o += `<ellipse cx="400" cy="172" rx="78" ry="12" fill="#cfe8f7" stroke="#5b6762" stroke-width="4"/><path d="M478 172 L560 150" stroke="#8a5a2b" stroke-width="10" stroke-linecap="round"/>`;
+    o += `<path d="M330 300 L470 300 L456 318 L316 318Z" fill="#fdf3dc" stroke="#c9b28f" stroke-width="2"/><circle cx="400" cy="304" r="6" fill="#f47230"/><circle cx="400" cy="304" r="12" fill="#f2a600" opacity="0.35"/>`;
+    o += ixPersona2(110, G0, 0, 1, "senala") + ixPersona2(700, G0, 1, -1);
+    if (N) o += ixNota14(500, 216, 468, 182, "lente convergente", 478, 234) + ixRot(476, 124, "rayos paralelos del Sol", {fs:14, c:IX_NOTA}) + ixNota14(500, 296, 410, 302, "foco: se concentra la luz", 506, 300) + `<path d="M300 176 V296" stroke="${IX_NOTA}" stroke-width="2"/>` + ixFlecha(300, 236, 300, 178, IX_NOTA) + ixFlecha(300, 236, 300, 294, IX_NOTA) + ixRot(292, 240, "distancia focal", {a:"end", fs:14, c:IX_NOTA});
+    return o; }},
+  ondas:{t:"Una onda en una soga", lugar:"afuera", hablan:[150, 650], dib:N => {
+    const x0 = 230, x1 = 570, A = 44, L = 136, y0 = 206;
+    let d = ""; for (let x = x0; x <= x1; x += 4) d += `${x === x0 ? "M" : "L"}${x} ${(y0 - A * Math.sin((x - x0) * 2 * Math.PI / L)).toFixed(1)} `;
+    let o = `<path d="M${x0} ${y0} H${x1}" stroke="#9fb0a8" stroke-width="1.5" stroke-dasharray="6 5"/><path d="${d}" stroke="#c4683f" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    o += ixPersona2(150, G0, 0, 1, "senala") + ixPersona2(650, G0, 1, -1, "senala");
+    if (N){ const c1 = x0 + L / 4, c2 = c1 + L, v1 = x0 + 3 * L / 4;
+      o += `<path d="M${c1} ${y0 - A - 26} V${y0 - A - 10} M${c2} ${y0 - A - 26} V${y0 - A - 10}" stroke="${IX_NOTA}" stroke-width="2"/>` + ixFlecha((c1 + c2) / 2, y0 - A - 18, c1, y0 - A - 18, IX_NOTA) + ixFlecha((c1 + c2) / 2, y0 - A - 18, c2, y0 - A - 18, IX_NOTA) + ixRot((c1 + c2) / 2, y0 - A - 30, "longitud de onda (λ)", {a:"middle", fs:14, c:IX_NOTA});
+      o += ixFlecha(c1, y0, c1, y0 - A + 2, IX_NOTA) + ixRot(c1 - 8, y0 + 20, "amplitud", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(c2 + L, y0 - A - 6, "cresta", {a:"middle", fs:13}) + ixRot(v1, y0 + A + 20, "valle", {a:"middle", fs:13});
+      o += ixRot(400, 300, "la onda lleva energía, no la soga", {a:"middle", fs:14, c:IX_NOTA}); }
+    return o; }},
+  circulatorio:{t:"El corazón y la circulación de la sangre", lugar:"aula", pizarron:false, hablan:[], dib:N => {
+    let o = `<circle cx="400" cy="62" r="32" fill="#f3c9a5"/><rect x="388" y="90" width="24" height="16" fill="#f3c9a5"/><path d="M330 118 Q330 104 350 102 H450 Q470 104 470 118 L482 300 Q482 318 462 318 H338 Q318 318 318 300Z" fill="#fde3cf" stroke="#e0b48f" stroke-width="2"/><path d="M350 318 V370 M450 318 V370" stroke="#f3c9a5" stroke-width="34"/>`;
+    o += `<ellipse cx="368" cy="168" rx="26" ry="42" fill="#f6c1cf"/><ellipse cx="434" cy="168" rx="26" ry="42" fill="#f6c1cf"/>`;
+    o += `<path d="M414 200 C414 184 432 184 432 198 C432 184 450 184 450 200 C450 218 432 228 432 236 C432 228 414 218 414 200Z" fill="#ec4647" transform="translate(-30 -6) scale(1.15) translate(-3 -18)"/>`;
+    o += `<path d="M410 186 C404 130 404 100 404 70" stroke="#ec4647" stroke-width="5" fill="none"/><path d="M416 210 C440 260 452 300 452 360" stroke="#ec4647" stroke-width="5" fill="none"/>`;
+    o += `<path d="M396 70 C396 100 394 130 392 182" stroke="#2f5fd0" stroke-width="5" fill="none"/><path d="M348 360 C348 300 360 260 392 214" stroke="#2f5fd0" stroke-width="5" fill="none"/>`;
+    if (N) o += ixNota14(530, 200, 432, 202, "corazón: bombea la sangre", 536, 205) + ixNota14(530, 120, 406, 120, "arterias: salen del corazón", 536, 125) + ixNota14(270, 120, 394, 120, "venas: vuelven al corazón", 264, 125, "end") + ixNota14(270, 200, 348, 180, "pulmones: la sangre toma oxígeno", 264, 205, "end");
+    return o; }},
+  salto:{t:"Salto en largo: carrera, batida, vuelo y caída", lugar:"afuera", hablan:[720], dib:N => {
+    let o = `<rect x="0" y="334" width="420" height="26" fill="#c4683f"/><rect x="404" y="334" width="16" height="26" fill="#ffffff"/><rect x="420" y="330" width="320" height="30" rx="6" fill="#ead7a8"/><path d="M630 344 q10 -8 20 0" stroke="#b99a5f" stroke-width="3" fill="none"/>`;
+    o += `<path d="M412 300 Q520 120 636 300" stroke="${IX_SUAVE}" stroke-width="2" stroke-dasharray="6 6" fill="none"/>` + ixFant(ixCorredor(250, 334, 0), 0.35) + ixCorredor(520, 260, 0) + ixPersona2(720, G0, 1, -1, "senala");
+    if (N) o += ixRot(110, 316, "carrera de impulso", {a:"middle", fs:14, c:IX_NOTA}) + ixNota14(398, 378, 410, 362, "tabla de batida", 392, 392, "end") + ixRot(440, 186, "vuelo", {a:"end", fs:14, c:IX_NOTA}) + `<path d="M412 376 H640" stroke="${IX_NOTA}" stroke-width="2"/>` + ixFlecha(526, 376, 412, 376, IX_NOTA) + ixFlecha(526, 376, 640, 376, IX_NOTA) + ixRot(526, 392, "distancia: 4 m", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  noticia:{t:"Las partes de una noticia", lugar:"aula", pizarron:false, hablan:[], dib:N => {
+    let o = `<rect x="270" y="36" width="260" height="320" fill="#ffffff" stroke="#9fb0a8" stroke-width="2"/><text x="400" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="${IX_SUAVE}">DIARIO DE LA ESCUELA</text><path d="M286 68 H514" stroke="${IX_TINTA}" stroke-width="2"/>`;
+    o += `<text x="290" y="88" font-size="11" fill="${IX_BORDES[7]}" font-weight="700">FERIA DE CIENCIAS</text><text x="290" y="114" font-size="19" font-weight="700" fill="${IX_TINTA}">La escuela ganó la</text><text x="290" y="136" font-size="19" font-weight="700" fill="${IX_TINTA}">Feria de Ciencias</text>`;
+    o += `<text x="290" y="158" font-size="12" font-style="italic" fill="${IX_SUAVE}">El proyecto sobre el agua potable</text><text x="290" y="173" font-size="12" font-style="italic" fill="${IX_SUAVE}">obtuvo el primer premio provincial.</text>`;
+    o += `<rect x="290" y="184" width="220" height="86" fill="#dcecfb"/><path d="M300 262 l50 -50 l34 30 l26 -20 l90 40z" fill="#8fbf8a"/><circle cx="470" cy="206" r="12" fill="#f2a600"/><text x="290" y="284" font-size="10" fill="${IX_SUAVE}">El equipo, con su maqueta.</text>`;
+    for (let i = 0; i < 5; i++) o += `<path d="M290 ${300 + i * 11} H${i === 4 ? 420 : 510}" stroke="#c9d3cf" stroke-width="5"/>`;
+    if (N) o += ixNota14(200, 84, 286, 84, "volanta", 194, 89, "end") + ixNota14(200, 124, 286, 124, "título", 194, 129, "end") + ixNota14(200, 165, 286, 165, "copete", 194, 170, "end") + ixNota14(600, 230, 514, 230, "foto", 606, 235) + ixNota14(600, 282, 514, 282, "epígrafe", 606, 287) + ixNota14(600, 322, 514, 318, "cuerpo", 606, 327) + ixRot(400, 384, "qué, quién, cuándo, dónde, cómo y por qué", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  sistemasolar:{t:"El sistema solar (sin escala)", lugar:"afuera", sol:false, hablan:[], dib:N => {
+    let o = ixCielo() + `<circle cx="-120" cy="200" r="190" fill="#f2a600"/><circle cx="-120" cy="200" r="210" fill="#f2a600" opacity="0.25"/>`;
+    const P = [["Mercurio", 112, 5, "#b9a58a"], ["Venus", 150, 8, "#e6c27a"], ["Tierra", 194, 9, "#2f6fb8"], ["Marte", 236, 7, "#c4683f"], ["Júpiter", 330, 30, "#d9a066"], ["Saturno", 460, 24, "#e6cc8a"], ["Urano", 588, 14, "#8fd3d9"], ["Neptuno", 700, 13, "#3e6fd8"]];
+    P.forEach(([n, x, r, c]) => { o += `<path d="M${x} 40 Q${x + 26} 200 ${x} 360" stroke="#5f6f94" stroke-width="1" fill="none" stroke-dasharray="4 6"/><circle cx="${x + 13}" cy="200" r="${r}" fill="${c}"/>`; if (n === "Saturno") o += `<ellipse cx="${x + 13}" cy="200" rx="40" ry="9" fill="none" stroke="#f3e2b0" stroke-width="3"/>`; if (n === "Tierra") o += `<circle cx="${x + 26}" cy="186" r="3" fill="#dddddd"/>`; });
+    if (N){ P.forEach(([n, x, r], i) => { o += ixRotOsc(x + 13, i % 2 ? 200 - r - 14 : 200 + r + 22, n, {a:"middle", fs:13}); });
+      o += `<path d="M108 270 V280 H262 V270 M330 270 V280 H726 V270" stroke="#ffffff" stroke-width="2" fill="none"/>` + ixRotOsc(185, 300, "planetas rocosos", {a:"middle", fs:14}) + ixRotOsc(528, 300, "planetas gaseosos", {a:"middle", fs:14}) + ixRotOsc(40, 380, "Sol", {fs:15}); }
+    return o; }},
+  cardinales:{t:"Los puntos cardinales y el Sol", lugar:"afuera", sol:false, hablan:[100, 230], dib:N => {
+    let o = `<path d="M560 360 a80 80 0 0 1 160 0z" fill="#f2a600"/><path d="M0 360 Q200 330 400 352 T800 344 V360 H0z" fill="#cfe3c4"/>`;
+    const cx = 450, cy = 190, r = 96;
+    o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff" stroke="#9fb0a8" stroke-width="2"/>`;
+    [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy], i) => { o += `<path d="M${cx} ${cy} L${cx + dx * r * 0.9 - dy * 14} ${cy + dy * r * 0.9 + dx * 14} L${cx + dx * r} ${cy + dy * r} L${cx + dx * r * 0.9 + dy * 14} ${cy + dy * r * 0.9 - dx * 14}Z" fill="${i === 0 ? "#c4402f" : "#1f3d30"}"/>`; });
+    [["N", cx, cy - r - 10], ["E", cx + r + 16, cy + 7], ["S", cx, cy + r + 24], ["O", cx - r - 16, cy + 7]].forEach(([t, x, y]) => { o += `<text x="${x}" y="${y}" text-anchor="middle" font-size="22" font-weight="700" fill="${IX_TINTA}">${t}</text>`; });
+    o += ixPersona2(100, G0, 0, 1, "senala") + ixPersona2(230, G0, 1, 1);
+    if (N) o += ixRot(640, 268, "el Sol sale por el Este", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(346, 108, "se pone por el Oeste", {a:"end", fs:14, c:IX_NOTA}) + ixRot(620, 120, "al mediodía, en Tucumán,", {fs:14, c:IX_NOTA}) + ixRot(620, 140, "el Sol está hacia el Norte", {fs:14, c:IX_NOTA});
+    return o; }}
+});
+Object.assign(IX_ESC_AREA, {calesita:"Física", lupa:"Física", ondas:"Física", circulatorio:"Biología", salto:"Educación Física", noticia:"Lengua y Filosofía", sistemasolar:"Ciencias de la Tierra y el espacio", cardinales:"Geografía"});
+Object.keys(IX_ESCENAS).forEach(k => { IX_ESC_NOM[k] = IX_ESCENAS[k].t; });
+IX_MINI = "";
+
+ixAntes("fuerzas", {k:/movimiento circular|\bmcu\b|circular uniforme|velocidad angular|aceleracion centripeta|fuerza centripeta/, e:"calesita", d1:"¡Si me suelto salgo para afuera!", d2:"Saldrías derecho, por la tangente.", sit:"En la plaza, un estudiante da vueltas en la calesita mientras otro lo mira y cuenta cuánto tarda cada vuelta.", q:"¿Hacia dónde apunta la velocidad en cada momento? ¿Por qué cambia de dirección si la calesita gira siempre igual?",
+  esq:{forma:"partes", centro:"Movimiento circular uniforme", items:"Trayectoria: una circunferencia\nVelocidad: tangente a la circunferencia\nAceleración: hacia el centro\nPeríodo: tiempo de una vuelta"}, mapa:"MCU | tiene trayectoria | Circular\nVelocidad | es | Tangente\nAceleración centrípeta | apunta hacia el | Centro\nPeríodo | es el tiempo de una | Vuelta",
+  pasos:"Medir el radio de la calesita\nContar 5 vueltas con el cronómetro\nCalcular el período\nCalcular la velocidad", info:"4 | m | Radio de la calesita del ejemplo.\n8 | s | Tarda en dar una vuelta.\n3 | m/s | Velocidad aproximada del borde.", ideas:"En el MCU la velocidad cambia de dirección\nLa velocidad es tangente a la trayectoria\nLa aceleración apunta hacia el centro", pal:"período, radio, aceleración centrípeta"});
+ixAntes("refraccion", {k:/\blentes?\b|\blupa|convergente|divergente|distancia focal|\bfoco\b/, e:"lupa", d1:"¡Mirá cómo brilla el punto en el papel!", d2:"Ahí se junta toda la luz.", sit:"En el patio, la profesora usa una lupa para concentrar la luz del Sol sobre un papel, sin mirar nunca el Sol a través de ella.", q:"¿Qué les pasa a los rayos de luz al atravesar la lupa? ¿Por qué el papel se calienta en un solo punto?",
+  esq:{forma:"comparacion", col1:"Convergente", col2:"Divergente", items:"Forma | Más gruesa en el centro | Más fina en el centro\nRayos | Se juntan en el foco | Se separan\nEjemplo | Lupa | Anteojos para miopía"}, mapa:"Lente | puede ser | Convergente\nLente | puede ser | Divergente\nConvergente | junta los rayos en el | Foco\nFoco | está a la | Distancia focal",
+  pasos:"Poner la lupa entre el Sol y el papel\nSubirla o bajarla despacio\nBuscar el punto más chico\nMedir la distancia focal", info:"10 | cm | Distancia focal de una lupa común, aproximadamente.\n2 | tipos | De lentes: convergentes y divergentes.\n1 | foco | Donde se juntan los rayos.", ideas:"Una lente convergente junta los rayos en el foco\nLa distancia focal va de la lente al foco\nNunca se mira el Sol a través de una lupa", pal:"lente, foco, distancia focal"});
+ixAntes("hamaca", {k:/^(?!.*(sonido|sonora|electromagnetic))(?=.*(\bondas?\b|amplitud|longitud de onda|cresta))/, e:"ondas", d1:"Si muevo la mano más rápido, salen más ondas.", d2:"Y la soga no viene hacia acá.", sit:"En el patio, dos estudiantes sacuden una soga larga y observan cómo se forman las ondas.", q:"¿Qué se mueve de una punta a la otra: la soga o la energía? ¿Qué cambia si sacudo más rápido?",
+  esq:{forma:"partes", centro:"Onda", items:"Cresta: el punto más alto\nValle: el punto más bajo\nAmplitud: la altura de la cresta\nLongitud de onda: de cresta a cresta"}, mapa:"Onda | transporta | Energía\nOnda | no transporta | Materia\nOnda | tiene | Amplitud\nOnda | tiene | Longitud de onda",
+  pasos:"Atar una punta de la soga\nSacudir la otra punta\nObservar crestas y valles\nSacudir más rápido\nComparar la longitud de onda", info:"2 | m | Longitud de onda en la soga del ejemplo.\n3 | ondas | Por segundo: frecuencia de 3 Hz.\n6 | m/s | Velocidad de la onda (2 m por 3 Hz).", ideas:"Una onda transporta energía, no materia\nLa amplitud es la altura de la cresta\nLa longitud de onda va de cresta a cresta", pal:"amplitud, longitud de onda, frecuencia"});
+IX_TEMAS.push(
+  {k:/sistema circulatorio|aparato circulatorio|corazon|sangre|arterias?|\bvenas?\b|circulacion sanguinea/, e:"circulatorio", d1:"", d2:"", sit:"Después de correr, el curso siente el corazón latir fuerte y se pregunta adónde lleva la sangre.", q:"¿Qué hace el corazón? ¿Qué diferencia hay entre arterias y venas?",
+    esq:{forma:"ciclo", items:"El corazón bombea la sangre\nLas arterias la llevan al cuerpo\nLas células toman oxígeno y nutrientes\nLas venas la traen de vuelta\nEn los pulmones toma oxígeno"}, mapa:"Sistema circulatorio | tiene un | Corazón\nCorazón | bombea la | Sangre\nArterias | salen del | Corazón\nVenas | vuelven al | Corazón",
+    pasos:"El corazón bombea\nLa sangre sale por las arterias\nLlega a todo el cuerpo\nVuelve por las venas\nPasa por los pulmones", info:"5 | litros | De sangre tiene una persona adulta, aproximadamente.\n70 | latidos | Por minuto en reposo, aproximadamente.\n4 | cavidades | Tiene el corazón.", ideas:"El corazón bombea la sangre\nLas arterias salen del corazón y las venas vuelven\nLa sangre lleva oxígeno y nutrientes", pal:"corazón, arterias, venas"},
+  {k:/salto en largo|atletismo|\bsaltos?\b|pista de atletismo|carrera de velocidad/, e:"salto", d1:"¡Batí justo en la tabla!", d2:"", sit:"En la clase de Educación Física, el curso practica salto en largo y mide cada salto con una cinta.", q:"¿Qué fases tiene el salto en largo? ¿Qué ayuda a saltar más lejos?",
+    esq:{forma:"proceso", items:"Carrera de impulso\nBatida en la tabla\nVuelo\nCaída en la arena\nMedición"}, mapa:"Salto en largo | es una prueba de | Atletismo\nSalto en largo | tiene una | Carrera de impulso\nBatida | se hace en la | Tabla\nDistancia | se mide desde la | Tabla",
+    pasos:"Tomar carrera\nPicar en la tabla con un pie\nVolar llevando las piernas adelante\nCaer en la arena\nMedir desde la tabla", info:"4 | m | Salto del ejemplo.\n20 | m | De carrera de impulso, aproximadamente.\n1 | pie | Se usa para la batida.", ideas:"El salto tiene carrera, batida, vuelo y caída\nLa velocidad de la carrera ayuda a saltar más lejos\nSe mide desde la tabla hasta la marca más cercana", pal:"batida, vuelo, impulso"},
+  {k:/noticias?|texto periodistico|cronica periodistica|\bdiarios?\b|periodismo|medios de comunicacion/, e:"noticia", d1:"", d2:"", sit:"El curso arma el diario de la escuela y escribe una noticia sobre la Feria de Ciencias.", q:"¿Qué partes tiene una noticia? ¿Qué preguntas tiene que responder el primer párrafo?",
+    esq:{forma:"partes", centro:"La noticia", items:"Volanta: el tema\nTítulo: lo más importante\nCopete: el resumen\nFoto y epígrafe\nCuerpo: los detalles"}, mapa:"Noticia | es un | Texto periodístico\nNoticia | tiene | Título\nNoticia | tiene | Copete\nCuerpo | responde | Qué, quién, cuándo, dónde",
+    pasos:"Elegir el hecho\nResponder las seis preguntas\nEscribir el título\nEscribir el copete\nDesarrollar el cuerpo\nElegir la foto y el epígrafe", info:"6 | preguntas | Qué, quién, cuándo, dónde, cómo y por qué.\n5 | partes | Volanta, título, copete, foto y cuerpo.\n1 | hecho | Real y actual.", ideas:"La noticia informa un hecho real y actual\nVa de lo más importante a los detalles\nEl copete resume la noticia", pal:"volanta, copete, cuerpo"},
+  {k:/sistema solar|planetas?|astronomia|\bastros?\b/, e:"sistemasolar", d1:"", d2:"", sit:"El curso arma una maqueta del sistema solar para la feria y discute cómo ordenar los planetas.", q:"¿En qué orden están los planetas? ¿Qué diferencia hay entre los rocosos y los gaseosos?",
+    esq:{forma:"comparacion", col1:"Rocosos", col2:"Gaseosos", items:"Cuáles | Mercurio, Venus, Tierra, Marte | Júpiter, Saturno, Urano, Neptuno\nTamaño | Chicos | Grandes\nDistancia al Sol | Más cerca | Más lejos"}, mapa:"Sistema solar | tiene en el centro al | Sol\nSistema solar | tiene | Planetas rocosos\nSistema solar | tiene | Planetas gaseosos\nTierra | es un planeta | Rocoso",
+    pasos:"Mercurio\nVenus\nTierra\nMarte\nJúpiter\nSaturno\nUrano\nNeptuno", info:"8 | planetas | Giran alrededor del Sol.\n150 | millones de km | Distancia de la Tierra al Sol, aproximadamente.\n365 | días | Tarda la Tierra en dar una vuelta al Sol.", ideas:"El Sol es una estrella\nHay 8 planetas: 4 rocosos y 4 gaseosos\nLa maqueta no está a escala", pal:"planeta, órbita, estrella"},
+  {k:/puntos cardinales|orientacion|rosa de los vientos|brujula|norte y sur/, e:"cardinales", d1:"El Sol sale por allá: ese es el Este.", d2:"Entonces atrás nuestro está el Oeste.", sit:"Temprano a la mañana, en el patio, el curso busca el Este mirando por dónde sale el Sol.", q:"¿Cómo podemos encontrar el Norte sin brújula? ¿Hacia dónde está el Sol al mediodía en Tucumán?",
+    esq:{forma:"partes", centro:"Puntos cardinales", items:"Norte: el Sol al mediodía, en Tucumán\nSur: la Cruz del Sur, de noche\nEste: por donde sale el Sol\nOeste: por donde se pone el Sol"}, mapa:"Puntos cardinales | son | Norte, Sur, Este y Oeste\nSol | sale por el | Este\nSol | se pone por el | Oeste\nBrújula | señala el | Norte",
+    pasos:"Mirar por dónde sale el Sol\nSeñalar el Este con la mano derecha\nA la izquierda queda el Oeste\nAdelante queda el Norte\nAtrás queda el Sur", info:"4 | puntos | Cardinales.\n90 | ° | Entre un punto cardinal y el siguiente.\n12 | h | Al mediodía el Sol está hacia el Norte en Tucumán.", ideas:"El Sol sale por el Este y se pone por el Oeste\nEn Tucumán, al mediodía, el Sol está hacia el Norte\nLa brújula señala el Norte", pal:"norte, rosa de los vientos, orientación"}
+);
+
+/* ---------- Rótulos con forma, color y tamaño ---------- */
+const IXR_COL = {m:["Magenta", "#b83c74"], a:["Azul", "#1f5fbf"], v:["Verde", "#1f7a4d"], n:["Negro", "#1d2a24"]};
+const IXR_TAM = {ch:["Chico", 13], no:["Normal", 15], gr:["Grande", 19]};
+const IXR_FORMA = {rot:"Rótulo", caja:"Recuadro", cota:"Medida", zona:"Zona"};
+function ixExtrasSvg(L, W, H){
+  return (L || []).filter(r => r && String(r.t || "").trim()).map(r => {
+    const t = String(r.t).trim(), col = (IXR_COL[r.col] || IXR_COL.m)[1], fs = (IXR_TAM[r.tam] || IXR_TAM.no)[1], f = IXR_FORMA[r.f] ? r.f : "rot";
+    const w = t.length * fs * 0.52, x = ixLim(r.x, 6, W - 6), y = ixLim(r.y, 8, H - 6);
+    const ax = r.ax != null ? ixLim(r.ax, 4, W - 4) : null, ay = r.ay != null ? ixLim(r.ay, 4, H - 4) : null;
+    const texto = (tx, ty, a) => ixRot(tx, ty, t, {a:a || "middle", fs, c:col});
+    if (f === "cota"){
+      const bx = ax ?? x + 120, by = ay ?? y, mx = (x + bx) / 2, my = (y + by) / 2, d = Math.hypot(bx - x, by - y) || 1, nx = -(by - y) / d, ny = (bx - x) / d, tk = 8;
+      const lado = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? -1 : 1) : (ny > 0 ? -1 : 1);
+      const tx = mx + nx * lado * (Math.abs(nx) * (w / 2 + 10)), ty = my + ny * lado * (Math.abs(ny) * (fs * 0.7 + 6)) + fs / 3;
+      return `<path d="M${(x + nx * tk).toFixed(1)} ${(y + ny * tk).toFixed(1)} L${(x - nx * tk).toFixed(1)} ${(y - ny * tk).toFixed(1)} M${(bx + nx * tk).toFixed(1)} ${(by + ny * tk).toFixed(1)} L${(bx - nx * tk).toFixed(1)} ${(by - ny * tk).toFixed(1)}" stroke="${col}" stroke-width="2"/>` + ixFlecha(mx, my, x, y, col) + ixFlecha(mx, my, bx, by, col) + texto(ixLim(tx, 10 + w / 2, W - 10 - w / 2), ixLim(ty, fs + 4, H - 6));
+    }
+    if (f === "zona"){
+      const rr = ax != null ? Math.max(14, Math.hypot(ax - x, ay - y)) : 40;
+      return `<ellipse cx="${x}" cy="${y}" rx="${rr.toFixed(1)}" ry="${(rr * 0.8).toFixed(1)}" fill="${col}" fill-opacity="0.08" stroke="${col}" stroke-width="3" stroke-dasharray="9 5"/>` + texto(ixLim(x, 10 + w / 2, W - 10 - w / 2), y - rr * 0.8 - 8 < fs + 4 ? y + rr * 0.8 + fs + 6 : y - rr * 0.8 - 8);
+    }
+    const cx = ixLim(x, 10 + w / 2, W - 10 - w / 2), cy = ixLim(y, fs + 6, H - 8);
+    let s = "";
+    if (ax != null && ay != null){
+      let sx = cx, sy = cy - fs / 3;
+      if (Math.abs(ay - cy) > Math.abs(ax - cx) * 0.5) sy = ay > cy ? cy + 6 + (f === "caja" ? 4 : 0) : cy - fs - 4 - (f === "caja" ? 4 : 0); else sx = cx + (ax > cx ? 1 : -1) * (w / 2 + (f === "caja" ? 12 : 4));
+      if (Math.hypot(ax - sx, ay - sy) > 16) s += ixFlecha(sx, sy, ax, ay, col);
+    }
+    if (f === "caja") s += `<rect x="${(cx - w / 2 - 8).toFixed(1)}" y="${(cy - fs - 3).toFixed(1)}" width="${(w + 16).toFixed(1)}" height="${fs + 12}" rx="6" fill="#ffffff" stroke="${col}" stroke-width="2"/>`;
+    return s + texto(cx, cy);
+  }).join("");
+}
+
+/* ---------- Editor: lista con forma, color y tamaño; deshacer; arrastrar ---------- */
+IXR.hist = [];
+function ixRpHist(){ try { IXR.hist.push(JSON.stringify((IX.spec && IX.spec.extra) || [])); if (IXR.hist.length > 30) IXR.hist.shift(); } catch (e) { logSilencioso(e); } }
+const ixSelR = (attr, i, v, O, lab) => `<select ${attr}="${i}" aria-label="${lab} del rótulo ${i + 1}">${Object.entries(O).map(([k, x]) => `<option value="${k}"${v === k ? " selected" : ""}>${esc(Array.isArray(x) ? x[0] : x)}</option>`).join("")}</select>`;
+function ixRpLista(){
+  const L = (IX.spec && IX.spec.extra) || [], m = IXR.modo;
+  return L.map((r, i) => {
+    const f = IXR_FORMA[r.f] ? r.f : "rot", pr = q => !!(m && m.i === i && m.que === q);
+    const segundo = f === "cota" ? "Otro extremo" : f === "zona" ? "Tamaño de la zona" : r.ax != null ? "Mover la flecha" : "Agregar flecha";
+    return `<li class="ix-rp-it"><input type="text" data-ixrpt="${i}" value="${esc(r.t || "")}" aria-label="Texto del rótulo ${i + 1}" autocomplete="off" maxlength="60"><span class="ix-rp-o">${ixSelR("data-ixrpf", i, f, IXR_FORMA, "Forma")}${ixSelR("data-ixrpc", i, IXR_COL[r.col] ? r.col : "m", IXR_COL, "Color")}${ixSelR("data-ixrps", i, IXR_TAM[r.tam] ? r.tam : "no", IXR_TAM, "Tamaño")}</span><span class="ix-rp-b"><button type="button" class="btn btn-sm" data-ixrp="pos|${i}" aria-pressed="${pr("pos")}">${f === "cota" ? "Un extremo" : f === "zona" ? "Centro" : "Ubicar"}</button><button type="button" class="btn btn-sm" data-ixrp="fl|${i}" aria-pressed="${pr("fl")}">${segundo}</button>${(f === "rot" || f === "caja") && r.ax != null ? `<button type="button" class="btn btn-sm" data-ixrp="sinfl|${i}">Sin flecha</button>` : ""}<button type="button" class="btn btn-sm" data-ixrp="del|${i}" aria-label="Quitar el rótulo ${i + 1}">Quitar</button></span></li>`;
+  }).join("");
+}
+function ixRpPintar(){
+  ixRpPintarV97();
+  const P = $("ix-rp"); if (!P) return;
+  if (!P.querySelector("[data-ixrpundo]")){ const add = P.querySelector('[data-ixrp="add"]'); if (add) add.insertAdjacentHTML("afterend", ` <button type="button" class="btn btn-sm" data-ixrpundo="1">Deshacer</button>`); }
+  const u = P.querySelector("[data-ixrpundo]"); if (u) u.disabled = !IXR.hist.length;
+  const h = $("ix-rp-h"), n = ((IX.spec && IX.spec.extra) || []).length;
+  if (h && !IXR.modo && n) h.textContent = "Arrastrá los rótulos y las puntas de las flechas sobre el dibujo, o usá los botones. Cada uno puede tener otra forma, color y tamaño.";
+}
+function ixRpModo(i, que, nuevo){
+  const r = ((IX.spec && IX.spec.extra) || [])[i]; if (!r) return;
+  IXR.modo = {i, que, nuevo:!!nuevo};
+  if (que === "pos"){ IXR.cx = Math.round(r.x); IXR.cy = Math.round(r.y); }
+  else { IXR.cx = Math.round(r.ax ?? (r.f === "cota" ? r.x + 120 : r.f === "zona" ? r.x + 40 : r.x)); IXR.cy = Math.round(r.ay ?? (r.f === "cota" || r.f === "zona" ? r.y : r.y + 60)); }
+  ixRpPintar(); const box = $("ixf-prev"); if (box) box.focus();
+}
+function ixRpFijar(x, y){ if (IXR.modo) ixRpHist(); ixRpFijarV97(x, y); }
+function ixRpAccion(a){
+  if (!/^(pos|fl)\|/.test(a)) ixRpHist();
+  ixRpAccionV97(a);
+}
+function ixRpDeshacer(){
+  if (!IXR.hist.length) return;
+  const L = JSON.parse(IXR.hist.pop()); IXR.modo = null;
+  const S = ixDesdeForm(); S.extra = L; IX.spec = S; ixPrevia(); ixRpPintar();
+  const u = document.querySelector("[data-ixrpundo]"); if (u && !u.disabled) u.focus(); else { const a = document.querySelector('[data-ixrp="add"]'); if (a) a.focus(); }
+  toast("Se deshizo el último cambio de los rótulos.");
+}
+function ixRpCambiar(i, campo, v){
+  ixRpHist();
+  const S = ixDesdeForm(); S.extra = (S.extra || []).map(o => ({...o})); IX.spec = S; const r = S.extra[i]; if (!r) return;
+  r[campo] = v;
+  if (campo === "f" && (v === "cota" || v === "zona") && r.ax == null){ r.ax = r.x + (v === "cota" ? 120 : 40); r.ay = r.y; }
+  if (campo === "f" && v === "cota" && r.t === "Rótulo") r.t = "medida";
+  ixPrevia(); ixRpPintar();
+  const s = document.querySelector(`[data-ixrp${campo === "f" ? "f" : campo === "col" ? "c" : "s"}="${i}"]`); if (s) s.focus();
+}
+/* Arrastrar: qué rótulo (o extremo) queda debajo del dedo */
+function ixRpTocado(px, py){
+  const svg = $("ixf-prev") && $("ixf-prev").querySelector("svg"), M = svg && svg.getScreenCTM(); if (!M) return null;
+  const tol = 22 / (M.a || 1), L = (IX.spec && IX.spec.extra) || [];
+  for (let i = L.length - 1; i >= 0; i--){ const r = L[i]; if (r.ax != null && Math.hypot(px - r.ax, py - r.ay) < tol) return {i, que:"a"}; }
+  for (let i = L.length - 1; i >= 0; i--){
+    const r = L[i], fs = (IXR_TAM[r.tam] || IXR_TAM.no)[1], w = String(r.t || "").length * fs * 0.52;
+    if (r.f === "cota" || r.f === "zona"){ if (Math.hypot(px - r.x, py - r.y) < tol) return {i, que:"p"}; continue; }
+    if (Math.abs(px - r.x) < w / 2 + tol / 2 && py > r.y - fs - tol / 2 && py < r.y + tol / 2) return {i, que:"p"};
+  }
+  return null;
+}
+const IXD = {act:null, raf:0};
+function ixRpMarca(){
+  ixRpMarcaV97();
+  const svg = $("ixf-prev") && $("ixf-prev").querySelector("svg"); if (!svg || IXR.modo) return;
+  const old = svg.querySelector("#ix-rp-asas"); if (old) old.remove();
+  const L = ((IX.spec && IX.spec.extra) || []).filter(r => r && ixVeExtras(IX.spec)); if (!L.length) return;
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("id", "ix-rp-asas");
+  g.innerHTML = L.map(r => [r.ax != null ? `<circle cx="${r.ax}" cy="${r.ay}" r="6" fill="#ffffff" stroke="#b83c74" stroke-width="2"/>` : "", (r.f === "cota" || r.f === "zona") ? `<circle cx="${r.x}" cy="${r.y}" r="6" fill="#ffffff" stroke="#b83c74" stroke-width="2"/>` : ""].join("")).join("");
+  svg.appendChild(g);
+}
+
+
+function init111(){
+  try {
+    document.addEventListener("click", e => {
+      const t = e.target; if (!(t instanceof Element)) return;
+      if (t.closest("[data-ixrpundo]")) ixRpDeshacer();
+    });
+    document.addEventListener("change", e => {
+      const t = e.target; if (!(t instanceof Element)) return;
+      if (t.dataset.ixrpt != null && IXR.pend){ IXR.hist.push(IXR.pend); IXR.pend = ""; const u = document.querySelector("[data-ixrpundo]"); if (u) u.disabled = false; }
+      else if (t.dataset.ixrpf != null) ixRpCambiar(+t.dataset.ixrpf, "f", t.value);
+      else if (t.dataset.ixrpc != null) ixRpCambiar(+t.dataset.ixrpc, "col", t.value);
+      else if (t.dataset.ixrps != null) ixRpCambiar(+t.dataset.ixrps, "tam", t.value);
+    });
+    document.addEventListener("focusin", e => { const t = e.target; if (t instanceof Element && t.dataset && t.dataset.ixrpt != null) IXR.pend = JSON.stringify((IX.spec && IX.spec.extra) || []); });
+    document.addEventListener("pointerdown", e => {
+      if (IXR.modo || !(e.target instanceof Element) || !e.target.closest("#ixf-prev") || !IX.spec || IX.spec.tipo !== "ilustracion" || !ixVeExtras(IX.spec)) return;
+      const p = ixRpPunto(e); if (!p) return; const h = ixRpTocado(p[0], p[1]); if (!h) return;
+      e.preventDefault(); ixRpHist();
+      IX.spec = {...IX.spec, extra:IX.spec.extra.map(o => ({...o}))};
+      IXD.act = {...h, id:e.pointerId, movio:false};
+      try { $("ixf-prev").setPointerCapture(e.pointerId); } catch (err) { logSilencioso(err); }
+    });
+    document.addEventListener("touchstart", e => {
+      if (IXR.modo || !(e.target instanceof Element) || !e.target.closest("#ixf-prev") || !IX.spec || !(IX.spec.extra || []).length || e.touches.length !== 1) return;
+      const p = ixRpPunto(e.touches[0]); if (p && ixRpTocado(p[0], p[1])) e.preventDefault();
+    }, {passive:false});
+    document.addEventListener("pointermove", e => {
+      const A = IXD.act; if (!A || e.pointerId !== A.id) return;
+      const p = ixRpPunto(e); if (!p) return; const r = IX.spec.extra[A.i]; if (!r) return;
+      if (A.que === "a"){ r.ax = p[0]; r.ay = p[1]; }
+      else { const dx = p[0] - r.x, dy = p[1] - r.y; r.x = p[0]; r.y = p[1]; if (r.f === "zona" && r.ax != null){ r.ax += dx; r.ay += dy; } }
+      A.movio = true;
+      if (!IXD.raf) IXD.raf = requestAnimationFrame(() => { IXD.raf = 0; ixPrevia(); });
+    });
+    const fin = e => {
+      const A = IXD.act; if (!A || e.pointerId !== A.id) return;
+      IXD.act = null; if (IXD.raf){ cancelAnimationFrame(IXD.raf); IXD.raf = 0; }
+      if (A.movio){ ixPrevia(); ixRpPintar(); } else IXR.hist.pop();
+    };
+    document.addEventListener("pointerup", fin); document.addEventListener("pointercancel", fin);
+  } catch (err) { registrarError("init111", err, "aviso"); }
 }
 
 /* ============================================================
@@ -31057,4 +31322,4 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); } finally { ocultarSplash(); }
