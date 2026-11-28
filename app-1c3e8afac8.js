@@ -1783,6 +1783,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28i", fecha:"2026-11-28", items:[
+    "8 escenas nuevas (50 en total): tiro oblicuo, la guitarra y la altura del sonido, colores primarios y secundarios, germinación de una semilla, programar un robot, oferta y demanda en la feria, sismos y un debate en el aula.",
+    "«Ver las escenas en miniatura»: todas las escenas dibujadas y agrupadas por área, para elegir de un vistazo.",
+    "Cuadernillo a medida: elegís qué imágenes van, en qué orden y con qué título, con índice al principio y la clave al final."
+  ]},
   {id:"2026-11-28h", fecha:"2026-11-28", items:[
     "10 escenas nuevas (42 en total): combustión, reacción química con un globo, respiración, inmigración, ingenio azucarero, objetos del aula en inglés, encuesta del curso, perímetro y área de la cancha, paneles solares y cruzar la calle.",
     "La ficha para el curso puede llevar la clave para el docente: la imagen completa, en una hoja aparte.",
@@ -13687,7 +13692,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "95 (28/11/2026)";
+const LAPACHO_VERSION = "96 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -29909,7 +29914,7 @@ function ixClaveImg(S){
   const S2 = {...S, completar:false}; if (S2.tipo === "ilustracion") S2.notas = true;
   try { return ixArmar(S2); } catch (e) { return null; }
 }
-function ixCampos(S){
+function ixCamposV95(S){
   let h = ixCamposV94(S);
   if (IX_COMPLETABLE.includes(S.tipo)) h += `<label class="cond-check"><input type="checkbox" id="ixf-clave"${S.clave !== false ? " checked" : ""}> En la ficha, agregar la clave para el docente (la imagen completa, en otra hoja)</label>`;
   return h;
@@ -29939,7 +29944,7 @@ async function ixFicha(formato){
 
 /* ---------- Cuadernillo con todas las imágenes de la planificación ---------- */
 const IX_CONSIGNA_KIND = {formula:"Explicá qué significa cada letra de la fórmula y en qué situación se usa. Inventá un ejemplo con números enteros.", tema:"Observá la figura y explicá con tus palabras qué muestra.", mapa:"Leé el mapa conceptual y escribí tres oraciones con las relaciones que muestra.", cuadro:"Completá el cuadro con lo trabajado en clase.", upload:"Observá la imagen y describí qué muestra y qué relación tiene con el tema.", ai:"Observá la imagen y describí qué muestra y qué relación tiene con el tema."};
-async function ixCuadernillo(formato){
+async function ixCuadernilloV95(formato){
   const L = state.images.filter(i => i.src);
   if (!L.length){ toast("Todavía no hay imágenes en la planificación."); return; }
   const conClave = !!($("ixc-clave") || {}).checked;
@@ -29969,7 +29974,7 @@ async function ixCuadernillo(formato){
   const M = {inst:val("institucion"), titulo:"Cuadernillo de actividades", subtitulo:tema, faltaSub:"Tema", datos:[["Nombre y apellido", linea], ["Curso", val("curso") || anioSec(val("anio")) || linea], ["Espacio curricular", labelOf("materia") || linea]], secs};
   await bajarDoc(M, `Cuadernillo - ${tema}`.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80), formato, formato === "pdf" ? "Cuadernillo descargado en PDF." : "Cuadernillo descargado en Word.");
 }
-function ixCuadPoner(){
+function ixCuadPonerV95(){
   const g = $("gallery"); if (!g) return;
   let c = $("ix-cuad");
   if (!c){ g.insertAdjacentHTML("afterend", `<div class="ix-cuad" id="ix-cuad" role="group" aria-label="Cuadernillo de fichas"><p class="hint">Todas las imágenes de la planificación como fichas para el curso, una por hoja, con su consigna y renglones.</p><div class="ix-cuad-b"><button type="button" class="btn btn-sm" data-ixcuad="docx">Cuadernillo en Word</button><button type="button" class="btn btn-sm" data-ixcuad="pdf">Cuadernillo en PDF</button><label class="cond-check"><input type="checkbox" id="ixc-clave" checked> Con la clave para el docente</label></div></div>`); c = $("ix-cuad"); }
@@ -29983,6 +29988,229 @@ function init108(){
   } catch (err) { registrarError("init108", err, "aviso"); }
 }
 CT_RUTAS.push({id:"cuadernillo", t:"Cuadernillo de fichas", d:"Todas las imágenes de la planificación como fichas, en Word o PDF, con la clave.", a:() => { const b = document.querySelector('[data-ixcuad="docx"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } else toast("Primero agregá imágenes en «Imágenes»."); }, p:[[/cuadernillo|fichas para (el curso|los estudiantes|imprimir)|clave de respuestas|clave para el docente/, 6]]});
+
+/* ============================================================
+   Versión 96: 50 escenas, escenas en miniatura y cuadernillo a medida
+   - 8 escenas nuevas: tiro oblicuo, música (cuerdas largas y cortas), colores primarios y secundarios,
+     germinación, programación con un robot, oferta y demanda en la feria, sismos y debate en el aula.
+   - «Ver las escenas en miniatura»: todas las escenas dibujadas, para elegir de un vistazo.
+   - Cuadernillo a medida: elegir qué imágenes van, en qué orden, con título, índice y clave.
+   ============================================================ */
+Object.assign(IX_ESCENAS, {
+  tirooblicuo:{t:"Un pase largo: tiro oblicuo", lugar:"afuera", hablan:[110, 700], dib:N => {
+    const x0 = 150, y0 = 250, x1 = 650, top = 90, P = t => [x0 + (x1 - x0) * t, y0 - 4 * (y0 - top) * t * (1 - t)];
+    let d = ""; for (let i = 0; i <= 40; i++){ const [x, y] = P(i / 40); d += `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)} `; }
+    let o = `<path d="${d}" fill="none" stroke="${IX_SUAVE}" stroke-width="2" stroke-dasharray="6 6"/>`;
+    [0.25, 0.5, 0.75].forEach(t => { const [x, y] = P(t); o += ixFant(ixPelota(x, y, 13), t === 0.5 ? 1 : 0.4); });
+    o += ixPersona2(110, G0, 0, 1, "arriba") + ixPersona2(700, G0, 1, -1, "arriba");
+    if (N){ o += ixNota(x0, y0, x0 + 80, y0 - 70, "v₀", x0 + 86, y0 - 72) + ixNota(x0, y0, x0 + 80, y0, "vx", x0 + 84, y0 + 18) + ixNota(x0, y0, x0, y0 - 70, "vy", x0 + 8, y0 - 62);
+      const [ax, ay] = P(0.5); o += ixNota(ax, ay - 22, ax + 70, ay - 22, "en lo más alto: solo vx", ax + 76, ay - 18) + ixRot(400, 300, "alcance horizontal", {a:"middle", fs:14, c:IX_NOTA}) + `<path d="M${x0} 286 H${x1}" stroke="${IX_NOTA}" stroke-width="2"/>`; }
+    return o; }},
+  musica:{t:"Una guitarra: cuerdas largas y cortas", lugar:"aula", pizarron:false, hablan:[110, 700], dib:N => {
+    let o = `<circle cx="275" cy="260" r="62" fill="#c78a50" stroke="#8a5a2b" stroke-width="3"/><circle cx="350" cy="260" r="46" fill="#c78a50" stroke="#8a5a2b" stroke-width="3"/><path d="M300 212 Q312 236 300 260 Q312 284 300 308" fill="#c78a50"/><circle cx="335" cy="260" r="16" fill="#3b2a20"/><rect x="248" y="252" width="10" height="16" rx="2" fill="#5a3a20"/>`;
+    o += `<rect x="350" y="250" width="240" height="20" fill="#7a4b2a"/><rect x="590" y="244" width="40" height="32" rx="4" fill="#5a3a20"/>`;
+    for (let i = 0; i < 4; i++) o += `<path d="M380 ${252 + i * 5} H600" stroke="#e6dcc4" stroke-width="1"/>`;
+    for (let i = 0; i < 6; i++) o += `<path d="M${380 + i * 36} 250 v20" stroke="#d9cdb7" stroke-width="2"/>`;
+    o += `<path d="M254 256 H380 M254 260 H380 M254 264 H380" stroke="#e6dcc4" stroke-width="1.2"/><path d="M200 238 q-10 22 0 44 M184 230 q-14 30 0 60" fill="none" stroke="${IX_SUAVE}" stroke-width="2"/>`;
+    o += ixPersona2(110, G0, 0, 1, "senala") + ixPersona2(700, G0, 1, -1);
+    if (N) o += ixRot(300, 196, "la cuerda vibra y suena", {a:"middle", fs:14, c:IX_NOTA}) + ixNota(470, 320, 470, 282, "", 0, 0) + ixRot(470, 340, "apretando acá la cuerda vibra más corta: suena más agudo", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(470, 230, "cuerda larga: más grave", {a:"middle", fs:14});
+    return o; }},
+  colores:{t:"Colores primarios y secundarios", lugar:"aula", pizarron:false, hablan:[100, 720], dib:N => {
+    const C = {rojo:"#e03a3a", amarillo:"#f5c518", azul:"#2f5fd0", naranja:"#f28a1e", verde:"#2e9d4a", violeta:"#7d3fb5"};
+    const gota = (x, y, c) => `<circle cx="${x}" cy="${y}" r="26" fill="${c}" stroke="#ffffff" stroke-width="2"/>`;
+    let o = `<path d="M210 150 q20 -80 180 -80 q200 0 210 110 q8 70 -70 84 q-40 6 -40 40 q0 50 -100 50 q-200 0 -180 -204z" fill="#f0dcb4" stroke="#b9a58a" stroke-width="3"/><ellipse cx="520" cy="300" rx="22" ry="16" fill="#f7efd3" stroke="#b9a58a" stroke-width="2"/>`;
+    const filas = [["rojo", "amarillo", "naranja"], ["amarillo", "azul", "verde"], ["azul", "rojo", "violeta"]];
+    filas.forEach(([a, b2, c], i) => { const y = 130 + i * 62; o += gota(270, y, C[a]) + `<text x="306" y="${y + 7}" font-size="22" font-weight="700" fill="${IX_TINTA}">+</text>` + gota(345, y, C[b2]) + `<text x="381" y="${y + 7}" font-size="22" font-weight="700" fill="${IX_TINTA}">=</text>` + gota(440, y, C[c]); });
+    o += ixPersona2(100, G0, 0, 1, "senala") + ixPersona2(720, G0, 1, -1);
+    if (N) o += ixRot(310, 92, "primarios", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(440, 92, "secundarios", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(474, 135, "naranja", {fs:13}) + ixRot(474, 197, "verde", {fs:13}) + ixRot(474, 259, "violeta", {fs:13});
+    return o; }},
+  germinacion:{t:"Una semilla que germina, día a día", lugar:"afuera", hablan:[], dib:N => {
+    let o = "";
+    const maceta = x => `<path d="M${x - 50} 270 h100 l-12 90 h-76z" fill="#c4683f"/><rect x="${x - 56}" y="262" width="112" height="14" rx="3" fill="#a9532f"/><path d="M${x - 46} 276 h92" stroke="#6b4a2a" stroke-width="8"/>`;
+    [130, 310, 490, 670].forEach((x, i) => {
+      o += maceta(x);
+      if (i === 0) o += `<ellipse cx="${x}" cy="290" rx="12" ry="8" fill="#d9b77c" stroke="#8a5a2b" stroke-width="2"/>`;
+      if (i >= 1) o += `<path d="M${x} 290 q-10 20 -4 40 M${x} 292 q12 16 8 34" stroke="#f3ecd9" stroke-width="3" fill="none"/><ellipse cx="${x}" cy="288" rx="12" ry="8" fill="#d9b77c"/>`;
+      if (i >= 2) o += `<path d="M${x} 284 q-4 -40 0 -${i === 2 ? 40 : 110}" stroke="${IX_BORDES[5]}" stroke-width="5" fill="none"/>` + (i === 2 ? `<path d="M${x} 246 q-20 -6 -22 -20 q18 0 22 20z M${x} 246 q20 -6 22 -20 q-18 0 -22 20z" fill="${IX_BORDES[5]}"/>` : `<path d="M${x} 230 q-40 -6 -46 -40 q36 4 46 40z M${x} 210 q40 -6 46 -40 q-36 4 -46 40z M${x} 180 q-24 -30 0 -60 q24 30 0 60z" fill="${IX_BORDES[5]}"/>`);
+      o += `<text x="${x}" y="384" text-anchor="middle" font-size="15" font-weight="700" fill="${IX_TINTA}">Día ${[1, 4, 8, 15][i]}</text>`;
+      if (i < 3) o += ixFlecha(x + 66, 300, x + 114, 300, IX_SUAVE);
+    });
+    if (N) o += ixRot(130, 240, "semilla", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(310, 352, "raíz", {a:"middle", fs:14, c:"#ffffff"}).replace('stroke="#ffffff"', 'stroke="#6b4a2a"') + ixRot(490, 214, "brote", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(730, 150, "hojas", {fs:14, c:IX_NOTA}) + ixRot(400, 60, "Necesita agua, aire y una temperatura adecuada", {a:"middle", fs:15});
+    return o; }},
+  algoritmo:{t:"Programar un robot paso a paso", lugar:"aula", pizarron:false, hablan:[80, 730], dib:N => {
+    let o = "";
+    const gx = 230, gy = 110, c = 50;
+    for (let i = 0; i <= 5; i++) o += `<path d="M${gx + i * c} ${gy} V${gy + 4 * c}" stroke="#9fb0a8" stroke-width="2"/>`;
+    for (let j = 0; j <= 4; j++) o += `<path d="M${gx} ${gy + j * c} H${gx + 5 * c}" stroke="#9fb0a8" stroke-width="2"/>`;
+    const rob = (x, y) => `<rect x="${x - 16}" y="${y - 14}" width="32" height="28" rx="6" fill="${IX_BORDES[0]}"/><circle cx="${x - 6}" cy="${y - 2}" r="4" fill="#ffffff"/><circle cx="${x + 6}" cy="${y - 2}" r="4" fill="#ffffff"/><path d="M${x} ${y - 14} v-8" stroke="${IX_TINTA}" stroke-width="2"/><circle cx="${x}" cy="${y - 24}" r="3" fill="${IX_BORDES[7]}"/>`;
+    const estrella = (x, y) => `<path d="M${x} ${y - 16} l5 11 l12 1 l-9 8 l3 12 l-11 -6 l-11 6 l3 -12 l-9 -8 l12 -1z" fill="#f2a600"/>`;
+    o += rob(gx + c / 2, gy + 3.5 * c) + estrella(gx + 4.5 * c, gy + 0.5 * c);
+    o += `<rect x="510" y="110" width="170" height="160" rx="8" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2"/><text x="526" y="140" font-size="15" font-weight="700" fill="${IX_TINTA}">Programa</text>`;
+    ["1. Avanzar 3", "2. Girar a la derecha", "3. Avanzar 4", "4. ¡Llegó!"].forEach((t, i) => { o += `<text x="526" y="${170 + i * 26}" font-size="14" fill="${IX_TINTA}">${ixE(t)}</text>`; });
+    o += ixPersona2(80, G0, 0, 1, "senala") + ixPersona2(730, G0, 1, -1);
+    if (N) o += `<path d="M${gx + c / 2} ${gy + 3.5 * c} V${gy + 0.5 * c} H${gx + 4.5 * c - 20}" fill="none" stroke="${IX_NOTA}" stroke-width="3" stroke-dasharray="8 5"/>` + ixFlecha(gx + 4.5 * c - 40, gy + 0.5 * c, gx + 4.5 * c - 18, gy + 0.5 * c, IX_NOTA) + ixRot(355, 340, "algoritmo: instrucciones en orden", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  feria:{t:"Oferta y demanda en la feria", lugar:"afuera", hablan:[110, 700], dib:N => {
+    let o = "";
+    const puesto = (x, kg, cant) => { let s = `<rect x="${x - 90}" y="260" width="180" height="70" fill="#c9b28f" stroke="#8a5a2b" stroke-width="2"/><path d="M${x - 100} 160 h200 l-10 -30 h-180z" fill="${x < 400 ? IX_BORDES[0] : IX_BORDES[7]}"/><path d="M${x - 90} 260 V160 M${x + 90} 260 V160" stroke="#8a5a2b" stroke-width="5"/>`;
+      for (let i = 0; i < cant; i++) s += `<circle cx="${x - 70 + (i % 8) * 20}" cy="${252 - Math.floor(i / 8) * 16}" r="9" fill="#e03a3a"/>`;
+      s += `<rect x="${x - 44}" y="180" width="88" height="34" rx="4" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="1.5"/><text x="${x}" y="203" text-anchor="middle" font-size="15" font-weight="700" fill="${IX_TINTA}">$${kg} el kg</text>`; return s; };
+    o += puesto(300, "1.200", 24) + puesto(520, "2.000", 6);
+    o += ixPersona2(110, G0, 0, 1, "senala") + ixPersona2(700, G0, 1, -1);
+    if (N) o += ixRot(300, 352, "mucha oferta: precio más bajo", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(520, 352, "poca oferta: precio más alto", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(410, 100, "tomates en la feria del sábado", {a:"middle", fs:14});
+    return o; }},
+  sismo:{t:"Un sismo: placas, hipocentro y epicentro", lugar:"afuera", sol:false, hablan:[], dib:N => {
+    let o = `<rect x="0" y="200" width="800" height="196" fill="#c9a27a"/><path d="M0 300 L400 260 L400 396 L0 396z" fill="#b5885c"/><path d="M400 260 L800 290 L800 396 L400 396z" fill="#a9784f"/><path d="M400 200 L400 396" stroke="#5b3a20" stroke-width="3" stroke-dasharray="8 6"/>`;
+    const casa = (x, r) => `<g transform="rotate(${r} ${x} 200)"><rect x="${x - 22}" y="160" width="44" height="40" fill="#fdf3dc" stroke="${IX_TINTA}" stroke-width="2"/><path d="M${x - 28} 162 l28 -22 l28 22z" fill="#b9573a"/></g>`;
+    o += casa(300, -5) + casa(400, 4) + casa(500, -3) + `<path d="M260 150 q-6 -10 0 -20 M540 150 q6 -10 0 -20 M440 130 q-6 -10 0 -20" fill="none" stroke="${IX_TINTA}" stroke-width="2"/>`;
+    o += `<path d="M400 330 l6 14 l15 1 l-12 9 l4 15 l-13 -8 l-13 8 l4 -15 l-12 -9 l15 -1z" fill="#f2a600"/>`;
+    [40, 80, 120].forEach(r => { o += `<circle cx="400" cy="345" r="${r}" fill="none" stroke="#f2a600" stroke-width="2" stroke-dasharray="6 6" opacity="0.8"/>`; });
+    if (N) o += ixNota(250, 330, 340, 312, "", 0, 0) + ixNota(560, 320, 470, 300, "", 0, 0) + ixRot(140, 340, "placa", {a:"middle", fs:14}) + ixRot(660, 340, "placa", {a:"middle", fs:14}) + ixRot(424, 376, "hipocentro", {fs:14, c:IX_NOTA}) + ixRot(400, 92, "epicentro: el punto de la superficie arriba del hipocentro", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  debate:{t:"Un debate en el aula", lugar:"aula", hablan:[200, 600], dib:N => {
+    let o = `<text x="400" y="128" text-anchor="middle" font-size="18" font-weight="700" fill="#f3f1e7">¿Tiene que haber</text><text x="400" y="152" text-anchor="middle" font-size="18" font-weight="700" fill="#f3f1e7">uniforme en la escuela?</text>`;
+    const cartel = (x, t, c) => `<rect x="${x - 50}" y="290" width="100" height="34" rx="4" fill="${c}"/><text x="${x}" y="312" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">${t}</text>`;
+    o += ixPersona2(200, G0, 0, 1, "senala") + cartel(90, "A favor", "#257de0") + ixPersona2(600, G0, 1, -1, "senala") + cartel(710, "En contra", "#c4402f") + ixPersona2(400, G0, 2, 1, "normal", 0.75);
+    if (N) o += ixRot(150, 386, "argumento", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(660, 386, "contraargumento", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 386, "moderador: ordena los turnos", {a:"middle", fs:14});
+    return o; }}
+});
+Object.assign(IX_ESC_AREA, {tirooblicuo:"Física", musica:"Música", colores:"Artes visuales", germinacion:"Biología", algoritmo:"Informática", feria:"Economía", sismo:"Geografía", debate:"Lengua y Filosofía"});
+Object.keys(IX_ESCENAS).forEach(k => { IX_ESC_NOM[k] = IX_ESCENAS[k].t; });
+
+const IX_TEMA_MUSICA = {k:/instrumentos? musicales?|musica|altura del sonido|sonidos? agudos?|sonidos? graves?|tono/, e:"musica", d1:"Si aprieto la cuerda más arriba, suena más agudo.", d2:"¿Por qué cambia?", sit:"En la clase de Música, un estudiante toca la misma cuerda de la guitarra apretándola en distintos trastes.", q:"¿Qué relación hay entre el largo de la cuerda y el sonido que produce?",
+  esq:{forma:"comparacion", col1:"Agudo", col2:"Grave", items:"Cuerda | Corta | Larga\nVibración | Rápida | Lenta\nEjemplos | Silbato, flauta | Bombo, contrabajo"}, mapa:"Sonido | se produce por | Vibración\nVibración | más rápida da sonido | Agudo\nVibración | más lenta da sonido | Grave\nAltura | depende de la | Frecuencia",
+  pasos:"Pulsar la cuerda al aire\nEscuchar el sonido\nApretar en un traste\nComparar el sonido\nSacar una conclusión", info:"6 | cuerdas | Tiene la guitarra criolla.\n2 | veces | Más rápido vibra una cuerda de la mitad de largo.\n20 | Hz | Sonido más grave que podemos oír, aproximadamente.", ideas:"El sonido se produce por una vibración\nCuerda más corta: sonido más agudo\nLa altura del sonido depende de la frecuencia", pal:"vibración, agudo, grave"};
+IX_TEMAS.splice(IX_TEMAS.findIndex(t => t.e === "trueno"), 0, IX_TEMA_MUSICA);
+IX_TEMAS.push(
+  {k:/tiro oblicuo|movimiento parabolico|tiro parabolico|proyectil/, e:"tirooblicuo", d1:"¡Pasala alto!", d2:"Si la tirás más inclinada, llega más lejos.", sit:"En la clase de Educación Física, dos estudiantes se pasan la pelota de vóley de un lado a otro de la cancha.", q:"¿Qué le pasa a la velocidad de la pelota en el punto más alto? ¿De qué depende el alcance?",
+    esq:{forma:"partes", centro:"Tiro oblicuo", items:"Horizontal: MRU (vx constante)\nVertical: como el tiro vertical (vy cambia)\nAltura máxima: vy = 0\nAlcance: la distancia horizontal"}, mapa:"Tiro oblicuo | combina | MRU horizontal\nTiro oblicuo | combina | MRUV vertical\nMRUV vertical | causado por la | Gravedad\nTrayectoria | tiene forma de | Parábola",
+    pasos:"Sale con v₀ y un ángulo\nSe descompone en vx y vy\nSube y se frena en vertical\nLlega a la altura máxima\nBaja hasta el alcance", info:"45 | ° | Ángulo de mayor alcance, sin aire.\n10 | m/s² | g en los ejercicios.\n2 | movimientos | Horizontal y vertical, a la vez.", ideas:"El tiro oblicuo combina un MRU horizontal y un MRUV vertical\nEn la altura máxima solo queda vx\nLa trayectoria es una parábola", pal:"parábola, alcance, componentes"},
+  {k:/teoria del color|colores? primarios|colores? secundarios|mezcla de colores|circulo cromatico/, e:"colores", d1:"Con tres colores puedo hacer todos.", d2:"¿Y el verde de dónde sale?", sit:"En la clase de Artes, el curso prueba mezclar témperas de colores primarios en la paleta.", q:"¿Qué colores se obtienen al mezclar los primarios de a dos?",
+    esq:{forma:"comparacion", col1:"Primarios", col2:"Secundarios", items:"Cuáles | Rojo, amarillo, azul | Naranja, verde, violeta\nCómo se obtienen | No se obtienen mezclando | Mezclando dos primarios\nEjemplo | Amarillo | Verde = amarillo + azul"}, mapa:"Colores | pueden ser | Primarios\nColores | pueden ser | Secundarios\nSecundarios | se obtienen mezclando | Dos primarios",
+    pasos:"Poner rojo, amarillo y azul en la paleta\nMezclar de a dos\nAnotar el resultado\nPintar el círculo cromático", info:"3 | primarios | Rojo, amarillo y azul.\n3 | secundarios | Naranja, verde y violeta.\n12 | colores | Tiene el círculo cromático más usado.", ideas:"Los primarios no se obtienen mezclando\nDos primarios dan un secundario\nEl complementario está enfrente en el círculo cromático", pal:"primario, secundario, círculo cromático"},
+  {k:/germinacion|semillas?|crecimiento de las plantas|reproduccion de las plantas/, e:"germinacion", d1:"", d2:"", sit:"El curso siembra porotos en macetas y anota durante dos semanas cómo cambian.", q:"¿Qué aparece primero, la raíz o las hojas? ¿Qué necesita la semilla para germinar?",
+    esq:{forma:"proceso", items:"Semilla\nSale la raíz\nAparece el brote\nCrecen el tallo y las hojas"}, mapa:"Semilla | necesita | Agua\nSemilla | necesita | Aire\nSemilla | necesita | Temperatura adecuada\nGerminación | empieza con la | Raíz",
+    pasos:"Día 1: siembra\nDía 4: raíz\nDía 8: brote\nDía 15: hojas", info:"4 | días | Tarda en salir la raíz, aproximadamente.\n15 | días | Para tener las primeras hojas.\n3 | condiciones | Agua, aire y temperatura.", ideas:"La semilla necesita agua, aire y temperatura adecuada\nPrimero sale la raíz\nAl principio usa el alimento guardado en la semilla", pal:"germinación, raíz, brote"},
+  {k:/algoritmos?|programacion|pensamiento computacional|robotica|secuencia de instrucciones/, e:"algoritmo", d1:"Si le pongo «girar a la izquierda», se pierde.", d2:"Hay que darle las instrucciones en orden.", sit:"En la clase de Informática, el curso programa un robot para que llegue a la estrella moviéndose por la cuadrícula.", q:"¿Qué instrucciones necesita el robot? ¿Hay más de un camino posible?",
+    esq:{forma:"proceso", items:"Entender el problema\nPensar los pasos\nEscribir las instrucciones en orden\nProbar el programa\nCorregir los errores"}, mapa:"Algoritmo | es una | Secuencia de instrucciones\nPrograma | es un | Algoritmo escrito para una computadora\nError | se corrige al | Probar",
+    pasos:"Avanzar 3\nGirar a la derecha\nAvanzar 4\nLlegar a la estrella", info:"4 | instrucciones | Tiene el programa del ejemplo.\n7 | casilleros | Recorre el robot.\n1 | orden | Las instrucciones se ejecutan una tras otra.", ideas:"Un algoritmo es una secuencia ordenada de instrucciones\nEl orden importa\nProbar y corregir es parte de programar", pal:"algoritmo, instrucción, programa"},
+  {k:/oferta y demanda|mercado|economia|formacion de precios/, e:"feria", d1:"¿Por qué acá el tomate está más barato?", d2:"Porque tiene un montón.", sit:"En la feria del sábado, un puesto tiene muchos tomates y otro tiene pocos. Los precios son distintos.", q:"¿Por qué cambia el precio cuando hay mucha o poca oferta?",
+    esq:{forma:"causas", centro:"Precio del tomate", items:"Mucha cosecha\nPoca demanda", items2:"Baja el precio\nSe vende más barato en la feria"}, mapa:"Mercado | reúne | Oferta y demanda\nMucha oferta | hace bajar el | Precio\nMucha demanda | hace subir el | Precio",
+    pasos:"Hay cosecha\nLlega a la feria\nSe compara la oferta con la demanda\nSe forma el precio", info:"1.200 | $ | El kg en el puesto con mucha oferta.\n2.000 | $ | El kg en el puesto con poca oferta.\n800 | $ | La diferencia entre los dos.", ideas:"La oferta es lo que se vende\nLa demanda es lo que se quiere comprar\nEl precio cambia según la relación entre las dos", pal:"oferta, demanda, precio"},
+  {k:/sismos?|terremotos?|placas tectonicas|tectonica/, e:"sismo", d1:"", d2:"", sit:"Una tarde se sintió un temblor en San Miguel de Tucumán. Las noticias hablaron del epicentro y de la profundidad.", q:"¿Qué diferencia hay entre el hipocentro y el epicentro? ¿Por qué tiembla en el oeste de la Argentina?",
+    esq:{forma:"causas", centro:"Sismo", items:"Las placas se mueven\nSe acumula energía\nLa roca se rompe", items2:"Ondas sísmicas\nTiembla la superficie\nPueden dañarse construcciones"}, mapa:"Sismo | se produce en el | Hipocentro\nHipocentro | está | Bajo la superficie\nEpicentro | está | En la superficie",
+    pasos:"Se mueven las placas\nSe libera energía en el hipocentro\nViajan las ondas\nSe siente en el epicentro", info:"2 | placas | Se encuentran en el oeste de Sudamérica.\n100 | km | Profundidad de muchos sismos del NOA, aproximadamente.\n1 | epicentro | Justo arriba del hipocentro.", ideas:"Los sismos se deben al movimiento de las placas\nEl hipocentro está en profundidad\nEl epicentro es el punto de la superficie arriba del hipocentro", pal:"placa, hipocentro, epicentro"},
+  {k:/debate|argumentacion|argumentar|texto argumentativo|opinion/, e:"debate", d1:"El uniforme iguala a todos.", d2:"Pero no te deja expresarte.", sit:"El curso organiza un debate sobre si tiene que haber uniforme en la escuela, con un moderador.", q:"¿Qué hace que un argumento sea convincente? ¿Cómo se responde a un contraargumento?",
+    esq:{forma:"proceso", items:"Tesis: la opinión\nArgumentos que la sostienen\nContraargumento\nRefutación\nConclusión"}, mapa:"Texto argumentativo | defiende una | Tesis\nTesis | se sostiene con | Argumentos\nContraargumento | se responde con una | Refutación",
+    pasos:"Elegir la postura\nBuscar argumentos\nAnticipar los contraargumentos\nDebatir respetando los turnos\nConcluir", info:"2 | posturas | A favor y en contra.\n3 | minutos | Por turno, por ejemplo.\n1 | moderador | Ordena el debate.", ideas:"Una tesis se sostiene con argumentos\nHay que escuchar y responder al otro\nEl moderador garantiza los turnos", pal:"tesis, argumento, refutación"}
+);
+
+/* ---------- Escenas en miniatura ---------- */
+let IX_MINI = "";
+function ixMiniaturas(){
+  if (IX_MINI) return IX_MINI;
+  const pv = IX_PVAR, grupos = {};
+  Object.keys(IX_ESCENAS).forEach(k => { const a = IX_ESC_AREA[k] || "Otras"; (grupos[a] = grupos[a] || []).push(k); });
+  IX_MINI = Object.entries(grupos).map(([a, ks]) => `<p class="ix-mini-h">${esc(a)}</p><div class="ix-mini-g">${ks.map(k => {
+    let svg = ""; try { svg = ixArmarV93({tipo:"ilustracion", escena:k, notas:true, situacion:"", pregunta:""}).svg.replace(/viewBox="0 0 800 \d+"/, 'viewBox="0 0 800 400"').replace("<svg ", '<svg aria-hidden="true" focusable="false" '); } catch (e) { logSilencioso(e); }
+    return `<button type="button" class="ix-mini-b" data-ixmini="${k}" aria-label="Usar la escena: ${esc(IX_ESCENAS[k].t)}">${svg}<span>${esc(IX_ESCENAS[k].t)}</span></button>`; }).join("")}</div>`).join("");
+  IX_PVAR = pv;
+  return IX_MINI;
+}
+function ixCampos(S){
+  let h = ixCamposV95(S);
+  if (S.tipo === "ilustracion") h = h.replace(/(<\/select><\/div>)/, `$1<details class="ix-mini"><summary>Ver las ${Object.keys(IX_ESCENAS).length} escenas en miniatura</summary><div class="ix-mini-c" id="ix-mini-c"></div></details>`);
+  return h;
+}
+
+/* ---------- Cuadernillo a medida ---------- */
+const IXC = {orden:[], fuera:new Set()};
+function ixcLista(){
+  const ids = state.images.filter(i => i.src).map(i => i.id);
+  IXC.orden = IXC.orden.filter(id => ids.includes(id)); ids.forEach(id => { if (!IXC.orden.includes(id)) IXC.orden.push(id); });
+  return IXC.orden.map(id => state.images.find(i => i.id === id));
+}
+function ixcRender(){
+  const P = $("ixc-l"); if (!P) return;
+  const L = ixcLista();
+  P.innerHTML = L.map((im, i) => `<li class="ixc-it"><img src="${im.src}" alt="" width="96" height="60"><label class="ixc-ck"><input type="checkbox" data-ixcin="${im.id}"${IXC.fuera.has(im.id) ? "" : " checked"}> <span>${esc(im.caption || kindLabel(im))}</span></label><span class="ixc-mv"><button type="button" class="btn btn-sm" data-ixcmv="${im.id}|-1"${i === 0 ? " disabled" : ""} aria-label="Subir: ${esc(im.caption || kindLabel(im))}">↑</button><button type="button" class="btn btn-sm" data-ixcmv="${im.id}|1"${i === L.length - 1 ? " disabled" : ""} aria-label="Bajar: ${esc(im.caption || kindLabel(im))}">↓</button></span></li>`).join("");
+  const n = L.filter(im => !IXC.fuera.has(im.id)).length, c = $("ixc-n"); if (c) c.textContent = `${n} de ${L.length} ${L.length === 1 ? "imagen" : "imágenes"} en el cuadernillo`;
+}
+function abrirCuadernillo(){
+  let D = $("ixcuad");
+  if (!D){
+    document.body.insertAdjacentHTML("beforeend", `<dialog class="lib bancodlg" id="ixcuad" aria-labelledby="ixcuad-t"><div class="lib-in"><div class="lib-head"><h2 id="ixcuad-t">Cuadernillo de fichas</h2><button type="button" class="linkbtn" data-ixc="cerrar">Cerrar</button></div>
+      <p class="hint">Elegí qué imágenes van y en qué orden. Cada una sale en su hoja, con la consigna y renglones para responder.</p>
+      <div class="f"><label for="ixc-tit">Título</label><input id="ixc-tit" type="text" autocomplete="off"></div>
+      <p class="ixc-n" id="ixc-n" aria-live="polite"></p><ol class="ixc-l" id="ixc-l"></ol>
+      <div class="ix-cuad-b"><label class="cond-check"><input type="checkbox" id="ixc-indice" checked> Con índice al principio</label><label class="cond-check"><input type="checkbox" id="ixc-clave2" checked> Con la clave para el docente al final</label></div>
+      <div class="lib-foot cgx-foot"><button type="button" class="btn btn-primary" data-ixcgo="docx">Descargar en Word</button><button type="button" class="btn" data-ixcgo="pdf">Descargar en PDF</button></div></div></dialog>`);
+    D = $("ixcuad");
+    D.addEventListener("click", e => {
+      const t = e.target;
+      if (t.closest('[data-ixc="cerrar"]')){ cerrarDialogo("ixcuad"); return; }
+      const mv = t.closest("[data-ixcmv]"); if (mv){ const [id, d] = mv.dataset.ixcmv.split("|"), i = IXC.orden.indexOf(id), j = i + (+d); if (i >= 0 && j >= 0 && j < IXC.orden.length){ [IXC.orden[i], IXC.orden[j]] = [IXC.orden[j], IXC.orden[i]]; ixcRender(); const b = [...D.querySelectorAll(`[data-ixcmv^="${id}|"]`)].sort((x, y) => (y.dataset.ixcmv.endsWith("|" + d)) - (x.dataset.ixcmv.endsWith("|" + d))).find(x => !x.disabled); if (b) b.focus(); } return; }
+      const go = t.closest("[data-ixcgo]"); if (go) ixCuadernillo(go.dataset.ixcgo);
+    });
+    D.addEventListener("change", e => { const c = e.target.closest("[data-ixcin]"); if (!c) return; if (c.checked) IXC.fuera.delete(c.dataset.ixcin); else IXC.fuera.add(c.dataset.ixcin); ixcRender(); });
+  }
+  $("ixc-tit").value = $("ixc-tit").value || "Cuadernillo de actividades";
+  ixcRender();
+  abrirDialogo("ixcuad");
+}
+async function ixCuadernillo(formato){
+  const abierto = $("ixcuad") && $("ixcuad").open;
+  const L = (abierto ? ixcLista().filter(im => !IXC.fuera.has(im.id)) : state.images.filter(i => i.src));
+  if (!L.length){ toast(abierto ? "Elegí al menos una imagen." : "Todavía no hay imágenes en la planificación."); return; }
+  const conClave = abierto ? !!($("ixc-clave2") || {}).checked : !!($("ixc-clave") || {}).checked;
+  const conIndice = abierto ? !!($("ixc-indice") || {}).checked : false;
+  const titulo = (abierto && ($("ixc-tit").value || "").trim()) || "Cuadernillo de actividades";
+  toast("Armando el cuadernillo…");
+  const secs = [], claves = [];
+  if (conIndice) secs.push({h:"Actividades", body:L.map((im, i) => `${i + 1}. ${im.caption || kindLabel(im)}`).join("\n")});
+  for (let k = 0; k < L.length; k++){
+    const im = L[k], n = k + 1, salto = k > 0 || conIndice;
+    if (im.kind === "dibujo" && im.spec){
+      const r = await ixSeccionesFicha({...im.spec, titulo:im.caption || im.spec.titulo, clave:conClave}, n, false);
+      r.secs[0].pageBreak = salto; r.secs[0].h = `${n}. ${im.caption || ixTipoNombre(im.spec.tipo)}`;
+      secs.push(...r.secs); if (r.clave) claves.push({...r.clave, n});
+      continue;
+    }
+    try { await rasterize(im); } catch (e) { logSilencioso(e); }
+    let cons = IX_CONSIGNA_KIND[im.kind] || "Observá la imagen y respondé.", resp = [];
+    if (im.kind === "grafico" && im.spec && typeof cgPreguntas === "function"){
+      try { const Q = cgPreguntas(im.spec, cgArmar(im.spec)); if (Q.length){ cons = "Observá el gráfico y respondé:\n" + Q.map(q => "- " + q.replace(/\s*\(Respuesta:[^)]*\)\.?/g, "")).join("\n"); resp = Q.map(q => (q.match(/\(Respuesta:\s*([^)]*)\)/) || [])[1]).filter(Boolean); } else cons = "Observá el gráfico y explicá qué relación muestra entre las magnitudes."; } catch (e) { logSilencioso(e); }
+    }
+    secs.push({h:`${n}. ${im.caption || kindLabel(im)}`, pageBreak:salto, body:cons}, {h:"", sinH:true, onlyFigs:true, figs:[{img:{...im, tam:im.kind === "formula" ? im.tam : "grande"}, n}]}, {h:"Respuestas", sub:[{h:"Escribí tu respuesta", lineas:7}]});
+    if (conClave && resp.length) claves.push({n, titulo:im.caption || kindLabel(im), texto:resp.map((x, i) => `${i + 1}. ${x}`).join("\n")});
+  }
+  if (conClave && claves.length){
+    secs.push({h:"Clave para el docente", pageBreak:true, lead:"Estas hojas no se entregan: son para corregir.", sub:claves.filter(c => c.texto).map(c => ({h:`${c.n}. ${c.titulo}`, body:c.texto}))});
+    claves.filter(c => c.img).forEach(c => { secs.push({h:`${c.n}. ${c.titulo}`, onlyFigs:true, figs:[{img:c.img, n:c.n}]}); });
+  }
+  const linea = "________________________", tema = temaVisible() || "la clase";
+  const M = {inst:val("institucion"), titulo, subtitulo:tema, faltaSub:"Tema", datos:[["Nombre y apellido", linea], ["Curso", val("curso") || anioSec(val("anio")) || linea], ["Espacio curricular", labelOf("materia") || linea]], secs};
+  await bajarDoc(M, `${titulo} - ${tema}`.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80), formato, formato === "pdf" ? "Cuadernillo descargado en PDF." : "Cuadernillo descargado en Word.");
+}
+function ixCuadPoner(){
+  ixCuadPonerV95();
+  const b = document.querySelector("#ix-cuad .ix-cuad-b");
+  if (b && !b.querySelector("[data-ixcelegir]")) b.insertAdjacentHTML("afterbegin", `<button type="button" class="btn btn-sm btn-primary" data-ixcelegir="1">Elegir imágenes y orden</button>`);
+}
+function init109(){
+  try {
+    document.addEventListener("toggle", e => {
+      const d = e.target; if (!(d instanceof Element) || !d.classList.contains("ix-mini") || !d.open) return;
+      const c = d.querySelector("#ix-mini-c"); if (c && !c.innerHTML) c.innerHTML = ixMiniaturas();
+    }, true);
+    document.addEventListener("click", e => {
+      const t = e.target; if (!(t instanceof Element)) return;
+      if (t.closest("[data-ixcelegir]")){ abrirCuadernillo(); return; }
+      const m = t.closest("[data-ixmini]"); if (m){ const s = $("ixf-escena"); if (s){ s.value = m.dataset.ixmini; s.dispatchEvent(new Event("change", {bubbles:true})); const p = $("ixf-prev"); if (p) p.scrollIntoView({block:"nearest"}); toast(`Escena: ${IX_ESCENAS[m.dataset.ixmini].t}.`); } }
+    });
+    ixCuadPoner();
+  } catch (err) { registrarError("init109", err, "aviso"); }
+}
 
 /* ============================================================
    Inicio
@@ -30441,4 +30669,4 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); } finally { ocultarSplash(); }
