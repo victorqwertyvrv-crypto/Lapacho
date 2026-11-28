@@ -1783,6 +1783,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28e", fecha:"2026-11-28", items:[
+    "«Imágenes» completa sin conexión y sin IA: elegí el tipo y tocá «Armar la imagen». Esquema o diagrama (proceso, partes, causas y consecuencias, ciclo o comparación), ilustración de una situación (viñeta con personas, objetos, lo que dicen y la pregunta), mapa conceptual con conectores, línea de tiempo o secuencia de pasos, infografía y lámina para el pizarrón con fórmulas.",
+    "Se arman con el tema y los contenidos de la planificación y se pueden editar después desde la galería. Con Claude disponible, también se pueden seguir generando con IA."
+  ]},
   {id:"2026-11-28d", fecha:"2026-11-28", items:[
     "Las fórmulas salen en Word, PDF y A4 a tamaño de texto, no al ancho de la hoja. En «Imágenes», cada figura tiene «Tamaño en el documento»: automático, chico, mediano o ancho completo.",
     "Cuadros y gráficos: gráfico de sectores (torta) con porcentajes, fuerzas y vectores con la resultante, segunda serie para comparar, barras agrupadas y ajuste por recta, recta por el origen o parábola.",
@@ -4549,7 +4553,7 @@ async function guardarArchivo(filename, blob, okMsg){
   lpDescargaOk();
 }
 
-function updateImgHint(){
+function updateImgHintV91(){
   document.querySelectorAll("[data-claude-box]").forEach(el => { el.hidden = !caps.sample; });
   const gen = $("img-gen"), hint = $("img-hint");
   if (!gen) return;
@@ -13668,7 +13672,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "91 (28/11/2026)";
+const LAPACHO_VERSION = "92 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -27740,7 +27744,7 @@ function figurasTema(){
 }
 /* ---------- Enganches ---------- */
 function ftRenderV89(){ ftRenderV88(); fxRender(); }
-function kindLabel(img){ return img && img.kind === "formula" ? "Fórmula" : kindLabelV88(img); }
+function kindLabelV91(img){ return img && img.kind === "formula" ? "Fórmula" : kindLabelV88(img); }
 function renderGalleryV89(){
   renderGalleryV88();
   try { state.images.filter(im => im.kind === "formula" && im.spec).forEach(im => { const a = document.querySelector(`#gallery .gcard[data-card="${im.id}"] .gactions`); if (a && !a.querySelector("[data-fxedit]")) a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn" data-fxedit="${im.id}">Editar</button>`); }); } catch (e) { logSilencioso(e); }
@@ -28233,7 +28237,7 @@ function figFrac(img){
   if (img && img.kind === "formula") return Math.max(0.14, Math.min(0.9, (img.w || 300) * 0.34 / 425));
   return 1;
 }
-function renderGallery(){
+function renderGalleryV91(){
   renderGalleryV89();
   try {
     state.images.forEach(im => {
@@ -28669,6 +28673,493 @@ function cgEnteroEn(a, b){
   if (m > a && m < b) return m;
   const c = Math.ceil(a + 1e-9); return c < b ? c : null;
 }
+
+/* ============================================================
+   Versión 92: «Imágenes» completa, sin conexión y sin IA
+   Cada tipo de imagen se arma en Lapacho con los datos de la planificación y se edita después:
+   - Esquema o diagrama: proceso con flechas, partes de un todo, causas y consecuencias, ciclo o comparación.
+   - Ilustración de una situación: viñeta con personas y objetos dibujados, lo que dicen, la situación y la pregunta.
+   - Mapa conceptual: conceptos unidos por conectores (proposiciones), en niveles.
+   - Línea de tiempo (fechas) o secuencia de pasos numerados.
+   - Infografía: título, datos destacados y fuente, en formato vertical.
+   - Lámina de síntesis para el pizarrón: ideas clave, fórmulas y palabras clave, en pizarrón verde o pizarra blanca.
+   Con Claude disponible (en claude.ai) se puede seguir generando con IA; si no, todo funciona igual.
+   ============================================================ */
+const IX = {spec:null, editId:""};
+const IX_TINTA = "#1d2a24", IX_SUAVE = "#5b6762", IX_LINEA = "#9fb0a8", IX_VERDE = "#1f6b52";
+/* Fondos suaves y bordes de la paleta categórica, en orden fijo */
+const IX_FONDOS = ["#e6f0fb", "#fdeee6", "#e3f6f1", "#fdf3dc", "#fbe9f1", "#e5f3e7", "#ece8fb", "#fde8e8"];
+const IX_BORDES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"];
+const ixE = s => esc(String(s == null ? "" : s));
+const ixLineas = t => String(t || "").split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*·•]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+const ixSvg = (W, H, cuerpo, fondo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif"><rect width="${W}" height="${H}" fill="${fondo || "#ffffff"}"/>${cuerpo}</svg>`;
+function ixTexto(x, y, txt, max, maxL, attrs, lh){
+  const L = wrapWords(txt, max, maxL);
+  return {svg:L.map((l, i) => `<text x="${x.toFixed(1)}" y="${(y + i * (lh || 20)).toFixed(1)}" ${attrs}>${ixE(l)}</text>`).join(""), n:L.length};
+}
+/* Caja con texto centrado, que crece en alto según las líneas */
+function ixCaja(cx, cy, w, txt, k, o){
+  o = o || {};
+  const fs = o.fs || 16, lh = fs + 4, max = Math.max(8, Math.floor((w - 20) / (fs * 0.55)));
+  const L = wrapWords(txt, max, o.maxL || 4), h = Math.max(o.minH || 46, L.length * lh + 22);
+  const x = cx - w / 2, y = cy - h / 2;
+  const fondo = o.fondo || IX_FONDOS[k % IX_FONDOS.length], borde = o.borde || IX_BORDES[k % IX_BORDES.length];
+  let s = `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${o.rx ?? 12}" fill="${fondo}" stroke="${borde}" stroke-width="${o.sw || 2}"/>`;
+  L.forEach((l, i) => { s += `<text x="${cx.toFixed(1)}" y="${(cy - (L.length - 1) * lh / 2 + i * lh + fs * 0.35).toFixed(1)}" text-anchor="middle" font-size="${fs}"${o.bold ? ' font-weight="700"' : ""} fill="${o.tinta || IX_TINTA}">${ixE(l)}</text>`; });
+  return {svg:s, x, y, w, h};
+}
+function ixFlecha(x1, y1, x2, y2, col, dash){
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 12, Wd = 6, bx = x2 - L * Math.cos(a), by = y2 - L * Math.sin(a);
+  return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${col || IX_SUAVE}" stroke-width="2.2"${dash ? ' stroke-dasharray="7 5"' : ""}/><path d="M${x2.toFixed(1)} ${y2.toFixed(1)} L${(bx + Wd * Math.sin(a)).toFixed(1)} ${(by - Wd * Math.cos(a)).toFixed(1)} L${(bx - Wd * Math.sin(a)).toFixed(1)} ${(by + Wd * Math.cos(a)).toFixed(1)} Z" fill="${col || IX_SUAVE}"/>`;
+}
+/* Punto del borde de una caja hacia (tx, ty) */
+function ixBorde(b, tx, ty){
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, dx = tx - cx, dy = ty - cy;
+  if (!dx && !dy) return [cx, cy];
+  const t = Math.min(dx ? (b.w / 2) / Math.abs(dx) : Infinity, dy ? (b.h / 2) / Math.abs(dy) : Infinity);
+  return [cx + dx * t, cy + dy * t];
+}
+const ixFlechaCajas = (a, b, col, dash) => { const [x1, y1] = ixBorde(a, b.x + b.w / 2, b.y + b.h / 2), [x2, y2] = ixBorde(b, a.x + a.w / 2, a.y + a.h / 2); return ixFlecha(x1, y1, x2, y2, col, dash); };
+
+/* ---------- 1. Esquema o diagrama ---------- */
+const IX_FORMAS = [["proceso", "Proceso: pasos unidos por flechas"], ["partes", "Partes de un todo"], ["causas", "Causas y consecuencias"], ["ciclo", "Ciclo"], ["comparacion", "Comparación en dos columnas"]];
+function ixEsquema(S){
+  const W = 800, it = ixLineas(S.items).slice(0, 8);
+  if (S.forma === "comparacion") return ixComparacion(S);
+  if (S.forma === "causas") return ixCausas(S);
+  if (!it.length) throw new Error("Escribí al menos un elemento, uno por renglón.");
+  let o = "", H = 540;
+  if (S.forma === "proceso"){
+    const filas = it.length > 4 ? 2 : 1, porFila = Math.ceil(it.length / filas), bw = Math.min(190, (W - 60 - (porFila - 1) * 46) / porFila);
+    H = filas === 1 ? 300 : 500;
+    const cajas = it.map((t, i) => {
+      const f = Math.floor(i / porFila), j = i % porFila, jj = f % 2 ? porFila - 1 - j : j;
+      const tot = porFila * bw + (porFila - 1) * 46, x0 = (W - tot) / 2;
+      return ixCaja(x0 + jj * (bw + 46) + bw / 2, filas === 1 ? H / 2 : 130 + f * 240, bw, `${i + 1}. ${t}`, i, {maxL:5});
+    });
+    cajas.forEach((c, i) => { if (i) o += ixFlechaCajas(cajas[i - 1], c, IX_SUAVE); });
+    o += cajas.map(c => c.svg).join("");
+  } else if (S.forma === "partes"){
+    const raiz = ixCaja(W / 2, 70, 300, S.centro || "Tema", 0, {bold:true, fs:18, fondo:"#ffffff", borde:IX_VERDE, sw:2.5});
+    const n = it.length, bw = Math.min(180, (W - 40 - (n - 1) * 14) / n), x0 = (W - (n * bw + (n - 1) * 14)) / 2;
+    const hijos = it.map((t, i) => { const [a, ...r] = t.split(/:\s+/); return ixCaja(x0 + i * (bw + 14) + bw / 2, 300, bw, r.length ? a : t, i, {bold:!!r.length, maxL:4}); });
+    hijos.forEach((c, i) => { const [a, ...r] = it[i].split(/:\s+/); if (r.length){ const T = ixTexto(c.x + c.w / 2, c.y + c.h + 24, r.join(": "), Math.max(10, Math.floor(bw / 8.4)), 6, `text-anchor="middle" font-size="14" fill="${IX_SUAVE}"`, 18); o += T.svg; } });
+    hijos.forEach(c => { o += `<path d="M${W / 2} ${(raiz.y + raiz.h).toFixed(1)} V190 H${(c.x + c.w / 2).toFixed(1)} V${c.y.toFixed(1)}" fill="none" stroke="${IX_LINEA}" stroke-width="2"/>`; });
+    o += raiz.svg + hijos.map(c => c.svg).join("");
+    H = 520;
+  } else {
+    const n = Math.min(it.length, 8), cx = W / 2, cy = 270, rx = 270, ry = 185;
+    if (S.centro) o += ixCaja(cx, cy, 200, S.centro, 0, {bold:true, fs:17, fondo:"#ffffff", borde:IX_VERDE}).svg;
+    const pos = it.slice(0, n).map((_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a), a]; });
+    const cajas = it.slice(0, n).map((t, i) => ixCaja(pos[i][0], pos[i][1], 170, t, i, {maxL:3}));
+    for (let i = 0; i < n; i++){
+      const a1 = pos[i][2] + 0.32, a2 = pos[i][2] + 2 * Math.PI / n - 0.32;
+      if (n < 2) break;
+      const p1 = [cx + rx * 0.78 * Math.cos(a1), cy + ry * 0.78 * Math.sin(a1)], p2 = [cx + rx * 0.78 * Math.cos(a2), cy + ry * 0.78 * Math.sin(a2)];
+      o += `<path d="M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A${(rx * 0.78).toFixed(1)} ${(ry * 0.78).toFixed(1)} 0 0 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}" fill="none" stroke="${IX_SUAVE}" stroke-width="2.2"/>`;
+      const ux = -rx * Math.sin(a2), uy = ry * Math.cos(a2), m = Math.hypot(ux, uy);
+      o += ixFlecha(p2[0] - ux / m * 10, p2[1] - uy / m * 10, p2[0] + ux / m * 2, p2[1] + uy / m * 2, IX_SUAVE);
+    }
+    o += cajas.map(c => c.svg).join("");
+    H = 540;
+  }
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+function ixCausas(S){
+  const W = 800, ca = ixLineas(S.items).slice(0, 5), co = ixLineas(S.items2).slice(0, 5);
+  if (!ca.length && !co.length) throw new Error("Escribí al menos una causa o una consecuencia.");
+  const H = Math.max(360, Math.max(ca.length, co.length) * 92 + 110);
+  let o = `<text x="130" y="38" text-anchor="middle" font-size="17" font-weight="700" fill="${IX_TINTA}">Causas</text><text x="670" y="38" text-anchor="middle" font-size="17" font-weight="700" fill="${IX_TINTA}">Consecuencias</text>`;
+  const centro = ixCaja(W / 2, H / 2 + 14, 210, S.centro || "Hecho", 0, {bold:true, fs:18, fondo:"#ffffff", borde:IX_VERDE, sw:2.5, maxL:5});
+  const col = (L, x, k0) => L.map((t, i) => ixCaja(x, 60 + (H - 60) * (i + 0.5) / L.length + 8, 220, t, k0, {maxL:3}));
+  const A = col(ca, 130, 1), B = col(co, 670, 2);
+  A.forEach(c => { o += ixFlechaCajas(c, centro, IX_SUAVE); });
+  B.forEach(c => { o += ixFlechaCajas(centro, c, IX_SUAVE); });
+  o += [...A, centro, ...B].map(c => c.svg).join("");
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+function ixComparacion(S){
+  const W = 800, filas = ixLineas(S.items).slice(0, 8).map(l => l.split(/\s*[|;]\s*/));
+  if (!filas.length) throw new Error("Escribí las filas: el aspecto y lo de cada columna, separados por |.");
+  const c1 = S.col1 || "A", c2 = S.col2 || "B", x0 = 30, wa = 190, wc = (W - 60 - wa) / 2;
+  const alto = filas.map(f => Math.max(54, Math.max(...[f[1] || "", f[2] || ""].map(t => wrapWords(t, Math.floor(wc / 8.6), 4).length)) * 20 + 22));
+  const H = 92 + alto.reduce((a, b) => a + b, 0) + 20;
+  let o = `<rect x="${x0 + wa}" y="24" width="${wc - 6}" height="52" rx="10" fill="${IX_FONDOS[0]}" stroke="${IX_BORDES[0]}" stroke-width="2"/><rect x="${x0 + wa + wc + 6}" y="24" width="${wc - 6}" height="52" rx="10" fill="${IX_FONDOS[1]}" stroke="${IX_BORDES[1]}" stroke-width="2"/>`;
+  o += `<text x="${x0 + wa + wc / 2 - 3}" y="56" text-anchor="middle" font-size="18" font-weight="700" fill="${IX_TINTA}">${ixE(c1)}</text><text x="${x0 + wa + wc * 1.5 + 3}" y="56" text-anchor="middle" font-size="18" font-weight="700" fill="${IX_TINTA}">${ixE(c2)}</text>`;
+  let y = 92;
+  filas.forEach((f, i) => {
+    const h = alto[i];
+    o += `<line x1="${x0}" y1="${y - 6}" x2="${W - x0}" y2="${y - 6}" stroke="#dfe5e2" stroke-width="1.5"/>`;
+    o += ixTexto(x0 + 6, y + 18, f[0] || "", 20, 3, `font-size="16" font-weight="700" fill="${IX_TINTA}"`).svg;
+    o += ixTexto(x0 + wa + 12, y + 18, f[1] || "", Math.floor(wc / 8.6), 4, `font-size="15" fill="${IX_TINTA}"`).svg;
+    o += ixTexto(x0 + wa + wc + 18, y + 18, f[2] || "", Math.floor(wc / 8.6), 4, `font-size="15" fill="${IX_TINTA}"`).svg;
+    y += h;
+  });
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+
+/* ---------- 2. Ilustración de una situación ---------- */
+const IX_PIEL = ["#f1c7a3", "#c98e63", "#8d5a3b"];
+function ixPersona(x, y, k, mira){
+  const piel = IX_PIEL[k % 3], ropa = IX_BORDES[(k * 3 + 1) % 8], pelo = ["#3b2a20", "#1d1d1d", "#7a4b2a"][k % 3];
+  const s = mira < 0 ? -1 : 1;
+  return `<g>
+    <path d="M${x - 9} ${y - 2} l-6 -62 M${x + 9} ${y - 2} l6 -62" stroke="#34495e" stroke-width="12" stroke-linecap="round"/>
+    <rect x="${x - 26}" y="${y - 140}" width="52" height="82" rx="20" fill="${ropa}"/>
+    <path d="M${x + s * 22} ${y - 126} q${s * 26} 18 ${s * 34} 44" fill="none" stroke="${piel}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M${x - s * 22} ${y - 126} q${-s * 14} 26 ${-s * 10} 52" fill="none" stroke="${piel}" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="${x}" cy="${y - 166}" r="25" fill="${piel}"/>
+    <path d="M${x - 25} ${y - 170} a25 25 0 0 1 50 0 q-6 -12 -25 -12 q-19 0 -25 12z" fill="${pelo}"/>
+    <circle cx="${x + s * 9}" cy="${y - 166}" r="2.6" fill="#1d1d1d"/>
+    <path d="M${x + s * 4} ${y - 155} q${s * 6} 4 ${s * 12} 0" fill="none" stroke="#1d1d1d" stroke-width="2" stroke-linecap="round"/>
+  </g>`;
+}
+/* Objetos: cada uno se dibuja apoyado en (x, y) */
+const IX_OBJ = {
+  pelota:(x, y) => `<circle cx="${x}" cy="${y - 30}" r="30" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2.5"/><path d="M${x} ${y - 44} l12 9 -5 14 h-14 l-5 -14z" fill="${IX_TINTA}"/><path d="M${x} ${y - 44} v-16 M${x + 12} ${y - 35} l16 -6 M${x - 12} ${y - 35} l-16 -6 M${x + 7} ${y - 21} l10 13 M${x - 7} ${y - 21} l-10 13" stroke="${IX_TINTA}" stroke-width="2"/>`,
+  auto:(x, y) => `<path d="M${x - 80} ${y - 22} v-26 q0 -8 8 -10 l26 -4 l22 -24 h52 l24 24 l18 4 q10 2 10 12 v24z" fill="${IX_BORDES[0]}"/><path d="M${x - 30} ${y - 64} l16 -18 h38 l16 18z" fill="#dcecfb"/><circle cx="${x - 44}" cy="${y - 18}" r="17" fill="#2b2b2b"/><circle cx="${x + 46}" cy="${y - 18}" r="17" fill="#2b2b2b"/><circle cx="${x - 44}" cy="${y - 18}" r="6" fill="#bbb"/><circle cx="${x + 46}" cy="${y - 18}" r="6" fill="#bbb"/>`,
+  colectivo:(x, y) => `<rect x="${x - 95}" y="${y - 108}" width="190" height="86" rx="12" fill="${IX_BORDES[3]}"/><rect x="${x - 84}" y="${y - 96}" width="168" height="30" rx="4" fill="#dcecfb"/><path d="M${x - 40} ${y - 96} v30 M${x + 2} ${y - 96} v30 M${x + 44} ${y - 96} v30" stroke="${IX_BORDES[3]}" stroke-width="4"/><circle cx="${x - 55}" cy="${y - 20}" r="18" fill="#2b2b2b"/><circle cx="${x + 55}" cy="${y - 20}" r="18" fill="#2b2b2b"/>`,
+  bicicleta:(x, y) => `<circle cx="${x - 40}" cy="${y - 30}" r="28" fill="none" stroke="${IX_TINTA}" stroke-width="4"/><circle cx="${x + 40}" cy="${y - 30}" r="28" fill="none" stroke="${IX_TINTA}" stroke-width="4"/><path d="M${x - 40} ${y - 30} l26 -40 h40 l14 40 M${x - 14} ${y - 70} l14 40 l24 -40 M${x - 22} ${y - 78} h18 M${x + 26} ${y - 70} l4 -14 h12" fill="none" stroke="${IX_BORDES[7]}" stroke-width="4" stroke-linejoin="round"/>`,
+  foco:(x, y) => `<path d="M${x} ${y - 128} a34 34 0 0 1 20 62 v14 h-40 v-14 a34 34 0 0 1 20 -62z" fill="#fff4c4" stroke="${IX_TINTA}" stroke-width="2.5"/><rect x="${x - 18}" y="${y - 52}" width="36" height="22" rx="4" fill="#9aa5a0"/><path d="M${x - 10} ${y - 82} q10 -20 20 0" fill="none" stroke="${IX_BORDES[3]}" stroke-width="2.5"/><path d="M${x - 48} ${y - 120} l-12 -8 M${x + 48} ${y - 120} l12 -8 M${x} ${y - 140} v-14" stroke="${IX_BORDES[3]}" stroke-width="3" stroke-linecap="round"/><rect x="${x - 6}" y="${y - 30}" width="12" height="30" fill="#9aa5a0"/>`,
+  pila:(x, y) => `<rect x="${x - 22}" y="${y - 96}" width="44" height="96" rx="6" fill="#2b2b2b"/><rect x="${x - 22}" y="${y - 96}" width="44" height="34" rx="6" fill="${IX_BORDES[1]}"/><rect x="${x - 8}" y="${y - 104}" width="16" height="9" rx="2" fill="#9aa5a0"/><text x="${x}" y="${y - 40}" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">+</text>`,
+  termometro:(x, y) => `<rect x="${x - 10}" y="${y - 150}" width="20" height="118" rx="10" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2.5"/><circle cx="${x}" cy="${y - 26}" r="18" fill="${IX_BORDES[7]}" stroke="${IX_TINTA}" stroke-width="2.5"/><rect x="${x - 4}" y="${y - 110}" width="8" height="80" fill="${IX_BORDES[7]}"/><path d="M${x + 12} ${y - 130} h8 M${x + 12} ${y - 110} h8 M${x + 12} ${y - 90} h8 M${x + 12} ${y - 70} h8" stroke="${IX_TINTA}" stroke-width="2"/>`,
+  pava:(x, y) => `<path d="M${x - 46} ${y} q-6 -70 18 -88 h56 q24 18 18 88z" fill="#c9d3cf" stroke="${IX_TINTA}" stroke-width="2.5"/><path d="M${x + 44} ${y - 60} l30 -24" stroke="${IX_TINTA}" stroke-width="7" stroke-linecap="round"/><path d="M${x - 30} ${y - 88} q30 -40 60 0" fill="none" stroke="${IX_TINTA}" stroke-width="5"/><path d="M${x + 76} ${y - 96} q-8 -12 0 -22 q8 -10 0 -22" fill="none" stroke="#9fb0a8" stroke-width="3"/>`,
+  planta:(x, y) => `<path d="M${x - 30} ${y - 50} h60 l-8 50 h-44z" fill="${IX_BORDES[1]}"/><path d="M${x} ${y - 50} v-60" stroke="${IX_BORDES[5]}" stroke-width="4"/><path d="M${x} ${y - 80} q-38 -6 -42 -34 q34 2 42 34z M${x} ${y - 96} q36 -8 40 -36 q-32 4 -40 36z M${x} ${y - 110} q-12 -26 0 -44 q12 18 0 44z" fill="${IX_BORDES[5]}"/>`,
+  arbol:(x, y) => `<rect x="${x - 12}" y="${y - 90}" width="24" height="90" fill="#8a5a2b"/><circle cx="${x}" cy="${y - 140}" r="58" fill="${IX_BORDES[5]}"/><circle cx="${x - 40}" cy="${y - 110}" r="34" fill="${IX_BORDES[5]}"/><circle cx="${x + 40}" cy="${y - 110}" r="34" fill="${IX_BORDES[5]}"/><circle cx="${x + 16}" cy="${y - 150}" r="7" fill="${IX_BORDES[4]}"/><circle cx="${x - 22}" cy="${y - 128}" r="7" fill="${IX_BORDES[4]}"/>`,
+  escuela:(x, y) => `<rect x="${x - 90}" y="${y - 110}" width="180" height="110" fill="#fdf3dc" stroke="${IX_TINTA}" stroke-width="2.5"/><path d="M${x - 104} ${y - 108} l104 -54 l104 54z" fill="${IX_BORDES[7]}"/><rect x="${x - 18}" y="${y - 56}" width="36" height="56" fill="#8a5a2b"/><rect x="${x - 72}" y="${y - 86}" width="34" height="26" fill="#dcecfb" stroke="${IX_TINTA}" stroke-width="2"/><rect x="${x + 38}" y="${y - 86}" width="34" height="26" fill="#dcecfb" stroke="${IX_TINTA}" stroke-width="2"/><path d="M${x} ${y - 162} v-34" stroke="${IX_TINTA}" stroke-width="2.5"/><path d="M${x} ${y - 196} h30 v8 h-30 M${x} ${y - 188} h30 v8 h-30" fill="#75aadb"/><path d="M${x} ${y - 188} h30 v8 h-30" fill="#ffffff"/>`,
+  iman:(x, y) => `<path d="M${x - 44} ${y - 120} v60 a44 44 0 0 0 88 0 v-60 h-26 v60 a18 18 0 0 1 -36 0 v-60z" fill="${IX_BORDES[7]}"/><rect x="${x - 44}" y="${y - 120}" width="26" height="22" fill="#d9dfdc"/><rect x="${x + 18}" y="${y - 120}" width="26" height="22" fill="#d9dfdc"/><path d="M${x - 70} ${y - 6} l10 -6 M${x + 60} ${y - 8} l12 -4 M${x - 10} ${y - 4} l8 -6" stroke="#5b6762" stroke-width="3"/>`,
+  balanza:(x, y) => `<path d="M${x} ${y} v-110 M${x - 30} ${y} h60 M${x - 70} ${y - 100} h140" stroke="${IX_TINTA}" stroke-width="4"/><path d="M${x - 70} ${y - 100} l-22 44 h44z M${x + 70} ${y - 100} l-22 44 h44z" fill="none" stroke="${IX_TINTA}" stroke-width="2"/><path d="M${x - 96} ${y - 56} q26 18 52 0 M${x + 44} ${y - 56} q26 18 52 0" fill="#f2a600"/><circle cx="${x}" cy="${y - 112}" r="7" fill="${IX_TINTA}"/>`,
+  libro:(x, y) => `<path d="M${x - 70} ${y - 16} v-70 q35 -14 70 4 q35 -18 70 -4 v70 q-35 -14 -70 4 q-35 -18 -70 -4z" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2.5"/><path d="M${x} ${y - 82} v70" stroke="${IX_TINTA}" stroke-width="2"/><path d="M${x - 56} ${y - 66} q24 -8 46 2 M${x - 56} ${y - 50} q24 -8 46 2 M${x + 10} ${y - 64} q24 -10 46 -2 M${x + 10} ${y - 48} q24 -10 46 -2" fill="none" stroke="#9fb0a8" stroke-width="2"/>`,
+  celular:(x, y) => `<rect x="${x - 30}" y="${y - 120}" width="60" height="110" rx="10" fill="#2b2b2b"/><rect x="${x - 24}" y="${y - 108}" width="48" height="84" rx="3" fill="#dcecfb"/><circle cx="${x}" cy="${y - 17}" r="4" fill="#9aa5a0"/>`,
+  vaso:(x, y) => `<path d="M${x - 30} ${y - 100} h60 l-8 100 h-44z" fill="#e6f4fb" stroke="${IX_TINTA}" stroke-width="2.5"/><path d="M${x - 26} ${y - 62} h52 l-5 62 h-42z" fill="#9ed0ee"/><rect x="${x - 14}" y="${y - 76}" width="18" height="18" rx="3" fill="#ffffff" stroke="#9fb0a8" stroke-width="1.5" transform="rotate(12 ${x - 5} ${y - 67})"/>`,
+  montana:(x, y) => `<path d="M${x - 130} ${y} l90 -150 l50 70 l30 -40 l90 120z" fill="#9fb0a8"/><path d="M${x - 40} ${y - 150} l-22 36 l14 -6 l10 10 l12 -14 z" fill="#ffffff"/>`,
+  sol:(x, y) => `<circle cx="${x}" cy="${y}" r="30" fill="#f2a600"/>${Array.from({length:8}, (_, i) => { const a = i * Math.PI / 4; return `<path d="M${(x + 38 * Math.cos(a)).toFixed(1)} ${(y + 38 * Math.sin(a)).toFixed(1)} L${(x + 52 * Math.cos(a)).toFixed(1)} ${(y + 52 * Math.sin(a)).toFixed(1)}" stroke="#f2a600" stroke-width="4" stroke-linecap="round"/>`; }).join("")}`,
+  nube:(x, y) => `<path d="M${x - 60} ${y} a26 26 0 0 1 10 -50 a34 34 0 0 1 64 -8 a28 28 0 0 1 36 58z" fill="#ffffff" stroke="#9fb0a8" stroke-width="2.5"/><path d="M${x - 34} ${y + 14} l-6 16 M${x} ${y + 14} l-6 16 M${x + 34} ${y + 14} l-6 16" stroke="#257de0" stroke-width="3" stroke-linecap="round"/>`,
+  caja:(x, y) => `<rect x="${x - 50}" y="${y - 80}" width="100" height="80" fill="#e9c9a0" stroke="#8a5a2b" stroke-width="2.5"/><path d="M${x - 50} ${y - 54} h100" stroke="#8a5a2b" stroke-width="2"/>`,
+  computadora:(x, y) => `<rect x="${x - 70}" y="${y - 120}" width="140" height="90" rx="6" fill="#2b2b2b"/><rect x="${x - 62}" y="${y - 112}" width="124" height="72" fill="#dcecfb"/><path d="M${x - 90} ${y - 20} h180 l-10 20 h-160z" fill="#9aa5a0"/>`
+};
+const IX_OBJ_NOM = {pelota:"Pelota", auto:"Auto", colectivo:"Colectivo", bicicleta:"Bicicleta", foco:"Lámpara", pila:"Pila", termometro:"Termómetro", pava:"Pava", planta:"Planta", arbol:"Árbol", escuela:"Escuela", iman:"Imán", balanza:"Balanza", libro:"Libro", celular:"Celular", vaso:"Vaso con hielo", montana:"Cerro", caja:"Caja", computadora:"Computadora"};
+const IX_OBJ_CLAVES = [
+  [/pelota|tiro|lanz|caida|rebote|futbol|deporte|educacion fisica/, "pelota"], [/auto|velocidad|mru|aceler|transito|vial|movimiento/, "auto"], [/colectivo|transporte|viaje/, "colectivo"],
+  [/bici|rueda|engranaje|palanca/, "bicicleta"], [/circuito|electric|corriente|ohm|lampara|luz|energia electrica|foco/, "foco"], [/pila|bateria|electroquim/, "pila"],
+  [/temperatura|calor|termometro|clima|dilatacion/, "termometro"], [/hervir|ebullicion|evapor|cambio de estado|mate|pava/, "pava"], [/fusion|hielo|solidific|estados? de la materia/, "vaso"],
+  [/planta|fotosintesis|celula vegetal|germin|semilla|huerta/, "planta"], [/ecosistema|ambiente|arbol|forest|yunga|biodivers/, "arbol"], [/escuela|convivencia|derecho|ciudadan|norma/, "escuela"],
+  [/iman|magnet/, "iman"], [/masa|peso|balanza|densidad|medicion/, "balanza"], [/lectura|cuento|poesia|literatura|texto|historia|biblioteca/, "libro"],
+  [/celular|tecnologia|internet|redes|digital|comunicacion/, "celular"], [/informatica|program|computadora|algoritmo/, "computadora"], [/montana|cerro|relieve|geografia|aconquija|sismo/, "montana"],
+  [/fuerza|empuj|rozamiento|newton|plano inclinado|caja/, "caja"], [/lluvia|nube|agua|ciclo del agua/, "vaso"]
+];
+function ixObjetosPorTema(t){
+  const n = norm(t || ""), out = [];
+  IX_OBJ_CLAVES.forEach(([re, k]) => { if (re.test(n) && !out.includes(k)) out.push(k); });
+  return out.slice(0, 2);
+}
+function ixIlustracion(S){
+  const W = 800, H = 560, objs = (S.objetos || []).filter(k => IX_OBJ[k]).slice(0, 3), nper = Math.max(0, Math.min(2, +S.personas || 0));
+  const afuera = S.lugar !== "aula";
+  let o = afuera ? `<rect width="${W}" height="360" fill="#eaf4fb"/><rect y="360" width="${W}" height="200" fill="#e3efdc"/>` : `<rect width="${W}" height="360" fill="#f7f1e6"/><rect y="360" width="${W}" height="200" fill="#e8dccb"/><rect x="250" y="60" width="300" height="160" rx="6" fill="#1f3d30" stroke="#8a5a2b" stroke-width="8"/>`;
+  if (afuera && S.sol !== false) o += IX_OBJ.sol(nper === 2 ? 400 : 700, 70);
+  if (S.nubes) o += IX_OBJ.nube(160, 90);
+  const xs = nper === 2 ? [140, 660] : nper === 1 ? [140] : [];
+  const libres = nper === 2 ? [320, 480] : nper === 1 ? [330, 470, 610] : [220, 400, 580];
+  objs.forEach((k, i) => { o += `<g>${IX_OBJ[k](libres[i % libres.length], 360)}</g>`; });
+  xs.forEach((x, i) => { o += ixPersona(x, 362, i, i === 0 ? 1 : -1); });
+  const dichos = [S.dice1, S.dice2];
+  xs.forEach((x, i) => {
+    const t = (dichos[i] || "").trim(); if (!t) return;
+    const L = wrapWords(t, 24, 3), w = Math.max(...L.map(l => l.length)) * 8.6 + 30, h = L.length * 20 + 18;
+    const bx = Math.min(W - w - 10, Math.max(10, i === 0 ? x - 10 : x - w + 10)), by = 18 + (i ? 40 : 0);
+    o += `<rect x="${bx.toFixed(1)}" y="${by}" width="${w.toFixed(1)}" height="${h}" rx="14" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2"/><path d="M${x - 8} ${by + h - 1} l${i === 0 ? 4 : -4} 24 l${i === 0 ? 12 : -12} -24" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2" stroke-linejoin="round"/><rect x="${x - 7}" y="${by + h - 3}" width="14" height="5" fill="#ffffff"/>`;
+    L.forEach((l, j) => { o += `<text x="${(bx + 15).toFixed(1)}" y="${by + 26 + j * 20}" font-size="16" fill="${IX_TINTA}">${ixE(l)}</text>`; });
+  });
+  /* Recuadro con la situación y la pregunta */
+  const sit = ixTexto(40, 420, S.situacion || "", 84, 3, `font-size="16" fill="${IX_TINTA}"`, 20), pre = (S.pregunta || "").trim();
+  const preL = pre ? wrapWords(pre, 80, 2) : [];
+  const hb = 26 + sit.n * 20 + (preL.length ? preL.length * 22 + 8 : 0);
+  o += `<rect x="20" y="${396}" width="${W - 40}" height="${hb}" rx="12" fill="#ffffff" stroke="#c9d3cf" stroke-width="1.5"/>` + sit.svg;
+  preL.forEach((l, j) => { o += `<text x="40" y="${420 + sit.n * 20 + 8 + j * 22}" font-size="17" font-weight="700" fill="${IX_VERDE}">${ixE(l)}</text>`; });
+  return {svg:ixSvg(W, Math.max(H, 396 + hb + 20), o), w:W, h:Math.max(H, 396 + hb + 20)};
+}
+
+/* ---------- 3. Mapa conceptual por proposiciones ---------- */
+function ixProposiciones(t, raiz){
+  return ixLineas(t).map(l => { const p = l.split(/\s*\|\s*/); return p.length >= 3 ? {a:p[0], c:p[1], b:p.slice(2).join(" ")} : {a:raiz, c:"", b:p.join(" ")}; }).filter(x => x.a && x.b).slice(0, 14);
+}
+function ixMapa(S){
+  const W = 800, P = ixProposiciones(S.items, S.centro || "Tema");
+  if (!P.length) throw new Error("Escribí al menos una relación: concepto | conector | concepto.");
+  const nodos = new Map(), hijos = new Map(), ok = k => norm(k);
+  P.forEach(p => { [p.a, p.b].forEach(n => { if (!nodos.has(ok(n))) nodos.set(ok(n), n); }); const k = ok(p.a); if (!hijos.has(k)) hijos.set(k, []); if (!hijos.get(k).some(x => ok(x.b) === ok(p.b))) hijos.get(k).push(p); });
+  const raiz = ok(P[0].a), nivel = new Map([[raiz, 0]]), orden = [raiz];
+  for (let i = 0; i < orden.length; i++){ (hijos.get(orden[i]) || []).forEach(p => { const k = ok(p.b); if (!nivel.has(k)){ nivel.set(k, nivel.get(orden[i]) + 1); orden.push(k); } }); }
+  [...nodos.keys()].forEach(k => { if (!nivel.has(k)){ nivel.set(k, 1); orden.push(k); } });
+  const niveles = []; orden.forEach(k => { const n = Math.min(3, nivel.get(k)); (niveles[n] = niveles[n] || []).push(k); });
+  const H = 90 + (niveles.length - 1) * 150 + 70, pos = new Map();
+  let o = "";
+  niveles.forEach((L, n) => {
+    const bw = Math.min(200, (W - 30 - (L.length - 1) * 12) / L.length);
+    L.forEach((k, i) => { const c = ixCaja(15 + bw / 2 + i * (bw + 12) + (W - 30 - (L.length * bw + (L.length - 1) * 12)) / 2, 60 + n * 150, bw, nodos.get(k), n === 0 ? 0 : (n + i) % 8, n === 0 ? {bold:true, fs:18, fondo:"#ffffff", borde:IX_VERDE, sw:2.5, maxL:3} : {maxL:3, fs:15}); pos.set(k, c); });
+  });
+  const etiquetas = [];
+  P.forEach(p => {
+    const A = pos.get(ok(p.a)), B = pos.get(ok(p.b)); if (!A || !B || A === B) return;
+    o += ixFlechaCajas(A, B, IX_LINEA);
+    if (p.c){ const mx = (A.x + A.w / 2 + B.x + B.w / 2) / 2, my = (A.y + A.h / 2 + B.y + B.h / 2) / 2, w = p.c.length * 7.6 + 14; etiquetas.push(`<rect x="${(mx - w / 2).toFixed(1)}" y="${(my - 12).toFixed(1)}" width="${w.toFixed(1)}" height="22" rx="6" fill="#ffffff"/><text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" font-size="14" font-style="italic" fill="${IX_SUAVE}">${ixE(p.c)}</text>`); }
+  });
+  o += [...pos.values()].map(c => c.svg).join("") + etiquetas.join("");
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+
+/* ---------- 4. Línea de tiempo o secuencia ---------- */
+function ixLinea(S){
+  const W = 800, L = ixLineas(S.items).slice(0, 10);
+  if (!L.length) throw new Error(S.modo === "pasos" ? "Escribí los pasos, uno por renglón." : "Escribí los hechos: la fecha y el hecho separados por |, uno por renglón.");
+  let o = "", H;
+  if (S.modo === "pasos"){
+    const filas = L.length > 5 ? 2 : 1, porFila = Math.ceil(L.length / filas), paso = (W - 80) / porFila;
+    H = filas * 200 + 30;
+    L.forEach((t, i) => {
+      const f = Math.floor(i / porFila), j = i % porFila, cx = 40 + paso * (j + 0.5), cy = 60 + f * 200;
+      if (j < porFila - 1 && i < L.length - 1) o += ixFlecha(cx + 30, cy, cx + paso - 30, cy, IX_LINEA);
+      o += `<circle cx="${cx}" cy="${cy}" r="24" fill="${IX_BORDES[i % 8]}"/><text x="${cx}" y="${cy + 7}" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">${i + 1}</text>`;
+      o += ixTexto(cx, cy + 52, t, Math.max(10, Math.floor(paso / 8.4)), 5, `text-anchor="middle" font-size="15" fill="${IX_TINTA}"`, 19).svg;
+    });
+    if (filas === 2) o += `<path d="M${W - 40 - paso / 2} ${60 + 30} v60 H${40 + paso / 2} v50" fill="none" stroke="${IX_LINEA}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  } else {
+    const ev = L.map(l => { const p = l.split(/\s*\|\s*/); return p.length > 1 ? {f:p[0], h:p.slice(1).join(" ")} : {f:"", h:p[0]}; });
+    H = 460; const y0 = 230, paso = (W - 80) / ev.length;
+    o += `<line x1="30" y1="${y0}" x2="${W - 30}" y2="${y0}" stroke="${IX_TINTA}" stroke-width="3"/>` + ixFlecha(W - 50, y0, W - 20, y0, IX_TINTA);
+    ev.forEach((e, i) => {
+      const x = 40 + paso * (i + 0.5), arriba = i % 2 === 0, col = IX_BORDES[i % 8];
+      o += `<circle cx="${x.toFixed(1)}" cy="${y0}" r="9" fill="${col}" stroke="#ffffff" stroke-width="2.5"/><line x1="${x.toFixed(1)}" y1="${y0 + (arriba ? -12 : 12)}" x2="${x.toFixed(1)}" y2="${y0 + (arriba ? -46 : 46)}" stroke="${col}" stroke-width="2"/>`;
+      if (e.f) o += `<text x="${x.toFixed(1)}" y="${arriba ? y0 - 56 : y0 + 72}" text-anchor="middle" font-size="17" font-weight="700" fill="${IX_TINTA}">${ixE(e.f)}</text>`;
+      const T = ixTexto(x, arriba ? y0 - 80 : y0 + 96, e.h, Math.max(10, Math.floor(paso * 1.7 / 8.4)), 4, `text-anchor="middle" font-size="14" fill="${IX_TINTA}"`, 18);
+      o += arriba ? ixTexto(x, y0 - 80 - (T.n - 1) * 18, e.h, Math.max(10, Math.floor(paso * 1.7 / 8.4)), 4, `text-anchor="middle" font-size="14" fill="${IX_TINTA}"`, 18).svg : T.svg;
+    });
+  }
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+
+/* ---------- 5. Infografía ---------- */
+function ixInfografia(S){
+  const W = 800, B = ixLineas(S.items).slice(0, 6).map(l => { const p = l.split(/\s*\|\s*/); return p.length >= 3 ? {d:p[0], t:p[1], x:p.slice(2).join(" ")} : p.length === 2 ? {d:"", t:p[0], x:p[1]} : {d:"", t:p[0], x:""}; });
+  if (!B.length) throw new Error("Escribí al menos un bloque: dato | título | texto.");
+  const alto = B.map(b => Math.max(104, wrapWords(b.x, 58, 4).length * 20 + 64));
+  const top = 160, H = top + alto.reduce((a, b) => a + b + 16, 0) + (S.fuente ? 56 : 24);
+  let o = `<rect width="${W}" height="128" fill="${IX_VERDE}"/>` + ixTexto(40, 62, S.titulo2 || "Infografía", 40, 2, `font-size="30" font-weight="700" fill="#ffffff"`, 34).svg;
+  if (S.sub) o += ixTexto(40, 112, S.sub, 72, 1, `font-size="17" fill="#e3f0ea"`).svg;
+  let y = top;
+  B.forEach((b, i) => {
+    const h = alto[i], col = IX_BORDES[i % 8], fondo = IX_FONDOS[i % 8];
+    o += `<rect x="30" y="${y}" width="${W - 60}" height="${h}" rx="14" fill="${fondo}"/><rect x="30" y="${y}" width="8" height="${h}" rx="4" fill="${col}"/>`;
+    const d = b.d || String(i + 1), fsd = d.length > 4 ? 22 : 30;
+    o += `<circle cx="112" cy="${y + h / 2}" r="46" fill="#ffffff" stroke="${col}" stroke-width="3"/><text x="112" y="${y + h / 2 + fsd * 0.35}" text-anchor="middle" font-size="${fsd}" font-weight="700" fill="${IX_TINTA}">${ixE(d.slice(0, 7))}</text>`;
+    o += ixTexto(180, y + 36, b.t, 44, 2, `font-size="19" font-weight="700" fill="${IX_TINTA}"`, 22).svg;
+    o += ixTexto(180, y + 36 + Math.min(2, wrapWords(b.t, 44, 2).length) * 22 + 4, b.x, 58, 4, `font-size="15" fill="${IX_TINTA}"`, 20).svg;
+    y += h + 16;
+  });
+  if (S.fuente) o += ixTexto(30, H - 26, `Fuente: ${S.fuente}`, 90, 1, `font-size="13" fill="${IX_SUAVE}"`).svg;
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+
+/* ---------- 6. Lámina para el pizarrón ---------- */
+function ixFormulaEn(f, x, y, maxW, col){
+  let fs = 30, C = fxCaja(fxParse(f), fs);
+  if (C.w > maxW){ fs = Math.max(16, fs * maxW / C.w); C = fxCaja(fxParse(f), fs); }
+  return {svg:`<g font-family="${FX_FONT.replace(/'/g, "&apos;")}" fill="${col}">${C.dib(x, y + C.a).replace(/#111/g, col)}</g>`, h:C.a + C.d};
+}
+function ixLamina(S){
+  const W = 800, H = 540, verde = S.estilo !== "blanca", tiza = verde ? "#f3f1e7" : IX_TINTA, acento = verde ? "#f6d86b" : IX_VERDE;
+  const ideas = ixLineas(S.items).slice(0, 6), F = ixLineas(S.formulas).slice(0, 3), P = String(S.palabras || "").split(/[,;\n]/).map(x => x.trim()).filter(Boolean).slice(0, 6);
+  if (!ideas.length && !F.length) throw new Error("Escribí al menos una idea clave o una fórmula.");
+  let o = verde ? `<rect x="0" y="0" width="${W}" height="${H}" fill="#8a5a2b"/><rect x="16" y="16" width="${W - 32}" height="${H - 32}" rx="4" fill="#1f3d30"/>` : `<rect x="10" y="10" width="${W - 20}" height="${H - 20}" rx="10" fill="#ffffff" stroke="#9aa5a0" stroke-width="6"/>`;
+  o += ixTexto(W / 2, 70, S.titulo2 || "Síntesis", 44, 1, `text-anchor="middle" font-size="32" font-weight="700" fill="${tiza}"`).svg;
+  o += `<path d="M${W / 2 - 180} 86 q180 10 360 0" fill="none" stroke="${acento}" stroke-width="3" stroke-linecap="round"/>`;
+  const conF = F.length > 0, colW = conF ? 420 : W - 120;
+  let y = 130;
+  o += `<text x="50" y="${y}" font-size="19" font-weight="700" fill="${acento}">Ideas clave</text>`; y += 30;
+  ideas.forEach(t => { const T = ixTexto(76, y, t, Math.floor(colW / 9.4), 3, `font-size="17" fill="${tiza}"`, 22); o += `<circle cx="60" cy="${y - 6}" r="4" fill="${acento}"/>` + T.svg; y += T.n * 22 + 10; });
+  if (conF){
+    let fy = 130; const fx0 = 510, fw = W - fx0 - 40;
+    o += `<text x="${fx0}" y="${fy}" font-size="19" font-weight="700" fill="${acento}">Fórmulas</text>`; fy += 22;
+    F.forEach(f => { const R = ixFormulaEn(f, fx0, fy, fw, tiza); o += R.svg; fy += R.h + 22; });
+    o += `<line x1="485" y1="120" x2="485" y2="${H - (P.length ? 110 : 50)}" stroke="${verde ? "#3f6b58" : "#dfe5e2"}" stroke-width="2"/>`;
+  }
+  if (P.length){
+    o += `<text x="50" y="${H - 70}" font-size="17" font-weight="700" fill="${acento}">Palabras clave:</text>`;
+    let x = 190; P.forEach(p => { const w = p.length * 9.2 + 26; if (x + w > W - 40) return; o += `<rect x="${x}" y="${H - 92}" width="${w}" height="32" rx="16" fill="none" stroke="${tiza}" stroke-width="1.8"/><text x="${x + w / 2}" y="${H - 70}" text-anchor="middle" font-size="16" fill="${tiza}">${ixE(p)}</text>`; x += w + 10; });
+  }
+  return {svg:ixSvg(W, H, o, verde ? "#8a5a2b" : "#ffffff"), w:W, h:H};
+}
+
+/* ---------- Valores iniciales desde la planificación ---------- */
+function ixTema(){ return temaVisible() || "Tema de la clase"; }
+function ixItemsPlan(){ const c = itemsDeContenidos(); return c.length ? c : itemsLista(val("objetivos")).slice(0, 5); }
+function ixDefecto(tipo){
+  const tema = ixTema(), it = ixItemsPlan(), det = val("img-detalle");
+  const S = {tipo, titulo:"", momento:val("img-momento") || "desarrollo"};
+  if (tipo === "esquema"){ Object.assign(S, {forma:"proceso", centro:tema, items:(it.length ? it : ["Primer paso", "Segundo paso", "Tercer paso"]).join("\n"), items2:"", col1:"", col2:""}); S.titulo = `Esquema: ${tema}`; }
+  else if (tipo === "ilustracion"){
+    let objs = ixObjetosPorTema(`${tema} ${det}`); if (!objs.length) objs = ixObjetosPorTema(val("contenidos"));
+    Object.assign(S, {lugar:/escuela|aula|clase/.test(norm(det)) ? "aula" : "afuera", personas:2, objetos:objs.length ? objs : ["libro"], dice1:"", dice2:"", sol:true, nubes:false,
+      situacion:det || `Dos estudiantes conversan sobre ${lcFirst(tema)} a partir de algo que les pasó en el barrio.`, pregunta:val("pregunta") || `¿Qué explicación le darías a lo que pasa? ¿Qué tiene que ver con ${lcFirst(tema)}?`});
+    S.titulo = `Situación: ${tema}`;
+  }
+  else if (tipo === "mapa"){ Object.assign(S, {centro:tema, items:(it.length ? it : ["Concepto 1", "Concepto 2", "Concepto 3"]).map(x => `${tema} | incluye | ${x}`).join("\n")}); S.titulo = `Mapa conceptual: ${tema}`; }
+  else if (tipo === "linea"){
+    const H = typeof hisTemas === "function" ? hisTemas()[0] : null;
+    Object.assign(S, H ? {modo:"tiempo", items:H.fechas.slice(0, 8).map(([a, h]) => `${a} | ${h}`).join("\n")} : {modo:"pasos", items:(it.length ? it : ["Observar", "Preguntar", "Probar", "Concluir"]).join("\n")});
+    S.titulo = H ? `Línea de tiempo: ${H.t}` : `Secuencia: ${tema}`;
+  }
+  else if (tipo === "infografia"){ Object.assign(S, {titulo2:tema, sub:labelOf("materia") || "", items:(it.length ? it : ["Qué es", "Para qué sirve", "Un ejemplo"]).slice(0, 5).map((x, i) => `${i + 1} | ${x} | `).join("\n"), fuente:""}); S.titulo = `Infografía: ${tema}`; }
+  else if (tipo === "lamina"){
+    const fx = typeof fxDelTema === "function" ? fxDelTema().slice(0, 3).map(x => x.f) : [];
+    Object.assign(S, {titulo2:tema, estilo:"verde", items:(it.length ? it : ["Idea 1", "Idea 2", "Idea 3"]).join("\n"), formulas:fx.join("\n"), palabras:""}); S.titulo = `Lámina de síntesis: ${tema}`;
+  }
+  return S;
+}
+function ixArmar(S){
+  if (S.tipo === "esquema") return ixEsquema(S);
+  if (S.tipo === "ilustracion") return ixIlustracion(S);
+  if (S.tipo === "mapa") return ixMapa(S);
+  if (S.tipo === "linea") return ixLinea(S);
+  if (S.tipo === "infografia") return ixInfografia(S);
+  return ixLamina(S);
+}
+
+/* ---------- Ventana para armar y editar ---------- */
+function ixCampo(id, label, html){ return `<div class="f"><label for="ixf-${id}">${label}</label>${html}</div>`; }
+const ixIn = (id, v, ph) => `<input id="ixf-${id}" type="text" autocomplete="off" value="${esc(v || "")}"${ph ? ` placeholder="${esc(ph)}"` : ""}>`;
+const ixTa = (id, v, rows, ph) => `<textarea id="ixf-${id}" rows="${rows || 5}"${ph ? ` placeholder="${esc(ph)}"` : ""}>${esc(v || "")}</textarea>`;
+const ixSel = (id, v, opts) => `<select id="ixf-${id}">${opts.map(([k, l]) => `<option value="${k}"${v === k ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+function ixCampos(S){
+  const t = S.tipo;
+  if (t === "esquema"){
+    const f = S.forma || "proceso";
+    return ixCampo("forma", "Forma", ixSel("forma", f, IX_FORMAS)) +
+      (f === "comparacion" ? `<div class="cgx-2">${ixCampo("col1", "Columna 1", ixIn("col1", S.col1, "Ej.: Conductores"))}${ixCampo("col2", "Columna 2", ixIn("col2", S.col2, "Ej.: Aislantes"))}</div>` + ixCampo("items", "Filas: el aspecto y lo de cada columna, separados por |", ixTa("items", S.items, 6, "Qué son | Dejan pasar la corriente | No la dejan pasar"))
+       : (f === "proceso" ? "" : ixCampo("centro", f === "causas" ? "Hecho o fenómeno del centro" : "Idea central", ixIn("centro", S.centro))) +
+         ixCampo("items", f === "causas" ? "Causas, una por renglón" : f === "partes" ? "Partes, una por renglón (podés agregar «parte: detalle»)" : f === "ciclo" ? "Etapas del ciclo, en orden" : "Pasos, en orden", ixTa("items", S.items, 6)) +
+         (f === "causas" ? ixCampo("items2", "Consecuencias, una por renglón", ixTa("items2", S.items2, 4)) : ""));
+  }
+  if (t === "ilustracion"){
+    const objs = S.objetos || [];
+    return `<div class="cgx-2">${ixCampo("lugar", "Dónde pasa", ixSel("lugar", S.lugar || "afuera", [["afuera", "Al aire libre"], ["aula", "En el aula"]]))}${ixCampo("personas", "Personas", ixSel("personas", String(S.personas ?? 2), [["0", "Ninguna"], ["1", "Una"], ["2", "Dos"]]))}</div>
+      <fieldset class="ix-objs"><legend>Objetos (hasta 3)</legend>${Object.keys(IX_OBJ).filter(k => !["sol", "nube"].includes(k)).map(k => `<label><input type="checkbox" data-ixobj="${k}"${objs.includes(k) ? " checked" : ""}> ${esc(IX_OBJ_NOM[k] || k)}</label>`).join("")}</fieldset>
+      ${ixCampo("dice1", "Lo que dice la primera persona (opcional)", ixIn("dice1", S.dice1, "¿Por qué la pelota vuelve a bajar?"))}
+      ${ixCampo("dice2", "Lo que dice la segunda (opcional)", ixIn("dice2", S.dice2))}
+      ${ixCampo("situacion", "La situación", ixTa("situacion", S.situacion, 3))}
+      ${ixCampo("pregunta", "La pregunta para el curso", ixIn("pregunta", S.pregunta))}
+      <label class="cond-check"><input type="checkbox" id="ixf-sol"${S.sol !== false ? " checked" : ""}> Con sol</label> <label class="cond-check"><input type="checkbox" id="ixf-nubes"${S.nubes ? " checked" : ""}> Con nube y lluvia</label>`;
+  }
+  if (t === "mapa") return ixCampo("centro", "Concepto principal", ixIn("centro", S.centro)) + ixCampo("items", "Relaciones: concepto | conector | concepto (un renglón cada una). Si escribís solo un concepto, se une al principal.", ixTa("items", S.items, 7, "Energía | puede ser | Cinética\nEnergía | puede ser | Potencial\nCinética | depende de | Velocidad"));
+  if (t === "linea") return ixCampo("modo", "Qué es", ixSel("modo", S.modo || "pasos", [["pasos", "Secuencia de pasos numerados"], ["tiempo", "Línea de tiempo con fechas"]])) +
+    ixCampo("items", S.modo === "tiempo" ? "Hechos: fecha | hecho (uno por renglón, hasta 10)" : "Pasos, en orden (hasta 10)", ixTa("items", S.items, 7, S.modo === "tiempo" ? "1810 | Revolución de Mayo\n1816 | Independencia" : ""));
+  if (t === "infografia") return ixCampo("titulo2", "Título de la infografía", ixIn("titulo2", S.titulo2)) + ixCampo("sub", "Bajada (opcional)", ixIn("sub", S.sub)) +
+    ixCampo("items", "Bloques: dato | título | texto (hasta 6). El dato puede ser un número, un porcentaje o una fecha.", ixTa("items", S.items, 7, "70 % | Agua en el planeta | La mayor parte es salada.")) + ixCampo("fuente", "Fuente (opcional)", ixIn("fuente", S.fuente));
+  return ixCampo("titulo2", "Título de la lámina", ixIn("titulo2", S.titulo2)) + ixCampo("estilo", "Estilo", ixSel("estilo", S.estilo || "verde", [["verde", "Pizarrón verde"], ["blanca", "Pizarra blanca (mejor para imprimir)"]])) +
+    ixCampo("items", "Ideas clave, una por renglón (hasta 6)", ixTa("items", S.items, 5)) + ixCampo("formulas", "Fórmulas (opcional, una por renglón, como en «Fórmula»)", ixTa("formulas", S.formulas, 3, "v = d/t")) + ixCampo("palabras", "Palabras clave (separadas por coma)", ixIn("palabras", S.palabras));
+}
+function ixDesdeForm(){
+  const v = id => ($("ixf-" + id) || {}).value, ch = id => { const e = $("ixf-" + id); return e ? e.checked : undefined; };
+  const S = {...IX.spec, tipo:$("ixf-tipo").value, titulo:($("ixf-titulo").value || "").trim(), momento:$("ixf-momento").value};
+  ["forma", "centro", "items", "items2", "col1", "col2", "lugar", "personas", "dice1", "dice2", "situacion", "pregunta", "modo", "titulo2", "sub", "fuente", "estilo", "formulas", "palabras"].forEach(k => { const x = v(k); if (x !== undefined) S[k] = x; });
+  if (S.tipo === "ilustracion"){ const o = [...document.querySelectorAll("#imgx [data-ixobj]:checked")].map(e => e.dataset.ixobj); S.objetos = o.slice(0, 3); S.sol = ch("sol"); S.nubes = ch("nubes"); }
+  return S;
+}
+function ixPrevia(){
+  const S = ixDesdeForm(); IX.spec = S;
+  const box = $("ixf-prev"), msg = $("ixf-msg"); if (!box) return null;
+  try {
+    const R = ixArmar(S); box.innerHTML = R.svg; box.setAttribute("aria-label", "Vista previa: " + (S.titulo || ixTipoNombre(S.tipo)));
+    msg.textContent = S.tipo === "ilustracion" && (S.objetos || []).length >= 3 && document.querySelectorAll("#imgx [data-ixobj]:checked").length > 3 ? "Se dibujan hasta 3 objetos." : "";
+    msg.classList.remove("cgx-err"); return R;
+  } catch (e) { box.innerHTML = ""; msg.textContent = e.message || "No se pudo armar."; msg.classList.add("cgx-err"); return null; }
+}
+const ixTipoNombre = t => (TIPOS_IMG.find(x => x[0] === t) || ["", "Imagen"])[1];
+function ixRender(){
+  const S = IX.spec, P = $("ixf-panel"); if (!P) return;
+  const momOpts = MOMENTOS.map(([v]) => `<option value="${v}"${(S.momento || "desarrollo") === v ? " selected" : ""}>${esc(momLabel(v))}</option>`).join("");
+  P.innerHTML = `<div class="cgx-grid"><div class="cgx-form">
+      ${ixCampo("tipo", "Tipo de imagen", `<select id="ixf-tipo">${TIPOS_IMG.map(([v, l]) => `<option value="${v}"${S.tipo === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`)}
+      ${ixCampo("titulo", "Epígrafe (sale debajo, como «Figura N.»)", ixIn("titulo", S.titulo))}
+      ${ixCampo("momento", "Dónde va en la clase", `<select id="ixf-momento">${momOpts}</select>`)}
+      <div id="ixf-campos">${ixCampos(S)}</div>
+    </div><div class="cgx-vista"><p class="cgx-vt">Vista previa</p><div class="cgx-prev ix-prev" id="ixf-prev" role="img" aria-label="Vista previa"></div><p class="cgx-msg" id="ixf-msg" role="status" aria-live="polite"></p></div></div>
+    <div class="lib-foot cgx-foot"><button type="button" class="btn btn-primary" data-ix="guardar">${IX.editId ? "Guardar cambios" : "Agregar a la planificación"}</button><button type="button" class="btn" data-ix="cerrar">Cancelar</button></div>`;
+  ixPrevia();
+}
+function abrirImagenLapacho(tipo, id){
+  let D = $("imgx");
+  if (!D){
+    document.body.insertAdjacentHTML("beforeend", `<dialog class="lib bancodlg" id="imgx" aria-labelledby="imgx-t"><div class="lib-in"><div class="lib-head"><h2 id="imgx-t">Armar la imagen</h2><button type="button" class="linkbtn" data-ix="cerrar">Cerrar</button></div><p class="hint">Se dibuja al instante con los datos de tu planificación, sin conexión y sin IA. Cambiá lo que quieras: la vista previa se actualiza sola.</p><div id="ixf-panel"></div></div></dialog>`);
+    D = $("imgx"); let tm = 0;
+    D.addEventListener("input", e => { if (["ixf-tipo", "ixf-forma", "ixf-modo"].includes(e.target.id)) return; clearTimeout(tm); tm = setTimeout(ixPrevia, 150); });
+    D.addEventListener("change", e => {
+      const k = e.target.id;
+      if (k === "ixf-tipo"){ const t = e.target.value, cur = ixDesdeForm(); IX.spec = {...ixDefecto(t), momento:cur.momento}; ixRender(); return; }
+      if (k === "ixf-forma" || k === "ixf-modo"){ IX.spec = ixDesdeForm(); const c = $("ixf-campos"); if (c) c.innerHTML = ixCampos(IX.spec); ixPrevia(); return; }
+      if (e.target.dataset && e.target.dataset.ixobj){ const marc = [...D.querySelectorAll("[data-ixobj]:checked")]; if (marc.length > 3){ e.target.checked = false; toast("Se pueden dibujar hasta 3 objetos."); } }
+      ixPrevia();
+    });
+    D.addEventListener("click", e => {
+      if (e.target.closest('[data-ix="cerrar"]')){ cerrarDialogo("imgx"); return; }
+      if (e.target.closest('[data-ix="guardar"]')) ixGuardar();
+    });
+  }
+  const img = id ? state.images.find(x => x.id === id) : null;
+  IX.editId = img && img.spec ? img.id : "";
+  IX.spec = img && img.spec ? JSON.parse(JSON.stringify(img.spec)) : ixDefecto(tipo || val("img-tipo") || "esquema");
+  $("imgx-t").textContent = IX.editId ? "Editar la imagen" : "Armar la imagen";
+  ixRender();
+  abrirDialogo("imgx");
+}
+function ixGuardar(){
+  const R = ixPrevia(); if (!R){ toast("Revisá los datos: falta algo para armar la imagen."); return; }
+  const S = IX.spec;
+  const img = {id:IX.editId || newId(), kind:"dibujo", src:svgSrc(R.svg), w:R.w, h:R.h, caption:S.titulo || ixTipoNombre(S.tipo), momento:S.momento || "desarrollo", spec:JSON.parse(JSON.stringify(S))};
+  if (IX.editId){ replaceImage(IX.editId, img); const nu = state.images.find(x => x.id === IX.editId); if (nu){ nu.momento = img.momento; nu.caption = img.caption; imagesChanged(); } }
+  else addImage(img);
+  cerrarDialogo("imgx");
+  toast(IX.editId ? "Cambios guardados." : `${ixTipoNombre(S.tipo)} agregada a la planificación.`);
+}
+
+/* ---------- Enganches con la sección «Imágenes» ---------- */
+function kindLabel(img){ return img && img.kind === "dibujo" && img.spec ? `${ixTipoNombre(img.spec.tipo)} · armada en Lapacho` : kindLabelV91(img); }
+function renderGallery(){
+  renderGalleryV91();
+  try {
+    state.images.filter(im => im.kind === "dibujo" && im.spec).forEach(im => {
+      const a = document.querySelector(`#gallery .gcard[data-card="${im.id}"] .gactions`);
+      if (a && !a.querySelector("[data-ixedit]")) a.insertAdjacentHTML("afterbegin", `<button type="button" class="btn" data-ixedit="${im.id}">Editar</button>`);
+    });
+  } catch (e) { logSilencioso(e); }
+}
+function ixPonerBoton(){
+  const acc = document.querySelector(".img-actions"); if (!acc || $("img-armar")) return;
+  acc.insertAdjacentHTML("afterbegin", `<button type="button" class="btn${caps.sample ? "" : " btn-primary"}" id="img-armar">${caps.sample ? "Armar sin IA" : "Armar la imagen"}</button>`);
+}
+function updateImgHint(){
+  updateImgHintV91();
+  try {
+    const b = $("img-armar"); if (b){ b.textContent = caps.sample ? "Armar sin IA" : "Armar la imagen"; b.classList.toggle("btn-primary", !caps.sample); }
+    const h = $("img-hint"); if (!h || caps.pending) return;
+    h.textContent = caps.sample ? "«Generar con Claude» la dibuja con IA. «Armar sin IA» la arma al instante con tus datos, sin conexión, y se puede editar."
+      : "Elegí el tipo y tocá «Armar la imagen»: se dibuja con el tema y los contenidos, sin conexión y sin IA, y la podés editar después. También podés subir una imagen o armar un cuadro, un gráfico o una fórmula.";
+  } catch (e) { logSilencioso(e); }
+}
+function init105(){
+  try {
+    ixPonerBoton();
+    new MutationObserver(() => { if (document.querySelector(".img-actions") && !$("img-armar")) ixPonerBoton(); }).observe(document.body, {childList:true, subtree:true});
+    document.addEventListener("click", e => {
+      const t = e.target; if (!(t instanceof Element)) return;
+      if (t.closest("#img-armar")){ abrirImagenLapacho(val("img-tipo")); return; }
+      const ed = t.closest("[data-ixedit]"); if (ed) abrirImagenLapacho("", ed.dataset.ixedit);
+    });
+    updateImgHint(); renderGallery();
+  } catch (e) { registrarError("init105", e, "aviso"); }
+}
+CT_RUTAS.push({id:"imagenes", t:"Armar una imagen", d:"Esquema, ilustración, mapa conceptual, línea de tiempo, infografía o lámina, sin conexión.", a:() => abrirImagenLapacho(), p:[[/infografia|lamina|linea de tiempo|mapa conceptual|esquema|diagrama|ilustracion|vineta|secuencia de pasos|imagen para (la|mi) clase/, 6]]});
 
 /* ============================================================
    Inicio
@@ -29127,4 +29618,4 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); } finally { ocultarSplash(); }
