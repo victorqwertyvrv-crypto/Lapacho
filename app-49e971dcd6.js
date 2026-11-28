@@ -1783,6 +1783,14 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28m", fecha:"2026-11-28", items:[
+    "Esquema: cuadro sinóptico con llaves y cuadro de doble entrada (tabla con encabezado).",
+    "Mapa conceptual: opción de un color por nivel.",
+    "Línea de tiempo y secuencia: orientación vertical, cómoda para el celular o una hoja A4.",
+    "Infografía: pictograma («7 de cada 10») con íconos.",
+    "Lámina: recuadro de «error frecuente» para trabajar las ideas previas.",
+    "Galería: «Duplicar» una imagen armada en Lapacho, por ejemplo para tener la versión completa y la versión para completar."
+  ]},
   {id:"2026-11-28l", fecha:"2026-11-28", items:[
     "Esquema: tres formas nuevas. Clasificación (categorías con ejemplos), semejanzas y diferencias (diagrama de Venn) y pirámide de niveles.",
     "Mapa conceptual: disposición radial, con el concepto principal en el centro.",
@@ -13714,7 +13722,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "99 (28/11/2026)";
+const LAPACHO_VERSION = "100 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -28940,7 +28948,7 @@ function ixMapaV98(S){
   let o = "";
   niveles.forEach((L, n) => {
     const bw = Math.min(200, (W - 30 - (L.length - 1) * 12) / L.length);
-    L.forEach((k, i) => { const c = ixCaja(15 + bw / 2 + i * (bw + 12) + (W - 30 - (L.length * bw + (L.length - 1) * 12)) / 2, 60 + n * 150, bw, nodos.get(k), n === 0 ? 0 : (n + i) % 8, n === 0 ? {bold:true, fs:18, fondo:"#ffffff", borde:IX_VERDE, sw:2.5, maxL:3} : {maxL:3, fs:15}); pos.set(k, c); });
+    L.forEach((k, i) => { const c = ixCaja(15 + bw / 2 + i * (bw + 12) + (W - 30 - (L.length * bw + (L.length - 1) * 12)) / 2, 60 + n * 150, bw, nodos.get(k), n === 0 ? 0 : (IX_MAPA_NIV ? n : (n + i) % 8), n === 0 ? {bold:true, fs:18, fondo:"#ffffff", borde:IX_VERDE, sw:2.5, maxL:3} : {maxL:3, fs:15}); pos.set(k, c); });
   });
   const etiquetas = [];
   P.forEach(p => {
@@ -30002,7 +30010,7 @@ function ixCuadPonerV95(){
   if (!c){ g.insertAdjacentHTML("afterend", `<div class="ix-cuad" id="ix-cuad" role="group" aria-label="Cuadernillo de fichas"><p class="hint">Todas las imágenes de la planificación como fichas para el curso, una por hoja, con su consigna y renglones.</p><div class="ix-cuad-b"><button type="button" class="btn btn-sm" data-ixcuad="docx">Cuadernillo en Word</button><button type="button" class="btn btn-sm" data-ixcuad="pdf">Cuadernillo en PDF</button><label class="cond-check"><input type="checkbox" id="ixc-clave" checked> Con la clave para el docente</label></div></div>`); c = $("ix-cuad"); }
   c.hidden = !state.images.length;
 }
-function renderGallery(){ renderGalleryV94(); try { ixCuadPoner(); } catch (e) { logSilencioso(e); } }
+function renderGalleryV99(){ renderGalleryV94(); try { ixCuadPoner(); } catch (e) { logSilencioso(e); } }
 function init108(){
   try {
     document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ixcuad]"); if (b) ixCuadernillo(b.dataset.ixcuad); });
@@ -30929,7 +30937,7 @@ function ixPiramide(S){
   const H = Math.max(320, top + Ht + 30);
   return {svg:ixSvg(W, H, o), w:W, h:H};
 }
-function ixEsquema(S){
+function ixEsquemaV99(S){
   if (S.forma === "arbol") return ixArbol(S);
   if (S.forma === "venn") return ixVenn(S);
   if (S.forma === "piramide") return ixPiramide(S);
@@ -30937,7 +30945,7 @@ function ixEsquema(S){
 }
 
 /* ---------- Mapa conceptual radial ---------- */
-function ixMapa(S){
+function ixMapaV99(S){
   if (S.disp !== "radial") return ixMapaV98(S);
   const W = 800, H = 580, P = ixProposiciones(S.items, S.centro || "Tema");
   if (!P.length) throw new Error("Escribí al menos una relación: concepto | conector | concepto.");
@@ -30950,7 +30958,7 @@ function ixMapa(S){
   const n1 = orden.filter(k => nivel.get(k) === 1);
   n1.forEach((k, i) => ang.set(k, -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, n1.length)));
   pos.set(raiz, ixCaja(cx, cy, 190, nodos.get(raiz), 0, {bold:true, fs:18, fondo:"#ffffff", borde:IX_VERDE, sw:2.5, maxL:3}));
-  n1.forEach((k, i) => { const a = ang.get(k); pos.set(k, ixCaja(cx + 200 * Math.cos(a), cy + 140 * Math.sin(a), 140, nodos.get(k), (i + 1) % 8, {maxL:3, fs:15})); });
+  n1.forEach((k, i) => { const a = ang.get(k); pos.set(k, ixCaja(cx + 200 * Math.cos(a), cy + 140 * Math.sin(a), 140, nodos.get(k), IX_MAPA_NIV ? 1 : (i + 1) % 8, {maxL:3, fs:15})); });
   const resto = orden.filter(k => nivel.get(k) >= 2), porPadre = new Map();
   resto.forEach(k => { const p = padre.get(k); (porPadre.get(p) || porPadre.set(p, []).get(p)).push(k); });
   porPadre.forEach((hs, p) => {
@@ -30958,7 +30966,7 @@ function ixMapa(S){
     hs.forEach((k, j) => { const a = base + (j - (hs.length - 1) / 2) * 0.5; ang.set(k, a); const pc = pos.get(p);
       let x = Math.max(66, Math.min(W - 66, cx + 335 * Math.cos(a))), y = Math.max(36, Math.min(H - 36, cy + 245 * Math.sin(a)));
       if (pc){ const px = pc.x + pc.w / 2, py = pc.y + pc.h / 2; if (Math.abs(x - px) < 140 && Math.abs(y - py) < 64){ x = Math.max(66, Math.min(W - 66, px + (j - (hs.length - 1) / 2) * 140)); y = py + (Math.sin(base) >= 0 ? 88 : -88); } }
-      pos.set(k, ixCaja(x, y, 124, nodos.get(k), (orden.indexOf(k) + 2) % 8, {maxL:3, fs:14})); });
+      pos.set(k, ixCaja(x, y, 124, nodos.get(k), (IX_MAPA_NIV ? 2 : (orden.indexOf(k) + 2) % 8), {maxL:3, fs:14})); });
   });
   let o = ""; const etiquetas = [], ocup = [];
   P.forEach(p => {
@@ -31023,7 +31031,7 @@ function ixTiempoEscala(S){
   const H = 520;
   return {svg:ixSvg(W, H, o), w:W, h:H};
 }
-function ixLinea(S){
+function ixLineaV99(S){
   if (S.modo === "periodos") return ixPeriodos(S);
   if (S.modo === "tiempo" && S.escala) return ixTiempoEscala(S);
   return ixLineaV98(S);
@@ -31052,7 +31060,7 @@ function ixInfoCabeza(S, W, tono){
   if (S.sub) o += ixTexto(40, 112, S.sub, 72, 1, `font-size="17" fill="#eef4f1"`).svg;
   return o;
 }
-function ixInfografia(S){
+function ixInfografiaV99(S){
   const tono = (IX_TONOS[S.tono] || IX_TONOS.verde)[1], dis = S.diseno || "lista";
   if (dis === "lista"){
     const R = ixInfografiaV98(S), B = ixBloques(S); let svg = R.svg.replace(`<rect width="800" height="128" fill="${IX_VERDE}"/>`, `<rect width="800" height="128" fill="${tono}"/>`);
@@ -31109,6 +31117,7 @@ function ixLamina(S){
   y = Math.max(y, fy, est === "verde" || est === "blanca" ? 0 : 0) + 8;
   if (ej){ const L = wrapWords(ej, 78, 4), h = L.length * 22 + 46; cuerpo += `<rect x="44" y="${y}" width="${W - 88}" height="${h}" rx="10" fill="none" stroke="${P0.ac}" stroke-width="2" stroke-dasharray="8 5"/><text x="62" y="${y + 26}" font-size="16" font-weight="700" fill="${P0.ac}">Ejemplo</text>`; L.forEach((l, i) => { cuerpo += `<text x="62" y="${y + 50 + i * 22}" font-size="16" fill="${P0.tiza}">${ixE(l)}</text>`; }); y += h + 16; }
   if (pen){ const L = wrapWords(pen, 70, 2); cuerpo += `<circle cx="62" cy="${y + 12}" r="15" fill="${P0.ac}"/><text x="62" y="${y + 19}" text-anchor="middle" font-size="19" font-weight="700" fill="${est === "verde" ? "#1f3d30" : "#ffffff"}">?</text><text x="88" y="${y + 18}" font-size="16" font-weight="700" fill="${P0.ac}">Para pensar:</text>`; L.forEach((l, i) => { cuerpo += `<text x="196" y="${y + 18 + i * 22}" font-size="16" font-style="italic" fill="${P0.tiza}">${ixE(l)}</text>`; }); y += L.length * 22 + 20; }
+  if (String(S.error || "").trim()){ const L = wrapWords(String(S.error).trim(), 74, 3), h = L.length * 22 + 44, oscuro = est === "verde"; cuerpo += `<rect x="44" y="${y}" width="${W - 88}" height="${h}" rx="10" fill="${oscuro ? "#40302c" : "#fdecec"}" stroke="#c4402f" stroke-width="2"/><circle cx="66" cy="${y + 20}" r="11" fill="#c4402f"/><path d="M61 ${y + 15} l10 10 M71 ${y + 15} l-10 10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/><text x="86" y="${y + 26}" font-size="16" font-weight="700" fill="${oscuro ? "#ff9b8f" : "#c4402f"}">Error frecuente</text>`; L.forEach((l, i) => { cuerpo += `<text x="62" y="${y + 52 + i * 22}" font-size="16" fill="${P0.tiza}">${ixE(l)}</text>`; }); y += h + 16; }
   if (P.length){ y += 6; cuerpo += `<text x="50" y="${y + 22}" font-size="17" font-weight="700" fill="${P0.ac}">Palabras clave:</text>`; let x = 190; P.forEach(p => { const w = p.length * 9.2 + 26; if (x + w > W - 40) return; cuerpo += `<rect x="${x}" y="${y}" width="${w}" height="32" rx="16" fill="none" stroke="${P0.tiza}" stroke-width="1.8"/><text x="${x + w / 2}" y="${y + 22}" text-anchor="middle" font-size="16" fill="${P0.tiza}">${ixE(p)}</text>`; x += w + 10; }); y += 40; }
   const H = Math.max(540, y + 40);
   if (est === "verde") o = `<rect x="0" y="0" width="${W}" height="${H}" fill="#8a5a2b"/><rect x="16" y="16" width="${W - 32}" height="${H - 32}" rx="4" fill="#1f3d30"/>`;
@@ -31122,7 +31131,7 @@ function ixLamina(S){
 }
 
 /* ---------- Campos nuevos en el editor ---------- */
-function ixCamposV92(S){
+function ixCamposV99c(S){
   if (S.tipo === "esquema" && IX_FORMAS_V99.includes(S.forma)){
     const f = S.forma, sel = ixCampo("forma", "Forma", ixSel("forma", f, IX_FORMAS));
     if (f === "arbol") return sel + ixCampo("centro", "Qué se clasifica", ixIn("centro", S.centro, "Ej.: Los animales vertebrados")) + ixCampo("items", "Categorías, una por renglón: «categoría: ejemplo, ejemplo» (hasta 5)", ixTa("items", S.items, 6, "Mamíferos: perro, ballena, murciélago\nAves: hornero, cóndor, pingüino"));
@@ -31130,22 +31139,22 @@ function ixCamposV92(S){
     return sel + ixCampo("centro", "Título (opcional)", ixIn("centro", S.centro)) + ixCampo("items", "Niveles, de la punta a la base (podés agregar «nivel: detalle»; hasta 6)", ixTa("items", S.items, 6, "Consumidores terciarios: pocos\nConsumidores secundarios\nConsumidores primarios\nProductores: la base"));
   }
   let h = ixCamposV92b(S);
-  if (S.tipo === "mapa") h += ixCampo("disp", "Disposición", ixSel("disp", S.disp || "arbol", [["arbol", "De arriba hacia abajo"], ["radial", "Radial: el concepto principal en el centro"]]));
+  if (S.tipo === "mapa") h += ixCampo("disp", "Disposición", ixSel("disp", S.disp || "arbol", [["arbol", "De arriba hacia abajo"], ["radial", "Radial: el concepto principal en el centro"]])) + ixCampo("colores", "Colores", ixSel("colores", S.colores || "variados", [["variados", "Cada concepto de un color"], ["nivel", "Un color por nivel"]]));
   if (S.tipo === "linea"){
     h = h.replace(/(<select id="ixf-modo">[\s\S]*?)(<\/select>)/, `$1<option value="periodos"${S.modo === "periodos" ? " selected" : ""}>Períodos y hechos a escala (barras)</option>$2`);
     if (S.modo === "periodos") h = h.replace(/<label for="ixf-items">[^<]*<\/label>/, `<label for="ixf-items">Períodos: «1810-1816 | texto». También hechos sueltos: «1816 | texto» (hasta 10)</label>`).replace(/(<textarea id="ixf-items"[^>]*?)( placeholder="[^"]*")?>/, `$1 placeholder="1810-1816 | Guerras de independencia&#10;1816 | Declaración de la Independencia&#10;1820-1831 | Anarquía y guerras civiles">`);
     if (S.modo === "tiempo") h += `<label class="cond-check"><input type="checkbox" id="ixf-escala"${S.escala ? " checked" : ""}> A escala: separar los hechos según los años que pasaron entre ellos</label>`;
   }
-  if (S.tipo === "infografia") h = ixCampo("diseno", "Diseño", ixSel("diseno", S.diseno || "lista", [["lista", "Bloques en lista"], ["grilla", "Tarjetas en dos columnas"], ["barras", "Barras para comparar los datos"]])) + ixCampo("tono", "Color", ixSel("tono", S.tono || "verde", Object.entries(IX_TONOS).map(([k, v]) => [k, v[0]]))) + h;
+  if (S.tipo === "infografia") h = ixCampo("diseno", "Diseño", ixSel("diseno", S.diseno || "lista", [["lista", "Bloques en lista"], ["grilla", "Tarjetas en dos columnas"], ["barras", "Barras para comparar los datos"], ["picto", "Pictograma: de cada 10…"]])) + ixCampo("tono", "Color", ixSel("tono", S.tono || "verde", Object.entries(IX_TONOS).map(([k, v]) => [k, v[0]]))) + h;
   if (S.tipo === "lamina"){
     h = h.replace(/<select id="ixf-estilo">[\s\S]*?<\/select>/, ixSel("estilo", S.estilo || "verde", IX_ESTILOS_LAM));
-    h += ixCampo("ejemplo", "Ejemplo (opcional): un caso resuelto o un ejemplo de la vida diaria", ixTa("ejemplo", S.ejemplo, 2)) + ixCampo("pensar", "Para pensar (opcional): una pregunta para el cierre", ixIn("pensar", S.pensar));
+    h += ixCampo("ejemplo", "Ejemplo (opcional): un caso resuelto o un ejemplo de la vida diaria", ixTa("ejemplo", S.ejemplo, 2)) + ixCampo("pensar", "Para pensar (opcional): una pregunta para el cierre", ixIn("pensar", S.pensar)) + ixCampo("error", "Error frecuente (opcional): una idea equivocada que conviene aclarar", ixTa("error", S.error, 2));
   }
   return h;
 }
 function ixDesdeForm(){
   const S = ixDesdeFormV98(), v = id => ($("ixf-" + id) || {}).value, ch = id => { const e = $("ixf-" + id); return e ? e.checked : undefined; };
-  ["items3", "disp", "diseno", "tono", "ejemplo", "pensar"].forEach(k => { const x = v(k); if (x !== undefined) S[k] = x; });
+  ["items3", "disp", "diseno", "tono", "ejemplo", "pensar", "colores", "orient", "error"].forEach(k => { const x = v(k); if (x !== undefined) S[k] = x; });
   const e = ch("escala"); if (e !== undefined) S.escala = e;
   const b = ch("byn"); if (b !== undefined) S.byn = b;
   return S;
@@ -31155,7 +31164,7 @@ function ixCampos(S){
 }
 
 /* ---------- Para completar: las formas nuevas ---------- */
-function ixParaCompletar(S){
+function ixParaCompletarV99(S){
   const banco = [];
   if (S.tipo === "esquema" && S.forma === "arbol"){
     let k = 0; const items = ixLineas(S.items).map(l => { const [a, ...r] = l.split(/:\s*/); const E = r.join(":").split(/\s*[,;]\s*/).filter(Boolean).map(e => (k++ % 2) ? (banco.push(e), IX_BLANCO.slice(0, 10)) : e); return E.length ? `${a}: ${E.join(", ")}` : a; });
@@ -31180,7 +31189,7 @@ function ixArmar(S){
   if (S.byn) R = {...R, svg:R.svg.replace(/^(<svg[^>]*>)/, `$1<defs><filter id="ix-byn"><feColorMatrix type="saturate" values="0"/></filter></defs><g filter="url(#ix-byn)">`).replace(/<\/svg>\s*$/, "</g></svg>")};
   return R;
 }
-function ixAlt(S){
+function ixAltV99(S){
   let a = ixAltV98(S);
   if (S.tipo === "esquema" && S.forma === "arbol") a = `Clasificación de ${S.centro || "un tema"}: ${ixLineas(S.items).join("; ")}.`;
   else if (S.tipo === "esquema" && S.forma === "venn") a = `Diagrama de Venn que compara ${S.col1 || "A"} y ${S.col2 || "B"}. Solo ${S.col1 || "A"}: ${ixLineas(S.items).join("; ") || "—"}. En común: ${ixLineas(S.items3).join("; ") || "—"}. Solo ${S.col2 || "B"}: ${ixLineas(S.items2).join("; ") || "—"}.`;
@@ -31209,6 +31218,197 @@ function init112(){
       }
     });
   } catch (err) { registrarError("init112", err, "aviso"); }
+}
+
+/* ============================================================
+   Versión 100: sinóptico, tabla, pictograma, línea vertical y más
+   - Esquema: cuadro sinóptico con llaves y cuadro de doble entrada (tabla).
+   - Mapa conceptual: un color por nivel.
+   - Línea de tiempo y secuencia: orientación vertical.
+   - Infografía: pictograma («7 de cada 10»).
+   - Lámina: recuadro de «error frecuente».
+   - Galería: «Duplicar» una imagen armada en Lapacho (por ejemplo, para tener la versión completa y la de completar).
+   ============================================================ */
+IX_FORMAS.push(["sinoptico", "Cuadro sinóptico (con llaves)"], ["tabla", "Cuadro de doble entrada (tabla)"]);
+var IX_MAPA_NIV = false;
+
+/* ---------- Cuadro sinóptico ---------- */
+function ixLlave(x, y0, y1, col){
+  const w = Math.min(14, (y1 - y0) / 4), ym = (y0 + y1) / 2, xm = x + w / 2;
+  return `<path d="M${x + w} ${y0} Q${xm} ${y0} ${xm} ${y0 + w} V${ym - w} Q${xm} ${ym} ${x} ${ym} Q${xm} ${ym} ${xm} ${ym + w} V${y1 - w} Q${xm} ${y1} ${x + w} ${y1}" fill="none" stroke="${col || IX_TINTA}" stroke-width="2.5" stroke-linecap="round"/>`;
+}
+function ixSinoptico(S){
+  const W = 800, G = ixLineas(S.items).slice(0, 6).map(l => { const [a, ...r] = l.split(/:\s*/); return {c:a.trim(), d:r.join(":").split(/\s*[,;]\s*/).map(x => x.trim()).filter(Boolean).slice(0, 6)}; }).filter(g => g.c);
+  if (!G.length) throw new Error("Escribí las partes, una por renglón: «parte: detalle, detalle».");
+  const alto = G.map(g => Math.max(46, g.d.reduce((s, d) => s + wrapWords(d, 40, 2).length * 18 + 8, 0) + 8));
+  const top = 30, gap = 18, tot = alto.reduce((a, b) => a + b, 0) + gap * (G.length - 1), H = Math.max(200, top * 2 + tot);
+  let o = "", y = top + (H - top * 2 - tot) / 2;
+  const raiz = ixCaja(95, H / 2, 160, S.centro || "Tema", 0, {bold:true, fs:17, fondo:"#ffffff", borde:IX_VERDE, sw:2.5, maxL:5});
+  o += ixLlave(184, y, y + tot, IX_TINTA);
+  G.forEach((g, i) => {
+    const h = alto[i], cy = y + h / 2, col = IX_BORDES[i % 8];
+    o += ixCaja(290, cy, 170, g.c, i, {bold:true, maxL:3, fs:15}).svg;
+    if (g.d.length){
+      o += ixLlave(386, y + 2, y + h - 2, col);
+      let yy = y + (h - g.d.reduce((s, d) => s + wrapWords(d, 40, 2).length * 18 + 8, 0) + 8) / 2 + 14;
+      g.d.forEach(d => { const T = ixTexto(410, yy, d, 40, 2, `font-size="15" fill="${IX_TINTA}"`, 18); o += T.svg; yy += T.n * 18 + 8; });
+    }
+    y += h + gap;
+  });
+  return {svg:ixSvg(W, H, raiz.svg + o), w:W, h:H};
+}
+/* ---------- Cuadro de doble entrada ---------- */
+function ixTabla(S){
+  const W = 800, F = ixLineas(S.items).slice(0, 11).map(l => l.split(/\s*\|\s*/));
+  if (!F.length) throw new Error("Escribí las filas, separando las columnas con |. La primera fila es el encabezado.");
+  const nc = Math.min(5, Math.max(...F.map(f => f.length))), x0 = 24, wt = W - 48, w0 = nc > 1 ? Math.min(220, wt * 0.3) : wt, wc = nc > 1 ? (wt - w0) / (nc - 1) : 0;
+  const ancho = j => j === 0 ? w0 : wc, xs = j => x0 + (j === 0 ? 0 : w0 + (j - 1) * wc), car = j => Math.max(8, Math.floor((ancho(j) - 16) / 8.2));
+  const alto = F.map(f => Math.max(44, Math.max(...Array.from({length:nc}, (_, j) => wrapWords(f[j] || "", car(j), 4).length)) * 19 + 22));
+  let o = "", y = 20;
+  F.forEach((f, i) => {
+    const h = alto[i], enc = i === 0;
+    for (let j = 0; j < nc; j++){
+      const fondo = enc ? (j === 0 ? "#ffffff" : IX_FONDOS[(j - 1) % 8]) : j === 0 ? "#f4f7f5" : i % 2 ? "#ffffff" : "#fbfcfb";
+      o += `<rect x="${xs(j).toFixed(1)}" y="${y}" width="${ancho(j).toFixed(1)}" height="${h}" fill="${fondo}" stroke="${enc && j ? IX_BORDES[(j - 1) % 8] : "#c9d3cf"}" stroke-width="${enc && j ? 2 : 1}"/>`;
+      const T = wrapWords(f[j] || "", car(j), 4);
+      T.forEach((t, k) => { o += `<text x="${(xs(j) + (enc ? ancho(j) / 2 : 10)).toFixed(1)}" y="${(y + h / 2 - (T.length - 1) * 9.5 + k * 19 + 5).toFixed(1)}"${enc ? ' text-anchor="middle"' : ""} font-size="${enc ? 16 : 15}"${enc || j === 0 ? ' font-weight="700"' : ""} fill="${IX_TINTA}">${ixE(t)}</text>`; });
+    }
+    y += h;
+  });
+  const H = y + 20;
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+function ixEsquema(S){
+  if (S.forma === "sinoptico") return ixSinoptico(S);
+  if (S.forma === "tabla") return ixTabla(S);
+  return ixEsquemaV99(S);
+}
+
+/* ---------- Mapa: un color por nivel ---------- */
+function ixMapa(S){ IX_MAPA_NIV = S.colores === "nivel"; try { return ixMapaV99(S); } finally { IX_MAPA_NIV = false; } }
+
+/* ---------- Línea vertical ---------- */
+function ixLineaVertical(S){
+  const W = 800, L = ixLineas(S.items).slice(0, 12), tiempo = S.modo === "tiempo";
+  if (!L.length) throw new Error(tiempo ? "Escribí los hechos: fecha | hecho." : "Escribí los pasos, uno por renglón.");
+  const ev = L.map(l => { const p = l.split(/\s*\|\s*/); return tiempo && p.length > 1 ? {f:p[0], h:p.slice(1).join(" ")} : {f:"", h:p.join(" ")}; });
+  const xl = tiempo ? 190 : 80, xt = xl + 32, max = Math.floor((W - xt - 30) / 8.4);
+  const alto = ev.map(e => Math.max(52, wrapWords(e.h, max, 4).length * 21 + 26));
+  const H = 40 + alto.reduce((a, b) => a + b, 0) + 30;
+  let o = `<line x1="${xl}" y1="30" x2="${xl}" y2="${H - 30}" stroke="${IX_LINEA}" stroke-width="4" stroke-linecap="round"/>` + ixFlecha(xl, H - 46, xl, H - 18, IX_LINEA), y = 40;
+  ev.forEach((e, i) => {
+    const h = alto[i], cy = y + 20, col = IX_BORDES[i % 8];
+    if (tiempo){ o += `<circle cx="${xl}" cy="${cy}" r="11" fill="${col}" stroke="#ffffff" stroke-width="3"/>` + (e.f ? ixTexto(xl - 24, cy + 6, e.f, 16, 2, `text-anchor="end" font-size="18" font-weight="700" fill="${IX_TINTA}"`, 20).svg : ""); }
+    else o += `<circle cx="${xl}" cy="${cy}" r="20" fill="${col}"/><text x="${xl}" y="${cy + 7}" text-anchor="middle" font-size="18" font-weight="700" fill="#ffffff">${i + 1}</text>`;
+    o += `<rect x="${xt - 10}" y="${y}" width="${W - xt - 10}" height="${h - 12}" rx="10" fill="${IX_FONDOS[i % 8]}"/>` + ixTexto(xt + 6, y + 26, e.h, max, 4, `font-size="16" fill="${IX_TINTA}"`, 21).svg;
+    y += h;
+  });
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+function ixLinea(S){
+  if (S.orient === "vertical" && (S.modo === "pasos" || (S.modo === "tiempo" && !S.escala))) return ixLineaVertical(S);
+  return ixLineaV99(S);
+}
+
+/* ---------- Infografía: pictograma ---------- */
+function ixProporcion(d){
+  const s = String(d || "").replace(/\s/g, "");
+  let m = s.match(/^(\d+(?:,\d+)?)%$/); if (m) return parseFloat(m[1].replace(",", ".")) / 100;
+  m = s.match(/^(\d+)(?:de|\/)(\d+)$/i); if (m && +m[2] > 0) return +m[1] / +m[2];
+  return null;
+}
+function ixPictograma(S, tono){
+  const W = 800, B = ixBloques(S);
+  if (!B.length) throw new Error("Escribí al menos un bloque: dato | título | texto.");
+  const P = B.map(b => ixProporcion(b.d) ?? ixProporcion(`${b.d}${b.t}`));
+  if (P.some(p => p == null)) throw new Error("Para el pictograma, cada dato tiene que ser un porcentaje (70 %) o «3 de 10».");
+  let o = ixInfoCabeza(S, W, tono), y = 160;
+  B.forEach((b, i) => {
+    const n = Math.max(0, Math.min(10, Math.round(P[i] * 10))), col = IX_BORDES[i % 8], txt = `${b.t} ${b.x}`, pct = /%$/.test(String(b.d).replace(/\s/g, "")) ? b.d : b.t === "%" ? `${b.d} %` : b.d;
+    o += `<rect x="30" y="${y}" width="${W - 60}" height="124" rx="14" fill="${IX_FONDOS[i % 8]}"/>`;
+    o += `<text x="54" y="${y + 46}" font-size="30" font-weight="700" fill="${col}">${ixE(pct)}</text>` + ixTexto(54, y + 74, b.x || b.t, 30, 2, `font-size="15" fill="${IX_TINTA}"`, 19).svg;
+    for (let k = 0; k < 10; k++) o += `<g transform="translate(${360 + k * 40} ${y + 62}) scale(0.8)"${k < n ? "" : ' opacity="0.22"'}>${ixIcono(/agua|planta|energia|dinero|temperatura|corazon|planeta/.test(norm(txt)) ? txt : "personas", 0, 0, k < n ? col : "#7d8a84")}</g>`;
+    o += `<text x="560" y="${y + 112}" text-anchor="middle" font-size="13" fill="${IX_SUAVE}">${n} de cada 10</text>`;
+    y += 140;
+  });
+  const H = y + (S.fuente ? 40 : 10);
+  if (S.fuente) o += ixTexto(30, H - 22, `Fuente: ${S.fuente}`, 90, 1, `font-size="13" fill="${IX_SUAVE}"`).svg;
+  return {svg:ixSvg(W, H, o), w:W, h:H};
+}
+function ixInfografia(S){
+  if (S.diseno === "picto") return ixPictograma(S, (IX_TONOS[S.tono] || IX_TONOS.verde)[1]);
+  return ixInfografiaV99(S);
+}
+
+/* ---------- Campos nuevos ---------- */
+function ixCamposV92(S){
+  if (S.tipo === "esquema" && (S.forma === "sinoptico" || S.forma === "tabla")){
+    const sel = ixCampo("forma", "Forma", ixSel("forma", S.forma, IX_FORMAS));
+    if (S.forma === "sinoptico") return sel + ixCampo("centro", "Tema (a la izquierda de la llave)", ixIn("centro", S.centro)) + ixCampo("items", "Partes, una por renglón: «parte: detalle, detalle» (hasta 6)", ixTa("items", S.items, 6, "Estados de la materia\nSólido: forma propia, volumen propio\nLíquido: forma del recipiente, volumen propio"));
+    return sel + ixCampo("items", "Filas: separá las columnas con |. La primera fila es el encabezado (hasta 5 columnas y 10 filas).", ixTa("items", S.items, 7, "Planeta | Tipo | Lunas\nTierra | Rocoso | 1\nMarte | Rocoso | 2\nJúpiter | Gaseoso | Muchas"));
+  }
+  let h = ixCamposV99c(S);
+  if (S.tipo === "linea" && S.modo !== "periodos") h += ixCampo("orient", "Orientación", ixSel("orient", S.orient || "horizontal", [["horizontal", "Horizontal"], ["vertical", "Vertical (mejor para el celular o una hoja A4)"]]));
+  return h;
+}
+function ixParaCompletar(S){
+  if (S.tipo === "esquema" && S.forma === "sinoptico"){
+    const banco = []; let k = 0;
+    const items = ixLineas(S.items).map(l => { const [a, ...r] = l.split(/:\s*/); const D = r.join(":").split(/\s*[,;]\s*/).filter(Boolean).map(d => (k++ % 2) ? (banco.push(d), IX_BLANCO.slice(0, 10)) : d); return D.length ? `${a}: ${D.join(", ")}` : a; });
+    return {S2:{...S, items:items.join("\n")}, banco};
+  }
+  if (S.tipo === "esquema" && S.forma === "tabla"){
+    const banco = []; let k = 0;
+    const items = ixLineas(S.items).map((l, i) => i === 0 ? l : l.split(/\s*\|\s*/).map((c, j) => j === 0 || !c ? c : (k++ % 2 ? (banco.push(c), IX_BLANCO.slice(0, 8)) : c)).join(" | "));
+    return {S2:{...S, items:items.join("\n")}, banco};
+  }
+  return ixParaCompletarV99(S);
+}
+function ixAlt(S){
+  let a = ixAltV99(S);
+  if (S.tipo === "esquema" && S.forma === "sinoptico") a = `Cuadro sinóptico de ${S.centro || "un tema"}: ${ixLineas(S.items).join("; ")}.`;
+  if (S.tipo === "esquema" && S.forma === "tabla"){ const F = ixLineas(S.items); a = `Cuadro de doble entrada. Columnas: ${(F[0] || "").split(/\s*\|\s*/).join(", ")}. ${F.slice(1).map(f => f.split(/\s*\|\s*/).join(": ")).join("; ")}.`; }
+  if (S.tipo === "infografia" && S.diseno === "picto") a = `Pictograma «${S.titulo2 || ""}»: ${ixBloques(S).map(b => `${b.d} ${b.t} ${b.x}`.trim()).join("; ")}.`;
+  if (S.tipo === "lamina" && String(S.error || "").trim()) a += ` Error frecuente: ${S.error}.`;
+  return a;
+}
+
+/* ---------- Galería: duplicar una imagen armada ---------- */
+function renderGallery(){
+  renderGalleryV99();
+  try {
+    state.images.filter(im => im.kind === "dibujo" && im.spec).forEach(im => {
+      const a = document.querySelector(`#gallery .gcard[data-card="${im.id}"] .gactions`);
+      if (a && !a.querySelector("[data-ixdup]")){ const ed = a.querySelector("[data-ixedit]"); (ed || a.firstChild) ? (ed || a.firstChild).insertAdjacentHTML(ed ? "afterend" : "beforebegin", `<button type="button" class="btn" data-ixdup="${im.id}" aria-label="Duplicar: ${esc(im.caption || "imagen")}">Duplicar</button>`) : a.insertAdjacentHTML("beforeend", `<button type="button" class="btn" data-ixdup="${im.id}">Duplicar</button>`); }
+    });
+  } catch (e) { logSilencioso(e); }
+}
+function ixDuplicar(id){
+  const im = state.images.find(x => x.id === id); if (!im || !im.spec) return;
+  const S = JSON.parse(JSON.stringify(im.spec)); S.titulo = `${im.caption || ixTipoNombre(S.tipo)} (copia)`;
+  const R = ixArmar(S);
+  const nu = {id:newId(), kind:"dibujo", src:svgSrc(R.svg), w:R.w, h:R.h, caption:S.titulo, momento:im.momento || S.momento || "desarrollo", spec:S, alt:ixAlt(S), tam:im.tam};
+  addImage(nu);
+  try { scheduleSave(); renderDoc(); } catch (e) { logSilencioso(e); }
+  toast("Copia agregada: cambiala con «Editar» (por ejemplo, para hacer la versión para completar).");
+  setTimeout(() => { const b = document.querySelector(`#gallery [data-ixedit="${nu.id}"]`); if (b) b.focus(); }, 300);
+}
+CT_RUTAS.push({id:"esquema-sinoptico", t:"Cuadro sinóptico o de doble entrada", d:"Esquemas con llaves o en forma de tabla.", a:() => abrirImagenLapacho("esquema"), p:[[/cuadro sinoptico|sinoptico|llaves|doble entrada|cuadro comparativo/, 6]]});
+CT_RUTAS.push({id:"pictograma", t:"Pictograma: de cada 10…", d:"Infografía con íconos para mostrar porcentajes.", a:() => abrirImagenLapacho("infografia"), p:[[/pictograma|de cada 10|porcentajes? con iconos/, 6]]});
+function init113(){
+  try {
+    document.addEventListener("click", e => { const b = e.target instanceof Element && e.target.closest("[data-ixdup]"); if (b) ixDuplicar(b.dataset.ixdup); });
+    document.addEventListener("change", e => {
+      const t = e.target; if (!(t instanceof Element) || !IX.spec) return;
+      if (t.id === "ixf-forma" && (t.value === "sinoptico" || t.value === "tabla")){
+        const S = ixDesdeForm(), tema = ixTema();
+        if (t.value === "sinoptico" && !/:/.test(S.items || "")) S.items = ixLineas(S.items).slice(0, 4).map(x => `${x}: detalle 1, detalle 2`).join("\n");
+        if (t.value === "tabla" && !/\|/.test(S.items || "")) S.items = [`${tema} | Característica | Ejemplo`, ...ixLineas(S.items).slice(0, 4).map(x => `${x} |  | `)].join("\n");
+        IX.spec = S; const c = $("ixf-campos"); if (c) c.innerHTML = ixCampos(S); ixPrevia();
+      }
+    });
+    renderGallery();
+  } catch (err) { registrarError("init113", err, "aviso"); }
 }
 
 /* ============================================================
@@ -31668,4 +31868,4 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); } finally { ocultarSplash(); }
