@@ -1783,6 +1783,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28h", fecha:"2026-11-28", items:[
+    "10 escenas nuevas (42 en total): combustión, reacción química con un globo, respiración, inmigración, ingenio azucarero, objetos del aula en inglés, encuesta del curso, perímetro y área de la cancha, paneles solares y cruzar la calle.",
+    "La ficha para el curso puede llevar la clave para el docente: la imagen completa, en una hoja aparte.",
+    "«Cuadernillo de fichas»: todas las imágenes de la planificación en un solo Word o PDF, una por hoja, con su consigna (los gráficos traen sus preguntas de lectura) y la clave al final."
+  ]},
   {id:"2026-11-28g", fecha:"2026-11-28", items:[
     "12 escenas nuevas (32 en total), agrupadas por área: imanes, dilatación, fases de la Luna, estaciones, microscopio, pulso al correr, el Cabildo en 1810, la Casa Histórica en 1816, la elección del centro de estudiantes, reciclaje, ronda de lectura y relieve de Tucumán.",
     "«Versión para completar»: esquemas, mapas conceptuales y líneas de tiempo con espacios en blanco y banco de palabras; en la viñeta, el dibujo sin rótulos y los rótulos para ubicar.",
@@ -13682,7 +13687,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "94 (28/11/2026)";
+const LAPACHO_VERSION = "95 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -29136,7 +29141,7 @@ function ixGuardarV92(){
 
 /* ---------- Enganches con la sección «Imágenes» ---------- */
 function kindLabel(img){ return img && img.kind === "dibujo" && img.spec ? `${ixTipoNombre(img.spec.tipo)} · armada en Lapacho` : kindLabelV91(img); }
-function renderGallery(){
+function renderGalleryV94(){
   renderGalleryV91();
   try {
     state.images.filter(im => im.kind === "dibujo" && im.spec).forEach(im => {
@@ -29723,7 +29728,7 @@ function ixArmar(S){
 }
 
 /* ---------- Editor: selector por área, completar, personajes y ficha ---------- */
-function ixCampos(S){
+function ixCamposV94(S){
   let h = ixCamposV93(S);
   if (S.tipo === "ilustracion"){
     const grupos = {}; Object.keys(IX_ESCENAS).forEach(k => { const a = IX_ESC_AREA[k] || "Otras"; (grupos[a] = grupos[a] || []).push(k); });
@@ -29734,7 +29739,7 @@ function ixCampos(S){
   const comp = IX_COMPLETABLE.includes(S.tipo) && (S.tipo !== "ilustracion" || S.escena) ? `<label class="cond-check"><input type="checkbox" id="ixf-completar"${S.completar ? " checked" : ""}> Versión para completar: ${S.tipo === "ilustracion" ? "sin rótulos y con los rótulos para ubicar" : "con espacios en blanco y banco de palabras"}</label>` : "";
   return h + comp;
 }
-function ixDesdeForm(){
+function ixDesdeFormV94(){
   const S = ixDesdeFormV93(); const c = $("ixf-completar"); if (c) S.completar = c.checked;
   S.var = +(IX.spec && IX.spec.var) || 0;
   return S;
@@ -29757,7 +29762,7 @@ function ixConsigna(S, R){
   if (S.tipo === "infografia") return "Leé la infografía y elegí el dato que más te llamó la atención. ¿Por qué?";
   return "Copiá la lámina en tu carpeta y agregá un ejemplo para cada idea.";
 }
-async function ixFicha(formato){
+async function ixFichaV94(formato){
   const R = ixPrevia(); if (!R){ toast("Revisá los datos: falta algo para armar la imagen."); return; }
   const S = IX.spec, img = {id:newId(), kind:"dibujo", src:svgSrc(R.svg), w:R.w, h:R.h, caption:S.titulo || ixTipoNombre(S.tipo), tam:"grande", spec:S};
   try { await rasterize(img); } catch (e) { logSilencioso(e); }
@@ -29779,6 +29784,205 @@ function init107(){
   } catch (err) { registrarError("init107", err, "aviso"); }
 }
 CT_RUTAS.push({id:"ficha-imagen", t:"Ficha con una imagen para completar", d:"Viñeta, esquema, mapa o línea de tiempo con banco de palabras, en Word o PDF.", a:() => abrirImagenLapacho("mapa"), p:[[/para completar|banco de palabras|completar los rotulos|ficha con (una )?imagen|actividad con (una )?imagen/, 6]]});
+
+/* ============================================================
+   Versión 95: 42 escenas, clave para el docente y cuadernillo de fichas
+   - 10 escenas nuevas: combustión, reacción química (globo), respiración, inmigración (1880-1914),
+     ingenio azucarero, objetos del aula en inglés, encuesta del curso (estadística), cancha
+     (perímetro y área), paneles solares y una esquina con semáforo (educación vial).
+   - Ficha con «clave para el docente»: la imagen completa (con rótulos o sin espacios en blanco)
+     en una hoja aparte.
+   - «Cuadernillo de fichas»: todas las imágenes de la planificación en un solo Word o PDF, una ficha
+     por imagen, con su consigna (los gráficos traen sus preguntas de lectura) y la clave al final.
+   ============================================================ */
+Object.assign(IX_ESCENAS, {
+  combustion:{t:"Dos velas: una al aire y otra tapada", lugar:"aula", pizarron:false, hablan:[90, 720], dib:N => {
+    let o = `<rect x="200" y="300" width="400" height="12" fill="#8a5a2b"/>`;
+    const vela = (x, llama) => `<rect x="${x - 14}" y="230" width="28" height="70" rx="3" fill="#fdf3dc" stroke="#c9b28f" stroke-width="2"/><path d="M${x} 230 v-10" stroke="${IX_TINTA}" stroke-width="2"/>` + (llama ? `<path d="M${x} 178 q14 18 8 32 q-8 10 -16 0 q-6 -14 8 -32z" fill="#f2a600"/><path d="M${x} 196 q6 8 3 14 q-3 4 -6 0 q-3 -6 3 -14z" fill="#f47230"/>` : `<path d="M${x} 216 q-6 -10 2 -18 q6 -8 -2 -16" fill="none" stroke="#9fb0a8" stroke-width="2.5"/>`);
+    o += vela(300, true) + vela(500, false) + `<path d="M450 300 v-110 a50 26 0 0 1 100 0 v110" fill="#dff1fb" fill-opacity="0.45" stroke="#7fa7bf" stroke-width="3"/>`;
+    o += ixPersona2(90, G0, 0, 1, "senala") + ixPersona2(720, G0, 1, -1);
+    if (N) o += ixRot(300, 160, "combustible + oxígeno + calor", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(500, 150, "sin oxígeno se apaga", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(300, 336, "arde", {a:"middle", fs:14}) + ixRot(500, 336, "tapada con un frasco", {a:"middle", fs:14});
+    return o; }},
+  reaccion:{t:"Vinagre y bicarbonato inflan un globo", lugar:"aula", pizarron:false, hablan:[110, 700], dib:N => {
+    let o = `<rect x="230" y="300" width="340" height="12" fill="#8a5a2b"/>`;
+    o += `<path d="M370 300 v-100 q0 -20 18 -30 v-30 h24 v30 q18 10 18 30 v100z" fill="#e6f4fb" stroke="${IX_TINTA}" stroke-width="2.5"/><path d="M374 300 v-70 h52 v70z" fill="#f7efd3"/>`;
+    for (let i = 0; i < 7; i++) o += `<circle cx="${384 + (i * 17) % 40}" cy="${290 - (i * 11) % 56}" r="${3 + i % 3}" fill="none" stroke="#9fb0a8" stroke-width="1.5"/>`;
+    o += `<ellipse cx="400" cy="104" rx="46" ry="56" fill="${IX_BORDES[4]}"/><path d="M392 156 h16 l-4 12 h-8z" fill="${IX_BORDES[4]}"/>`;
+    o += ixPersona2(110, G0, 2, 1, "senala") + ixPersona2(700, G0, 0, -1);
+    if (N) o += ixRot(460, 100, "se forma un gas: dióxido de carbono", {fs:14, c:IX_NOTA}) + ixRot(440, 266, "vinagre + bicarbonato", {fs:14}) + ixRot(400, 386, "reactivos → productos", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  respiracion:{t:"Respirar: el aire entra y sale de los pulmones", lugar:"afuera", sol:false, hablan:[], dib:N => {
+    const piel = IX_PIEL[IX_PVAR % 3];
+    let o = `<path d="M330 360 v-150 q0 -40 70 -40 q70 0 70 40 v150z" fill="${IX_BORDES[(IX_PVAR * 3 + 1) % 8]}" opacity="0.35"/><rect x="384" y="130" width="32" height="40" fill="${piel}"/><circle cx="400" cy="100" r="40" fill="${piel}"/>`;
+    o += `<path d="M400 160 v60 M400 220 l-24 18 M400 220 l24 18" stroke="#c45f6a" stroke-width="7" stroke-linecap="round"/><path d="M372 230 q-38 6 -36 60 q4 40 30 40 q16 -6 16 -40 z" fill="#f4a3b4" stroke="#c45f6a" stroke-width="2"/><path d="M428 230 q38 6 36 60 q-4 40 -30 40 q-16 -6 -16 -40 z" fill="#f4a3b4" stroke="#c45f6a" stroke-width="2"/><path d="M336 336 q64 -24 128 0" fill="none" stroke="#8a5a2b" stroke-width="4"/>`;
+    if (N) o += ixNota(250, 96, 368, 106, "entra oxígeno", 240, 92, "end") + ixNota(436, 110, 560, 80, "sale dióxido de carbono", 566, 82) + ixRot(300, 290, "pulmones", {a:"end", fs:14}) + ixRot(480, 350, "diafragma", {fs:14}) + ixRot(408, 190, "tráquea", {fs:14});
+    return o; }},
+  inmigracion:{t:"Inmigrantes llegan al puerto (1880-1914)", lugar:"afuera", hablan:[470, 640], dib:N => {
+    let o = `<rect x="0" y="250" width="380" height="110" fill="#7fb8d9"/><path d="M40 250 h300 l-30 50 h-240z" fill="#3c3c3c"/><rect x="80" y="196" width="200" height="54" fill="#f6f1e4"/><rect x="120" y="150" width="26" height="46" fill="#b9573a"/><rect x="190" y="150" width="26" height="46" fill="#b9573a"/><path d="M128 150 q-6 -24 10 -34 M198 150 q-6 -24 10 -34" fill="none" stroke="#9fb0a8" stroke-width="5"/>`;
+    for (let i = 0; i < 5; i++) o += `<circle cx="${100 + i * 36}" cy="222" r="7" fill="#7fb8d9" stroke="#5b6762" stroke-width="1.5"/>`;
+    o += `<rect x="380" y="300" width="420" height="60" fill="#b9a58a"/>`;
+    const valija = (x, c) => `<rect x="${x - 18}" y="330" width="36" height="28" rx="3" fill="${c}"/><path d="M${x - 6} 330 v-6 h12 v6" fill="none" stroke="#3b2a20" stroke-width="2.5"/>`;
+    o += ixPersona2(470, G0, 0, 1) + ixPersona2(640, G0, 1, -1) + ixPersona2(560, G0, 2, 1, "normal", 0.6) + valija(510, "#7a4b2a") + valija(690, "#3d5a80");
+    if (N) o += ixRot(190, 110, "Europa → Argentina", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(590, 120, "Entre 1880 y 1914 llegaron millones de inmigrantes", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(590, 388, "puerto de Buenos Aires", {a:"middle", fs:14});
+    return o; }},
+  ingenio:{t:"Un ingenio azucarero en la zafra", lugar:"afuera", hablan:[650], dib:N => {
+    let o = `<rect x="320" y="200" width="240" height="160" fill="#c9b28f" stroke="#8a5a2b" stroke-width="2"/><path d="M310 202 h260 l-30 -34 h-200z" fill="#8a5a2b"/><rect x="500" y="70" width="34" height="130" fill="#a2593d"/><path d="M516 70 q-20 -24 6 -40 q30 -14 18 -30" fill="none" stroke="#9fb0a8" stroke-width="10" stroke-linecap="round"/>`;
+    for (let i = 0; i < 4; i++) o += `<rect x="${340 + i * 52}" y="230" width="30" height="40" fill="#dcecfb" stroke="#8a5a2b" stroke-width="1.5"/>`;
+    for (let i = 0; i < 12; i++) o += `<path d="M${20 + i * 22} 360 q4 -60 -4 -110 M${20 + i * 22} 300 l14 -14 M${20 + i * 22} 280 l-14 -14" stroke="#6aa84f" stroke-width="4" fill="none"/>`;
+    o += `<rect x="190" y="300" width="110" height="40" fill="#8a5a2b"/><path d="M196 300 l8 -26 l10 26 l10 -30 l10 30 l10 -24 l10 24 l12 -28 l10 28" stroke="#6aa84f" stroke-width="5" fill="none"/><circle cx="210" cy="346" r="12" fill="#2b2b2b"/><circle cx="282" cy="346" r="12" fill="#2b2b2b"/>`;
+    o += ixPersona2(650, G0, 2, -1, "senala");
+    if (N) o += ixRot(140, 236, "cañaveral", {a:"middle", fs:14}) + ixRot(245, 290, "caña cortada", {a:"middle", fs:14}) + ixRot(488, 150, "ingenio: la caña se muele y se hace azúcar", {a:"end", fs:14, c:IX_NOTA}) + ixRot(400, 386, "zafra: de mayo a noviembre", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  ingles:{t:"Objetos del aula en inglés", lugar:"aula", hablan:[110, 700], dib:N => {
+    let o = `<text x="400" y="140" text-anchor="middle" font-size="22" font-weight="700" fill="#f3f1e7">What's this?</text>`;
+    o += `<rect x="300" y="290" width="220" height="12" fill="#8a5a2b"/><path d="M316 302 v58 M504 302 v58" stroke="#8a5a2b" stroke-width="8"/>`;
+    o += ixEsc(360, 290, 0.5, IX_OBJ.libro(360, 290)) + `<rect x="410" y="276" width="70" height="8" rx="3" fill="#f2c14e"/><path d="M480 276 l12 4 -12 4z" fill="#e8c9a0"/>`;
+    o += `<path d="M570 360 v-70 h50 v-60 h8 v130 M570 290 h58" stroke="#8a5a2b" stroke-width="6" fill="none"/><rect x="220" y="300" width="56" height="60" rx="10" fill="${IX_BORDES[0]}"/><path d="M232 300 q16 -24 32 0" fill="none" stroke="${IX_BORDES[0]}" stroke-width="6"/>`;
+    o += ixPersona2(110, G0, 0, 1, "senala") + ixPersona2(700, G0, 1, -1);
+    if (N) o += ixRot(360, 262, "a book", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(450, 262, "a pencil", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(410, 330, "a desk", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(600, 220, "a chair", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(248, 386, "a bag", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(400, 50, "the board", {a:"middle", fs:15, c:IX_NOTA});
+    return o; }},
+  encuesta:{t:"Una encuesta del curso: deportes preferidos", lugar:"aula", hablan:[120, 700], dib:N => {
+    let o = "";
+    [["Fútbol", 12], ["Vóley", 7], ["Básquet", 5], ["Handball", 4]].forEach(([d, n], i) => { const x = 290 + i * 62, h = n * 9; o += `<rect x="${x}" y="${206 - h}" width="40" height="${h}" fill="${["#f6d86b", "#9ed0ee", "#f4a3b4", "#b6e3a8"][i]}"/><text x="${x + 20}" y="218" text-anchor="middle" font-size="12" fill="#f3f1e7">${d}</text><text x="${x + 20}" y="${200 - h}" text-anchor="middle" font-size="13" font-weight="700" fill="#f3f1e7">${n}</text>`; });
+    o += ixPersona2(120, G0, 0, 1, "senala") + ixPersona2(700, G0, 1, -1);
+    if (N) o += ixRot(400, 252, "Moda: fútbol (12 votos)", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 280, "Total: 28 estudiantes", {a:"middle", fs:14});
+    return o; }},
+  cancha:{t:"La cancha de la escuela vista desde arriba", lugar:"afuera", sol:false, hablan:[90], dib:N => {
+    let o = `<rect x="220" y="110" width="400" height="200" fill="#5aa35a" stroke="#ffffff" stroke-width="4"/><path d="M420 110 v200" stroke="#ffffff" stroke-width="3"/><circle cx="420" cy="210" r="36" fill="none" stroke="#ffffff" stroke-width="3"/><rect x="220" y="170" width="40" height="80" fill="none" stroke="#ffffff" stroke-width="3"/><rect x="580" y="170" width="40" height="80" fill="none" stroke="#ffffff" stroke-width="3"/>`;
+    o += `<path d="M220 330 H620 M220 322 v16 M620 322 v16" stroke="${IX_TINTA}" stroke-width="2"/><text x="420" y="354" text-anchor="middle" font-size="16" font-weight="700" fill="${IX_TINTA}">40 m</text><path d="M640 110 V310 M632 110 h16 M632 310 h16" stroke="${IX_TINTA}" stroke-width="2"/><text x="652" y="216" font-size="16" font-weight="700" fill="${IX_TINTA}">20 m</text>`;
+    o += ixPersona2(90, G0, 1, 1, "senala");
+    if (N) o += `<rect x="206" y="96" width="428" height="228" fill="none" stroke="${IX_NOTA}" stroke-width="3" stroke-dasharray="10 6"/>` + ixRot(420, 80, "perímetro: 40 + 20 + 40 + 20 = 120 m", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(420, 180, "área: 40 × 20 = 800 m²", {a:"middle", fs:14, c:"#ffffff"}).replace('stroke="#ffffff"', 'stroke="#2f6f2f"');
+    return o; }},
+  solar:{t:"Paneles solares en el techo de una casa", lugar:"afuera", hablan:[110], dib:N => {
+    let o = `<rect x="340" y="220" width="260" height="140" fill="#fdf3dc" stroke="${IX_TINTA}" stroke-width="2"/><path d="M320 222 l150 -90 l150 90z" fill="#b9573a"/><g transform="rotate(-31 440 170)"><rect x="380" y="160" width="130" height="34" fill="#1f3d5a" stroke="#9aa5b8" stroke-width="2"/><path d="M412 160 v34 M444 160 v34 M476 160 v34" stroke="#9aa5b8" stroke-width="1.5"/></g>`;
+    o += `<rect x="452" y="300" width="40" height="60" fill="#7a4b2a"/><rect x="370" y="260" width="50" height="40" fill="#dcecfb" stroke="${IX_TINTA}" stroke-width="2"/>` + ixEsc(395, 300, 0.35, IX_OBJ.foco(395, 300));
+    o += ixPersona2(110, G0, 0, 1, "senala");
+    if (N) o += `<path d="M690 80 L500 150" stroke="#f2a600" stroke-width="3" stroke-dasharray="10 6"/>` + ixRot(600, 140, "luz del sol", {fs:14}) + ixRot(470, 120, "panel: energía solar → eléctrica", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(470, 388, "energía renovable: no se agota", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  vial:{t:"Cruzar la calle en la esquina", lugar:"afuera", hablan:[360], dib:N => {
+    let o = `<rect x="0" y="300" width="800" height="60" fill="#9aa5a0"/>`;
+    for (let i = 0; i < 7; i++) o += `<rect x="${300 + i * 26}" y="300" width="14" height="60" fill="#ffffff"/>`;
+    o += `<path d="M640 300 V140" stroke="#5b6762" stroke-width="8"/><rect x="620" y="100" width="40" height="96" rx="8" fill="#2b2b2b"/><circle cx="640" cy="120" r="11" fill="#ec4647"/><circle cx="640" cy="148" r="11" fill="#5b5b2b"/><circle cx="640" cy="176" r="11" fill="#2b5b2b"/>`;
+    o += ixEsc(140, 346, 0.85, IX_OBJ.auto(140, 346)) + ixPersona2(360, G0, 0, 1, "normal", 0.9);
+    if (N) o += ixRot(390, 386, "senda peatonal", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(608, 122, "rojo: los autos esperan", {a:"end", fs:14, c:IX_NOTA}) + ixRot(140, 240, "el auto frena antes de la senda", {a:"middle", fs:14});
+    return o; }}
+});
+Object.assign(IX_ESC_AREA, {combustion:"Química", reaccion:"Química", respiracion:"Biología", inmigracion:"Historia", ingenio:"Historia", ingles:"Inglés", encuesta:"Matemática", cancha:"Matemática", solar:"Tecnología y ambiente", vial:"Formación Ética"});
+Object.keys(IX_ESCENAS).forEach(k => { IX_ESC_NOM[k] = IX_ESCENAS[k].t; });
+
+IX_TEMAS.push(
+  {k:/combustion|triangulo del fuego|\bfuego\b|oxidacion/, e:"combustion", d1:"La vela tapada se apagó sola.", d2:"Se le acabó algo…", sit:"En el laboratorio se encienden dos velas iguales y una se tapa con un frasco de vidrio.", q:"¿Por qué se apaga la vela tapada? ¿Qué necesita el fuego para seguir?",
+    esq:{forma:"partes", centro:"Triángulo del fuego", items:"Combustible: la cera\nComburente: el oxígeno del aire\nCalor: la llama del fósforo"}, mapa:"Combustión | necesita | Combustible\nCombustión | necesita | Oxígeno\nCombustión | necesita | Calor\nCombustión | produce | Dióxido de carbono y agua",
+    pasos:"Encender las dos velas\nTapar una con el frasco\nObservar la llama\nSe consume el oxígeno\nLa vela tapada se apaga", info:"3 | elementos | Combustible, oxígeno y calor.\n21 | % | Del aire es oxígeno.\n2 | productos | Dióxido de carbono y agua.", ideas:"El fuego necesita combustible, oxígeno y calor\nSi falta uno, se apaga\nLa combustión libera energía", pal:"combustión, oxígeno, combustible"},
+  {k:/reacciones? quimicas?|cambios? quimicos?|reactivos|cambio fisico y quimico/, e:"reaccion", d1:"¡El globo se infla solo!", d2:"¿De dónde salió ese gas?", sit:"En una botella con vinagre se coloca un globo con bicarbonato. Al volcarlo, el globo se infla.", q:"¿Qué prueba que hubo una reacción química?",
+    esq:{forma:"proceso", items:"Reactivos: vinagre y bicarbonato\nSe mezclan\nAparecen burbujas\nSe forma un gas\nEl globo se infla"}, mapa:"Reacción química | transforma | Reactivos\nReactivos | se convierten en | Productos\nReacción química | se reconoce por | Burbujas, color o calor",
+    pasos:"Poner vinagre en la botella\nPoner bicarbonato en el globo\nColocar el globo\nVolcar el bicarbonato\nObservar", info:"1 | gas | Se forma: dióxido de carbono.\n2 | reactivos | Vinagre y bicarbonato.\n100 | % | De la masa se conserva (Lavoisier).", ideas:"En una reacción química se forman sustancias nuevas\nLa masa se conserva\nBurbujas, cambio de color o calor son señales de reacción", pal:"reactivo, producto, reacción"},
+  {k:/respiracion|sistema respiratorio|pulmones|intercambio gaseoso/, e:"respiracion", d1:"", d2:"", sit:"Después de subir corriendo la escalera de la escuela, un estudiante respira agitado.", q:"¿Qué gas tomamos del aire y cuál devolvemos? ¿Para qué lo necesita el cuerpo?",
+    esq:{forma:"proceso", items:"Entra aire por la nariz\nPasa por la tráquea\nLlega a los pulmones\nEl oxígeno pasa a la sangre\nSale dióxido de carbono"}, mapa:"Respiración | toma | Oxígeno\nRespiración | elimina | Dióxido de carbono\nPulmones | son parte del | Sistema respiratorio\nDiafragma | permite | Inspirar",
+    pasos:"Inspiración\nIntercambio de gases\nTransporte por la sangre\nEspiración", info:"20 | veces | Respiramos por minuto, aproximado, en reposo.\n2 | pulmones | Tenemos.\n21 | % | Del aire que entra es oxígeno.", ideas:"Inspiramos oxígeno y espiramos dióxido de carbono\nEl intercambio ocurre en los pulmones\nEl diafragma ayuda a que entre el aire", pal:"inspiración, espiración, pulmones"},
+  {k:/inmigracion|inmigrantes|aluvion|modelo agroexportador|1880/, e:"inmigracion", d1:"Mi bisabuelo vino de Italia en barco.", d2:"Y la mía, del Líbano.", sit:"A fines del siglo XIX, miles de familias europeas y de Medio Oriente llegaban por mes al puerto de Buenos Aires.", q:"¿Por qué venían tantos inmigrantes a la Argentina? ¿Qué cambió en el país con su llegada?",
+    esq:{forma:"causas", centro:"Gran inmigración", items:"Pobreza y guerras en Europa\nEl Estado argentino necesitaba trabajadores\nTierras y trabajo en el campo", items2:"Crecen las ciudades\nNuevas costumbres y comidas\nSe forman los primeros sindicatos"}, mapa:"Inmigración | llegó entre | 1880 y 1914\nInmigración | venía de | Europa y Medio Oriente\nInmigración | cambió las | Ciudades",
+    pasos:"Salida desde Europa\nViaje en barco\nLlegada al puerto\nHotel de Inmigrantes\nTrabajo en la ciudad o el campo", info:"1880 | año | Comienza la gran inmigración.\n1914 | año | Se frena con la Primera Guerra Mundial.\n30 | días | Aproximado que duraba el viaje en barco.", ideas:"Entre 1880 y 1914 llegaron millones de inmigrantes\nLa mayoría venía de Italia y España\nTransformaron las ciudades y la cultura", pal:"inmigración, puerto, conventillo"},
+  {k:/ingenios?|azucar|zafra|industria azucarera|cana de azucar/, e:"ingenio", d1:"Mi abuelo trabajaba en la zafra.", d2:"¿Qué se hace en el ingenio?", sit:"En el sur de Tucumán, durante la zafra, los camiones llevan la caña cortada al ingenio.", q:"¿Por qué la industria del azúcar fue tan importante para Tucumán?",
+    esq:{forma:"proceso", items:"Se planta la caña\nSe cosecha en la zafra\nSe lleva al ingenio\nSe muele y se obtiene el jugo\nSe hace azúcar"}, mapa:"Ingenio | produce | Azúcar\nAzúcar | se hace con | Caña\nZafra | es la | Cosecha de la caña\nTucumán | tiene | Ingenios",
+    pasos:"Plantación\nZafra\nTransporte al ingenio\nMolienda\nAzúcar", info:"1876 | año | Llega el ferrocarril a Tucumán.\n15 | ingenios | Funcionan en Tucumán, aproximadamente.\n6 | meses | Dura la zafra, de mayo a noviembre.", ideas:"La zafra es la cosecha de la caña\nEn el ingenio se muele la caña y se obtiene azúcar\nLa industria azucarera marcó la historia de Tucumán", pal:"zafra, ingenio, caña de azúcar"},
+  {k:/classroom|vocabulary|school objects|objetos del aula|what'?s this/, e:"ingles", d1:"What's this?", d2:"It's a pencil.", sit:"In English class, students name the objects in the classroom.", q:"Can you name five objects in your classroom in English?",
+    esq:{forma:"comparacion", col1:"English", col2:"Español", items:"a book | un libro\na pencil | un lápiz\na desk | un banco\na chair | una silla\na bag | una mochila"}, mapa:"Classroom | has | A board\nClassroom | has | Desks\nDesks | have | Books and pencils",
+    pasos:"Look at the object\nAsk: What's this?\nAnswer: It's a…\nWrite the word", info:"6 | objects | In the picture.\n1 | question | What's this?\n1 | answer | It's a…", ideas:"What's this? It's a book.\nWe use «a» before a noun\nWe use «an» before a vowel sound: an eraser", pal:"book, pencil, desk"},
+  {k:/estadistica|encuesta|tabla de frecuencias|frecuencia absoluta|grafico de barras|\bmoda\b/, e:"encuesta", d1:"Ganó el fútbol.", d2:"¿Cuántos votaron en total?", sit:"El curso hace una encuesta sobre su deporte preferido y vuelca los resultados en el pizarrón.", q:"¿Cuál es la moda? ¿Qué porcentaje del curso eligió fútbol?",
+    esq:{forma:"proceso", items:"Hacer la pregunta\nContar las respuestas\nArmar la tabla de frecuencias\nHacer el gráfico de barras\nSacar conclusiones"}, mapa:"Estadística | recoge | Datos\nDatos | se organizan en | Tablas\nTablas | se representan en | Gráficos\nModa | es el dato | Más frecuente",
+    pasos:"Encuestar\nContar\nTabular\nGraficar\nInterpretar", info:"28 | estudiantes | Respondieron la encuesta.\n12 | votos | Tuvo el fútbol, la moda.\n4 | deportes | Aparecen en el gráfico.", ideas:"La moda es el valor más frecuente\nLa frecuencia es cuántas veces aparece un dato\nEl gráfico de barras compara categorías", pal:"frecuencia, moda, encuesta"},
+  {k:/perimetro|\barea\b|superficie de|figuras planas|rectangulos?/, e:"cancha", d1:"¿Cuánto alambre hace falta para cercarla?", d2:"¿Y cuánto pasto para cubrirla?", sit:"La escuela quiere cercar y poner pasto nuevo en la cancha, que mide 40 m de largo y 20 m de ancho.", q:"¿Cuántos metros de alambre hacen falta? ¿Cuántos metros cuadrados de pasto?",
+    esq:{forma:"comparacion", col1:"Perímetro", col2:"Área", items:"Qué mide | El borde | La superficie\nUnidad | Metros | Metros cuadrados\nEn la cancha | 120 m | 800 m²"}, mapa:"Rectángulo | tiene | Perímetro\nRectángulo | tiene | Área\nPerímetro | se mide en | Metros\nÁrea | se mide en | Metros cuadrados",
+    pasos:"Medir el largo\nMedir el ancho\nSumar los cuatro lados\nMultiplicar largo por ancho", info:"40 | m | Largo de la cancha.\n20 | m | Ancho de la cancha.\n800 | m² | Superficie para el pasto.", ideas:"El perímetro es la suma de los lados\nEl área del rectángulo es largo por ancho\nPerímetro en metros, área en metros cuadrados", pal:"perímetro, área, rectángulo"},
+  {k:/energia solar|energias renovables|paneles? solares?|fuentes de energia/, e:"solar", d1:"Esos paneles dan luz gratis.", d2:"Pero solo de día, ¿no?", sit:"Una familia de Tafí del Valle pone paneles solares en el techo para tener luz en la casa.", q:"¿Cómo transforma la energía un panel solar? ¿Qué ventajas y desventajas tiene?",
+    esq:{forma:"comparacion", col1:"Renovables", col2:"No renovables", items:"Ejemplos | Solar, eólica, hidráulica | Petróleo, gas, carbón\nSe agotan | No | Sí\nContaminan | Poco | Mucho"}, mapa:"Panel solar | transforma | Energía solar\nEnergía solar | en | Energía eléctrica\nEnergía solar | es | Renovable",
+    pasos:"Llega la luz del sol\nEl panel la capta\nSe produce electricidad\nSe usa en la casa", info:"2 | tipos | Renovables y no renovables.\n1 | fuente | El sol da energía todos los días.\n0 | emisiones | De gases al funcionar el panel.", ideas:"La energía solar es renovable\nEl panel transforma luz en electricidad\nDe noche hace falta una batería", pal:"renovable, panel solar, energía eléctrica"},
+  {k:/educacion vial|seguridad vial|transito|semaforo|peaton/, e:"vial", d1:"Ahora puedo cruzar: el auto tiene rojo.", d2:"", sit:"A la salida de la escuela, un estudiante espera para cruzar la avenida por la senda peatonal.", q:"¿Qué tiene que mirar un peatón antes de cruzar? ¿Y el conductor?",
+    esq:{forma:"proceso", items:"Detenerse en la esquina\nMirar el semáforo\nMirar a los dos lados\nCruzar por la senda\nNo usar el celular al cruzar"}, mapa:"Educación vial | cuida a los | Peatones\nPeatones | cruzan por la | Senda peatonal\nSemáforo | ordena el | Tránsito",
+    pasos:"Esperar en la vereda\nMirar el semáforo\nMirar a los dos lados\nCruzar sin correr", info:"3 | colores | Tiene el semáforo.\n2 | lados | Hay que mirar antes de cruzar.\n1 | lugar | Para cruzar: la senda peatonal.", ideas:"Se cruza por la senda peatonal\nEl peatón tiene prioridad en la senda\nSemáforo en rojo: los autos esperan", pal:"peatón, senda peatonal, semáforo"}
+);
+
+/* ---------- Clave para el docente ---------- */
+function ixClaveImg(S){
+  if (!(S.completar || (S.tipo === "ilustracion" && S.escena && S.notas === false))) return null;
+  const S2 = {...S, completar:false}; if (S2.tipo === "ilustracion") S2.notas = true;
+  try { return ixArmar(S2); } catch (e) { return null; }
+}
+function ixCampos(S){
+  let h = ixCamposV94(S);
+  if (IX_COMPLETABLE.includes(S.tipo)) h += `<label class="cond-check"><input type="checkbox" id="ixf-clave"${S.clave !== false ? " checked" : ""}> En la ficha, agregar la clave para el docente (la imagen completa, en otra hoja)</label>`;
+  return h;
+}
+function ixDesdeForm(){ const S = ixDesdeFormV94(); const c = $("ixf-clave"); if (c) S.clave = c.checked; return S; }
+async function ixImgDe(R, caption, alt, tam){
+  const img = {id:newId(), kind:"dibujo", src:svgSrc(R.svg), w:R.w, h:R.h, caption, alt, tam:tam || "grande"};
+  try { await rasterize(img); } catch (e) { logSilencioso(e); }
+  return img;
+}
+/* Una ficha (o una hoja del cuadernillo) a partir de la especificación de una imagen armada en Lapacho */
+async function ixSeccionesFicha(S, n, primera){
+  const R = ixArmar(S), img = await ixImgDe(R, S.titulo || ixTipoNombre(S.tipo), ixAlt(S));
+  const secs = [{h:primera ? "Consigna" : `${n}. ${S.titulo || ixTipoNombre(S.tipo)}`, pageBreak:!primera, body:ixConsigna(S, R)}, {h:"", sinH:true, onlyFigs:true, figs:[{img, n}]}, {h:"Respuestas", sub:[{h:S.completar ? "Después de completar, explicá con tus palabras" : "Escribí tu respuesta", lineas:S.completar ? 5 : 8}]}];
+  let clave = null;
+  if (S.clave !== false){ const C = ixClaveImg(S); if (C) clave = {img:await ixImgDe(C, `Clave: ${S.titulo || ixTipoNombre(S.tipo)}`, ixAlt({...S, completar:false, notas:true})), titulo:S.titulo || ixTipoNombre(S.tipo)}; }
+  return {secs, clave};
+}
+async function ixFicha(formato){
+  const R = ixPrevia(); if (!R){ toast("Revisá los datos: falta algo para armar la imagen."); return; }
+  const S = IX.spec, {secs, clave} = await ixSeccionesFicha(S, 1, true);
+  if (clave) secs.push({h:"Clave para el docente", pageBreak:true, lead:"Esta hoja no se entrega: es la imagen completa para corregir.", onlyFigs:true, figs:[{img:clave.img, n:2}]});
+  const linea = "________________________";
+  const M = {inst:val("institucion"), titulo:"Actividad", subtitulo:S.titulo || ixTipoNombre(S.tipo), faltaSub:"Actividad", datos:[["Nombre y apellido", linea], ["Curso", val("curso") || anioSec(val("anio")) || linea], ["Fecha", linea]], secs};
+  await bajarDoc(M, `Ficha - ${(S.titulo || ixTipoNombre(S.tipo))}`.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80), formato, formato === "pdf" ? "Ficha descargada en PDF." : "Ficha descargada en Word.");
+}
+
+/* ---------- Cuadernillo con todas las imágenes de la planificación ---------- */
+const IX_CONSIGNA_KIND = {formula:"Explicá qué significa cada letra de la fórmula y en qué situación se usa. Inventá un ejemplo con números enteros.", tema:"Observá la figura y explicá con tus palabras qué muestra.", mapa:"Leé el mapa conceptual y escribí tres oraciones con las relaciones que muestra.", cuadro:"Completá el cuadro con lo trabajado en clase.", upload:"Observá la imagen y describí qué muestra y qué relación tiene con el tema.", ai:"Observá la imagen y describí qué muestra y qué relación tiene con el tema."};
+async function ixCuadernillo(formato){
+  const L = state.images.filter(i => i.src);
+  if (!L.length){ toast("Todavía no hay imágenes en la planificación."); return; }
+  const conClave = !!($("ixc-clave") || {}).checked;
+  toast("Armando el cuadernillo…");
+  const secs = [], claves = [];
+  for (let k = 0; k < L.length; k++){
+    const im = L[k], n = k + 1, primera = k === 0;
+    if (im.kind === "dibujo" && im.spec){
+      const r = await ixSeccionesFicha({...im.spec, titulo:im.caption || im.spec.titulo, clave:conClave}, n, false);
+      r.secs[0].pageBreak = !primera; r.secs[0].h = `${n}. ${im.caption || ixTipoNombre(im.spec.tipo)}`;
+      secs.push(...r.secs); if (r.clave) claves.push({...r.clave, n});
+      continue;
+    }
+    try { await rasterize(im); } catch (e) { logSilencioso(e); }
+    let cons = IX_CONSIGNA_KIND[im.kind] || "Observá la imagen y respondé.", resp = [];
+    if (im.kind === "grafico" && im.spec && typeof cgPreguntas === "function"){
+      try { const Q = cgPreguntas(im.spec, cgArmar(im.spec)); if (Q.length){ cons = "Observá el gráfico y respondé:\n" + Q.map(q => "- " + q.replace(/\s*\(Respuesta:[^)]*\)\.?/g, "")).join("\n"); resp = Q.map(q => (q.match(/\(Respuesta:\s*([^)]*)\)/) || [])[1]).filter(Boolean); } else cons = "Observá el gráfico y explicá qué relación muestra entre las magnitudes."; } catch (e) { logSilencioso(e); }
+    }
+    secs.push({h:`${n}. ${im.caption || kindLabel(im)}`, pageBreak:!primera, body:cons}, {h:"", sinH:true, onlyFigs:true, figs:[{img:{...im, tam:im.kind === "formula" ? im.tam : "grande"}, n}]}, {h:"Respuestas", sub:[{h:"Escribí tu respuesta", lineas:7}]});
+    if (conClave && resp.length) claves.push({n, titulo:im.caption || kindLabel(im), texto:resp.map((x, i) => `${i + 1}. ${x}`).join("\n")});
+  }
+  if (conClave && claves.length){
+    secs.push({h:"Clave para el docente", pageBreak:true, lead:"Estas hojas no se entregan: son para corregir.", sub:claves.filter(c => c.texto).map(c => ({h:`${c.n}. ${c.titulo}`, body:c.texto}))});
+    claves.filter(c => c.img).forEach(c => { secs.push({h:`${c.n}. ${c.titulo}`, onlyFigs:true, figs:[{img:c.img, n:c.n}]}); });
+  }
+  const linea = "________________________", tema = temaVisible() || "la clase";
+  const M = {inst:val("institucion"), titulo:"Cuadernillo de actividades", subtitulo:tema, faltaSub:"Tema", datos:[["Nombre y apellido", linea], ["Curso", val("curso") || anioSec(val("anio")) || linea], ["Espacio curricular", labelOf("materia") || linea]], secs};
+  await bajarDoc(M, `Cuadernillo - ${tema}`.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80), formato, formato === "pdf" ? "Cuadernillo descargado en PDF." : "Cuadernillo descargado en Word.");
+}
+function ixCuadPoner(){
+  const g = $("gallery"); if (!g) return;
+  let c = $("ix-cuad");
+  if (!c){ g.insertAdjacentHTML("afterend", `<div class="ix-cuad" id="ix-cuad" role="group" aria-label="Cuadernillo de fichas"><p class="hint">Todas las imágenes de la planificación como fichas para el curso, una por hoja, con su consigna y renglones.</p><div class="ix-cuad-b"><button type="button" class="btn btn-sm" data-ixcuad="docx">Cuadernillo en Word</button><button type="button" class="btn btn-sm" data-ixcuad="pdf">Cuadernillo en PDF</button><label class="cond-check"><input type="checkbox" id="ixc-clave" checked> Con la clave para el docente</label></div></div>`); c = $("ix-cuad"); }
+  c.hidden = !state.images.length;
+}
+function renderGallery(){ renderGalleryV94(); try { ixCuadPoner(); } catch (e) { logSilencioso(e); } }
+function init108(){
+  try {
+    document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ixcuad]"); if (b) ixCuadernillo(b.dataset.ixcuad); });
+    ixCuadPoner();
+  } catch (err) { registrarError("init108", err, "aviso"); }
+}
+CT_RUTAS.push({id:"cuadernillo", t:"Cuadernillo de fichas", d:"Todas las imágenes de la planificación como fichas, en Word o PDF, con la clave.", a:() => { const b = document.querySelector('[data-ixcuad="docx"]'); if (b){ b.scrollIntoView({block:"center"}); b.focus(); } else toast("Primero agregá imágenes en «Imágenes»."); }, p:[[/cuadernillo|fichas para (el curso|los estudiantes|imprimir)|clave de respuestas|clave para el docente/, 6]]});
 
 /* ============================================================
    Inicio
@@ -30237,4 +30441,4 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); } finally { ocultarSplash(); }
