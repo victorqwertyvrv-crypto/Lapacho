@@ -1783,6 +1783,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28c", fecha:"2026-11-28", items:[
+    "Laboratorio (en «Para la escuela»): arma el protocolo de la práctica, la guía del preinforme y del informe, las normas de seguridad y las rúbricas para corregir, listos en Word o PDF. Trae 12 prácticas de Física, Química y Biología con materiales, procedimiento, tabla de datos, cuestionario y fórmulas como imagen.",
+    "Debajo del tema aparece la práctica de laboratorio que le corresponde, y «Agregar a la planificación» suma materiales, desarrollo, cierre, instrumentos, criterios y bibliografía."
+  ]},
   {id:"2026-11-28b", fecha:"2026-11-28", items:[
     "Fórmulas como imagen: en «Imágenes», el botón «Fórmula» las escribe con fracciones, potencias, subíndices, raíces y letras griegas, y las guarda como imagen para que en Word y en el PDF se vean sin errores. Debajo del tema, «Fórmulas para este tema» sugiere las de Física, Química y Matemática con qué es cada letra.",
     "Bibliografía en APA: «Ordenar (APA)» saca las repetidas y la ordena alfabéticamente, y en el documento, Word y PDF sale con sangría francesa.",
@@ -13657,7 +13661,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "89 (28/11/2026)";
+const LAPACHO_VERSION = "90 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -27443,7 +27447,7 @@ function fxParse(src){
     if ((m = /^[0-9]+(?:[.,][0-9]+)?/.exec(r))){ i += m[0].length; return [{t:"txt", v:m[0].replace(".", ","), it:false}]; }
     if ((m = /^[A-Za-zÁÉÍÓÚáéíóúñ]+/.exec(r))){ i += m[0].length; const w = m[0];
       if (FX_FUN.has(w)) return [{t:"txt", v:w, it:false, fun:true}];
-      if (w.length >= 3) return [{t:"txt", v:w, it:false, fun:true}];
+      if (w.length >= 3 || FX_PALABRAS.has(w)) return [{t:"txt", v:w, it:false, fun:true}];
       return w.length === 1 ? [{t:"txt", v:w, it:true}] : w.split("").map(ch => ({t:"txt", v:ch, it:true})); }
     if ((m = /^(->|<=|>=|\+-|\*)/.exec(r))){ i += m[0].length; return [{t:"op", v:{"->":"→", "<=":"≤", ">=":"≥", "+-":"±", "*":"·"}[m[0]]}]; }
     if ("=+-−·×÷→±≈<>≤≥≠".includes(r[0])){ i++; return [{t:"op", v:r[0] === "-" ? "−" : r[0]}]; }
@@ -27477,7 +27481,7 @@ function fxCaja(L, fs){
     else if (n.t === "op"){ const unario = "−+".includes(n.v) && (k === 0 || L[k - 1].t === "op"); const w = fxMedir(n.v, fs), sep = n.v === "·" ? fs * 0.08 : n.v === "/" || unario ? fs * 0.02 : fs * 0.22; add({w, a:fs * 0.72, d:fs * 0.24, dib:(X, Y) => `<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" font-size="${fs.toFixed(1)}">${esc(n.v)}</text>`}, sep); }
     else if (n.t === "grp"){ add(fxCaja(n.a, fs)); }
     else if (n.t === "sup" || n.t === "sub"){
-      const c = fxCaja(n.a, fs * 0.7), base = items[items.length - 1], up = n.t === "sup";
+      const c = fxCaja(n.a.map(z => z.fun ? {...z, fun:false} : z), fs * 0.7), base = items[items.length - 1], up = n.t === "sup";
       const dy = up ? -fs * 0.42 : fs * 0.2;
       add({w:c.w + fs * 0.04, a:up ? c.a - dy : fs * 0.4, d:up ? 0 : c.d + dy, dib:(X, Y) => c.dib(X + fs * 0.02, Y + dy)});
       if (base) a = Math.max(a, up ? c.a - dy : a);
@@ -27728,7 +27732,7 @@ function figurasTema(){
   return L.map((f, i) => { const e = espec(f); return {f, i, e, p:e ? 0 : prop(f) ? 1 : 2}; }).sort((a, b) => a.p - b.p || b.e - a.e || a.i - b.i).map(x => x.f);
 }
 /* ---------- Enganches ---------- */
-function ftRender(){ ftRenderV88(); fxRender(); }
+function ftRenderV89(){ ftRenderV88(); fxRender(); }
 function kindLabel(img){ return img && img.kind === "formula" ? "Fórmula" : kindLabelV88(img); }
 function renderGallery(){
   renderGalleryV88();
@@ -27754,6 +27758,446 @@ function init102(){
     fxRender();
   } catch (e) { registrarError("init102", e, "aviso"); }
 }
+
+/* ============================================================
+   Versión 90: Laboratorio — preinforme, informe, protocolo, seguridad y rúbrica
+   - Estructura del preinforme (6 partes) y del informe (8 partes) tal como la pide
+     la cátedra de Laboratorio II del profesorado, para entregarla a los estudiantes.
+   - 12 prácticas de Física, Química y Biología con objetivos, materiales, procedimiento,
+     tabla de datos, cuestionario, cuidados y fórmulas (como imagen, igual que en la v89).
+   - Rúbricas para corregir, normas de seguridad y una guía para diseñar la práctica
+     (tipos de trabajos prácticos según Caamaño, 2003).
+   - Todo se descarga en Word o PDF y se puede sumar a la planificación.
+   ============================================================ */
+LP_ICS.probeta = '<path d="M9 3.5h6M10 3.5V17a2 2 0 0 0 4 0V3.5"/><path d="M10 11h4"/><path d="M4.5 20.5h5M17 7.5h3M18.5 7.5v9.5a1.5 1.5 0 0 1-3 0"/>';
+LP_IC_ID["btn-lab"] = "probeta";
+try { LP_GR.escuela.splice(LP_GR.escuela.indexOf("btn-feria") + 1, 0, "btn-lab"); LP_GR_ID["btn-lab"] = "escuela"; } catch (e) { logSilencioso(e); }
+try { const g = HOJA_GRUPOS.find(x => x[0] === "Proyectos y eventos"); if (g && !g[1].includes("btn-lab")) g[1].splice(g[1].indexOf("btn-feria") + 1, 0, "btn-lab"); } catch (e) { logSilencioso(e); }
+
+/* Palabras cortas que van derechas dentro de una fórmula («valor de referencia») */
+const FX_PALABRAS = new Set(["de", "del", "la", "el", "en", "al", "por"]);
+
+/* ---------- 1. Formato de la cátedra ---------- */
+const LAB_PRE = [
+  ["Identificación", "Número y nombre de la práctica (un título corto que deje claro qué se estudia), fecha, integrantes con nombre y DNI, unidad, grupo y docente."],
+  ["Marco teórico", "Las leyes, principios y teorías en que se basa la práctica. Con palabras propias y citando de dónde se sacó."],
+  ["Materiales y equipos", "Todo lo que se va a usar, con la cantidad y, si corresponde, el alcance y la apreciación de cada instrumento."],
+  ["Procedimiento (montaje y ejecución)", "Un resumen de cómo se arma y cómo se hace la experiencia: diagrama de flujo, mapa conceptual y dibujo del montaje."],
+  ["Nota de seguridad", "Los cuidados con los equipos y materiales de esta práctica (calor, vidrio, reactivos, tensiones y corrientes)."],
+  ["Referencias bibliográficas", "Autor, título, edición, lugar, editorial, año y páginas."]
+];
+const LAB_INF = [
+  ["Identificación", "Los mismos datos que en el preinforme."],
+  ["Resumen", "Entre 5 y 10 renglones: para qué se hizo el experimento y en qué consistió, con análisis y argumentos propios."],
+  ["Tablas de datos y gráficas", "Los resultados obtenidos, numerados y con título, con unidades en cada columna. Se prefieren los gráficos. Los datos propios se distinguen de los tomados de otras fuentes. Si no hubo mediciones, se anotan las observaciones."],
+  ["Evaluación y cálculos", "Las respuestas al cuestionario, con las ecuaciones y los cálculos. Cada símbolo se define la primera vez que aparece."],
+  ["Análisis de resultados y de gráficas", "Se compara lo obtenido con la teoría. Si hay diferencias, se explican las causas y se proponen mejoras para el método. Se mencionan las dificultades y si las aproximaciones son válidas."],
+  ["Observaciones", "Detalles que se notaron durante la experiencia y que pudieron influir en los resultados."],
+  ["Conclusiones", "Una síntesis breve de lo que se comprobó y se aprendió, según los objetivos. Con palabras propias, sin copiar fragmentos de textos."],
+  ["Referencias bibliográficas", "Con el mismo formato que en el preinforme."]
+];
+const LAB_DESEMP = ["Puntualidad", "Trabajo en equipo", "Comportamiento en el laboratorio", "Cumplimiento de las normas de seguridad", "Destreza en los montajes"];
+const LAB_SEG = [
+  "Trabajar con guardapolvo y, cuando haga falta, con guantes y antiparras. El pelo largo, atado.",
+  "No comer, no beber y no correr en el laboratorio. Mantener la mesa limpia y ordenada.",
+  "Leer el protocolo antes de empezar y preguntar si algo no se entiende.",
+  "Usar cada instrumento como se explicó. Si algo se rompe o se derrama, avisar enseguida.",
+  "Todos los frascos con reactivos van etiquetados. Conocer los pictogramas de peligro.",
+  "Los reactivos peligrosos y los experimentos de riesgo los maneja o supervisa el docente.",
+  "No oler directamente: acercar el olor abanicando con la mano. Nunca probar sustancias.",
+  "No pipetear con la boca: usar propipeta o jeringa.",
+  "Siempre ácido sobre agua, de a poco y revolviendo; nunca al revés.",
+  "No calentar sustancias inflamables a la llama directa ni trabajar con ellas cerca de una llama.",
+  "Al calentar un tubo de ensayo, llenarlo hasta un tercio como máximo y no apuntar la boca hacia nadie.",
+  "Usar vidrio resistente al calor (pyrex) y recordar que el vidrio caliente se ve igual que el frío.",
+  "No tocar equipos eléctricos con las manos mojadas. Si se derrama líquido, desconectar primero.",
+  "Si una sustancia toca la piel, lavar con abundante agua y jabón y avisar al docente.",
+  "Los residuos líquidos se neutralizan y se tiran con abundante agua; el vidrio roto va a un recipiente aparte.",
+  "Al terminar, dejar todo limpio y guardado, y lavarse las manos."
+];
+const LAB_MAT_CAT = [
+  ["Vidrio y plástico", "probetas, vasos de precipitados, matraces, pipetas, buretas, tubos de ensayo, embudos, embudo de decantación, cajas de Petri"],
+  ["Instrumentos de medida", "balanza, termómetro, regla y calibre, cronómetro, multímetro, dinamómetro"],
+  ["Material metálico", "soporte universal, pinzas y nueces, aro, tela metálica, trípode"],
+  ["Microscopía", "microscopio, lupa, portaobjetos y cubreobjetos, pinzas, agujas de disección"],
+  ["Calor", "mechero de gas o de alcohol, cápsulas de porcelana, crisoles"],
+  ["Otros", "gradillas, frascos lavadores (piseta), goteros, propipeta"],
+  ["Reactivos de uso escolar", "indicadores (fenolftaleína, indicador universal), colorantes (azul de metileno, lugol), ácidos diluidos, alcohol"]
+];
+const LAB_TIPOS = [
+  ["Experiencias", "Para tomar contacto con un fenómeno (por ejemplo, observar un cambio de estado).", false],
+  ["Experimentos ilustrativos", "Muestran un concepto o una ley ya vista en clase.", false],
+  ["Ejercicios prácticos", "Para aprender a medir y a usar aparatos (por ejemplo, la balanza o el microscopio).", true],
+  ["Experimentos para contrastar hipótesis", "Ponen a prueba una hipótesis de los estudiantes o del docente (por ejemplo, calcular el calor específico del agua).", true],
+  ["Investigaciones", "Resolver un problema teórico o práctico diseñando la propia indagación.", false]
+];
+const LAB_DISENO = ["Planteamiento de cuestiones", "Formulación de hipótesis", "Objetivos que se quieren lograr", "Diseño del experimento", "Montaje de aparatos", "Obtención de datos", "Puesta en común: análisis de datos y discusión"];
+const LAB_AL_DISENAR = [
+  "Ser realista con los materiales que hay en la escuela.",
+  "Tener en cuenta el nivel del curso y los contenidos ya vistos.",
+  "Definir qué conceptos, procedimientos y actitudes se quieren trabajar.",
+  "Probar la práctica antes de hacerla con los estudiantes.",
+  "Entre dos protocolos posibles, elegir el más simple y el menos peligroso."
+];
+const LAB_REF = "Caamaño, A. (2003). Los trabajos prácticos en ciencias. En M. P. Jiménez Aleixandre (Coord.), Enseñar ciencias (pp. 95-118). Graó.";
+const LAB_ERROR = ["Error relativo porcentual", "e_{%} = \\frac{|valor medido − valor de referencia|}{valor de referencia}·100", "Sirve para comparar el resultado con el valor de tablas en el análisis de resultados."];
+
+/* ---------- 2. Prácticas ---------- */
+const LAB_PRACTICAS = [
+  {id:"medicion", area:"fisica", tipo:2, t:"Medir y calcular el error", k:/medicion|mediciones|errores? de medicion|incertez\w*|instrumentos de medicion|magnitudes|unidades de medida|calibre|apreciacion/,
+    fund:"Toda medición tiene una incerteza. La apreciación del instrumento es la menor división que se puede leer, y repetir la medición permite calcular un valor más confiable.",
+    hip:"Si medimos varias veces el mismo objeto, ¿obtenemos siempre el mismo valor? ¿Qué instrumento da un resultado más preciso?",
+    obj:["Usar la regla, el calibre y la balanza indicando la apreciación de cada uno.", "Expresar una medición con su valor más probable y su incerteza."],
+    mat:["Regla de 30 cm", "Calibre", "Balanza", "Cronómetro o celular", "Objetos para medir (moneda, cubo de madera, tornillo)"], rea:[],
+    proc:["Anotar el alcance y la apreciación de cada instrumento.", "Cada integrante mide el largo, el ancho y el espesor del objeto con la regla y después con el calibre.", "Medir la masa tres veces con la balanza.", "Calcular el valor promedio de cada medida y su error relativo."],
+    tabla:["Medida", "Instrumento", "Valor 1", "Valor 2", "Valor 3", "Promedio"],
+    preg:["¿Cuál es la apreciación de cada instrumento?", "¿Por qué los valores no coinciden exactamente?", "¿Qué instrumento conviene para medir el espesor de una moneda? ¿Por qué?"],
+    seg:["Manipular el calibre con cuidado: las puntas pueden lastimar."],
+    fx:[["Valor promedio", "x_{prom} = \\frac{x_1 + x_2 + x_3}{3}", "x₁, x₂, x₃: mediciones"]]},
+  {id:"densidad", area:"fisica", tipo:2, t:"Densidad de sólidos y líquidos", k:/densidad|arquimedes|flotacion|empuje|flota|se hunde|masa y volumen/,
+    fund:"La densidad relaciona la masa de un cuerpo con el volumen que ocupa. Es una propiedad de cada material: no depende de la cantidad.",
+    hip:"¿Por qué algunos cuerpos flotan y otros se hunden? ¿Un trozo grande de un material tiene más densidad que uno chico?",
+    obj:["Medir masas y volúmenes con la balanza y la probeta.", "Calcular la densidad de sólidos y líquidos y compararla con la de tablas."],
+    mat:["Balanza", "Probeta graduada de 100 mL", "Vaso de precipitados", "Regla o calibre", "Cuerpos sólidos regulares e irregulares (cubo de madera, tornillos, piedras)", "Agua y otro líquido (aceite o alcohol)"], rea:[],
+    proc:["Medir la masa de cada sólido con la balanza.", "Sólidos regulares: medir sus lados y calcular el volumen. Sólidos irregulares: medir el volumen por desplazamiento de agua en la probeta.", "Líquidos: pesar la probeta vacía, agregar 50 mL del líquido y volver a pesar.", "Calcular la densidad de cada material y buscar el valor de tablas."],
+    tabla:["Material", "m (g)", "V (cm³)", "ρ (g/cm³)", "ρ de tablas"],
+    preg:["¿Qué materiales flotarían en agua? Justificá con tus datos.", "Si partimos el cuerpo por la mitad, ¿qué pasa con su densidad?", "¿Por qué un barco de hierro flota y un clavo se hunde?"],
+    seg:["El alcohol se mantiene lejos de cualquier llama.", "Secar enseguida el agua que se derrame sobre la mesa o cerca de la balanza."],
+    fx:[["Densidad", "\\rho = m/V", "ρ: densidad · m: masa · V: volumen"]]},
+  {id:"pendulo", area:"fisica", tipo:3, t:"Péndulo simple: período y longitud", k:/pendulo|oscilacion\w*|movimiento oscilatorio|movimiento armonico|periodo de un pendulo/,
+    fund:"Un péndulo simple es una masa colgada de un hilo. Para oscilaciones pequeñas, el tiempo de una oscilación (período) depende de la longitud del hilo y de la gravedad.",
+    hip:"El período depende de la longitud del hilo y no de la masa que cuelga.",
+    obj:["Medir el período de un péndulo para distintas longitudes y masas.", "Graficar T² en función de L y calcular la aceleración de la gravedad."],
+    mat:["Soporte universal con nuez y pinza", "Hilo que no se estire (1,5 m)", "Dos masas distintas (plomadas o tuercas)", "Cinta métrica", "Cronómetro o celular", "Transportador"], rea:[],
+    proc:["Atar la masa y medir la longitud desde el punto de apoyo hasta el centro de la masa.", "Separar el péndulo unos 10° y soltarlo sin empujar.", "Medir el tiempo de 10 oscilaciones y dividirlo por 10. Repetir tres veces.", "Hacer lo mismo con cuatro longitudes distintas y, para una de ellas, con la otra masa."],
+    tabla:["L (m)", "t de 10 oscilaciones (s)", "T (s)", "T² (s²)"],
+    preg:["¿Cambió el período al cambiar la masa? ¿Se cumplió la hipótesis?", "¿Qué forma tiene el gráfico de T² en función de L?", "Calculá g con tus datos y comparalo con 9,8 m/s²."],
+    seg:["Dejar espacio libre alrededor del péndulo para no golpear a nadie."],
+    fx:[["Período del péndulo", "T = 2·\\pi·\\sqrt{L/g}", "T: período (s) · L: longitud (m) · g: gravedad (m/s²)"], ["Gravedad a partir del período", "g = \\frac{4·\\pi^2·L}{T^2}", ""]]},
+  {id:"hooke", area:"fisica", tipo:3, t:"Ley de Hooke: el estiramiento de un resorte", k:/hooke|resortes?|elastic\w*|dinamometro|fuerza elastica|deformacion/,
+    fund:"Mientras no se supere su límite elástico, un resorte se estira en proporción a la fuerza que se le aplica. La constante del resorte indica cuánto cuesta estirarlo.",
+    hip:"Si duplicamos el peso que cuelga del resorte, el estiramiento también se duplica.",
+    obj:["Medir el estiramiento de un resorte para distintas fuerzas.", "Obtener la constante elástica a partir del gráfico F en función de Δx."],
+    mat:["Soporte universal", "Resorte", "Portapesas y pesas de masa conocida", "Regla", "Balanza"], rea:[],
+    proc:["Colgar el resorte y marcar la posición de su extremo sin carga.", "Agregar pesas de a una y medir el estiramiento cada vez.", "Calcular el peso de cada carga (P = m·g).", "Graficar F en función de Δx y calcular la pendiente."],
+    tabla:["m (kg)", "F = P (N)", "Δx (m)", "F/Δx (N/m)"],
+    preg:["¿Qué forma tiene el gráfico? ¿Qué representa la pendiente?", "¿Se cumplió la hipótesis?", "¿Qué pasaría si colgáramos una carga muy grande?"],
+    seg:["No superar la carga indicada: el resorte puede deformarse o saltar.", "Usar antiparras."],
+    fx:[["Ley de Hooke", "F = k·\\Delta x", "F: fuerza (N) · k: constante elástica (N/m) · Δx: estiramiento (m)"], ["Peso", "P = m·g", "P: peso (N) · m: masa (kg) · g: 9,8 m/s²"]]},
+  {id:"mruv", area:"fisica", tipo:3, t:"Movimiento en un plano inclinado", k:/mruv|uniformemente (variado|acelerado)|plano inclinado|aceleracion|cinematica/,
+    fund:"Una bolita que rueda por un plano inclinado aumenta su velocidad de manera uniforme: recorre distancias proporcionales al cuadrado del tiempo.",
+    hip:"Si la bolita tarda el doble de tiempo, recorre cuatro veces la distancia.",
+    obj:["Medir tiempos y distancias en un plano inclinado.", "Calcular la aceleración y reconocer el MRUV en el gráfico."],
+    mat:["Tabla o riel de 1,5 a 2 m", "Bolita o carrito", "Tacos para inclinar", "Cinta métrica", "Cronómetro o celular (sirve filmar en cámara lenta)"], rea:[],
+    proc:["Inclinar el riel y marcar distancias cada 30 cm desde la largada.", "Soltar la bolita desde el reposo y medir el tiempo hasta cada marca, tres veces.", "Calcular el promedio y t².", "Graficar d en función de t y d en función de t²."],
+    tabla:["d (m)", "t₁ (s)", "t₂ (s)", "t₃ (s)", "t promedio (s)", "t² (s²)"],
+    preg:["¿Qué forma tiene cada gráfico?", "Calculá la aceleración con tus datos.", "¿Qué pasaría con la aceleración si se inclina más el riel?"],
+    seg:["Atajar la bolita al final del riel para que no caiga al piso."],
+    fx:[["Desplazamiento desde el reposo", "d = \\frac{1}{2}·a·t^2", "d: distancia (m) · a: aceleración (m/s²) · t: tiempo (s)"], ["Aceleración a partir de los datos", "a = \\frac{2·d}{t^2}", ""]]},
+  {id:"mru", area:"fisica", tipo:2, t:"Movimiento rectilíneo uniforme: la burbuja", k:/\bmru\b|movimiento rectilineo uniforme|velocidad constante|rapidez/,
+    fund:"En un tubo con agua, una burbuja sube con velocidad constante: recorre distancias iguales en tiempos iguales.",
+    hip:"La burbuja recorre distancias iguales en tiempos iguales.",
+    obj:["Medir posiciones y tiempos de un móvil.", "Construir el gráfico de posición en función del tiempo y calcular la velocidad."],
+    mat:["Tubo transparente de 1 m cerrado, con agua y una burbuja", "Cinta métrica o marcas cada 10 cm", "Cronómetro o celular", "Soporte para inclinarlo"], rea:[],
+    proc:["Inclinar el tubo siempre con el mismo ángulo.", "Medir el tiempo que tarda la burbuja en llegar a cada marca, tres veces.", "Calcular el promedio y graficar la posición en función del tiempo.", "Repetir con otra inclinación."],
+    tabla:["x (cm)", "t₁ (s)", "t₂ (s)", "t₃ (s)", "t promedio (s)"],
+    preg:["¿Qué forma tiene el gráfico? ¿Qué indica la pendiente?", "¿Cambió la velocidad con otra inclinación?"],
+    seg:["Revisar que el tubo esté bien cerrado antes de moverlo."],
+    fx:[["Velocidad en el MRU", "v = \\Delta x/\\Delta t", "v: velocidad · Δx: desplazamiento · Δt: intervalo de tiempo"]]},
+  {id:"ohm", area:"fisica", tipo:3, t:"Ley de Ohm", k:/ley de ohm|circuitos?|resistencia electrica|corriente electrica|tension electrica|electricidad|electrodinamica|multimetro/,
+    fund:"En un resistor, la intensidad de la corriente es proporcional a la tensión aplicada. El cociente entre ambas es la resistencia.",
+    hip:"Si duplicamos la tensión, la intensidad también se duplica.",
+    obj:["Armar un circuito en serie y medir tensión e intensidad con el multímetro.", "Comprobar la ley de Ohm y comparar R con el valor del código de colores."],
+    mat:["Fuente de baja tensión o pilas de 1,5 V con portapilas", "Dos resistores (por ejemplo, 100 Ω y 220 Ω)", "Multímetro (o un voltímetro y un amperímetro)", "Cables con pinzas cocodrilo", "Interruptor"], rea:[],
+    proc:["Leer el código de colores de cada resistor.", "Armar el circuito con el amperímetro en serie y el voltímetro en paralelo con el resistor. El docente lo revisa antes de conectar.", "Medir la intensidad para 1,5 V, 3 V, 4,5 V y 6 V.", "Repetir con el otro resistor y graficar V en función de I."],
+    tabla:["V (V)", "I (A)", "V/I (Ω)"],
+    preg:["¿El cociente V/I se mantuvo? ¿Qué representa?", "¿Coincide con el valor del código de colores? Calculá el error relativo.", "¿Qué resistor tiene la recta más inclinada?"],
+    seg:["Trabajar solo con baja tensión (pilas o fuente de hasta 12 V). Nunca conectar a la red de 220 V.", "Desconectar antes de cambiar algo del circuito.", "No tocar los resistores después de usarlos: pueden estar calientes."],
+    fx:[["Ley de Ohm", "V = I·R", "V: tensión (V) · I: intensidad (A) · R: resistencia (Ω)"], ["Potencia eléctrica", "P = V·I", "P: potencia (W)"]]},
+  {id:"calor", area:"fisica", tipo:3, t:"Calor específico y equilibrio térmico", k:/calor especifico|calorimetr\w*|equilibrio termico|calor sensible|temperatura y calor|cantidad de calor|transferencia de calor/,
+    fund:"Cuando se mezclan cuerpos a distinta temperatura, el calor que cede el más caliente lo absorbe el más frío hasta que llegan a la misma temperatura. El calor específico indica cuánto calor hace falta para calentar 1 g de un material en 1 °C.",
+    hip:"La temperatura final de la mezcla queda más cerca de la temperatura del cuerpo que tiene más masa.",
+    obj:["Medir temperaturas y masas para estudiar el equilibrio térmico.", "Calcular el calor específico de un metal con el calorímetro."],
+    mat:["Calorímetro (sirve un termo o un vaso de telgopor con tapa)", "Termómetro", "Balanza", "Pava eléctrica o mechero con trípode y tela metálica", "Vaso de precipitados", "Cilindro metálico (aluminio o bronce) con hilo", "Pinza"], rea:[],
+    proc:["Pesar el agua fría del calorímetro y medir su temperatura.", "Calentar el metal en agua hirviendo durante unos minutos (queda a unos 100 °C).", "Pasarlo rápido al calorímetro, tapar y revolver suavemente.", "Anotar la temperatura máxima que se alcanza y calcular el calor específico del metal."],
+    tabla:["Cuerpo", "m (g)", "T inicial (°C)", "T final (°C)", "ΔT (°C)"],
+    preg:["¿Qué cuerpo cedió calor y cuál lo absorbió?", "Calculá el calor específico del metal y comparalo con el de tablas.", "¿Por dónde se pudo perder calor? ¿Cómo mejorarías el método?"],
+    seg:["El agua hirviendo y el metal caliente queman: usar pinza y guantes térmicos.", "Si se usa mechero, ver la sección de seguridad sobre el calor."],
+    fx:[["Calor sensible", "Q = m·c·\\Delta T", "Q: calor (cal o J) · m: masa · c: calor específico · ΔT: cambio de temperatura"], ["Equilibrio térmico", "Q_{cedido} + Q_{absorbido} = 0", ""]]},
+  {id:"refraccion", area:"fisica", tipo:1, t:"Refracción de la luz", k:/refraccion|ley de snell|indice de refraccion|optica geometrica|reflexion y refraccion/,
+    fund:"Cuando la luz pasa de un medio a otro cambia de dirección. La relación entre los ángulos de incidencia y de refracción depende de los índices de refracción de cada medio.",
+    hip:"Cuanto mayor es el ángulo de incidencia, mayor es el ángulo de refracción, pero no en la misma proporción.",
+    obj:["Medir ángulos de incidencia y de refracción.", "Calcular el índice de refracción del acrílico o del agua."],
+    mat:["Puntero láser de baja potencia o caja de luz con ranura", "Bloque semicircular de acrílico o recipiente transparente con agua", "Transportador o círculo graduado impreso", "Hoja blanca"], rea:[],
+    proc:["Apoyar el bloque sobre el círculo graduado, con la cara plana sobre el diámetro.", "Hacer incidir el rayo en el centro con ángulos de 10°, 20°, 30°, 40° y 50°.", "Medir el ángulo de refracción en cada caso.", "Calcular el cociente entre los senos."],
+    tabla:["θ₁ (°)", "θ₂ (°)", "sen θ₁", "sen θ₂", "sen θ₁ / sen θ₂"],
+    preg:["¿El cociente de los senos se mantuvo? ¿Qué representa?", "¿El rayo se acerca o se aleja de la normal al entrar al acrílico?", "Buscá el índice de refracción de tablas y calculá el error relativo."],
+    seg:["Nunca apuntar el láser a los ojos de nadie ni mirarlo de frente.", "Cuidar que el reflejo no vaya hacia la cara de los compañeros."],
+    fx:[["Ley de Snell", "n_1·sen \\theta_1 = n_2·sen \\theta_2", "n: índices de refracción · θ: ángulos con la normal"]]},
+  {id:"separacion", area:"quimica", tipo:2, t:"Separación de los componentes de una mezcla", k:/separacion de (mezclas|fases|componentes)|metodos de separacion|sistemas? materiales?|mezclas|filtracion|decantacion|evaporacion/,
+    fund:"Los componentes de una mezcla conservan sus propiedades, y por eso se pueden separar con métodos físicos: tamización, imantación, filtración, decantación y evaporación.",
+    hip:"Con métodos físicos podemos recuperar cada componente de una mezcla de arena, sal, limaduras de hierro y agua.",
+    obj:["Reconocer las fases y los componentes de un sistema material.", "Elegir y aplicar el método de separación adecuado para cada caso."],
+    mat:["Imán envuelto en una bolsa", "Vaso de precipitados", "Embudo y papel de filtro", "Varilla de vidrio", "Cápsula de porcelana", "Mechero, trípode y tela metálica", "Embudo de decantación", "Arena, sal fina, limaduras de hierro, agua y aceite"], rea:[],
+    proc:["Separar las limaduras de hierro con el imán.", "Agregar agua, revolver para disolver la sal y filtrar: la arena queda en el papel.", "Evaporar el agua del filtrado en la cápsula para recuperar la sal.", "En otro sistema, separar agua y aceite con el embudo de decantación."],
+    tabla:["Componente", "Propiedad que se aprovechó", "Método de separación"],
+    preg:["¿Cuántas fases y cuántos componentes tenía el sistema al principio?", "¿Por qué la sal no queda en el papel de filtro?", "Armá un diagrama de flujo con el orden de los métodos."],
+    seg:["La cápsula y la tela metálica quedan calientes: usar pinza.", "Antiparras durante la evaporación (puede saltar)."],
+    fx:[["Concentración en masa", "C = m_{soluto}/V_{solución}", "C: concentración (g/L)"]]},
+  {id:"acidobase", area:"quimica", tipo:1, t:"Ácidos y bases con un indicador casero", k:/acidos? y bases|acidez|\bph\b|indicador\w*|neutralizacion|repollo colorado/,
+    fund:"Algunas sustancias cambian de color según el medio sea ácido o básico. El jugo de repollo colorado es un indicador natural: toma colores distintos a lo largo de la escala de pH.",
+    hip:"Los productos de limpieza son básicos y los alimentos ácidos cambian el indicador hacia el rojo.",
+    obj:["Preparar un indicador natural.", "Clasificar sustancias de uso cotidiano en ácidas, neutras o básicas."],
+    mat:["Repollo colorado", "Agua caliente", "Colador", "Tubos de ensayo y gradilla", "Goteros", "Tiras de pH (opcional)"], rea:["Vinagre", "Jugo de limón", "Bicarbonato de sodio en agua", "Agua jabonosa", "Leche de magnesia", "Agua de la canilla"],
+    proc:["Cortar el repollo, dejarlo en agua caliente 10 minutos y colar: ese líquido es el indicador.", "Poner 2 mL de cada sustancia en un tubo rotulado.", "Agregar 10 gotas de indicador y anotar el color.", "Ordenar las sustancias según el color y, si hay, comprobar con tiras de pH."],
+    tabla:["Sustancia", "Color con el indicador", "Ácida, neutra o básica", "pH aproximado"],
+    preg:["¿Qué sustancias resultaron ácidas y cuáles básicas?", "¿Qué pasa si a un tubo con vinagre le agregamos bicarbonato de a poco?", "¿Para qué sirve conocer el pH en la vida cotidiana?"],
+    seg:["No probar ninguna sustancia, aunque sea de uso cotidiano.", "Usar antiparras y lavar las manos al terminar."],
+    fx:[["pH", "pH = −log[H^+]", "[H⁺]: concentración de iones hidrógeno (mol/L)"]]},
+  {id:"celulas", area:"biologia", tipo:2, t:"Observación de células al microscopio", k:/celulas?|microscopi\w*|tejido vegetal|epitelio|celula vegetal|celula animal|niveles de organizacion/,
+    fund:"Todos los seres vivos están formados por células. Con el microscopio óptico se pueden distinguir la pared celular y el núcleo en células vegetales y la membrana y el núcleo en células animales.",
+    hip:"Las células de la cebolla y las de la mucosa bucal tienen partes en común y diferencias que se pueden ver al microscopio.",
+    obj:["Usar el microscopio óptico enfocando de menor a mayor aumento.", "Preparar muestras y dibujar células vegetales y animales."],
+    mat:["Microscopio óptico", "Portaobjetos y cubreobjetos", "Cebolla", "Hisopo", "Gotero", "Pinza fina", "Papel absorbente"], rea:["Lugol o azul de metileno"],
+    proc:["Sacar con la pinza la tela fina de la cara interna de una capa de cebolla y extenderla sobre el portaobjetos.", "Agregar una gota de lugol y apoyar el cubreobjetos en ángulo para que no queden burbujas.", "Raspar suavemente el interior de la mejilla con el hisopo, extenderlo en otro portaobjetos y teñir con azul de metileno.", "Observar con el menor aumento, enfocar y después pasar al mayor. Dibujar lo que se ve e indicar el aumento."],
+    tabla:["Muestra", "Aumento", "Partes que se observan", "Forma de las células"],
+    preg:["¿Qué estructuras viste en cada tipo de célula?", "¿Por qué hay que teñir las muestras?", "¿Cómo se calcula el aumento total del microscopio?"],
+    seg:["El corte de la cebolla lo hace el docente si se usa bisturí.", "El hisopo se tira después de usarlo; cada estudiante usa el suyo.", "Los colorantes manchan: guardapolvo y guantes."],
+    fx:[["Aumento total", "A = A_{ocular}·A_{objetivo}", "A: aumento"]]}
+];
+const LAB_TIPO_TXT = ["Experiencia", "Experimento ilustrativo", "Ejercicio práctico", "Experimento para contrastar hipótesis", "Investigación"];
+
+/* Elige la práctica por el tema (y los contenidos) */
+function labPorTema(tema, contenidos, materia){
+  const t = norm(`${tema || ""} ${contenidos || ""}`);
+  if (!t.trim()) return null;
+  const pref = materia && ["fisica", "quimica", "biologia"].includes(materia) ? materia : "";
+  const L = LAB_PRACTICAS.map((p, i) => { const r = p.k.exec(norm(tema || "")); const r2 = r ? null : p.k.exec(t); return {p, i, e:r ? 2 + r[0].length / 100 : r2 ? 1 : 0}; }).filter(x => x.e > 0);
+  if (!L.length) return null;
+  L.sort((a, b) => (b.p.area === pref) - (a.p.area === pref) || b.e - a.e || a.i - b.i);
+  return L[0].p;
+}
+const LAB = {pid:"", ed:{}};
+const labG = id => { const el = $(id); return el ? el.value.trim() : ""; };
+const labLista = t => String(t || "").split("\n").map(l => l.replace(/^\s*(?:[-*·•]|\d+[.)])\s*/, "").trim()).filter(Boolean);
+function labPractica(){ return LAB_PRACTICAS.find(p => p.id === LAB.pid) || null; }
+
+/* ---------- 3. Diálogo ---------- */
+function labOpciones(){
+  const grupos = [["fisica", "Física"], ["quimica", "Química"], ["biologia", "Biología"]];
+  return `<option value="">Otra práctica (la completo yo)</option>` + grupos.map(([m, n]) => `<optgroup label="${n}">${LAB_PRACTICAS.filter(p => p.area === m).map(p => `<option value="${p.id}">${esc(p.t)}</option>`).join("")}</optgroup>`).join("");
+}
+function labLlenar(p){
+  const set = (id, v) => { const el = $(id); if (el) el.value = v; };
+  const tema = temaVisible();
+  set("lab-tit", p ? p.t : (tema ? `Práctica sobre ${lcFirst(tema)}` : ""));
+  set("lab-hip", p ? p.hip : "");
+  set("lab-obj", p ? p.obj.map(x => "- " + x).join("\n") : itemsLista(val("objetivos")).map(x => "- " + x).join("\n"));
+  set("lab-mat", p ? p.mat.map(x => "- " + x).join("\n") : "");
+  set("lab-rea", p ? p.rea.map(x => "- " + x).join("\n") : "");
+  set("lab-proc", p ? p.proc.map((x, i) => `${i + 1}. ${x}`).join("\n") : "");
+  set("lab-preg", p ? p.preg.map(x => "- " + x).join("\n") : "");
+  set("lab-tabla", p ? p.tabla.join(" | ") : "Medición | Valor | Unidad | Observaciones");
+  labFx();
+}
+function labFormulas(){
+  const p = labPractica();
+  return [...(p ? p.fx : []), LAB_ERROR];
+}
+function labFx(){
+  const box = $("lab-fx"); if (!box) return;
+  const F = labFormulas();
+  box.innerHTML = `<p class="bib-h">Fórmulas que van como imagen</p><ul class="fx-l lab-fx">${F.map(([t, f]) => { const R = fxSvg(f, 26); return `<li class="fx-it"><img src="${svgSrc(R.svg)}" alt="${esc(t + ": " + f)}" width="${R.w}" height="${R.h}"><span class="ft-t">${esc(t)}</span></li>`; }).join("")}</ul>`;
+}
+function labPanelHTML(){
+  return `<p class="hint">Para cuando la escuela pide trabajos de laboratorio: el protocolo de la práctica para los estudiantes, la guía del preinforme y del informe, las normas de seguridad y una rúbrica para corregir. Se completa con tu planificación y se descarga en Word o PDF.</p>
+    <div class="cfg-grid">
+      <div class="f full"><label for="lab-pr">Práctica</label><select id="lab-pr">${labOpciones()}</select></div>
+      <div class="f"><label for="lab-n">Práctica N.º</label><input id="lab-n" inputmode="numeric" autocomplete="off" placeholder="Ej.: 3"></div>
+      <div class="f"><label for="lab-cur">Curso</label><input id="lab-cur" autocomplete="off" placeholder="Ej.: 3.º B"></div>
+      <div class="f full"><label for="lab-tit">Nombre de la práctica</label><input id="lab-tit" autocomplete="off"></div>
+      <div class="f"><label for="lab-fecha">Fecha</label><input id="lab-fecha" type="date"></div>
+      <div class="f"><label for="lab-dur">Tiempo</label><input id="lab-dur" autocomplete="off" placeholder="Ej.: 80 minutos"></div>
+      <div class="f"><label for="lab-ent">Entrega del informe</label><select id="lab-ent"><option>Una semana después de la práctica</option><option>Dos semanas después de la práctica</option><option>Al terminar la clase</option></select></div>
+      <div class="f"><label for="lab-forma">Se escriben</label><select id="lab-forma"><option value="a mano">A mano</option><option value="en computadora">En computadora</option><option value="a mano o en computadora">A mano o en computadora</option></select></div>
+      <div class="f full"><label for="lab-hip">Pregunta o hipótesis</label><textarea id="lab-hip" rows="2"></textarea></div>
+      <div class="f full"><label for="lab-obj">Objetivos</label><textarea id="lab-obj" rows="3"></textarea></div>
+      <div class="f"><label for="lab-mat">Materiales y equipos</label><textarea id="lab-mat" rows="5"></textarea></div>
+      <div class="f"><label for="lab-rea">Reactivos (si hay)</label><textarea id="lab-rea" rows="5"></textarea></div>
+      <div class="f full"><label for="lab-proc">Procedimiento</label><textarea id="lab-proc" rows="5"></textarea></div>
+      <div class="f full"><label for="lab-tabla">Columnas de la tabla de datos (separadas por |)</label><input id="lab-tabla" autocomplete="off"></div>
+      <div class="f full"><label for="lab-preg">Cuestionario</label><textarea id="lab-preg" rows="4"></textarea></div>
+    </div>
+    <div id="lab-fx" aria-live="polite"></div>
+    <fieldset class="lab-inc"><legend>Qué va en el documento</legend>
+      ${[["proto", "Protocolo de la práctica", 1], ["seg", "Normas de seguridad", 1], ["pre", "Guía del preinforme", 1], ["inf", "Guía del informe", 1], ["rub", "Rúbricas para corregir", 1], ["doc", "Guía para el docente", 0]].map(([k, n, on]) => `<label class="chk"><input type="checkbox" id="lab-i-${k}"${on ? " checked" : ""}> ${n}</label>`).join("")}
+    </fieldset>
+    <div class="fe-acc"><button type="button" class="btn btn-sm btn-primary" data-lab="docx">Descargar en Word</button><button type="button" class="btn btn-sm" data-lab="pdf">Descargar en PDF</button><button type="button" class="btn btn-sm" data-lab="plan">Agregar a la planificación</button></div>
+    <details class="lab-doc"><summary>Para el docente: cómo diseñar una práctica</summary>
+      <p class="bib-h">Tipos de trabajos prácticos</p>
+      <ul>${LAB_TIPOS.map(([n, d, req]) => `<li><b>${esc(n)}.</b> ${esc(d)}${req ? " <small class=\"bib-d\">Necesita laboratorio.</small>" : ""}</li>`).join("")}</ul>
+      <p class="bib-h">Pasos para elaborar la práctica</p><ol>${LAB_DISENO.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+      <p class="bib-h">Al diseñarla</p><ul>${LAB_AL_DISENAR.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="bib-h">Materiales del laboratorio</p><ul>${LAB_MAT_CAT.map(([c, l]) => `<li><b>${esc(c)}:</b> ${esc(l)}.</li>`).join("")}</ul>
+      <p class="hint">${esc(LAB_REF)}</p>
+    </details>`;
+}
+function abrirLab(pid){
+  const D = $("lab"); if (!D) return;
+  const P = $("lab-panel");
+  if (P && !P.dataset.ok){
+    P.innerHTML = labPanelHTML(); P.dataset.ok = "1";
+    $("lab-pr").addEventListener("change", e => { LAB.pid = e.target.value; labLlenar(labPractica()); });
+  }
+  const p = pid ? LAB_PRACTICAS.find(x => x.id === pid) : labPorTema(temaVisible(), val("contenidos"), val("materia"));
+  LAB.pid = p ? p.id : "";
+  $("lab-pr").value = LAB.pid;
+  if (!$("lab-cur").value) $("lab-cur").value = val("curso") || anioSec(val("anio")) || "";
+  if (!$("lab-dur").value) $("lab-dur").value = val("tiempo") || "";
+  labLlenar(p);
+  abrirDialogo("lab");
+}
+function labCtx(){
+  const ch = k => { const el = $("lab-i-" + k); return !!(el && el.checked); };
+  return {p:labPractica(), n:labG("lab-n"), tit:labG("lab-tit"), cur:labG("lab-cur"), fecha:labG("lab-fecha"), dur:labG("lab-dur"), ent:labG("lab-ent") || LAB_ENT0, forma:labG("lab-forma") || "a mano",
+    hip:labG("lab-hip"), obj:labLista(labG("lab-obj")), mat:labLista(labG("lab-mat")), rea:labLista(labG("lab-rea")), proc:labLista(labG("lab-proc")), preg:labLista(labG("lab-preg")),
+    tabla:labG("lab-tabla").split("|").map(x => x.trim()).filter(Boolean),
+    inc:{proto:ch("proto"), seg:ch("seg"), pre:ch("pre"), inf:ch("inf"), rub:ch("rub"), doc:ch("doc")}};
+}
+const LAB_ENT0 = "Una semana después de la práctica";
+
+/* ---------- 4. Documento ---------- */
+async function labFiguras(F, n0){
+  const out = [];
+  for (const [t, f, vars] of F){
+    const img = fxImagen(f, t, vars);
+    try { await rasterize(img); } catch (e) { logSilencioso(e); }
+    out.push({img, n:n0 + out.length + 1});
+  }
+  return out;
+}
+async function modeloLab(){
+  const c = labCtx(), p = c.p, I = c.inc;
+  const nombre = c.tit || "Práctica de laboratorio";
+  const lista = L => L.map(x => `- ${x}`).join("\n");
+  const num = L => L.map((x, i) => `${i + 1}. ${x}`).join("\n");
+  const secs = [];
+  let nFig = 0;
+  if (I.proto){
+    const figs = await labFiguras(p ? p.fx : [], nFig); nFig += figs.length;
+    const sub = [];
+    sub.push({h:"Fundamento", body:p ? p.fund : "", lineas:p ? 0 : 4, figs});
+    if (c.hip) sub.push({h:p && p.tipo === 3 ? "Hipótesis" : "Pregunta", body:c.hip});
+    sub.push({h:"Objetivos", body:lista(c.obj), lineas:c.obj.length ? 0 : 3});
+    sub.push({h:"Temporalización", body:[c.dur ? `${c.dur} de clase.` : "", `Preinforme: se presenta al iniciar la práctica. Informe: ${lcFirst(c.ent)}.`].filter(Boolean).join(" ")});
+    sub.push({h:"Materiales y equipos", body:lista(c.mat), lineas:c.mat.length ? 0 : 4});
+    if (c.rea.length) sub.push({h:"Reactivos", body:lista(c.rea)});
+    sub.push({h:"Procedimiento", body:num(c.proc), lineas:c.proc.length ? 0 : 5});
+    secs.push({h:"Protocolo de la práctica", sub});
+    if (c.tabla.length) secs.push({h:"Registro de datos", lead:"Tabla 1. Completar con los valores medidos, con las unidades en cada columna.", table:{head:c.tabla, rows:Array.from({length:6}, () => c.tabla.map(() => ""))}, tableOnly:true});
+    secs.push({h:"Cuestionario", body:num(c.preg), lineas:c.preg.length ? 0 : 5});
+  }
+  if (I.seg){
+    secs.push({h:"Normas de seguridad", pageBreak:secs.length > 0, sub:[
+      {h:"En todas las prácticas", body:lista(LAB_SEG)},
+      ...(p && p.seg.length ? [{h:"En esta práctica", body:lista(p.seg)}] : [])
+    ]});
+  }
+  if (I.pre){
+    secs.push({h:"Guía para el preinforme", pageBreak:secs.length > 0, lead:`Se escribe ${c.forma} y se presenta al iniciar la práctica. Muestra que el grupo sabe qué va a hacer, con qué y por qué.`,
+      sub:[...LAB_PRE.map(([h, d], i) => ({h:`${i + 1}. ${h}`, body:d})), {h:"También cuenta para la nota", body:lista(LAB_DESEMP)}]});
+  }
+  if (I.inf){
+    const ferr = await labFiguras([LAB_ERROR], nFig); nFig += ferr.length;
+    secs.push({h:"Guía para el informe", pageBreak:secs.length > 0, lead:`Se escribe ${c.forma} y se entrega: ${lcFirst(c.ent)}. Presenta, analiza y concluye a partir de los datos que midió el grupo.`,
+      sub:LAB_INF.map(([h, d], i) => ({h:`${i + 1}. ${h}`, body:d, figs:i === 4 ? ferr : undefined}))});
+  }
+  if (I.rub){
+    const col = ["Logrado", "En proceso", "Falta"];
+    secs.push({h:"Rúbrica del preinforme", pageBreak:secs.length > 0, lead:"Marcar con una cruz. Las últimas filas corresponden al trabajo durante la práctica.", table:{head:["Aspecto", "Qué se mira", ...col], rows:[
+      ...LAB_PRE.map(([h, d]) => [h, d.split(". ")[0].replace(/\.$/, ""), "", "", ""]),
+      ...LAB_DESEMP.map(x => [x, "Durante la práctica", "", "", ""])], w:[2100, 4170, 930, 930, 930]}, tableOnly:true});
+    secs.push({h:"Rúbrica del informe", table:{head:["Aspecto", "Qué se mira", ...col], rows:[
+      ...LAB_INF.map(([h, d]) => [h, d.split(". ")[0].replace(/\.$/, ""), "", "", ""]),
+      ["Presentación", "Prolijidad, ortografía y entrega en fecha", "", "", ""]], w:[2100, 4170, 930, 930, 930]}, tableOnly:true});
+  }
+  if (I.doc){
+    secs.push({h:"Guía para el docente", pageBreak:secs.length > 0, sub:[
+      {h:"Tipos de trabajos prácticos", body:LAB_TIPOS.map(([n, d, r]) => `- ${n}: ${lcFirst(d)}${r ? " Necesita laboratorio." : ""}`).join("\n") + (p ? `\nEsta práctica es un ${lcFirst(LAB_TIPO_TXT[p.tipo])}.` : "")},
+      {h:"Pasos para elaborar la práctica", body:num(LAB_DISENO)},
+      {h:"Al diseñarla", body:lista(LAB_AL_DISENAR)},
+      {h:"Materiales del laboratorio", body:LAB_MAT_CAT.map(([k, l]) => `- ${k}: ${l}.`).join("\n")}
+    ]});
+    secs.push({h:"Bibliografía", body:LAB_REF});
+  }
+  const datos = [["Docente", val("docente")], ["Espacio curricular", labelOf("materia") || nombreMateria(p ? p.area : "")], ["Curso", c.cur], ["Práctica N.º", c.n], ["Fecha", c.fecha ? fechaCortaIso(c.fecha) : ""]];
+  return {inst:val("institucion"), titulo:"Práctica de laboratorio", subtitulo:nombre, faltaSub:"Nombre de la práctica", datos, secs};
+}
+async function bajarLab(formato){
+  const c = labCtx();
+  if (!Object.values(c.inc).some(Boolean)){ toast("Elegí al menos una parte para el documento."); return; }
+  if (!c.tit){ $("lab-tit").focus(); toast("Escribí el nombre de la práctica."); return; }
+  const M = await modeloLab();
+  const nombre = `Laboratorio${c.n ? " " + c.n : ""} - ${c.tit}`.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80);
+  await bajarDoc(M, nombre, formato, formato === "pdf" ? "PDF de la práctica descargado." : "Práctica de laboratorio descargada en Word.");
+}
+
+/* ---------- 5. A la planificación ---------- */
+function labAPlan(){
+  const c = labCtx(), p = c.p;
+  if (!c.tit){ $("lab-tit").focus(); toast("Escribí el nombre de la práctica."); return; }
+  const hechos = [], falta = [];
+  const pone = (id, txt, nom) => { if (!txt) return; const r = hisCampo(id, txt); if (r === "ok") hechos.push(nom); else if (r === "no") falta.push(nom); };
+  pone("recursos", c.mat.length ? `Laboratorio: ${c.mat.map(lcFirst).join(", ")}${c.rea.length ? `; reactivos: ${c.rea.map(lcFirst).join(", ")}` : ""}.` : "", "los materiales en recursos");
+  pone("desarrollo", `Práctica de laboratorio${c.n ? " N.º " + c.n : ""}: ${c.tit}. Al empezar, cada grupo presenta el preinforme (identificación, marco teórico, materiales y equipos, procedimiento con diagrama de flujo y dibujo del montaje, nota de seguridad y bibliografía). Después realizan la experiencia según el protocolo y registran los datos en la tabla.`, "la práctica en el desarrollo");
+  pone("cierre", `Puesta en común de los resultados de la práctica: comparación con la teoría y posibles causas de error. El informe se entrega ${lcFirst(c.ent)}.`, "la puesta en común en el cierre");
+  pone("instrumentos", "Preinforme e informe de laboratorio, corregidos con rúbrica.", "los instrumentos");
+  pone("criterios", ["- Presenta el preinforme completo al iniciar la práctica.", "- Respeta las normas de seguridad y trabaja en equipo.", "- Registra los datos en tablas y gráficos con título y unidades.", "- Compara los resultados con la teoría y explica las diferencias."].join("\n"), "los criterios");
+  pone("bibliografia", LAB_REF, "la referencia de Caamaño");
+  let nf = 0;
+  labFormulas().forEach(([t, f, vars]) => { if (!fxYaEsta(f)){ addImage(fxImagen(f, t, vars)); nf++; } });
+  if (nf) hechos.push(nf === 1 ? "una fórmula como imagen" : `${nf} fórmulas como imagen`);
+  const txt = hechos.length ? `Listo: se sumaron ${hechos.join(", ").replace(/, ([^,]*)$/, " y $1")}.` : "Todo eso ya estaba en la planificación.";
+  toast(falta.length ? `${txt} Esta planificación no muestra ${falta.join(", ")}.` : txt);
+}
+
+/* ---------- 6. Sugerencia debajo del tema ---------- */
+function labSugRender(){
+  try {
+    const tema = $("tema"); if (!tema) return;
+    const m = val("materia");
+    const p = !m || ["fisica", "quimica", "biologia"].includes(m) ? labPorTema(temaVisible(), "", m) : null;
+    let box = $("lab-sug");
+    if (!p){ if (box) box.remove(); return; }
+    const html = `<p class="ft-h">${lpSvg("probeta", "lp-ic")}Práctica de laboratorio para este tema</p><p class="lab-sug-t"><b>${esc(p.t)}</b> <small class="bib-d">${esc(LAB_TIPO_TXT[p.tipo])}</small></p><button type="button" class="btn btn-sm" data-labsug="${p.id}">Armar protocolo, preinforme e informe</button>`;
+    if (!box){
+      const ref = $("fx-sug") || $("his-sug") || $("ft-sug") || tema.closest(".f") || tema.parentElement;
+      ref.insertAdjacentHTML("afterend", `<div class="ft-sug lab-sug f full" id="lab-sug" role="region" aria-label="Práctica de laboratorio para este tema"></div>`);
+      box = $("lab-sug");
+    } else {
+      const ref = $("fx-sug") || $("his-sug") || $("ft-sug");
+      if (ref && ref.nextElementSibling !== box) ref.insertAdjacentElement("afterend", box);
+    }
+    if (box.dataset.p !== p.id){ box.innerHTML = html; box.dataset.p = p.id; }
+  } catch (e) { logSilencioso(e); }
+}
+function ftRender(){ ftRenderV89(); labSugRender(); }
+
+/* ---------- Enganches ---------- */
+function init103(){
+  try {
+    document.addEventListener("click", e => {
+      const t = e.target;
+      if (!(t instanceof Element)) return;
+      if (t.closest("#btn-lab")){ abrirLab(); return; }
+      const s = t.closest("[data-labsug]"); if (s){ abrirLab(s.dataset.labsug); return; }
+      const b = t.closest("[data-lab]"); if (b){ const k = b.dataset.lab; if (k === "plan") labAPlan(); else bajarLab(k); }
+    });
+    ["tema", "materia"].forEach(id => { const el = $(id); if (el) el.addEventListener("input", () => setTimeout(labSugRender, 50)); });
+    labSugRender();
+  } catch (e) { registrarError("init103", e, "aviso"); }
+}
+CT_RUTAS.push({id:"laboratorio", t:"Práctica de laboratorio", d:"Protocolo, preinforme, informe, seguridad y rúbrica para la práctica.", a:ctBtn("btn-lab"), p:[[/laboratorio|preinforme|pre informe|pre-informe|informe de laboratorio|practica de laboratorio|trabajo practico experimental|normas de seguridad|protocolo de (la )?practica/, 7]]});
 
 /* ============================================================
    Inicio
@@ -28212,4 +28656,4 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); } finally { ocultarSplash(); }

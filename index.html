@@ -2875,6 +2875,21 @@ li.lp-flash{animation:lpFlash 1.2s ease-out}
 .fx-prev img{max-width:100%;height:auto;max-height:140px}
 .fx-prev .hint{color:#5b6762}
 
+/* ---------- Versión 90: laboratorio ---------- */
+#lab textarea{min-height:64px}
+.lab-inc{border:1px solid var(--line);border-radius:12px;padding:10px 12px 12px;margin:12px 0 10px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.lab-inc legend{font-weight:700;font-size:14px;padding:0 6px}
+.lab-inc label{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:15px;cursor:pointer}
+.lab-inc input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.lab-fx{margin-bottom:6px}
+.lab-fx .fx-it img{max-height:70px}
+.lab-doc{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--surface)}
+.lab-doc summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.lab-doc ul,.lab-doc ol{margin:4px 0 10px;padding-left:20px}
+.lab-doc li{margin:3px 0}
+.lab-sug-t{margin:0 0 8px}
+.lab-sug .btn{min-height:40px}
+
 @media (max-width:999px){.linkbtn{min-height:24px}.pn-tile{min-height:72px}}
 
 @media (max-width:999px){
@@ -3109,6 +3124,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
           <button type="button" role="menuitem" id="btn-coher"><b>Revisar la coherencia</b><small>Objetivos, actividades y evaluación: avisa vacíos y contradicciones</small></button>
           <span class="menu-g">Para la escuela</span>
           <button type="button" role="menuitem" id="btn-feria"><b>Feria de ciencias</b><small>Proyecto, informe, carpeta de campo, registro pedagógico y stand</small></button>
+          <button type="button" role="menuitem" id="btn-lab"><b>Laboratorio</b><small>Protocolo, preinforme, informe, seguridad y rúbrica</small></button>
           <button type="button" role="menuitem" id="btn-muestra"><b>Muestra de la escuela</b><small>Proyecto, fichas de stand, invitación, valoración y lista del día</small></button>
           <button type="button" role="menuitem" id="btn-conv"><b>Convivencia: qué hacer</b><small>Cómo actuar y a quién acudir ante cada situación, según los acuerdos de convivencia</small></button>
           <button type="button" role="menuitem" id="btn-diasesc"><b>Días sin clases de tu escuela</b><small>Asuetos y jornadas institucionales: Lapacho los saltea al contar tus clases</small></button>
@@ -3639,6 +3655,13 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 
+  <dialog class="lib bancodlg" id="lab" aria-labelledby="lab-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="lab-t">Laboratorio</h2><button type="button" class="linkbtn" data-cerrar="lab">Cerrar</button></div>
+      <div id="lab-panel"></div>
+    </div>
+  </dialog>
+
   <dialog class="lib bancodlg" id="actos" aria-labelledby="actos-t">
     <div class="lib-in">
       <div class="lib-head"><h2 id="actos-t">Actos y efemérides</h2><button type="button" class="linkbtn" data-cerrar="actos">Cerrar</button></div>
@@ -3807,7 +3830,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-4672ae8c5a.js"></script>
+<script src="app-8463e040c1.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
