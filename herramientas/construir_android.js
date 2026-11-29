@@ -46,5 +46,8 @@ try { playwright = require('playwright'); } catch (e) { playwright = require('/o
   for (const f of fs.readdirSync(dir)) if (/^app-[0-9a-f]+\.js$/.test(f) && f !== nombre) fs.unlinkSync(path.join(dir, f));
   fs.writeFileSync(path.join(dir, nombre), cod);
   s = s.slice(0, prin.index) + `<script src="${nombre}"></script>` + s.slice(prin.index + prin[0].length);
+  /* version.json: la app instalada lo pide sin pasar por la copia guardada para saber si hay una versión nueva */
+  const ver = (src.match(/const LAPACHO_VERSION = "(\d+)/) || [])[1];
+  if (ver) fs.writeFileSync(path.join(dir, 'version.json'), JSON.stringify({version: ver, app: nombre}) + '\n');
   fs.writeFileSync(salida, s); console.log('index.html listo:', s.length, 'caracteres; programa en', nombre, cod.length, 'caracteres');
 })().catch(e => { console.error(e); process.exit(3); });

@@ -1783,6 +1783,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28r", fecha:"2026-11-28", items:[
+    "Historia: 7 escenas nuevas con su tema completo: Roma (Senado, legión y Coliseo), la llegada de los europeos a América (1492), la Revolución Rusa (1917), el imperialismo y el reparto de África, la Campaña del Desierto (1879), el cierre de los ingenios de Tucumán (1966) y el acto escolar para las efemérides.",
+    "Cada una trae esquema, mapa, datos, ideas, error frecuente, fuente para analizar y línea de tiempo, y personajes de época: senadores, legionarios, conquistadores, frailes, pueblos originarios, marineros, soldados de 1879 y chicos con guardapolvo y escarapela."
+  ]},
   {id:"2026-11-28q", fecha:"2026-11-28", items:[
     "Historia: escena nueva para los totalitarismos (nazismo y fascismo): propaganda y culto al líder, masas uniformadas, comercios atacados y quema de libros, con el Holocausto en el rótulo. Trae su esquema, mapa, datos, error frecuente, fuente para analizar y línea de tiempo.",
     "Nazismo, fascismo, Hitler, Mussolini, estalinismo, Holocausto, Shoá, antisemitismo y entreguerras ya encuentran su escena. «Período de entreguerras» ya no muestra una hamaca.",
@@ -13744,7 +13748,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "104 (28/11/2026)";
+const LAPACHO_VERSION = "105 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -31970,7 +31974,7 @@ const IX_EPOCA = {
   unitario:{tela:"#2c3e66", pant:"#3b3f4f", levita:1, camisa:"#ffffff", corbata:"#74acdf", som:"galera"},
   zafrero:{tela:"#e9e4d8", pant:"#5b5040", som:"sombrero", somc:"#e3cf8f", cinta:"#5b4a3a"}
 };
-function ixEpoca(x, y, tipo, mira, pose, s, k){
+function ixEpocaV103(x, y, tipo, mira, pose, s, k){
   k = (k || 0) + IX_PVAR; s = s || 1;
   const D = IX_EPOCA[tipo] || IX_EPOCA.vecino, piel = IX_PIEL[k % 3], pelo = ["#3b2a20", "#1d1d1d", "#7a4b2a"][k % 3];
   const tela = D.tela === "pal" ? IX_BORDES[(k * 3 + 1) % 8] : D.tela;
@@ -32286,6 +32290,202 @@ function ixDefecto(tipo){
   }
   return S;
 }
+
+/* ============================================================
+   Versión 105: siete escenas nuevas de Historia con su tema completo
+   - Roma (Senado, legión y Coliseo), la conquista de América (1492), la Revolución Rusa (1917),
+     el imperialismo (reparto de África), la Campaña del Desierto (1879), el cierre de los ingenios
+     de Tucumán (1966) y el acto escolar (efemérides).
+   - Personajes de época nuevos: senadores, legionarios, conquistadores, frailes, pueblos originarios,
+     marineros, funcionarios coloniales, soldados de 1879 y estudiantes con guardapolvo y escarapela.
+   ============================================================ */
+Object.assign(IX_EPOCA, {
+  senador:{tela:"#f4efe2", manga:"piel", pant:"piel", chiton:"#7a2a5a", sandalia:1},
+  plebeyo:{tela:"#b9a27a", manga:"piel", pant:"piel", tunica:"#8a7450", sandalia:1, pelo:"barba"},
+  legionario:{tela:"#a83232", manga:"piel", pant:"piel", tunica:"#c9a24a", botas:"#8a5a2b", som2:"galea"},
+  conquistador:{tela:"#9aa5a0", pant:"#5b3a2a", botas:"#3b2a20", pelo:"barba", som2:"morrion"},
+  fraile:{tela:"#6b5038", falda:"#6b5038", som:"capucha", somc:"#5b4030"},
+  originario:{tela:"#c9a27a", manga:"piel", pant:"piel", tunica:"#a2412f", pelo:"largo", som2:"vincha"},
+  originaria:{tela:"#d9b77c", manga:"piel", falda:"#a2412f", pelo:"largo"},
+  originario2:{tela:"#d8cfc0", pant:"#5b4a3a", poncho:"#8a3a2a", guarda:"#f3efe3", pelo:"largo", som2:"vincha"},
+  originaria2:{tela:"#5b4a3a", falda:"#5b4a3a", chal:"#a2412f", pelo:"largo"},
+  marinero:{tela:"#1f2f4a", pant:"#1f2f4a", som2:"marinero", fusil:1},
+  soldadorojo:{tela:"#6b6448", pant:"#4a4438", botas:"#2b2b2b", som:"gorra", somc:"#5b5640", fusil:1},
+  colono:{tela:"#efe9da", pant:"#efe9da", botas:"#5b3a2a", som2:"salacot", pelo:"bigote"},
+  cargador:{tela:"#e9dcc0", manga:"piel", pant:"piel", tunica:"#c9a27a"},
+  soldado1879:{tela:"#2c3e66", pant:"#5b5b6b", botas:"#1d1d1d", som2:"kepi", fusil:1, pelo:"bigote"},
+  mujer66:{tela:"#b5654a", falda:"#5b6f86", pelo:"rodete"},
+  guardapolvo:{tela:"#ffffff", pant:"#34495e", escarapela:1},
+  guardapolvo2:{tela:"#ffffff", falda:"#ffffff", pelo:"largo", escarapela:1}
+});
+const IX_SOM2 = {
+  galea:`<path d="M-27 -170 a27 30 0 0 1 54 0z" fill="#c9a24a"/><path d="M-20 -194 q20 -36 40 0 q-20 -14 -40 0z" fill="#c4202f"/><rect x="-28" y="-172" width="9" height="22" rx="3" fill="#c9a24a"/>`,
+  morrion:`<path d="M-36 -182 q36 8 72 0 q-10 -8 -16 -8 q-2 -30 -20 -38 q-18 8 -20 38 q-6 0 -16 8z" fill="#9aa5a0" stroke="#5b6762" stroke-width="1.5"/>`,
+  kepi:`<path d="M-22 -178 L-18 -212 H18 L22 -178z" fill="#2c3e66"/><path d="M10 -180 h26 q-4 6 -12 6 h-14z" fill="#1d1d1d"/><rect x="-22" y="-183" width="44" height="5" fill="#c9a24a"/>`,
+  salacot:`<path d="M-38 -184 Q0 -232 38 -184 Q0 -194 -38 -184z" fill="#efe9da" stroke="#b9b2a4" stroke-width="1.5"/>`,
+  vincha:`<path d="M-25 -178 h50" stroke="#c4202f" stroke-width="5"/>`,
+  marinero:`<rect x="-24" y="-198" width="48" height="16" rx="5" fill="#1f2f4a"/><rect x="-24" y="-187" width="48" height="4" fill="#ffffff"/>`
+};
+function ixEpoca(x, y, tipo, mira, pose, s, k){
+  const g = ixEpocaV103(x, y, tipo, mira, pose, s, k), D = IX_EPOCA[tipo] || {};
+  let extra = "";
+  if (D.escarapela) extra += `<circle cx="12" cy="-122" r="6.5" fill="#74acdf"/><circle cx="12" cy="-122" r="3" fill="#ffffff"/>`;
+  if (D.som2 && IX_SOM2[D.som2]) extra += IX_SOM2[D.som2];
+  return extra ? g.replace(/<\/g>$/, extra + "</g>") : g;
+}
+const ixCarabela = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M-52 0 h104 l-14 26 h-78z" fill="#7a4b2a" stroke="#4a2f1a" stroke-width="2"/><path d="M-52 0 l-8 -14 h20z M52 0 l10 -16 h-22z" fill="#7a4b2a"/><path d="M-20 0 v-86 M18 0 v-70" stroke="#4a2f1a" stroke-width="4"/><path d="M-42 -78 h44 v40 h-44z M2 -64 h34 v32 h-34z" fill="#f3efe3" stroke="#b9b2a4" stroke-width="1.5"/><path d="M-20 -72 v28 M-34 -58 h28 M19 -60 v24 M8 -48 h22" stroke="#c4202f" stroke-width="4"/></g>`;
+const ixPalmera = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M0 0 q-6 -60 6 -120" stroke="#8a6a44" stroke-width="10" fill="none"/><path d="M6 -120 q-40 -10 -56 14 M6 -120 q40 -14 56 10 M6 -120 q-24 -30 -50 -24 M6 -120 q26 -30 50 -20 M6 -120 q2 -30 -6 -40" stroke="#3d9a5a" stroke-width="9" fill="none" stroke-linecap="round"/></g>`;
+const ixToldo = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M-46 0 Q-44 -56 0 -60 Q44 -56 46 0z" fill="${c || "#a8875a"}" stroke="#6b4a2a" stroke-width="2"/><path d="M-10 0 v-30 a10 10 0 0 1 20 0 v30z" fill="#4a3424"/><path d="M-20 -58 l-6 -14 M18 -58 l6 -14" stroke="#6b4a2a" stroke-width="3"/></g>`;
+const ixBanderaArg = (x, y, h) => `<path d="M${x} ${y} V${y - h}" stroke="#7d7d7d" stroke-width="4"/><rect x="${x + 2}" y="${y - h}" width="60" height="13" fill="#75aadb"/><rect x="${x + 2}" y="${y - h + 13}" width="60" height="13" fill="#ffffff"/><rect x="${x + 2}" y="${y - h + 26}" width="60" height="13" fill="#75aadb"/><circle cx="${x + 32}" cy="${y - h + 19.5}" r="4.5" fill="#f2a600"/>`;
+
+Object.assign(IX_ESCENAS, {
+  roma:{t:"Roma: el Senado, la legión y el Coliseo", lugar:"afuera", hablan:[], dib:N => {
+    let o = `<path d="M20 92 L140 56 L260 92Z" fill="#efe6d2" stroke="#b9b2a4" stroke-width="2"/><rect x="24" y="92" width="232" height="12" fill="#e3d9c0" stroke="#b9b2a4"/>` + [36, 74, 112, 150, 188, 226].map(x => `<rect x="${x}" y="104" width="18" height="170" fill="#f3ecdc" stroke="#b9b2a4" stroke-width="1.5"/>`).join("") + `<rect x="14" y="274" width="252" height="14" fill="#e3d9c0" stroke="#b9b2a4"/><rect x="4" y="288" width="272" height="14" fill="#d9cdb2" stroke="#b9b2a4"/>`;
+    o += `<rect x="470" y="150" width="330" height="210" fill="#d9c39a"/><rect x="470" y="150" width="330" height="12" fill="#c4ad84"/>` + Array.from({length:7}, (_, i) => `<rect x="${486 + i * 46}" y="168" width="14" height="18" fill="#a8875a"/><path d="M${480 + i * 46} 250 v-36 a14 14 0 0 1 28 0 v36z M${480 + i * 46} 340 v-50 a14 14 0 0 1 28 0 v50z" fill="#8a6a44"/>`).join("") + `<path d="M470 196 h330 M470 260 h330" stroke="#b9a27a" stroke-width="4"/>`;
+    o += ixEpoca(70, 302, "senador", 1, "senala", 0.62, 0) + ixEpoca(140, 302, "senador", -1, "normal", 0.62, 2) + ixEpoca(210, 302, "senador", -1, "arriba", 0.62, 1);
+    o += ixEpoca(320, G0, "plebeyo", 1, "normal", 0.7, 1);
+    o += `<path d="M444 360 L420 130" stroke="#6b4a2a" stroke-width="4"/><path d="M420 130 l-4 -16 l10 14z" fill="#9aa5a0"/>` + ixEpoca(400, G0, "legionario", -1, "normal", 0.78, 0) + `<rect x="358" y="246" width="30" height="58" rx="6" fill="#a83232" stroke="#c9a24a" stroke-width="4"/><circle cx="373" cy="275" r="5" fill="#c9a24a"/>`;
+    if (N) o += ixRot(140, 40, "Senado: la República (desde 509 a. C.)", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 172, "legionario", {a:"middle", fs:13}) + ixRot(320, 204, "plebeyo", {a:"middle", fs:13}) + ixRot(600, 138, "Coliseo (año 80)", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "de la República al Imperio (27 a. C.): leyes, caminos, acueductos y el latín", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  conquista:{t:"La llegada de los europeos a América (1492)", lugar:"afuera", hablan:[], dib:N => {
+    let o = `<path d="M0 250 H380 Q400 300 360 360 H0Z" fill="#7fb8d9"/><path d="M380 250 Q420 300 360 360 H800 V300 Q600 280 380 250Z" fill="#ead9a8"/>`;
+    o += ixCarabela(80, 262, 0.9) + ixCarabela(210, 250, 0.75) + ixCarabela(320, 272, 0.95);
+    o += `<path d="M300 300 q20 10 46 4" stroke="#ffffff" stroke-width="2" fill="none"/>`;
+    o += ixEpoca(420, G0, "conquistador", 1, "arriba", 0.78, 0) + `<path d="M444 200 V158" stroke="#5b4a3a" stroke-width="3"/><rect x="444" y="158" width="30" height="22" fill="#f3efe3" stroke="#5b4a3a"/><path d="M459 160 v18 M447 169 h24" stroke="#c4202f" stroke-width="3"/>`;
+    o += ixEpoca(488, G0, "fraile", 1, "senala", 0.74, 1) + `<path d="M552 228 v-30 M544 208 h16" stroke="#5b4a3a" stroke-width="3"/>` + ixEpoca(550, G0, "conquistador", 1, "normal", 0.72, 2);
+    o += ixPalmera(640, G0, 1) + ixPalmera(780, G0, 0.9) + ixEpoca(690, G0, "originario", -1, "normal", 0.78, 2) + ixEpoca(746, G0, "originaria", -1, "normal", 0.72, 1);
+    if (N) o += ixRot(360, 40, "12 de octubre de 1492: llegan los europeos", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(200, 140, "carabelas", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(486, 140, "conquistadores y un fraile", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(712, 180, "pueblos originarios", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "la conquista: búsqueda de oro, evangelización y sometimiento de los pueblos originarios", {a:"middle", fs:13, c:IX_NOTA});
+    return o; }},
+  revrusa:{t:"La Revolución Rusa (1917)", lugar:"afuera", sol:false, hablan:[], dib:N => {
+    let o = `<rect width="800" height="360" fill="#d9dde2"/><rect x="0" y="330" width="800" height="30" fill="#f3f5f7"/>`;
+    o += `<rect x="20" y="104" width="760" height="190" fill="#7fae9a"/><rect x="14" y="96" width="772" height="12" fill="#e9ece6"/>` + Array.from({length:18}, (_, i) => `<rect x="${36 + i * 42}" y="124" width="16" height="30" fill="#f3f5f7"/><rect x="${36 + i * 42}" y="196" width="16" height="34" fill="#f3f5f7"/><path d="M${30 + i * 42} 110 v180 M${58 + i * 42} 110 v180" stroke="#e9ece6" stroke-width="3"/>`).join("");
+    o += `<rect x="20" y="290" width="760" height="40" fill="#e9ece6"/>`;
+    const tipos = ["obrero", "soldadorojo", "obrero2", "marinero", "obrero", "soldadorojo", "obrero2", "marinero", "obrero", "soldadorojo", "obrero2", "marinero"];
+    tipos.forEach((t, i) => { o += ixEpoca(76 + i * 56, G0, t, i % 2 ? -1 : 1, i % 4 === 1 ? "arriba" : "normal", 0.5, i); });
+    o += [[160, 250], [600, 250]].map(([x, y]) => `<path d="M${x} ${y + 100} V${y - 40}" stroke="#5b4a3a" stroke-width="3"/><path d="M${x} ${y - 40} h46 l-6 14 l6 14 h-46z" fill="#c4202f"/>`).join("");
+    o += `<rect x="270" y="218" width="240" height="32" fill="#c4202f"/><text x="390" y="240" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">PAZ, PAN Y TIERRA</text><path d="M276 250 v40 M504 250 v40" stroke="#5b4a3a" stroke-width="3"/>`;
+    if (N) o += ixRot(400, 82, "Palacio de Invierno, Petrogrado", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 40, "octubre de 1917: obreros, soldados y marineros", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(400, 384, "los bolcheviques toman el poder · 1922: nace la Unión Soviética", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  imperialismo:{t:"El imperialismo: el reparto de África", lugar:"afuera", hablan:[], dib:N => {
+    let o = `<path d="M460 250 H800 V360 H430Z" fill="#7fb8d9"/><rect x="380" y="300" width="110" height="20" fill="#8a6a44"/><path d="M392 320 v40 M478 320 v40" stroke="#6b4a2a" stroke-width="6"/>`;
+    o += `<path d="M540 300 h240 l-20 34 h-200z" fill="#3c3c3c"/><rect x="580" y="262" width="150" height="38" fill="#f3efe3"/><rect x="610" y="214" width="22" height="48" fill="#a2412f"/><rect x="660" y="214" width="22" height="48" fill="#a2412f"/><path d="M620 214 q-14 -26 6 -44 M670 214 q-14 -26 6 -44" stroke="#9fb0a8" stroke-width="8" fill="none" stroke-linecap="round"/>` + [596, 626, 656, 686, 716].map(x => `<circle cx="${x}" cy="281" r="5" fill="#7fb8d9"/>`).join("");
+    o += ixPalmera(40, G0, 0.9) + `<rect x="60" y="250" width="110" height="110" fill="#d9c39a" stroke="#8a6a44" stroke-width="2"/><path d="M54 252 l61 -30 l61 30z" fill="#a2412f"/>`;
+    o += [[196, 0], [262, 1], [328, 2]].map(([x, k]) => ixEpoca(x, G0, "cargador", 1, "arriba", 0.66, k) + `<ellipse cx="${x + 6}" cy="${G0 - 146}" rx="22" ry="12" fill="#a8875a" stroke="#6b4a2a" stroke-width="2"/>`).join("");
+    o += `<ellipse cx="420" cy="292" rx="24" ry="10" fill="#a8875a" stroke="#6b4a2a" stroke-width="2"/><ellipse cx="452" cy="292" rx="24" ry="10" fill="#8a6a44" stroke="#6b4a2a" stroke-width="2"/><ellipse cx="436" cy="280" rx="24" ry="10" fill="#a8875a" stroke="#6b4a2a" stroke-width="2"/>`;
+    o += ixEpoca(140, G0, "colono", 1, "senala", 0.7, 0) + `<rect x="160" y="250" width="16" height="20" fill="#f3efe3" stroke="#5b4a3a"/>`;
+    o += ixFlecha(560, 236, 780, 236, IX_SUAVE);
+    if (N) o += ixRot(262, 160, "caucho, cacao, marfil y minerales", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(120, 210, "funcionario colonial", {a:"middle", fs:13}) + ixRot(670, 254, "barcos hacia Europa", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "1884-1885: Conferencia de Berlín · las potencias europeas se reparten África", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  desierto:{t:"La Campaña del Desierto (1879)", lugar:"afuera", hablan:[], dib:N => {
+    let o = `<rect x="0" y="320" width="800" height="40" fill="#d9cf9a"/>` + Array.from({length:26}, (_, i) => `<path d="M${10 + i * 31} 360 l4 -18 m2 18 l-4 -16" stroke="#b9a46a" stroke-width="2"/>`).join("");
+    o += Array.from({length:12}, (_, i) => `<rect x="${24 + i * 12}" y="268" width="10" height="92" fill="#8a6a44"/><path d="M${24 + i * 12} 268 l5 -10 l5 10z" fill="#8a6a44"/>`).join("") + `<rect x="62" y="186" width="46" height="82" fill="#a8875a" stroke="#6b4a2a" stroke-width="2"/><path d="M56 188 l29 -18 l29 18z" fill="#6b4a2a"/>` + ixBanderaArg(85, 170, 60);
+    o += [200, 330, 460].map(x => `<path d="M${x} 360 V200 M${x - 12} 210 h24" stroke="#6b4a2a" stroke-width="4"/>`).join("") + `<path d="M110 212 Q155 222 200 210 Q265 222 330 210 Q395 222 460 210" stroke="#3b3b3b" stroke-width="1.5" fill="none"/>`;
+    o += [[230, 0], [290, 1], [350, 2]].map(([x, k]) => ixEpoca(x, G0, "soldado1879", 1, "normal", 0.66, k)).join("");
+    o += ixFlecha(400, 250, 520, 250, IX_SUAVE);
+    o += ixToldo(620, G0, 1.1) + ixToldo(740, G0, 1, "#94764e") + ixEpoca(560, G0, "originario2", -1, "normal", 0.7, 2) + ixEpoca(690, G0, "originaria2", 1, "normal", 0.64, 1) + ixEpoca(726, G0, "originario", 1, "normal", 0.46, 0);
+    if (N) o += ixRot(85, 96, "fortín y telégrafo", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(300, 190, "Ejército de línea", {a:"middle", fs:13}) + ixRot(460, 240, "avance", {a:"middle", fs:13}) + ixRot(660, 200, "toldos de los pueblos originarios", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "1878-1885: el Estado ocupa la Pampa y la Patagonia; miles de indígenas muertos, presos o desplazados", {a:"middle", fs:13, c:IX_NOTA});
+    return o; }},
+  cierreingenios:{t:"El cierre de los ingenios en Tucumán (1966)", lugar:"afuera", sol:false, hablan:[], dib:N => {
+    let o = `<rect width="800" height="360" fill="#dde2e4"/><rect x="20" y="170" width="280" height="190" fill="#c9b28f" stroke="#8a5a2b" stroke-width="2"/><path d="M12 172 h296 l-28 -30 h-240z" fill="#8a5a2b"/><rect x="236" y="60" width="30" height="84" fill="#a2593d"/><rect x="80" y="190" width="160" height="26" fill="#f3efe3" stroke="#5b4a3a"/><text x="160" y="209" text-anchor="middle" font-size="15" font-weight="700" fill="${IX_TINTA}">INGENIO</text>`;
+    o += `<rect x="96" y="250" width="128" height="110" fill="#5b4a3a"/>` + [108, 128, 148, 168, 188, 208].map(x => `<path d="M${x} 252 v108" stroke="#2b2b2b" stroke-width="4"/>`).join("") + `<path d="M150 300 q10 12 20 0" stroke="#9aa5a0" stroke-width="5" fill="none"/><rect x="118" y="268" width="84" height="22" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="1.5" transform="rotate(-5 160 279)"/><text x="160" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#c4402f" transform="rotate(-5 160 279)">CERRADO</text>`;
+    o += `<path d="M330 360 l8 -44 h56 l8 44z" fill="#5b6762"/><path d="M338 316 q28 -14 56 0" stroke="${IX_TINTA}" stroke-width="3" fill="none"/>` + ixFuego(366, 362, 0.7) + [350, 378].map(x => `<path d="M${x} 306 q-6 -12 0 -24 q6 -12 0 -24" stroke="#c9d3cf" stroke-width="4" fill="none"/>`).join("") + ixEpoca(424, G0, "obrero", -1, "normal", 0.6, 0);
+    const valija = (x, c) => `<rect x="${x - 14}" y="330" width="28" height="22" rx="3" fill="${c}"/><path d="M${x - 5} 330 v-5 h10 v5" fill="none" stroke="#3b2a20" stroke-width="2"/>`;
+    o += ixEpoca(490, G0, "obrero2", 1, "normal", 0.62, 1) + valija(534, "#7a4b2a") + ixEpoca(560, G0, "mujer66", 1, "normal", 0.6, 2) + ixEpoca(598, G0, "obrero", 1, "normal", 0.42, 1);
+    o += `<rect x="630" y="250" width="166" height="80" rx="10" fill="#d9a441" stroke="#8a6a2a" stroke-width="2"/>` + [646, 680, 714, 748].map(x => `<rect x="${x}" y="262" width="26" height="24" fill="#dcecfb"/>`).join("") + `<rect x="646" y="294" width="134" height="18" fill="#ffffff" stroke="#8a6a2a"/><text x="713" y="308" text-anchor="middle" font-size="11" font-weight="700" fill="${IX_TINTA}">A BUENOS AIRES</text><circle cx="664" cy="334" r="12" fill="#2b2b2b"/><circle cx="764" cy="334" r="12" fill="#2b2b2b"/>`;
+    if (N) o += ixRot(400, 40, "1966: la dictadura de Onganía interviene los ingenios; cierran 11 de los 27", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(366, 240, "olla popular", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(560, 220, "muchas familias se van", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(274, 104, "chimenea sin humo", {a:"start", fs:12, n:1}) + ixRot(400, 384, "desocupación y migración en los pueblos azucareros de Tucumán", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }},
+  actoescolar:{t:"El acto escolar: recordar una efeméride", lugar:"afuera", hablan:[560, 660], dib:N => {
+    let o = `<rect x="180" y="110" width="600" height="190" fill="#f3efe3" stroke="#b9a58a" stroke-width="2"/><path d="M170 112 h620 l-20 -18 h-580z" fill="#b9573a"/>` + [210, 290, 370, 610, 690].map(x => `<rect x="${x}" y="140" width="48" height="50" fill="#dcecfb" stroke="#b9a58a" stroke-width="1.5"/>`).join("") + `<path d="M470 300 v-96 a30 30 0 0 1 60 0 v96z" fill="#7a4b2a"/><rect x="430" y="122" width="140" height="26" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="1.5"/><text x="500" y="141" text-anchor="middle" font-size="15" font-weight="700" fill="${IX_TINTA}">ESCUELA</text>`;
+    o += `<rect x="0" y="300" width="800" height="60" fill="#c9c2b2"/>` + ixBanderaArg(100, G0, 300);
+    o += `<path d="M200 214 Q450 240 780 214" stroke="#5b5b5b" stroke-width="1.5" fill="none"/>` + Array.from({length:14}, (_, i) => { const x = 214 + i * 40, y = 216 + Math.sin((i + 0.5) / 14 * Math.PI) * 10; return `<path d="M${x} ${y} h22 l-11 18z" fill="${i % 2 ? "#ffffff" : "#75aadb"}" stroke="#9fb0a8" stroke-width="1"/>`; }).join("");
+    [["guardapolvo", 0], ["guardapolvo2", 1], ["guardapolvo", 2], ["guardapolvo2", 0], ["guardapolvo", 1], ["guardapolvo2", 2]].forEach(([t, k], i) => { o += ixEpoca(210 + i * 48, G0, t, 1, "normal", 0.5, k); });
+    o += ixEpoca(560, G0, "guardapolvo2", 1, "normal", 0.6, 1) + ixEpoca(660, G0, "guardapolvo", -1, "senala", 0.62, 2) + `<path d="M618 360 v-110" stroke="#2b2b2b" stroke-width="3"/><rect x="613" y="240" width="10" height="16" rx="4" fill="#2b2b2b"/>`;
+    if (N) o += ixRot(100, 40, "izamiento de la bandera", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(330, 200, "guardapolvos y escarapelas", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(610, 196, "cuentan la efeméride", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "el acto recuerda un hecho y pregunta qué significa hoy", {a:"middle", fs:14, c:IX_NOTA});
+    return o; }}
+});
+["roma", "conquista", "revrusa", "imperialismo", "desierto", "cierreingenios", "actoescolar"].forEach(k => { IX_ESC_AREA[k] = "Historia"; IX_ESC_NOM[k] = IX_ESCENAS[k].t; });
+(() => {
+  const nuevo = (antes, k, e, d1, d2, sit, q, esq, mapa, pasos, info, ideas, pal, error, ejemplo, tiempo) => { const T = ixT(k, e, d1, d2, sit, q, esq, mapa, pasos, info, ideas, pal); Object.assign(T, {error, ejemplo, tiempo, ejTit:"Fuente para analizar"}); ixAntes(antes, T); };
+  const fuente = "Leer la fuente\nUbicarla en el tiempo\nIdentificar quién la hizo y para qué\nComparar con otra fuente\nConcluir";
+  nuevo("grecia", /\broma\b|romanos?\b|imperio romano|republica romana|senado romano|antigua roma|legiones? romanas?/, "roma", "", "",
+    "En el Foro de Roma, los senadores discuten una ley mientras un legionario vuelve de una campaña.",
+    "¿Cómo se gobernaba Roma en la República y en el Imperio? ¿Qué nos dejaron los romanos?",
+    {forma:"proceso", items:"Monarquía (753-509 a. C.)\nRepública: Senado y cónsules\nConquistas en el Mediterráneo\nImperio (desde 27 a. C.)\nCae el Imperio de Occidente (476)"},
+    "Roma | fue una | República\nRepública | gobernada por | Senado y cónsules\nRoma | pasó a ser un | Imperio\nImperio | gobernado por un | Emperador\nRoma | nos dejó | Derecho, caminos y el latín", fuente,
+    "509 | a. C. | Comienza la República.\n27 | a. C. | Augusto, primer emperador.\n476 | año | Cae el Imperio romano de Occidente.",
+    "En la República gobernaban el Senado y los cónsules\nEn el Imperio el poder quedó en manos del emperador\nLos ciudadanos tenían derechos que los esclavos y los extranjeros no tenían\nDel latín vienen el castellano y otras lenguas",
+    "república, Senado, imperio, legión, ciudadanía",
+    "Creer que Roma siempre fue un imperio: antes fue una monarquía y durante casi cinco siglos una república.",
+    "Una inscripción en un acueducto dice quién lo mandó construir. Para analizarla: ¿quién la hizo poner?, ¿qué quería mostrar?, ¿qué nos dice del poder en Roma?",
+    "753 a. C. | Fundación de Roma, según la tradición\n509 a. C. | Comienza la República\n264 a. C. | Guerras Púnicas contra Cartago\n27 a. C. | Augusto, primer emperador\n80 | Se inaugura el Coliseo\n313 | Se permite el cristianismo\n395 | El Imperio se divide\n476 | Cae el Imperio de Occidente");
+  nuevo("potosi", /conquista (espanola|de america)|descubrimiento de america|cristobal colon|\b1492\b|encuentro de dos mundos|expansion (europea|ultramarina)|conquistadores|pizarro|carabelas|\b12 de octubre\b|diversidad cultural/, "conquista", "", "",
+    "El 12 de octubre de 1492, las carabelas de Colón llegan a una isla del Caribe habitada por los taínos.",
+    "¿Qué buscaban los europeos? ¿Qué cambió para los pueblos que ya vivían en América?",
+    {forma:"proceso", items:"Búsqueda de una ruta a Asia\nLlegada de Colón (1492)\nConquista de los grandes imperios\nOrganización colonial\nSometimiento y caída de la población originaria"},
+    "Conquista | buscaba | Oro y plata\nConquista | impuso la | Evangelización\nConquista | provocó la | Caída de la población originaria\nEpidemias | causaron | Millones de muertes\nPueblos originarios | ofrecieron | Resistencia", fuente,
+    "1492 | año | Colón llega al Caribe.\n1521 | año | Cae Tenochtitlan, la capital mexica.\n1533 | año | Pizarro entra en Cuzco, la capital inca.",
+    "Los europeos buscaban riquezas y una ruta hacia Asia\nLa conquista impuso la religión, la lengua y el trabajo forzado\nLas epidemias y la violencia hicieron caer la población originaria\nLos pueblos originarios también resistieron",
+    "conquista, carabela, evangelización, encomienda, resistencia",
+    "Creer que América estaba vacía o «sin historia»: vivían millones de personas en pueblos y en grandes imperios como el mexica y el inca.",
+    "En su diario, Colón describe a los taínos y anota si llevan oro. Para analizarlo: ¿quién escribe y para quién?, ¿qué le interesa mirar?, ¿qué voces faltan?",
+    "1492 | Colón llega al Caribe\n1494 | Tratado de Tordesillas\n1516 | Solís llega al Río de la Plata\n1521 | Cae Tenochtitlan\n1533 | Pizarro entra en Cuzco\n1536 | Primera fundación de Buenos Aires\n1565 | Se funda San Miguel de Tucumán");
+  nuevo("totalitarismos", /revolucion rusa|revolucion de octubre|bolcheviques?|\blenin\b|\bzar\b|zarismo|union sovietica|\burss\b|revolucion de 1917/, "revrusa", "", "",
+    "En octubre de 1917, obreros, soldados y marineros de Petrogrado rodean el Palacio de Invierno.",
+    "¿Por qué los rusos se levantaron contra el zar y después contra el gobierno provisional? ¿Qué cambió con la revolución?",
+    {forma:"proceso", items:"Guerra, hambre y descontento\nFebrero de 1917: cae el zar\nGobierno provisional\nOctubre de 1917: los bolcheviques toman el poder\n1922: nace la Unión Soviética"},
+    "Revolución Rusa | derribó al | Zar\nBolcheviques | prometían | Paz, pan y tierra\nSoviets | reunían a | Obreros, soldados y campesinos\nRevolución | creó la | Unión Soviética", fuente,
+    "1917 | año | Cae el zar y los bolcheviques toman el poder.\n1922 | año | Se crea la Unión Soviética.\n1991 | año | Se disuelve la Unión Soviética.",
+    "La guerra y el hambre hicieron estallar la revolución\nLos soviets eran consejos de obreros, soldados y campesinos\nLos bolcheviques, con Lenin, tomaron el poder en octubre\nNació el primer Estado socialista",
+    "zar, soviet, bolcheviques, revolución, socialismo",
+    "Confundir las dos revoluciones de 1917: en febrero cae el zar y en octubre los bolcheviques derrocan al gobierno provisional.",
+    "Un afiche bolchevique de 1917 promete «paz, pan y tierra». Para analizarlo: ¿a quiénes les habla?, ¿qué necesidades nombra?, ¿por qué esa promesa convencía a tanta gente?",
+    "1905 | Primera revolución en Rusia\n1914 | Rusia entra en la Primera Guerra Mundial\n1917 | Febrero: cae el zar\n1917 | Octubre: los bolcheviques toman el poder\n1918 | Rusia sale de la guerra\n1922 | Nace la Unión Soviética\n1924 | Muere Lenin");
+  nuevo("industrial", /imperialismo|reparto de africa|colonialismo|conferencia de berlin|colonias (europeas|en africa)|neocolonialismo|expansion imperialista/, "imperialismo", "", "",
+    "A fines del siglo XIX, en un puerto de África, trabajadores cargan caucho y cacao en barcos que van a Europa.",
+    "¿Por qué las potencias europeas se repartieron África y Asia? ¿Qué consecuencias tuvo para los pueblos colonizados?",
+    {forma:"proceso", items:"Industrias que necesitan materias primas\nBúsqueda de mercados\nConferencia de Berlín (1884-1885)\nReparto de África y Asia\nExplotación y resistencia"},
+    "Imperialismo | buscaba | Materias primas\nImperialismo | buscaba | Mercados\nPotencias | se repartieron | África y Asia\nColonias | sufrieron | Explotación\nColonias | lograron la | Independencia en el siglo XX", fuente,
+    "1884 | año | Empieza la Conferencia de Berlín.\n14 | países | Participaron de la conferencia.\n90 | % | De África era colonia europea hacia 1914.",
+    "La industria europea necesitaba materias primas y mercados\nLas potencias se repartieron territorios sin consultar a sus habitantes\nMuchas fronteras trazadas en Europa siguen marcando conflictos\nAmérica Latina quedó como proveedora de materias primas",
+    "imperialismo, colonia, potencia, materia prima, metrópoli",
+    "Creer que las fronteras de África las trazaron sus pueblos: muchas se dibujaron en Europa, con regla, sin tener en cuenta a quienes vivían allí.",
+    "Un mapa de África de 1914 pinta cada colonia con el color de su potencia. Para analizarlo: ¿quién lo hizo?, ¿qué muestra y qué no?, ¿dónde están los pueblos africanos en ese mapa?",
+    "1870 | Las potencias industriales buscan colonias\n1884 | Conferencia de Berlín\n1885 | Reparto de África\n1899 | Guerra de los bóers\n1914 | Casi toda África es colonia europea\n1960 | Año de la independencia de África");
+  nuevo("constitucion", /campana del desierto|conquista del desierto|julio (argentino )?roca|general roca|frontera (sur|interior)|zanja de alsina|mapuches?|ranqueles?|tehuelches?|malones?|fortines?/, "desierto", "", "",
+    "En 1879, el Ejército avanza con fortines, telégrafo y fusiles sobre las tierras de los pueblos originarios de la Pampa y la Patagonia.",
+    "¿Por qué el Estado quería esas tierras? ¿Qué pasó con los pueblos que vivían allí?",
+    {forma:"proceso", items:"Frontera con fortines y malones\nZanja de Alsina (1876)\nCampaña de Roca (1879)\nReparto de las tierras\nPueblos originarios muertos, presos o desplazados"},
+    "Campaña del Desierto | ocupó | Pampa y Patagonia\nCampaña | usó | Fusiles, telégrafo y ferrocarril\nTierras | quedaron en manos de | Pocos propietarios\nPueblos originarios | fueron | Muertos, presos o desplazados", fuente,
+    "1878 | año | Ley que financia la campaña con la venta de tierras.\n1879 | año | Campaña de Roca hasta el río Negro.\n1885 | año | Se rinde Sayhueque, el último cacique en resistir.",
+    "Se la llamó «desierto», pero allí vivían pueblos originarios\nEl Estado quería tierras para la ganadería y la agricultura\nLas tierras quedaron en manos de pocos propietarios\nHoy se discute cómo nombrarla y cómo reparar el daño",
+    "frontera, fortín, malón, pueblos originarios, latifundio",
+    "Creer que el «desierto» estaba vacío: allí vivían mapuches, tehuelches, ranqueles y otros pueblos.",
+    "Una fotografía de 1879 muestra a los soldados junto al río Negro. Para analizarla: ¿quién la tomó y para qué?, ¿quiénes aparecen y quiénes no?, ¿qué historia cuenta y cuál calla?",
+    "1833 | Campaña de Rosas al sur\n1876 | Zanja de Alsina\n1878 | Ley que financia la campaña\n1879 | Campaña de Roca al río Negro\n1884 | Campañas al Chaco\n1885 | Se rinde Sayhueque en la Patagonia");
+  nuevo("ingenio", /cierre de (los )?ingenios|ingenios cerrados|16\.?926|crisis azucarera|crisis del azucar/, "cierreingenios", "", "",
+    "En 1966, en Tucumán, cierran varios ingenios: miles de trabajadores quedan sin empleo y muchas familias se van de la provincia.",
+    "¿Por qué cerraron los ingenios? ¿Cómo cambió la vida en los pueblos azucareros?",
+    {forma:"proceso", items:"Crisis del precio del azúcar\nDecreto-ley 16.926 (1966)\nCierran 11 ingenios\nDesocupación\nMigración a otras provincias"},
+    "Cierre de ingenios | provocó | Desocupación\nDesocupación | llevó a la | Migración\nTrabajadores | organizaron | Ollas populares y protestas\nPueblos azucareros | perdieron | Su principal fuente de trabajo", fuente,
+    "1966 | año | Decreto-ley 16.926 de la dictadura de Onganía.\n27 | ingenios | Funcionaban en Tucumán antes del cierre.\n11 | ingenios | Cerraron en pocos años.",
+    "La economía de Tucumán dependía del azúcar\nEl cierre dejó a miles de familias sin trabajo\nMuchos tucumanos se fueron a Buenos Aires y a otras provincias\nLos pueblos azucareros todavía recuerdan ese tiempo",
+    "ingenio, zafra, desocupación, migración, olla popular",
+    "Creer que los ingenios cerraron solo por una mala cosecha: fue una decisión política del gobierno de facto de 1966.",
+    "Un vecino que trabajó en un ingenio cuenta cómo era el pueblo antes y después del cierre. Para analizar el testimonio: ¿qué recuerda?, ¿qué siente?, ¿qué datos se pueden comprobar con otras fuentes?",
+    "1876 | Llega el ferrocarril a Tucumán\n1966 | Golpe de Onganía\n1966 | Decreto-ley 16.926: intervención de los ingenios\n1966 | Empiezan los cierres: once ingenios en pocos años\n1969 | Ollas populares y protestas\n1970 | Primer Tucumanazo");
+  nuevo("cabildo", /efemerides|actos? (escolar|patrio)|acto del|calendario escolar|fechas patrias|izamiento|escarapela|dia de la bandera/, "actoescolar", "¿Qué recordamos hoy?", "Lo contamos en el acto, con fuentes.",
+    "La escuela prepara el acto: el curso tiene que contar la efeméride al resto de la escuela.",
+    "¿Qué pasó ese día? ¿Por qué lo seguimos recordando?",
+    {forma:"proceso", items:"Elegir la efeméride\nBuscar fuentes\nArmar el relato\nPensar qué significa hoy\nPresentarlo en el acto"},
+    "Acto escolar | recuerda | Un hecho histórico\nHecho histórico | se estudia con | Fuentes\nActo | invita a | Pensar el presente", "Elegir la efeméride\nBuscar fuentes\nArmar el relato\nPensar qué significa hoy\nPresentarlo en el acto",
+    "25 | de mayo | Revolución de Mayo (1810).\n20 | de junio | Día de la Bandera.\n9 | de julio | Declaración de la Independencia (1816).",
+    "Una efeméride recuerda un hecho y su fecha\nEl acto cuenta qué pasó y por qué importa\nSe puede contar con fuentes, imágenes y testimonios\nRecordar también es preguntarse qué significa hoy",
+    "efeméride, acto, bandera, escarapela, memoria",
+    "Contar la efeméride como un cuento sin conflictos: los hechos tuvieron protagonistas con ideas distintas que discutían.",
+    "Una foto de un acto escolar de hace cincuenta años. Para analizarla: ¿qué se recordaba?, ¿cómo estaban vestidos y ubicados los chicos?, ¿qué cambió en los actos de hoy?",
+    "24 de marzo | Día de la Memoria\n2 de abril | Malvinas\n25 de mayo | Revolución de Mayo\n20 de junio | Día de la Bandera\n9 de julio | Independencia\n17 de agosto | San Martín\n11 de septiembre | Día del Maestro\n12 de octubre | Diversidad cultural");
+})();
+IX_MINI = "";
 
 /* ============================================================
    Inicio
