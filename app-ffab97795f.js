@@ -1783,6 +1783,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28s", fecha:"2026-11-28", items:[
+    "Imágenes: el tipo se elige con seis tarjetas que muestran cómo queda cada uno con tu tema (esquema, ilustración, mapa, línea, infografía y lámina), con una línea de para qué sirve.",
+    "Las tarjetas avisan cuál conviene para el momento de la clase, cuándo el tema tiene escena propia y cuándo la línea de tiempo viene con fechas. Se actualizan solas al cambiar el tema o los contenidos.",
+    "App instalada: al abrirla busca si hay una versión nueva y ofrece «Actualizar», aunque el celular haya mostrado la copia guardada."
+  ]},
   {id:"2026-11-28r", fecha:"2026-11-28", items:[
     "Historia: 7 escenas nuevas con su tema completo: Roma (Senado, legión y Coliseo), la llegada de los europeos a América (1492), la Revolución Rusa (1917), el imperialismo y el reparto de África, la Campaña del Desierto (1879), el cierre de los ingenios de Tucumán (1966) y el acto escolar para las efemérides.",
     "Cada una trae esquema, mapa, datos, ideas, error frecuente, fuente para analizar y línea de tiempo, y personajes de época: senadores, legionarios, conquistadores, frailes, pueblos originarios, marineros, soldados de 1879 y chicos con guardapolvo y escarapela."
@@ -13748,7 +13753,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "105 (28/11/2026)";
+const LAPACHO_VERSION = "106 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -32488,6 +32493,123 @@ Object.assign(IX_ESCENAS, {
 IX_MINI = "";
 
 /* ============================================================
+   Versión 106: elegir el tipo de imagen viendo cómo queda
+   - «Tipo de imagen» deja de ser una lista desplegable: son seis tarjetas con la vista previa de cada tipo
+     armada con el tema de la planificación, una línea que dice para qué sirve y avisos:
+     «Sugerida para el inicio/desarrollo/cierre», «Escena del tema» y «Con fechas».
+   - Las vistas previas se arman solas cuando la sección está a la vista y se actualizan al cambiar
+     el tema, los contenidos, el momento o el detalle.
+   - App instalada: busca una versión nueva al abrir (version.json) y ofrece «Actualizar» aunque el celular
+     haya mostrado la copia guardada.
+   ============================================================ */
+const IX_TIPO_CORTO = {esquema:"Partes, causas o un proceso, con flechas.", ilustracion:"Una escena con diálogo y una pregunta.", mapa:"Conceptos unidos por conectores.", linea:"Pasos o fechas en orden.", infografia:"Datos y bloques con íconos.", lamina:"Ideas clave para el pizarrón."};
+const IX_TIPO_ICONO = {
+  esquema:`<rect x="6" y="14" width="18" height="14" rx="3"/><rect x="46" y="4" width="18" height="14" rx="3"/><rect x="46" y="26" width="18" height="14" rx="3"/><path d="M24 21 L44 11 M24 21 L44 33" fill="none"/>`,
+  ilustracion:`<circle cx="18" cy="12" r="5"/><path d="M18 17 v14 M18 31 l-5 9 M18 31 l5 9 M11 22 h14" fill="none"/><circle cx="52" cy="12" r="5"/><path d="M52 17 v14 M52 31 l-5 9 M52 31 l5 9 M45 22 h14" fill="none"/><path d="M28 6 h14 v8 h-10 l-4 4z"/>`,
+  mapa:`<rect x="24" y="2" width="22" height="12" rx="6"/><rect x="2" y="30" width="22" height="12" rx="6"/><rect x="46" y="30" width="22" height="12" rx="6"/><path d="M30 14 L14 30 M40 14 L56 30" fill="none"/>`,
+  linea:`<path d="M4 22 H66" fill="none"/><circle cx="12" cy="22" r="4"/><circle cx="30" cy="22" r="4"/><circle cx="48" cy="22" r="4"/><circle cx="62" cy="22" r="4"/><path d="M12 10 v6 M30 28 v6 M48 10 v6 M62 28 v6" fill="none"/>`,
+  infografia:`<rect x="4" y="4" width="28" height="16" rx="3"/><rect x="38" y="4" width="28" height="16" rx="3"/><rect x="4" y="26" width="28" height="16" rx="3"/><rect x="38" y="26" width="28" height="16" rx="3"/>`,
+  lamina:`<rect x="4" y="4" width="62" height="38" rx="3"/><path d="M12 14 h30 M12 22 h40 M12 30 h24" fill="none"/>`
+};
+const IXT = {firma:"", vistas:{}, timer:0, visible:false, obs:null, manual:false, avisada:0};
+function ixTiposAvisos(){
+  const av = {}, mom = val("img-momento") || "desarrollo", rec = (IX_MOMENTO[mom] || IX_MOMENTO.desarrollo)[0];
+  const nomMom = {inicio:"el inicio", desarrollo:"el desarrollo", cierre:"el cierre", anexo:"el anexo"}[mom] || "esta parte";
+  if (rec) av[rec] = [`Sugerida para ${nomMom}`];
+  try {
+    const T = ixTemaDatos();
+    if (T && T.e && IX_ESCENAS[T.e]) (av.ilustracion = av.ilustracion || []).push("Escena del tema");
+    const H = typeof hisTemas === "function" ? hisTemas()[0] : null;
+    if (H || (T && T.tiempo && IX_ESC_AREA[T.e] === "Historia")) (av.linea = av.linea || []).push("Con fechas");
+  } catch (e) { logSilencioso(e); }
+  return av;
+}
+function ixTiposPintar(){
+  const sel = $("img-tipo"); if (!sel) return;
+  let box = $("ix-tipos");
+  if (!box){
+    const campo = sel.closest(".f"), fila = sel.closest(".img-row");
+    const lb = campo && campo.querySelector('label[for="img-tipo"]');
+    if (lb) lb.outerHTML = `<span class="lbl ixt-lbl" id="ix-tipos-lbl">Tipo de imagen</span>`;
+    sel.hidden = true; sel.setAttribute("aria-hidden", "true"); sel.tabIndex = -1;
+    sel.insertAdjacentHTML("afterend", `<div class="ix-tipos" id="ix-tipos" role="radiogroup" aria-labelledby="ix-tipos-lbl"></div><p class="hint ixt-hint" id="ixt-hint">La vista previa usa el tema y los contenidos. Tocá una tarjeta para elegir y después «Armar la imagen».</p>`);
+    if (campo && fila && fila.contains(campo)){ campo.classList.add("ixt-campo"); fila.after(campo); fila.classList.add("ixt-fila"); }
+    box = $("ix-tipos");
+    if ("IntersectionObserver" in window){
+      IXT.obs = new IntersectionObserver(es => { IXT.visible = es.some(e => e.isIntersecting); if (IXT.visible) ixTiposVistas(); });
+      IXT.obs.observe(box);
+    } else { IXT.visible = true; }
+  }
+  const actual = sel.value || "esquema", av = ixTiposAvisos();
+  box.innerHTML = TIPOS_IMG.map(([t, nom]) => {
+    const on = t === actual, v = IXT.vistas[t];
+    const prev = v ? `<img src="${v}" alt="" loading="lazy" decoding="async">` : `<svg viewBox="0 0 70 44" aria-hidden="true" class="ixt-ico">${IX_TIPO_ICONO[t] || ""}</svg>`;
+    const badges = (av[t] || []).map(b => `<span class="ixt-badge">${esc(b)}</span>`).join("");
+    return `<button type="button" class="ixt${on ? " on" : ""}" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-ixtipo="${t}"><span class="ixt-prev">${prev}</span><span class="ixt-nom">${esc(nom)}</span><span class="ixt-desc">${esc(IX_TIPO_CORTO[t] || "")}</span>${badges ? `<span class="ixt-badges">${badges}</span>` : ""}</button>`;
+  }).join("");
+}
+function ixTiposFirma(){ return [val("tema"), val("contenidos"), val("img-momento"), val("img-detalle"), val("espacio") || "", IX_ESC_AREA ? Object.keys(IX_ESCENAS).length : 0].join("¦"); }
+function ixTiposVistas(forzar){
+  if (!$("ix-tipos") || (!IXT.visible && !forzar)) return;
+  const f = ixTiposFirma(); if (f === IXT.firma && !forzar) return;
+  IXT.firma = f;
+  const tipos = TIPOS_IMG.map(x => x[0]); let i = 0;
+  const paso = () => {
+    if (IXT.firma !== f) return;
+    const t = tipos[i++]; if (!t){ ixTiposPintar(); return; }
+    try { const R = ixArmar(ixDefecto(t)); IXT.vistas[t] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(R.svg); }
+    catch (e) { delete IXT.vistas[t]; }
+    (window.requestIdleCallback || (fn => setTimeout(fn, 16)))(paso);
+  };
+  paso();
+}
+function ixTiposElegir(t, foco){
+  const sel = $("img-tipo"); if (!sel || !TIPOS_IMG.some(x => x[0] === t)) return;
+  sel.value = t; sel.dispatchEvent(new Event("change", {bubbles:true}));
+  ixTiposPintar();
+  if (foco){ const b = document.querySelector(`#ix-tipos [data-ixtipo="${t}"]`); if (b) b.focus(); }
+}
+const ixTiposProgramar = () => { clearTimeout(IXT.timer); IXT.timer = setTimeout(() => { ixTiposPintar(); ixTiposVistas(); }, 700); };
+
+/* App instalada: ¿hay una versión más nueva publicada? */
+async function lpBuscarVersion(){
+  try {
+    if (location.protocol !== "https:" || !("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+    const r = await fetch("version.json", {cache:"no-store"}); if (!r.ok) return;
+    const j = await r.json(), nueva = parseInt(j.version, 10), esta = parseInt(LAPACHO_VERSION, 10);
+    if (!(nueva > esta) || IXT.avisada === nueva) return;
+    IXT.avisada = nueva;
+    toast(`Hay una versión nueva de Lapacho (${nueva}). Tus datos no cambian.`, {label:"Actualizar", fn:lpActualizarYa});
+  } catch (e) { logSilencioso(e); }
+}
+async function lpActualizarYa(){
+  try {
+    toast("Actualizando…");
+    if (window.caches){ for (const k of await caches.keys()){ const c = await caches.open(k); for (const u of ["./", "./index.html"]) await c.delete(new URL(u, location.href).href); } }
+    const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {});
+  } catch (e) { logSilencioso(e); }
+  location.reload();
+}
+function init119(){
+  try {
+    ixTiposPintar();
+    new MutationObserver(() => { if ($("img-tipo") && !$("ix-tipos")) { IXT.firma = ""; ixTiposPintar(); ixTiposVistas(); } }).observe(document.body, {childList:true, subtree:true});
+    document.addEventListener("click", e => { const t = e.target; if (!(t instanceof Element)) return; const b = t.closest("[data-ixtipo]"); if (b){ IXT.manual = true; ixTiposElegir(b.dataset.ixtipo); } });
+    document.addEventListener("keydown", e => {
+      const b = e.target instanceof Element && e.target.closest("[data-ixtipo]"); if (!b) return;
+      const ts = TIPOS_IMG.map(x => x[0]), i = ts.indexOf(b.dataset.ixtipo);
+      const d = {ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1}[e.key];
+      if (d){ e.preventDefault(); ixTiposElegir(ts[(i + d + ts.length) % ts.length], true); }
+      else if (e.key === "Home" || e.key === "End"){ e.preventDefault(); ixTiposElegir(ts[e.key === "Home" ? 0 : ts.length - 1], true); }
+    });
+    document.addEventListener("input", e => { if (e.target instanceof Element && /^(tema|contenidos|img-detalle)$/.test(e.target.id)) ixTiposProgramar(); });
+    document.addEventListener("change", e => { if (e.target instanceof Element && e.target.id === "img-momento" && !IXT.manual){ const r = (IX_MOMENTO[e.target.value] || [])[0]; if (r) ixTiposElegir(r); } if (e.target instanceof Element && /^(tema|contenidos|img-momento|img-detalle|espacio|anio)$/.test(e.target.id)) ixTiposProgramar(); if (e.target instanceof Element && e.target.id === "img-tipo") ixTiposPintar(); });
+    setTimeout(lpBuscarVersion, 6000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lpBuscarVersion(); });
+  } catch (e) { registrarError("init119", e, "aviso"); }
+}
+
+/* ============================================================
    Inicio
    ============================================================ */
 function init(){
@@ -32944,4 +33066,4 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); } finally { ocultarSplash(); }

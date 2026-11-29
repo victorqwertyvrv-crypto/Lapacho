@@ -2984,6 +2984,26 @@ li.lp-flash{animation:lpFlash 1.2s ease-out}
 
 /* v102: sin estilos nuevos */
 
+/* v106: tipos de imagen como tarjetas con vista previa */
+.ixt-campo{gap:6px}
+.ixt-lbl{display:block;font-weight:600}
+.ix-tipos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ixt{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left;font:inherit;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;min-height:44px;position:relative}
+.ixt:hover{border-color:var(--accent)}
+.ixt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ixt.on{background:var(--accent-soft);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.ixt.on::after{content:"✓";position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:700;display:grid;place-items:center}
+.ixt-prev{display:grid;place-items:center;aspect-ratio:16/10;background:#ffffff;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.ixt-prev img{width:100%;height:100%;object-fit:contain;display:block}
+.ixt-ico{width:62%;height:auto;stroke:#1F6B52;fill:#d9ece4;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ixt-nom{font-weight:700;font-size:14px;line-height:1.25}
+.ixt-desc{font-size:12.5px;line-height:1.3;color:var(--muted)}
+.ixt-badges{display:flex;flex-wrap:wrap;gap:4px}
+.ixt-badge{font-size:11.5px;font-weight:600;line-height:1.2;padding:2px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--accent);color:var(--ink)}
+.ixt-hint{margin:2px 0 0}
+@media (max-width:999px){.ix-tipos{grid-template-columns:repeat(2,minmax(0,1fr))}.ixt-desc{font-size:12px}}
+@media (prefers-reduced-motion:no-preference){.ixt{transition:border-color .15s,background-color .15s}}
+
 @media (max-width:999px){.linkbtn{min-height:24px}.pn-tile{min-height:72px}}
 
 @media (max-width:999px){
@@ -3924,7 +3944,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-bc111de03d.js"></script>
+<script src="app-ffab97795f.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
