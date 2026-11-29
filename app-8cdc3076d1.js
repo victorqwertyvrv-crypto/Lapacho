@@ -1783,6 +1783,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28p", fecha:"2026-11-28", items:[
+    "Historia: las escenas muestran gente con ropa de cada época (vecinos de 1810, ciudadanos de Atenas, campesinos medievales, mitayos, inmigrantes, gauchos, votantes de 1916, obreros, estudiantes y soldados).",
+    "Escenas rehechas para que coincidan con la situación: asamblea en la colina Pnyx, feudo con tributos, Potosí y las mulas de Tucumán, puerto y aduana entre unitarios y federales, cuarto oscuro con sobre y padrón, fila ante la olla popular, «patas en la fuente» y trincheras, tanques y aviones en las guerras mundiales.",
+    "Los rótulos de Historia ya no se pisan con el sol, las nubes ni los dibujos."
+  ]},
   {id:"2026-11-28o", fecha:"2026-11-28", items:[
     "Física: 8 escenas nuevas (MRUV, tiro horizontal, espejos, circuitos en serie y en paralelo, inducción, potencia, conducción, convección y radiación, y acción y reacción).",
     "Historia: 6 escenas nuevas (Revolución Francesa, Éxodo Jujeño, Batalla de Tucumán, Cruce de los Andes, ferrocarril y modelo agroexportador, y guerras mundiales). Ya son 106 escenas.",
@@ -13734,7 +13739,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "102 (28/11/2026)";
+const LAPACHO_VERSION = "103 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -31916,6 +31921,307 @@ function init115(){
 }
 
 /* ============================================================
+   Versión 103: escenas de Historia más fieles a cada época
+   - Personajes con ropa de época: vecinos de 1810, ciudadanos de Atenas, campesinos y señor feudal,
+     mitayos, inmigrantes, gauchos federales y unitarios, votantes de 1916, obreros, estudiantes,
+     sans-culottes y soldados de las guerras mundiales.
+   - Escenas rehechas para que la imagen muestre lo que dice la situación (Atenas, feudo, Potosí,
+     unitarios y federales, Ley Sáenz Peña, crisis del 30, 17 de octubre, Cordobazo, guerras mundiales...).
+   - Rótulos que ya no se pisan con el sol, las nubes ni los dibujos.
+   ============================================================ */
+const IX_EPOCA = {
+  vecino:{tela:"#2c3e66", pant:"#3b3f4f", levita:1, camisa:"#ffffff", corbata:"#ffffff", som:"galera"},
+  vecino2:{tela:"#5b3a2a", pant:"#3b3f4f", levita:1, camisa:"#ffffff", corbata:"#ffffff", som:"galera"},
+  dama:{tela:"#8e4a5c", falda:"#8e4a5c", chal:"#2b2b2b", som:"peineta", pelo:"rodete"},
+  dama2:{tela:"#3d6a7a", falda:"#3d6a7a", chal:"#f3efe3", som:"peineta", pelo:"rodete"},
+  griego:{tela:"#f4efe2", manga:"piel", pant:"piel", chiton:"#c9b98f", pelo:"barba", sandalia:1},
+  griego2:{tela:"#e7dcc0", manga:"piel", pant:"piel", chiton:"#9a7a4a", pelo:"barba", sandalia:1},
+  meteco:{tela:"#9fb4c8", manga:"piel", pant:"piel", chiton:"#5b6f86", pelo:"barba", sandalia:1},
+  griega:{tela:"#e9d6b8", manga:"piel", falda:"#e9d6b8", chal:"#b9573a", pelo:"rodete"},
+  esclavo:{tela:"#b9a27a", manga:"piel", pant:"piel", tunica:"#8a7450", sandalia:1},
+  campesino:{tela:"#8a6a44", pant:"#6b5a44", tunica:"#5b4a34", som:"capucha", somc:"#6b5038"},
+  campesina:{tela:"#7a6a50", falda:"#7a6a50", som:"cofia", somc:"#efe6d2"},
+  senor:{tela:"#3d5a99", pant:"#2f2f3f", capa:"#a83232", tunica:"#f2c230", som:"boina", somc:"#7a2a2a", botas:"#3b2a20", pelo:"barba"},
+  mitayo:{tela:"#d8cfc0", pant:"#d8cfc0", poncho:"#a2412f", som:"chullo"},
+  mitayo2:{tela:"#d8cfc0", pant:"#d8cfc0", poncho:"#5b6f86", guarda:"#f3efe3", som:"chullo"},
+  capataz:{tela:"#5b3a2a", pant:"#3b3f4f", camisa:"#ffffff", som:"sombrero", somc:"#2b2b2b", botas:"#2b2b2b", pelo:"barba"},
+  inmigrante:{tela:"#6b6255", manga:"#e9e4d8", pant:"#4a4438", chaleco:1, som:"gorra", somc:"#5b5b5b", pelo:"bigote"},
+  inmigrante2:{tela:"#7a8a9a", falda:"#5b4a6a", chal:"#c9a27a", som:"panuelo", somc:"#c4402f"},
+  obrero:{tela:"#c9c0ae", pant:"#3d5a80", tirantes:"#3d5a80", som:"gorra", somc:"#4a4a4a"},
+  obrero2:{tela:"#e9e4d8", manga:"piel", pant:"#5b5040", som:"gorra", somc:"#6b5a44", pelo:"bigote"},
+  descamisado:{tela:"#f3efe3", manga:"piel", pant:"#5b5040"},
+  descamisado2:{tela:"#dfe8ee", manga:"piel", pant:"#3b3f4f", pelo:"bigote"},
+  estudiante:{tela:"pal", pant:"#34495e", pelo:"largo"},
+  senor1910:{tela:"#3b3b3b", pant:"#3b3b3b", camisa:"#ffffff", corbata:"#2b2b2b", som:"bombin", pelo:"bigote"},
+  senor1910b:{tela:"#4a4438", pant:"#4a4438", camisa:"#ffffff", corbata:"#7a2a2a", som:"rancho", pelo:"bigote"},
+  sanscul:{tela:"#2c4a7a", pant:"#f3efe3", rayas:"#c4202f", som:"frigio"},
+  sansculotte:{tela:"#e9e4d8", falda:"#5b6f86", chal:"#c4202f", som:"cofia", somc:"#ffffff"},
+  soldado1:{tela:"#8a7f5a", pant:"#8a7f5a", som:"casco1", somc:"#6b6448", botas:"#4a3a2a", fusil:1},
+  soldado2:{tela:"#5b6a3a", pant:"#5b6a3a", som:"casco2", somc:"#4a5530", botas:"#3b2a20", fusil:1},
+  realista:{tela:"#b03a2e", pant:"#f3efe3", cruz:"#ffffff", som:"shako", botas:"#1d1d1d"},
+  patriota:{tela:"#1f3d7a", pant:"#f3efe3", cruz:"#ffffff", som:"bicornio", botas:"#1d1d1d"},
+  gaucho:{tela:"#b03030", manga:"#f3efe3", pant:"#f3efe3", chiripa:"#2b2b3b", som:"sombrero", somc:"#3b2a20", cinta:"#c4202f", pelo:"bigote"},
+  gaucho2:{tela:"#f3efe3", pant:"#f3efe3", chiripa:"#5b4a3a", poncho:"#7a4b2a", guarda:"#f2c230", som:"sombrero", somc:"#5b4a3a", pelo:"bigote"},
+  unitario:{tela:"#2c3e66", pant:"#3b3f4f", levita:1, camisa:"#ffffff", corbata:"#74acdf", som:"galera"},
+  zafrero:{tela:"#e9e4d8", pant:"#5b5040", som:"sombrero", somc:"#e3cf8f", cinta:"#5b4a3a"}
+};
+function ixEpoca(x, y, tipo, mira, pose, s, k){
+  k = (k || 0) + IX_PVAR; s = s || 1;
+  const D = IX_EPOCA[tipo] || IX_EPOCA.vecino, piel = IX_PIEL[k % 3], pelo = ["#3b2a20", "#1d1d1d", "#7a4b2a"][k % 3];
+  const tela = D.tela === "pal" ? IX_BORDES[(k * 3 + 1) % 8] : D.tela;
+  const manga = D.manga === "piel" ? piel : (D.manga || tela), pant = D.pant === "piel" ? piel : (D.pant || "#34495e");
+  const P = pose || "normal";
+  const brazo = {normal:"M22 -126 q26 18 34 44", arriba:"M20 -128 q8 -40 10 -78", empuja:"M20 -122 q30 4 52 4", senala:"M20 -124 q36 -12 62 -30"}[P] || "M22 -126 q26 18 34 44";
+  const fin = {normal:[56, -82], arriba:[30, -206], empuja:[72, -118], senala:[82, -154]}[P] || [56, -82];
+  const atras = P === "empuja" ? "M-18 -122 q36 14 70 6" : "M-22 -126 q-14 26 -10 52", finA = P === "empuja" ? [52, -116] : [-32, -74];
+  let o = "";
+  if (D.capa) o += `<path d="M-24 -138 L-44 -16 H12 L24 -138z" fill="${D.capa}"/>`;
+  if (D.fusil) o += `<path d="M-40 -60 L-20 -214" stroke="#4a3a2a" stroke-width="6" stroke-linecap="round"/><path d="M-22 -200 L-19 -226" stroke="#7d7d7d" stroke-width="3"/>`;
+  if (D.levita) o += `<path d="M-24 -72 L-36 -22 L-14 -30 L-6 -72z" fill="${tela}"/>`;
+  if (D.pelo === "largo") o += `<path d="M-27 -172 q-6 40 2 54 h50 q8 -14 2 -54z" fill="${pelo}"/>`;
+  if (D.som === "capucha") o += `<circle cx="0" cy="-166" r="32" fill="${D.somc}"/>`;
+  if (D.chal && D.som === "peineta") o += `<path d="M-30 -176 Q-38 -120 -28 -104 H28 Q38 -120 30 -176z" fill="${D.chal}"/>`;
+  if (D.falda) o += `<path d="M-16 -2 h10 M6 -2 h10" stroke="#3b2a20" stroke-width="6" stroke-linecap="round"/>`;
+  else {
+    o += `<path d="M-9 -2 l-6 -62 M9 -2 l6 -62" stroke="${pant}" stroke-width="12" stroke-linecap="round"/>`;
+    if (D.rayas) o += `<path d="M-9 -2 l-6 -62 M9 -2 l6 -62" stroke="${D.rayas}" stroke-width="12" stroke-dasharray="3 6"/>`;
+    if (D.botas) o += `<path d="M-9 -2 l-2 -22 M9 -2 l2 -22" stroke="${D.botas}" stroke-width="13" stroke-linecap="round"/>`;
+    if (D.sandalia) o += `<path d="M-16 -2 h12 M4 -2 h12" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  o += `<path d="${atras}" fill="none" stroke="${manga}" stroke-width="10" stroke-linecap="round"/><circle cx="${finA[0]}" cy="${finA[1]}" r="5.5" fill="${piel}"/>`;
+  if (D.falda) o += `<path d="M-22 -100 L-44 -2 H44 L22 -100z" fill="${D.falda}"/>`;
+  o += `<rect x="-26" y="-140" width="52" height="${D.falda ? 50 : 82}" rx="${D.falda ? 16 : 20}" fill="${tela}"/>`;
+  if (D.chiton) o += `<path d="M-26 -76 L-30 -34 H30 L26 -76z" fill="${tela}"/><path d="M-22 -136 L22 -76" stroke="${D.chiton}" stroke-width="7"/><path d="M-12 -70 l-3 32 M0 -70 v32 M12 -70 l3 32" stroke="#00000022" stroke-width="1.5"/>`;
+  if (D.tunica) o += `<path d="M-26 -76 L-32 -30 H32 L26 -76z" fill="${tela}"/><path d="M-26 -84 h52" stroke="${D.tunica}" stroke-width="4"/>`;
+  if (D.chiripa) o += `<path d="M-28 -76 L-32 -34 H32 L28 -76z" fill="${D.chiripa}"/>`;
+  if (D.chaleco) o += `<path d="M-26 -136 h14 v74 h-14z M26 -136 h-14 v74 h14z" fill="#3b3631"/>`;
+  if (D.camisa) o += `<path d="M-11 -140 L0 -112 L11 -140z" fill="${D.camisa}"/>`;
+  if (D.corbata) o += `<path d="M-7 -139 h14 l-7 11z" fill="${D.corbata}"/>`;
+  if (D.levita) o += [-120, -104, -88].map(yy => `<circle cx="6" cy="${yy}" r="2.2" fill="#d9c27a"/>`).join("");
+  if (D.tirantes) o += `<path d="M-13 -140 v42 M13 -140 v42" stroke="${D.tirantes}" stroke-width="5"/><rect x="-20" y="-106" width="40" height="48" rx="6" fill="${D.tirantes}"/>`;
+  if (D.cruz) o += `<path d="M-20 -136 L20 -66 M20 -136 L-20 -66" stroke="${D.cruz}" stroke-width="5"/><rect x="-26" y="-142" width="52" height="10" rx="4" fill="#c4202f"/>`;
+  if (D.poncho) o += `<path d="M-46 -90 L-8 -142 H8 L46 -90 Q0 -76 -46 -90z" fill="${D.poncho}"/><path d="M-38 -96 Q0 -84 38 -96" stroke="${D.guarda || "#f2c230"}" stroke-width="3" fill="none"/>`;
+  if (D.chal && D.som !== "peineta") o += `<path d="M-26 -138 Q0 -104 26 -138 L24 -114 Q0 -94 -24 -114z" fill="${D.chal}"/>`;
+  o += `<path d="${brazo}" fill="none" stroke="${manga}" stroke-width="10" stroke-linecap="round"/><circle cx="${fin[0]}" cy="${fin[1]}" r="5.5" fill="${piel}"/>`;
+  o += `<circle cx="0" cy="-166" r="25" fill="${piel}"/><path d="M-25 -170 a25 25 0 0 1 50 0 q-6 -12 -25 -12 q-19 0 -25 12z" fill="${pelo}"/>`;
+  if (D.pelo === "rodete") o += `<circle cx="-18" cy="-186" r="10" fill="${pelo}"/>`;
+  o += `<circle cx="9" cy="-166" r="2.6" fill="#1d1d1d"/>`;
+  if (D.pelo === "barba") o += `<path d="M-16 -160 Q-12 -130 6 -132 Q22 -136 24 -158 Q16 -148 6 -150 Q-6 -148 -16 -160z" fill="${pelo}"/>`;
+  else o += `<path d="M4 -155 q6 4 12 0" fill="none" stroke="#1d1d1d" stroke-width="2" stroke-linecap="round"/>`;
+  if (D.pelo === "bigote") o += `<path d="M3 -159 q7 -5 15 0" fill="none" stroke="${pelo}" stroke-width="3.5" stroke-linecap="round"/>`;
+  const c = D.somc || "#1d1d1d";
+  const som = {
+    galera:`<rect x="-17" y="-226" width="34" height="38" rx="3" fill="#1d1d1d"/><rect x="-29" y="-193" width="58" height="7" rx="3" fill="#1d1d1d"/>`,
+    bombin:`<path d="M-20 -186 a20 22 0 0 1 40 0z" fill="#2b2b2b"/><rect x="-28" y="-191" width="56" height="6" rx="3" fill="#2b2b2b"/>`,
+    rancho:`<rect x="-20" y="-204" width="40" height="15" fill="#e3cf8f"/><rect x="-20" y="-195" width="40" height="5" fill="#2b2b2b"/><rect x="-31" y="-191" width="62" height="5" rx="2" fill="#e3cf8f"/>`,
+    peineta:`<path d="M-20 -186 Q-2 -236 20 -188z" fill="#4a2f22"/>`,
+    frigio:`<path d="M-26 -176 Q-26 -214 8 -212 Q34 -208 30 -186 Q24 -196 16 -192 Q22 -182 26 -176z" fill="#c4202f"/><circle cx="-14" cy="-184" r="5" fill="#0055a4" stroke="#ffffff" stroke-width="2"/>`,
+    gorra:`<path d="M-26 -174 Q-24 -198 0 -199 Q24 -198 26 -178z" fill="${c}"/><path d="M14 -180 h24 q-4 7 -12 7 h-12z" fill="${c}"/>`,
+    casco1:`<path d="M-36 -178 Q-30 -210 0 -211 Q30 -210 36 -178z" fill="${c}"/>`,
+    casco2:`<path d="M-30 -164 Q-32 -208 0 -208 Q32 -208 30 -164 Q24 -176 0 -178 Q-24 -176 -30 -164z" fill="${c}"/>`,
+    chullo:`<path d="M-26 -172 a26 26 0 0 1 52 0z" fill="#c4402f"/><path d="M-24 -184 h48" stroke="#f2c230" stroke-width="4"/><path d="M-26 -172 v22 l8 -4 v-18z M26 -172 v22 l-8 -4 v-18z" fill="#c4402f"/><circle cx="0" cy="-200" r="5" fill="#f2c230"/>`,
+    sombrero:`<path d="M-18 -188 q2 -24 18 -24 q16 0 18 24z" fill="${c}"/><rect x="-36" y="-193" width="72" height="7" rx="3" fill="${c}"/>${D.cinta ? `<rect x="-18" y="-198" width="36" height="6" fill="${D.cinta}"/>` : ""}`,
+    capucha:`<path d="M-25 -168 a25 25 0 0 1 50 0 q-25 -12 -50 0z" fill="${c}"/>`,
+    cofia:`<path d="M-27 -162 Q-30 -200 0 -200 Q30 -200 27 -162 Q0 -186 -27 -162z" fill="${c}"/>`,
+    panuelo:`<path d="M-28 -160 Q-30 -200 0 -200 Q30 -200 28 -160 Q0 -184 -28 -160z" fill="${c}"/><path d="M-24 -170 l-10 22 l12 -6z" fill="${c}"/>`,
+    bicornio:`<path d="M-38 -186 Q0 -236 38 -186 Q0 -198 -38 -186z" fill="#1d1d1d"/><circle cx="0" cy="-202" r="5" fill="#74acdf" stroke="#ffffff" stroke-width="2"/>`,
+    shako:`<rect x="-18" y="-224" width="36" height="36" rx="3" fill="#1d1d1d"/><rect x="-24" y="-192" width="48" height="6" rx="2" fill="#1d1d1d"/><circle cx="0" cy="-228" r="5" fill="#f2c230"/>`,
+    boina:`<ellipse cx="2" cy="-190" rx="31" ry="10" fill="${c}"/><path d="M18 -196 q20 -22 28 -8" stroke="#f2c230" stroke-width="3" fill="none"/>`
+  }[D.som] || "";
+  o += som;
+  return `<g transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) scale(${((mira < 0 ? -1 : 1) * s).toFixed(3)} ${s.toFixed(3)})">${o}</g>`;
+}
+const ixMula2 = (x, y, s, m, carga) => `<g transform="translate(${x} ${y}) scale(${(m < 0 ? -1 : 1) * (s || 1)} ${s || 1})"><path d="M-26 -2 v-26 M-14 -2 v-26 M14 -2 v-26 M26 -2 v-26" stroke="#5b4a3a" stroke-width="6" stroke-linecap="round"/><ellipse cx="0" cy="-40" rx="36" ry="17" fill="#8a6a4a"/><path d="M28 -48 l16 -24 l10 4 l-10 26z" fill="#8a6a4a"/><path d="M44 -74 l2 -12 l5 10z" fill="#6b4a2a"/><circle cx="49" cy="-66" r="2" fill="#1d1d1d"/><path d="M-36 -42 q-10 6 -8 20" stroke="#6b4a2a" stroke-width="3" fill="none"/>${carga ? `<rect x="-22" y="-70" width="40" height="18" rx="3" fill="${carga}" stroke="#5b5b5b" stroke-width="1.5"/>` : ""}</g>`;
+const ixParaguas = (x, m, s, col) => { const cx = x + 26 * m * s, cy = G0 - 238 * s, sx = x + 30 * m * s; return `<path d="M${(cx - 42 * s).toFixed(1)} ${cy.toFixed(1)} a${(42 * s).toFixed(1)} ${(24 * s).toFixed(1)} 0 0 1 ${(84 * s).toFixed(1)} 0z" fill="${col}"/><path d="M${sx.toFixed(1)} ${cy.toFixed(1)} V${(G0 - 200 * s).toFixed(1)}" stroke="#2b2b2b" stroke-width="3"/>`; };
+const ixLlama = (x, y, m) => `<g transform="translate(${x} ${y}) scale(${m < 0 ? -1 : 1} 1)"><path d="M-14 -2 v-22 M-6 -2 v-22 M8 -2 v-22 M16 -2 v-22" stroke="#7a5a3a" stroke-width="4"/><ellipse cx="0" cy="-30" rx="22" ry="11" fill="#e9dcc0"/><path d="M14 -34 v-30 q0 -6 8 -6 h6 l-2 8 h-6 v28z" fill="#e9dcc0"/><path d="M20 -74 l2 -8 l3 8z" fill="#c9b98f"/><rect x="-12" y="-46" width="22" height="10" rx="2" fill="#c0c6cc" stroke="#7d7d7d"/></g>`;
+const ixFuego = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M-14 0 q-6 -20 6 -30 q0 12 8 14 q-2 -20 10 -30 q2 16 10 22 q8 10 0 24z" fill="#f47230"/><path d="M-6 0 q-2 -10 4 -16 q2 8 6 8 q2 -6 6 -10 q4 10 0 18z" fill="#f2d36b"/></g>`;
+const ixAvion = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M-46 0 q4 -8 20 -8 h50 q14 0 20 8 q-6 8 -20 8 h-50 q-16 0 -20 -8z" fill="#5b6762"/><path d="M-6 -6 l-16 -30 h12 l24 30z M-6 6 l-16 30 h12 l24 -30z" fill="#4a5550"/><path d="M-40 -4 l-10 -16 h8 l10 14z" fill="#4a5550"/></g>`;
+const ixTanque = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-80" y="-30" width="160" height="30" rx="14" fill="#4a5530"/>${[-56, -28, 0, 28, 56].map(c => `<circle cx="${c}" cy="-15" r="10" fill="#2f3620"/>`).join("")}<rect x="-70" y="-58" width="140" height="30" rx="6" fill="#5b6a3a"/><rect x="-30" y="-82" width="60" height="26" rx="8" fill="#5b6a3a"/><rect x="28" y="-74" width="74" height="8" fill="#4a5530"/></g>`;
+const ixAnfora = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s || 1})"><path d="M-12 0 Q-24 -26 -10 -46 H10 Q24 -26 12 0Z" fill="#c0703a" stroke="#8a4a22" stroke-width="2"/><rect x="-6" y="-56" width="12" height="10" fill="#c0703a" stroke="#8a4a22" stroke-width="2"/><path d="M-10 -44 q-12 2 -10 -12 M10 -44 q12 2 10 -12" fill="none" stroke="#8a4a22" stroke-width="2.5"/></g>`;
+
+Object.assign(IX_ESCENAS.cabildo, {dib:N => {
+  let o = `<rect width="800" height="360" fill="#d7dde3"/>` + IX_OBJ.nube(80, 108) + IX_OBJ.nube(732, 108);
+  o += `<rect x="220" y="170" width="360" height="190" fill="#f6f1e4" stroke="#b9a58a" stroke-width="2"/><rect x="370" y="90" width="60" height="80" fill="#f6f1e4" stroke="#b9a58a" stroke-width="2"/><path d="M362 90 h76 l-38 -30z" fill="#b9573a"/><path d="M212 172 h376 l-20 -18 h-336z" fill="#b9573a"/><rect x="392" y="110" width="16" height="24" rx="8" fill="#5b6762"/>`;
+  for (let i = 0; i < 6; i++){ const x = 236 + i * 58; o += `<path d="M${x} 360 v-60 a20 20 0 0 1 40 0 v60" fill="#d9cdb7"/><rect x="${x + 6}" y="194" width="28" height="36" fill="#b8c7d4" stroke="#b9a58a" stroke-width="1.5"/>`; }
+  o += ixEpoca(140, G0, "vecino", 1, "arriba", 1, 0) + ixParaguas(140, 1, 1, "#2b2b2b");
+  o += ixEpoca(548, G0, "vecino2", -1, "arriba", 0.8, 2) + ixParaguas(548, -1, 0.8, "#1f3d5a");
+  o += ixEpoca(680, G0, "dama", -1, "arriba", 1, 1) + ixParaguas(680, -1, 1, "#5b2a2a");
+  if (N) o += ixRot(400, 384, "Cabildo de Buenos Aires", {a:"middle", fs:14}) + ixRot(400, 36, "22 al 25 de mayo de 1810: el pueblo quiere saber de qué se trata", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.inmigracion, {dib:N => {
+  let o = `<rect x="0" y="250" width="380" height="110" fill="#7fb8d9"/><path d="M40 250 h300 l-30 50 h-240z" fill="#3c3c3c"/><rect x="80" y="196" width="200" height="54" fill="#f6f1e4"/><rect x="120" y="150" width="26" height="46" fill="#b9573a"/><rect x="190" y="150" width="26" height="46" fill="#b9573a"/><path d="M128 150 q-6 -24 10 -34 M198 150 q-6 -24 10 -34" fill="none" stroke="#9fb0a8" stroke-width="5"/>`;
+  for (let i = 0; i < 5; i++) o += `<circle cx="${100 + i * 36}" cy="222" r="7" fill="#7fb8d9" stroke="#5b6762" stroke-width="1.5"/>`;
+  o += `<rect x="380" y="300" width="420" height="60" fill="#b9a58a"/><path d="M380 300 h420" stroke="#8a7a5a" stroke-width="3"/>`;
+  const valija = (x, c) => `<rect x="${x - 18}" y="330" width="36" height="28" rx="3" fill="${c}"/><path d="M${x - 6} 330 v-6 h12 v6" fill="none" stroke="#3b2a20" stroke-width="2.5"/><path d="M${x - 18} 344 h36" stroke="#3b2a20" stroke-width="2"/>`;
+  const atado = (x) => `<path d="M${x - 20} 358 q-4 -26 20 -30 q24 4 20 30z" fill="#d9c6a4" stroke="#8a7a5a" stroke-width="2"/><path d="M${x} 328 l-6 -8 m6 8 l6 -8" stroke="#8a7a5a" stroke-width="2.5"/>`;
+  o += ixEpoca(470, G0, "inmigrante", 1, "normal", 1, 0) + ixEpoca(560, G0, "inmigrante", 1, "normal", 0.58, 2) + ixEpoca(640, G0, "inmigrante2", -1, "normal", 1, 1) + valija(526, "#7a4b2a") + atado(708);
+  if (N) o += ixRot(190, 110, "Europa → Argentina", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(590, 136, "Entre 1880 y 1914 llegaron millones de inmigrantes", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(590, 388, "puerto de Buenos Aires", {a:"middle", fs:14});
+  return o; }});
+
+Object.assign(IX_ESCENAS.ingenio, {dib:N => {
+  let o = `<rect x="360" y="200" width="240" height="160" fill="#c9b28f" stroke="#8a5a2b" stroke-width="2"/><path d="M350 202 h260 l-30 -34 h-200z" fill="#8a5a2b"/><rect x="540" y="70" width="34" height="130" fill="#a2593d"/><path d="M556 70 q-20 -24 6 -40 q30 -14 18 -30" fill="none" stroke="#9fb0a8" stroke-width="10" stroke-linecap="round"/>`;
+  for (let i = 0; i < 4; i++) o += `<rect x="${380 + i * 52}" y="230" width="30" height="40" fill="#dcecfb" stroke="#8a5a2b" stroke-width="1.5"/>`;
+  o += `<rect x="400" y="300" width="60" height="60" fill="#7a4b2a"/>`;
+  for (let i = 0; i < 7; i++) o += `<path d="M${16 + i * 20} 360 q4 -60 -4 -116 M${16 + i * 20} 300 l14 -14 M${16 + i * 20} 276 l-14 -14" stroke="#6aa84f" stroke-width="4" fill="none"/>`;
+  o += ixEpoca(160, G0, "zafrero", 1, "arriba", 0.72, 2) + `<path d="M182 212 l18 -30" stroke="#9aa5a0" stroke-width="5" stroke-linecap="round"/><path d="M182 212 l-4 6" stroke="#6b4a2a" stroke-width="6" stroke-linecap="round"/>`;
+  o += `<rect x="186" y="292" width="110" height="40" fill="#8a5a2b"/>` + Array.from({length:10}, (_, i) => `<path d="M${190 + i * 10} 292 l${i % 2 ? 6 : -4} -26" stroke="${i % 3 ? "#8db86a" : "#c9b46a"}" stroke-width="5" stroke-linecap="round"/>`).join("");
+  o += `<path d="M296 332 V284 h30 l18 22 v26z" fill="#c4402f"/><rect x="304" y="290" width="18" height="14" fill="#dcecfb"/><rect x="186" y="330" width="160" height="8" fill="#3b3b3b"/><circle cx="214" cy="344" r="13" fill="#2b2b2b"/><circle cx="318" cy="344" r="13" fill="#2b2b2b"/><circle cx="214" cy="344" r="5" fill="#9aa5a0"/><circle cx="318" cy="344" r="5" fill="#9aa5a0"/>`;
+  o += ixPersona2(680, G0, 2, -1, "senala");
+  if (N) o += ixRot(60, 226, "cañaveral", {a:"middle", fs:14}) + ixRot(266, 250, "camión con caña cortada", {a:"middle", fs:14}) + ixRot(530, 150, "ingenio: la caña se muele y se hace azúcar", {a:"end", fs:14, c:IX_NOTA}) + ixRot(400, 386, "zafra: de mayo a noviembre", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.grecia, {sol:false, dib:N => {
+  let o = `<path d="M0 300 Q200 236 430 254 T800 262 V360 H0Z" fill="#dccca6"/><path d="M560 214 Q660 168 800 180 V262 Q700 250 560 262Z" fill="#cdbb93"/>`;
+  o += `<path d="M606 146 L680 122 L754 146Z" fill="#f3efe3" stroke="#b9b2a4" stroke-width="1.5"/><rect x="604" y="146" width="152" height="7" fill="#e8e2d0" stroke="#b9b2a4"/>` + Array.from({length:7}, (_, i) => `<rect x="${612 + i * 22}" y="153" width="9" height="32" fill="#f3efe3" stroke="#b9b2a4"/>`).join("") + `<rect x="600" y="185" width="160" height="7" fill="#e8e2d0" stroke="#b9b2a4"/>`;
+  o += `<path d="M320 360 v-58 h140 v58z" fill="#bfb39a" stroke="#8a8174" stroke-width="2"/><path d="M308 302 h164 v-12 h-164z" fill="#a99f88" stroke="#8a8174" stroke-width="2"/><path d="M340 330 h100 M340 345 h100" stroke="#8a8174" stroke-width="1.5"/>`;
+  o += ixEpoca(390, 290, "griego2", -1, "senala", 0.72, 1);
+  [[66, "griego", "arriba", 0], [128, "griego2", "normal", 2], [190, "griego", "arriba", 1], [252, "griego2", "arriba", 0]].forEach(([x, t, p, k]) => { o += ixEpoca(x, G0, t, 1, p, 0.7, k); });
+  o += `<path d="M500 360 V248" stroke="#8a8174" stroke-width="3" stroke-dasharray="8 6"/>`;
+  o += ixEpoca(570, G0, "griega", -1, "normal", 0.7, 1) + ixEpoca(650, G0, "esclavo", -1, "normal", 0.7, 2) + ixAnfora(612, 316, 0.8) + ixEpoca(730, G0, "meteco", -1, "normal", 0.7, 0);
+  if (N) o += ixRot(400, 36, "Asamblea en la colina Pnyx (siglo V a. C.)", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(160, 196, "ciudadanos varones: votan a mano alzada", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(390, 128, "orador", {a:"middle", fs:13}) + ixRot(650, 82, "no votaban: mujeres,", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(650, 100, "extranjeros ni esclavos", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(680, 210, "Acrópolis", {a:"middle", fs:12, n:1}) + ixRot(400, 384, "democracia directa: los ciudadanos deciden en persona", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.feudal, {sol:false, dib:N => {
+  let o = `<path d="M430 360 Q540 150 800 176 V360Z" fill="#a9c58a"/>`;
+  o += `<rect x="560" y="126" width="180" height="94" fill="#b9b2a4" stroke="#8a8174" stroke-width="2"/>` + [0, 1, 2, 3, 4, 5, 6, 7].map(i => `<rect x="${562 + i * 23}" y="114" width="13" height="12" fill="#b9b2a4" stroke="#8a8174" stroke-width="1"/>`).join("");
+  [540, 740].forEach(x => { o += `<rect x="${x - 24}" y="86" width="48" height="134" fill="#a9a294" stroke="#8a8174" stroke-width="2"/>` + [0, 1, 2].map(i => `<rect x="${x - 24 + i * 18}" y="74" width="12" height="12" fill="#a9a294" stroke="#8a8174" stroke-width="1"/>`).join("") + `<rect x="${x - 5}" y="120" width="10" height="20" rx="5" fill="#5b4a3a"/>`; });
+  o += `<path d="M628 220 v-40 a22 22 0 0 1 44 0 v40z" fill="#5b4a3a"/><path d="M740 74 v-34 l26 9 l-26 9" fill="#c4402f" stroke="#5b4a3a" stroke-width="2"/>`;
+  for (let i = 0; i < 6; i++) o += `<rect x="${i * 70}" y="314" width="66" height="46" fill="${i % 2 ? "#d9c47c" : "#b9cf8a"}"/>` + [0, 1, 2].map(j => `<path d="M${i * 70 + 4} ${326 + j * 12} h58" stroke="#00000018" stroke-width="2"/>`).join("");
+  o += `<rect x="40" y="226" width="64" height="88" fill="#f3efe3" stroke="#8a8174" stroke-width="2"/><path d="M34 228 l38 -30 l38 30z" fill="#8a5a2b"/><rect x="104" y="196" width="30" height="118" fill="#f3efe3" stroke="#8a8174" stroke-width="2"/><path d="M100 198 l19 -24 l19 24z" fill="#8a5a2b"/><path d="M119 174 v-22 M110 160 h18" stroke="${IX_TINTA}" stroke-width="3"/><path d="M60 314 v-28 a12 12 0 0 1 24 0 v28z" fill="#6b4a2a"/>`;
+  o += ixChoza(184, 314, 1) + ixChoza(250, 314, 0.9);
+  o += ixEpoca(170, G0, "campesino", 1, "empuja", 0.66, 0) + `<path d="M218 282 l20 64 l14 -6" stroke="#6b4a2a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  o += ixEpoca(300, G0, "campesina", 1, "normal", 0.66, 1) + ixEpoca(370, G0, "campesino", 1, "empuja", 0.66, 2) + `<path d="M404 290 q4 -22 20 -22 q16 0 18 22 q-2 14 -18 14 q-18 0 -20 -14z" fill="#d9c6a4" stroke="#8a7a5a" stroke-width="2"/>`;
+  o += `<path d="M444 360 q-2 -24 16 -24 q18 0 16 24z M470 360 q-2 -20 14 -20 q16 0 14 20z" fill="#d9c6a4" stroke="#8a7a5a" stroke-width="2"/>` + ixEpoca(530, G0, "senor", -1, "normal", 0.78, 0);
+  if (N) o += ixRot(560, 46, "castillo: el señor protege a cambio de obediencia", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(530, 182, "señor feudal", {a:"middle", fs:13}) + ixRot(10, 140, "iglesia: cobraba el diezmo", {a:"start", fs:14, c:IX_NOTA}) + ixNota14(380, 230, 440, 290, "parte de la cosecha", 280, 222, "middle") + ixRot(400, 384, "campesinos (siervos): trabajan la tierra del señor y le entregan tributos", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.potosi, {dib:N => {
+  let o = `<path d="M220 360 L410 90 L600 360Z" fill="#b9573a"/><path d="M372 144 L410 90 L450 144 Q410 130 372 144Z" fill="#8f3f2a"/><path d="M392 360 v-44 a22 22 0 0 1 44 0 v44z" fill="#3b2a20"/><path d="M300 360 l40 -40 M520 360 l-30 -50" stroke="#a24a32" stroke-width="3"/>`;
+  o += ixCasa(50, 360, 50, 40) + ixCasa(108, 360, 44, 34) + `<rect x="144" y="282" width="44" height="78" fill="#f3efe3" stroke="${IX_TINTA}" stroke-width="1.5"/><path d="M140 284 l26 -22 l26 22z" fill="#b9573a"/><path d="M166 262 v-16 M159 254 h14" stroke="${IX_TINTA}" stroke-width="3"/>`;
+  o += ixEpoca(330, G0, "mitayo", 1, "empuja", 0.6, 1) + `<path d="M296 300 q-14 -8 -8 -26 q14 -10 26 0 q6 18 -6 26z" fill="#9aa5a0" stroke="#5b6762" stroke-width="2"/>`;
+  o += ixEpoca(372, G0, "mitayo2", 1, "normal", 0.56, 2) + ixEpoca(500, G0, "capataz", -1, "senala", 0.66, 0);
+  o += ixMula2(640, G0, 0.7, 1, "#c0c6cc") + ixLlama(730, G0, 1) + ixFlecha(612, 250, 780, 250, IX_SUAVE);
+  if (N) o += ixRot(410, 70, "Cerro Rico: plata", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(420, 384, "la mita: trabajo forzado de los pueblos originarios en las minas", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(110, 230, "Villa Imperial de Potosí", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(500, 210, "capataz", {a:"middle", fs:13}) + ixRot(696, 220, "la plata sale hacia España", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(696, 290, "Tucumán vende mulas,", {a:"middle", fs:13}) + ixRot(696, 306, "tejidos y alimentos", {a:"middle", fs:13});
+  return o; }});
+
+Object.assign(IX_ESCENAS.industrial, {dib:N => {
+  let o = `<rect width="800" height="360" fill="#d8dcdf"/><path d="M60 300 V180 l60 -30 v30 l60 -30 v30 l60 -30 v30 l60 -30 V300Z" fill="#a9784f" stroke="#6b4a2a" stroke-width="2"/>`;
+  [90, 170, 250].forEach(x => { o += `<rect x="${x}" y="200" width="30" height="40" fill="#f2d36b"/>`; });
+  o += `<rect x="300" y="70" width="24" height="90" fill="#6b4a2a"/><rect x="340" y="90" width="20" height="70" fill="#6b4a2a"/><path d="M312 70 q-20 -20 10 -36 q30 -10 50 6 q20 14 60 0 M350 90 q-10 -24 20 -30 q30 0 40 12" stroke="#7d8a84" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.6"/>`;
+  o += `<path d="M420 340 H800" stroke="#5b4a3a" stroke-width="6"/>` + [440, 480, 520, 560, 600, 640, 680, 720, 760].map(x => `<path d="M${x} 336 v12" stroke="#5b4a3a" stroke-width="4"/>`).join("") + `<rect x="520" y="270" width="140" height="56" fill="#2b2b2b"/><rect x="620" y="238" width="44" height="40" fill="#2b2b2b"/><rect x="540" y="246" width="22" height="26" fill="#2b2b2b"/><circle cx="550" cy="330" r="14" fill="#5b4a3a"/><circle cx="600" cy="330" r="14" fill="#5b4a3a"/><circle cx="645" cy="330" r="10" fill="#5b4a3a"/><path d="M551 246 q-10 -30 20 -40" stroke="#c9d3cf" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+  o += `<path d="M260 360 v-36 h44 v36z" fill="#5b4a3a"/><path d="M262 324 q20 -14 40 0" fill="#2b2b2b"/>` + ixEpoca(340, G0, "obrero2", -1, "empuja", 0.62, 0) + ixEpoca(400, G0, "obrero", 1, "normal", 0.44, 1);
+  if (N) o += ixRot(180, 130, "fábrica: producción en serie", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(330, 26, "carbón y máquinas de vapor", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(600, 220, "ferrocarril", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(282, 316, "carbón", {a:"middle", fs:12, n:1}) + ixRot(250, 384, "jornadas largas y trabajo infantil", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.rosas, {sol:false, hablan:[150, 650], dib:N => {
+  let o = `<path d="M0 360 V250 L70 190 L130 260 L200 170 L290 280 L340 360Z" fill="#b9b2a4"/><path d="M182 196 L200 170 L218 196 Q200 188 182 196Z" fill="#ffffff"/>` + ixChoza(250, 360, 1.3) + ixMula2(300, G0, 0.6, -1);
+  o += `<path d="M470 290 H800 V340 H470Z" fill="#6fb3e0"/><rect x="460" y="340" width="340" height="20" fill="#b9a58a"/>`;
+  o += [560, 720].map(x => `<path d="M${x} 296 v-86" stroke="#6b4a2a" stroke-width="3"/><path d="M${x - 28} 226 h56 l-6 28 h-44z" fill="#f3efe3" stroke="#6b4a2a" stroke-width="2"/><path d="M${x - 40} 296 h80 l-10 16 h-60z" fill="#8a5a2b"/>`).join("");
+  o += `<rect x="380" y="250" width="100" height="90" fill="#f3efe3" stroke="${IX_TINTA}" stroke-width="1.5"/><path d="M374 252 h112 l-12 -16 h-88z" fill="#b9573a"/><text x="430" y="278" text-anchor="middle" font-size="12" font-weight="700" fill="${IX_TINTA}">ADUANA</text><path d="M410 340 v-34 a20 20 0 0 1 40 0 v34z" fill="#7a4b2a"/>`;
+  o += ixEpoca(150, G0, "gaucho", 1, "senala", 1, 1) + ixEpoca(650, G0, "unitario", -1, "senala", 1, 0);
+  if (N) o += ixRot(150, 44, "federales: autonomía de las provincias", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(150, 64, "(divisa punzó)", {a:"middle", fs:13}) + ixRot(650, 44, "unitarios: gobierno central", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(650, 64, "desde Buenos Aires", {a:"middle", fs:13}) + ixRot(430, 232, "puerto", {a:"middle", fs:13}) + ixRot(400, 384, "la disputa: el puerto y la aduana de Buenos Aires", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.constitucion, {dib:N => {
+  let o = `<rect x="250" y="64" width="300" height="130" fill="#f3efe3" stroke="#b9b2a4" stroke-width="2"/>` + [276, 332, 388, 444, 500].map(x => `<rect x="${x}" y="80" width="20" height="114" fill="#e8e2d0" stroke="#b9b2a4"/>`).join("") + `<path d="M240 66 L400 26 L560 66Z" fill="#e8e2d0" stroke="#b9b2a4" stroke-width="2"/>`;
+  o += ixMesa(220, 580) + `<path d="M280 296 L280 236 Q340 226 400 240 Q460 226 520 236 L520 296 Q460 286 400 300 Q340 286 280 296Z" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2"/><path d="M400 240 V300" stroke="${IX_TINTA}" stroke-width="1.5"/>`;
+  o += `<text x="340" y="262" text-anchor="middle" font-size="12" font-weight="700" fill="${IX_TINTA}">CONSTITUCIÓN</text><text x="340" y="278" text-anchor="middle" font-size="12" font-weight="700" fill="${IX_TINTA}">NACIONAL</text>` + [256, 268, 280].map(y => `<path d="M418 ${y} h84" stroke="#9fb0a8" stroke-width="2"/>`).join("");
+  o += ixPersona2(110, G0, 0, 1, "senala") + ixPersona2(700, G0, 1, -1);
+  if (N) o += ixRot(400, 216, "Santa Fe, 1 de mayo de 1853", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 330, "república representativa y federal; derechos para todos los habitantes", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "división de poderes: ejecutivo, legislativo y judicial", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.saenzpena, {hablan:[700], dib:N => {
+  let o = `<rect x="100" y="70" width="170" height="290" fill="#5b4a3a"/><path d="M100 70 h170 v20 h-170z" fill="#3b2a20"/><path d="M114 90 q20 120 0 270 M256 90 q-10 120 -30 270" stroke="#3b2a20" stroke-width="3" fill="none"/><path d="M226 90 q-30 130 -10 270 H270 V90z" fill="#4a3a2c"/>`;
+  o += ixMesa(420, 590) + `<rect x="450" y="230" width="100" height="70" fill="#f3efe3" stroke="${IX_TINTA}" stroke-width="2"/><rect x="482" y="230" width="36" height="6" fill="${IX_TINTA}"/><rect x="560" y="286" width="26" height="14" fill="#7a2a2a"/><path d="M564 290 h18" stroke="#f3efe3" stroke-width="1.5"/>`;
+  o += ixEpoca(330, G0, "senor1910", 1, "empuja", 0.9, 0) + `<rect x="386" y="242" width="28" height="18" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="1.5"/><path d="M386 242 l14 9 l14 -9" fill="none" stroke="${IX_TINTA}" stroke-width="1.2"/>`;
+  o += ixEpoca(700, G0, "senor1910b", -1, "senala", 1, 1) + `<rect x="604" y="196" width="18" height="24" rx="2" fill="#2f5f3a" transform="rotate(-10 613 208)"/>`;
+  if (N) o += ixRot(185, 54, "cuarto oscuro: voto secreto", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(500, 210, "urna", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 226, "sobre", {a:"middle", fs:12, n:1}) + ixRot(660, 150, "libreta de enrolamiento", {a:"end", fs:12, n:1}) + ixRot(573, 324, "padrón", {a:"middle", fs:12, n:1}) + ixRot(400, 384, "1912: secreto, obligatorio y universal (solo varones: las mujeres votaron desde 1951)", {a:"middle", fs:13, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.crisis30, {dib:N => {
+  let o = `<rect width="800" height="360" fill="#dde2e4"/><rect x="40" y="130" width="240" height="230" fill="#b9b2a4" stroke="#8a8174" stroke-width="2"/><path d="M60 360 V250 H260 V360" fill="#8a8174"/><rect x="90" y="166" width="140" height="40" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2" transform="rotate(-4 160 186)"/><text x="160" y="194" text-anchor="middle" font-size="22" font-weight="700" fill="#c4402f" transform="rotate(-4 160 186)">CERRADO</text>`;
+  o += `<rect x="176" y="214" width="84" height="32" fill="#f6f3ea" stroke="${IX_TINTA}" stroke-width="1.5"/><text x="218" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="${IX_TINTA}">CRAC EN</text><text x="218" y="242" text-anchor="middle" font-size="10" font-weight="700" fill="${IX_TINTA}">NUEVA YORK</text>`;
+  const fila = [["obrero", 0], ["obrero2", 1], ["descamisado2", 2], ["obrero", 1], ["obrero2", 0], ["inmigrante2", 2]];
+  fila.forEach(([t, k], i) => { o += ixEpoca(330 + i * 46, G0, t, 1, "normal", 0.6, k); });
+  o += `<path d="M630 360 l10 -60 h80 l10 60z" fill="#5b6762"/><path d="M640 300 q40 -20 80 0" stroke="${IX_TINTA}" stroke-width="3" fill="none"/>` + [650, 680, 710].map(x => `<path d="M${x} 290 q-8 -14 0 -28 q8 -14 0 -28" stroke="#c9d3cf" stroke-width="5" fill="none" stroke-linecap="round"/>`).join("") + ixFuego(680, 362, 0.9) + ixEpoca(760, G0, "obrero2", -1, "normal", 0.6, 2);
+  if (N) o += ixRot(160, 110, "fábricas que cierran", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(450, 196, "desocupados hacen fila", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(680, 210, "olla popular", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "1929: crisis mundial · 6 de septiembre de 1930: primer golpe de Estado", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.peronismo, {dib:N => {
+  let o = `<rect x="490" y="130" width="290" height="190" fill="#f0b9b0" stroke="#b9736a" stroke-width="2"/>` + [520, 576, 632, 688, 744].map(x => `<path d="M${x - 16} 320 v-50 a16 16 0 0 1 32 0 v50z" fill="#d9958c"/><rect x="${x - 12}" y="160" width="24" height="34" fill="#fdf3dc"/>`).join("") + `<rect x="596" y="196" width="72" height="8" fill="#b9736a"/><path d="M600 204 v14 M612 204 v14 M624 204 v14 M636 204 v14 M648 204 v14 M660 204 v14" stroke="#b9736a" stroke-width="2"/><path d="M632 130 v-26 M624 112 h16" stroke="#74acdf" stroke-width="4"/>`;
+  o += `<ellipse cx="140" cy="332" rx="100" ry="24" fill="#9ccfee" stroke="#8a9aa6" stroke-width="3"/><path d="M140 332 v-62" stroke="#8a9aa6" stroke-width="6"/><path d="M126 270 q14 -20 28 0" stroke="#9ccfee" stroke-width="4" fill="none"/>`;
+  o += ixEpoca(96, 344, "descamisado", 1, "arriba", 0.5, 0) + ixEpoca(186, 344, "descamisado2", -1, "normal", 0.5, 2) + `<path d="M40 332 a100 24 0 0 0 200 0 a100 14 0 0 1 -200 0z" fill="#9ccfee" opacity="0.9"/>`;
+  const T = ["descamisado", "obrero2", "descamisado2", "obrero", "descamisado", "obrero2", "descamisado2"];
+  T.forEach((t, i) => { o += ixEpoca(284 + i * 30, 322, t, i % 2 ? -1 : 1, i % 3 ? "normal" : "arriba", 0.45, i); });
+  o += `<rect x="270" y="196" width="190" height="32" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2"/><text x="365" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="${IX_TINTA}">OBREROS DE BERISSO</text><path d="M276 228 v40 M454 228 v40" stroke="#6b4a2a" stroke-width="3"/>`;
+  T.forEach((t, i) => { o += ixEpoca(296 + i * 30, G0, t, i % 2 ? 1 : -1, i % 3 === 1 ? "arriba" : "normal", 0.5, i + 1); });
+  if (N) o += ixRot(606, 100, "Casa Rosada", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(365, 180, "trabajadores en la plaza", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(140, 236, "«las patas en la fuente»", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "piden la libertad de Perón; en 1946 es elegido presidente", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.cordobazo, {sol:false, dib:N => {
+  let o = `<rect x="20" y="170" width="190" height="190" fill="#b9b2a4" stroke="#8a8174"/><path d="M40 170 v-40 h24 v40 M90 170 v-60 h24 v60" fill="#8a8174"/><rect x="60" y="250" width="110" height="110" fill="#8a8174"/><rect x="590" y="150" width="190" height="210" fill="#f3efe3" stroke="#b9b2a4"/><path d="M580 152 L685 100 L790 152Z" fill="#e8e2d0" stroke="#b9b2a4"/>` + [620, 660, 700, 740].map(x => `<rect x="${x}" y="190" width="14" height="140" fill="#e8e2d0" stroke="#b9b2a4"/>`).join("");
+  o += `<rect x="250" y="176" width="300" height="40" fill="#ffffff" stroke="${IX_TINTA}" stroke-width="2"/><text x="400" y="203" text-anchor="middle" font-size="16" font-weight="700" fill="${IX_TINTA}">OBREROS Y ESTUDIANTES</text><path d="M260 216 v80 M540 216 v80" stroke="#6b4a2a" stroke-width="3"/>`;
+  ["obrero", "estudiante", "obrero2", "estudiante", "obrero", "estudiante", "obrero2"].forEach((t, i) => { o += ixEpoca(250 + i * 44, G0, t, i % 2 ? -1 : 1, i % 3 === 0 ? "arriba" : "normal", 0.58, i); });
+  o += `<path d="M538 360 h40 l-6 -18 h-28z" fill="#3b3b3b"/>` + ixFuego(558, 344, 0.8) + `<path d="M558 312 q-12 -20 6 -40 q16 -18 0 -40" stroke="#9aa5a0" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.6"/>`;
+  if (N) o += ixRot(115, 96, "fábricas: obreros mecánicos", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(685, 140, "universidad", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "Córdoba, mayo de 1969: protesta contra la dictadura de Onganía", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.revfrancesa, {sol:false, dib:N => {
+  let o = `<rect x="40" y="130" width="230" height="230" fill="#a9a294" stroke="#8a8174" stroke-width="2"/>` + [40, 120, 200].map(x => `<rect x="${x}" y="100" width="70" height="260" fill="#b9b2a4" stroke="#8a8174" stroke-width="2"/>` + [0, 1, 2, 3].map(i => `<rect x="${x + i * 18}" y="90" width="12" height="12" fill="#b9b2a4"/>`).join("")).join("") + `<path d="M130 360 v-50 a25 25 0 0 1 50 0 v50z" fill="#5b4a3a"/>`;
+  ["sanscul", "sansculotte", "sanscul", "sanscul", "sansculotte", "sanscul"].forEach((t, i) => { o += ixEpoca(310 + i * 46, G0, t, i % 2 ? 1 : -1, i % 3 === 0 ? "arriba" : "normal", 0.6, i); });
+  o += `<path d="M470 236 v-62" stroke="#5b4a3a" stroke-width="3"/><rect x="470" y="174" width="14" height="26" fill="#0055a4"/><rect x="484" y="174" width="14" height="26" fill="#ffffff"/><rect x="498" y="174" width="14" height="26" fill="#ef4135"/>`;
+  o += `<rect x="590" y="110" width="170" height="210" fill="#f3e6c4" stroke="#b9a58a" stroke-width="2"/><text x="675" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="${IX_TINTA}">DECLARACIÓN DE LOS</text><text x="675" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="${IX_TINTA}">DERECHOS DEL HOMBRE</text><text x="675" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="${IX_TINTA}">Y DEL CIUDADANO</text>` + [196, 212, 228, 244, 260, 276].map(y => `<path d="M608 ${y} h134" stroke="#8a7a6a" stroke-width="2"/>`).join("");
+  if (N) o += ixRot(155, 70, "la Bastilla: 14 de julio de 1789", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(660, 92, "derechos para todos los ciudadanos", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(430, 150, "gorro frigio: símbolo de libertad", {a:"middle", fs:13}) + ixRot(400, 384, "libertad, igualdad, fraternidad: contra la monarquía absoluta", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.exodo, {dib:N => {
+  let o = ixCasa(46, 360, 56, 46) + ixCasa(108, 360, 48, 40) + `<rect x="138" y="346" width="84" height="14" fill="#c9b46a"/>` + ixFuego(156, 350, 0.7) + ixFuego(182, 352, 0.85) + ixFuego(208, 350, 0.7) + `<path d="M182 320 q-14 -30 8 -56 q22 -26 2 -60" stroke="#9aa5a0" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.55"/>`;
+  [[300, 0], [500, 1]].forEach(([x]) => { o += `<path d="M${x - 50} 330 h100 v-40 h-100z" fill="#c9a27a" stroke="#8a5a2b" stroke-width="2"/><path d="M${x - 50} 290 q50 -40 100 0" fill="#f3efe3" stroke="#b9b2a4" stroke-width="2"/><circle cx="${x - 30}" cy="340" r="18" fill="none" stroke="#5b4a3a" stroke-width="5"/><circle cx="${x + 30}" cy="340" r="18" fill="none" stroke="#5b4a3a" stroke-width="5"/><path d="M${x + 50} 318 h30" stroke="#5b4a3a" stroke-width="4"/>` + ixMula2(x + 104, G0, 0.62, 1); });
+  o += ixEpoca(400, G0, "dama2", 1, "normal", 0.62, 1) + `<path d="M432 312 q-6 -22 10 -26 q18 2 14 26z" fill="#d9c6a4" stroke="#8a7a5a" stroke-width="2"/>`;
+  o += ixEpoca(668, G0, "gaucho2", 1, "normal", 0.64, 2) + ixEpoca(712, G0, "campesina", 1, "normal", 0.46, 0) + ixEpoca(760, G0, "patriota", 1, "normal", 0.62, 0);
+  o += ixFlecha(680, 196, 780, 196, IX_SUAVE);
+  if (N) o += ixRot(78, 270, "Jujuy queda vacía", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(190, 236, "queman las cosechas", {a:"middle", fs:13}) + ixRot(730, 182, "hacia Tucumán", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(450, 196, "23 de agosto de 1812: el pueblo se retira con Belgrano", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "no dejan nada que le sirva al ejército realista", {a:"middle", fs:14, c:IX_NOTA});
+  return o; }});
+
+Object.assign(IX_ESCENAS.batallatucuman, {dib:N => {
+  let o = `<rect x="0" y="300" width="800" height="60" fill="#c9d9a4"/>` + ixCasa(720, 300, 60, 46) + ixCasa(660, 300, 50, 40);
+  o += ixBandera(70, 290, ["#74acdf", "#ffffff", "#74acdf"], 70) + ixBandera(410, 290, ["#c4402f", "#f2c230", "#c4402f"], 70);
+  for (let i = 0; i < 6; i++) o += ixEpoca(96 + i * 40, 352, "patriota", 1, i === 2 ? "senala" : "normal", 0.4, i);
+  for (let i = 0; i < 6; i++) o += ixEpoca(430 + i * 38, 352, "realista", -1, "normal", 0.4, i + 1);
+  if (N) o += ixRot(180, 180, "Ejército del Norte, con Belgrano", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(540, 180, "ejército realista", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 120, "24 de septiembre de 1812, en el Campo de las Carreras", {a:"middle", fs:15, c:IX_NOTA}) + ixRot(400, 384, "la victoria frenó el avance realista hacia el sur", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(690, 230, "San Miguel de Tucumán", {a:"middle", fs:13});
+  return o; }});
+
+Object.assign(IX_ESCENAS.guerras, {dib:N => {
+  let o = `<rect width="800" height="360" fill="#dcdfe0"/><rect x="0" width="400" height="360" fill="#d9d6cc"/>`;
+  o += `<path d="M0 250 H400 V360 H0Z" fill="#8a6a4a"/><path d="M50 250 V326 H310 V250Z" fill="#6b5038"/><path d="M50 326 H310" stroke="#a9845f" stroke-width="6"/>` + [70, 110, 150, 190, 230, 270, 300].map(x => `<path d="M${x} 252 v72" stroke="#5b4030" stroke-width="3"/>`).join("");
+  [100, 170, 240].forEach((x, i) => { o += ixEpoca(x, 322, "soldado1", 1, "normal", 0.5, i); });
+  o += [312, 330, 348, 321, 339].map((x, i) => `<ellipse cx="${x}" cy="${i < 3 ? 244 : 232}" rx="11" ry="7" fill="#c9b48a" stroke="#8a7a5a" stroke-width="1.5"/>`).join("");
+  o += `<path d="M352 248 v-34 M392 248 v-34" stroke="#5b4a3a" stroke-width="3"/><path d="M352 222 l8 -6 l8 6 l8 -6 l8 6 l8 -6 M352 236 l8 -6 l8 6 l8 -6 l8 6 l8 -6" stroke="#4a4a4a" stroke-width="1.5" fill="none"/>`;
+  o += `<path d="M400 0 V360" stroke="#9aa5a0" stroke-width="2" stroke-dasharray="8 6"/>`;
+  o += `<path d="M410 360 V230 h50 v-30 l12 14 l10 -20 v36 h40 V180 l16 18 l14 -24 V360Z" fill="#9aa5a0"/><path d="M630 360 V210 h40 l8 -14 l10 18 h30 V160 l14 20 l12 -12 V360Z" fill="#8a9590"/>` + [430, 450, 540, 560, 650, 690, 744].map((x, i) => `<rect x="${x}" y="${250 + (i % 3) * 22}" width="12" height="14" fill="#5b6762"/>`).join("");
+  o += `<path d="M724 164 q-16 -30 6 -52 q22 -22 0 -46" stroke="#7d8a84" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.5"/>` + ixFuego(722, 176, 0.9);
+  o += `<rect x="400" y="344" width="400" height="16" fill="#7d8a84"/>` + ixTanque(560, 344) + ixAvion(520, 124, 0.8) + ixAvion(640, 96, 0.6);
+  if (N) o += ixRot(200, 50, "1914-1918: Primera Guerra Mundial", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(200, 70, "guerra de trincheras", {a:"middle", fs:14}) + ixRot(330, 206, "alambre de púas", {a:"middle", fs:12, n:1}) + ixRot(600, 30, "1939-1945: Segunda Guerra Mundial", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(600, 52, "tanques, aviones y bombardeos a ciudades", {a:"middle", fs:14}) + ixRot(400, 384, "1945: se crea la ONU · 1948: Declaración Universal de los Derechos Humanos", {a:"middle", fs:13, c:IX_NOTA});
+  return o; }});
+
+(() => { const T = e => IX_TEMAS.find(t => t.e === e);
+  const I = T("inmigracion"); if (I){ I.d1 = "¡Por fin llegamos a Buenos Aires!"; I.d2 = "Mañana vamos al Hotel de Inmigrantes."; }
+  const N = T("industrial"); if (N) N.sit = "El curso analiza cómo cambió el trabajo con las fábricas y el ferrocarril en Inglaterra, entre fines del siglo XVIII y el siglo XIX.";
+  const S = T("saenzpena"); if (S){ S.d2 = "Ahora nadie ve a quién voto."; S.sit = "En 1916 se elige presidente por primera vez con la Ley Sáenz Peña: el voto es secreto y obligatorio."; }
+  const C = T("constitucion"); if (C) C.k = /constitucion (nacional|de 1853)|organizacion nacional|organizacion del estado|estado nacional|construccion del estado|\b1853\b|\bmitre\b|sarmiento|avellaneda|presidencias historicas/;
+  const D = T("democracia83"); if (D) D.k = /recuperacion democratica|transicion democratica|retorno de la democracia|vuelta de la democracia|alfonsin|\b1983\b|argentina reciente|democracia,? neoliberalismo|construccion democratica|neoliberalismo|crisis de 2001|\bmenem\b/;
+  const G = T("guerras"); if (G) G.k = /guerras? mundial|primera guerra|segunda guerra|trincheras|potencias del eje|\baliados\b|holocausto|revolucion rusa|entreguerras/;
+  const F = T("feudal"); if (F) F.sit = "El curso analiza cómo era la vida en un feudo de Europa durante la Edad Media: el castillo, la iglesia y los campos.";
+  const Gr = T("grecia"); if (Gr){ Gr.k = /antiguedad clasica|antiguedad|grecia|griegos|atenas|atenien|\broma\b|romanos|imperio romano|republica romana|democracia griega|\bpolis\b/; IX_TEMAS.splice(IX_TEMAS.indexOf(Gr), 1); ixAntes("votacion", Gr); }
+  if (Gr) Gr.sit = "En el siglo V a. C., los ciudadanos de Atenas se reúnen en la colina Pnyx para decidir en asamblea.";
+  const P = T("potosi"); if (P) P.sit = "En el Cerro Rico de Potosí, los mitayos sacan plata de las minas; desde Tucumán llegan mulas, tejidos y alimentos.";
+  const R = T("crisis30"); if (R) R.sit = "En los años treinta, muchas fábricas cierran, aumenta la desocupación y en los barrios se organizan ollas populares.";
+})();
+IX_MINI = "";
+function init116(){ IX_MINI = ""; }
+
+/* ============================================================
    Inicio
    ============================================================ */
 function init(){
@@ -32372,4 +32678,4 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); } finally { ocultarSplash(); }
