@@ -1783,6 +1783,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-11-28q", fecha:"2026-11-28", items:[
+    "Historia: escena nueva para los totalitarismos (nazismo y fascismo): propaganda y culto al líder, masas uniformadas, comercios atacados y quema de libros, con el Holocausto en el rótulo. Trae su esquema, mapa, datos, error frecuente, fuente para analizar y línea de tiempo.",
+    "Nazismo, fascismo, Hitler, Mussolini, estalinismo, Holocausto, Shoá, antisemitismo y entreguerras ya encuentran su escena. «Período de entreguerras» ya no muestra una hamaca.",
+    "En Historia, cuando un tema todavía no tiene escena propia, la situación de entrada habla del tema con fuentes de la época (ya no de «algo que pasó en el barrio»)."
+  ]},
   {id:"2026-11-28p", fecha:"2026-11-28", items:[
     "Historia: las escenas muestran gente con ropa de cada época (vecinos de 1810, ciudadanos de Atenas, campesinos medievales, mitayos, inmigrantes, gauchos, votantes de 1916, obreros, estudiantes y soldados).",
     "Escenas rehechas para que coincidan con la situación: asamblea en la colina Pnyx, feudo con tributos, Potosí y las mulas de Tucumán, puerto y aduana entre unitarios y federales, cuarto oscuro con sobre y padrón, fila ante la olla popular, «patas en la fuente» y trincheras, tanques y aviones en las guerras mundiales.",
@@ -13739,7 +13744,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "103 (28/11/2026)";
+const LAPACHO_VERSION = "104 (28/11/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -31898,7 +31903,7 @@ const IX_EXTRA = {
 Object.entries(IX_EXTRA).forEach(([e, [error, ejemplo, tiempo, his]]) => { const T = IX_TEMAS.find(t => t.e === e); if (!T) return; T.error = T.error || error; T.ejemplo = T.ejemplo || ejemplo; if (tiempo) T.tiempo = T.tiempo || tiempo; if (his) T.ejTit = "Fuente para analizar"; });
 
 /* ---------- Valores de partida con los datos nuevos ---------- */
-function ixDefecto(tipo){
+function ixDefectoV103(tipo){
   const S = ixDefectoV101(tipo), T = ixTemaDatos();
   if (!T) return S;
   if (tipo === "lamina"){ if (T.error) S.error = T.error; if (T.ejemplo){ S.ejemplo = T.ejemplo; if (T.ejTit) S.ejTit = T.ejTit; } }
@@ -32220,6 +32225,67 @@ Object.assign(IX_ESCENAS.guerras, {dib:N => {
 })();
 IX_MINI = "";
 function init116(){ IX_MINI = ""; }
+
+/* ============================================================
+   Versión 104: escena para los totalitarismos (nazismo y fascismo)
+   - Escena nueva «totalitarismos»: propaganda y culto al líder, masas uniformadas,
+     comercios atacados y quema de libros. Sin símbolos nazis ni retratos de personas reales.
+   - Tema completo: situación, pregunta, esquema, mapa, pasos, datos, ideas, error frecuente,
+     fuente para analizar y línea de tiempo. Lo encuentran nazismo, fascismo, Hitler, Mussolini,
+     estalinismo, Holocausto, Shoá, antisemitismo y entreguerras.
+   - «Período de entreguerras» ya no cae en la hamaca (el péndulo).
+   - Historia sin escena propia: la situación de entrada ya no habla de «algo que pasó en el barrio».
+   ============================================================ */
+Object.assign(IX_EPOCA, {
+  uniformado:{tela:"#6b5a3a", pant:"#3b3b30", som:"gorra", somc:"#4a3e2a", botas:"#1d1d1d"},
+  jerarca:{tela:"#4a4a3a", pant:"#3b3b30", som:"gorra", somc:"#2f2f26", botas:"#1d1d1d", camisa:"#e9e4d8", corbata:"#2b2b2b"},
+  vecino30:{tela:"#4a4438", pant:"#4a4438", camisa:"#ffffff", corbata:"#5b3a2a", som:"bombin"},
+  vecina30:{tela:"#5b6f86", falda:"#5b6f86", chal:"#c9a27a", som:"panuelo", somc:"#3b3631"}
+});
+IX_ESCENAS.totalitarismos = {t:"Los totalitarismos: propaganda y persecución (1933-1945)", lugar:"afuera", sol:false, hablan:[], dib:N => {
+  let o = `<rect width="800" height="360" fill="#dedbd2"/><rect x="0" y="340" width="800" height="20" fill="#a9a294"/>`;
+  o += `<rect x="20" y="70" width="240" height="290" fill="#cfc6b4" stroke="#8a8174" stroke-width="2"/><path d="M12 72 h256 l-10 -14 h-236z" fill="#8a8174"/>`;
+  o += [[40, 104], [196, 104]].map(([x, y]) => `<rect x="${x}" y="${y}" width="44" height="170" fill="#b0302a"/><path d="M${x} ${y + 170} l22 14 l22 -14" fill="#b0302a"/>`).join("");
+  o += `<rect x="98" y="300" width="84" height="60" fill="#5b4a3a"/><rect x="92" y="200" width="96" height="8" fill="#8a8174"/>` + [100, 112, 124, 136, 148, 160, 172, 184].map(x => `<path d="M${x} 208 v20" stroke="#8a8174" stroke-width="2.5"/>`).join("") + `<path d="M92 228 h96" stroke="#8a8174" stroke-width="3"/>`;
+  o += ixEpoca(140, 202, "jerarca", 1, "senala", 0.5, 0) + `<path d="M158 174 v28" stroke="#2b2b2b" stroke-width="2"/><circle cx="158" cy="172" r="4" fill="#2b2b2b"/>`;
+  o += `<path d="M260 132 h14" stroke="#5b5b5b" stroke-width="4"/><path d="M274 124 l26 -12 v40 l-26 -12z" fill="#7d7d7d" stroke="#4a4a4a" stroke-width="2"/><path d="M308 120 q8 12 0 24 M316 112 q14 20 0 40" fill="none" stroke="#7d7d7d" stroke-width="2"/>`;
+  for (let i = 0; i < 6; i++) o += ixEpoca(296 + i * 26, 332, "uniformado", -1, "normal", 0.36, i);
+  for (let i = 0; i < 6; i++) o += ixEpoca(284 + i * 28, 360, "uniformado", -1, "normal", 0.4, i + 1);
+  o += `<rect x="460" y="196" width="150" height="164" fill="#e9dcc0" stroke="#8a7a5a" stroke-width="2"/><rect x="452" y="186" width="166" height="14" fill="#8a7a5a"/><rect x="476" y="226" width="80" height="74" fill="#bcd3e2" stroke="#5b4a3a" stroke-width="3"/><path d="M500 226 l8 30 l-20 18 M508 256 l30 -10 l10 40 M538 246 l18 -12" fill="none" stroke="#5b6762" stroke-width="2"/><rect x="568" y="250" width="30" height="110" fill="#7a4b2a"/>`;
+  o += `<path d="M472 356 l10 -6 l6 8z M500 358 l12 -10 l4 10z M530 356 l8 -4 l2 6z" fill="#bcd3e2" stroke="#5b6762" stroke-width="1.5"/>`;
+  const libros = [[650, 340, "#3d5a80"], [672, 340, "#a2412f"], [694, 340, "#5b6a3a"], [716, 340, "#7a4b2a"], [660, 326, "#c9a24a"], [684, 326, "#3d5a80"], [706, 326, "#a2412f"], [672, 312, "#5b6f86"], [696, 312, "#c9a24a"]];
+  o += libros.map(([x, y, c]) => `<rect x="${x}" y="${y}" width="22" height="14" rx="2" fill="${c}" stroke="#2b2b2b" stroke-width="1"/>`).join("");
+  o += ixFuego(684, 312, 1.5) + ixFuego(664, 330, 0.9) + ixFuego(708, 330, 0.9) + `<path d="M690 262 q-18 -30 6 -56 q24 -26 4 -60" stroke="#7d8a84" stroke-width="16" fill="none" stroke-linecap="round" opacity="0.5"/>`;
+  o += ixEpoca(764, G0, "vecina30", -1, "normal", 0.56, 1) + ixEpoca(626, G0, "vecino30", 1, "normal", 0.52, 2);
+  if (N) o += ixRot(140, 44, "propaganda y culto al líder", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(360, 236, "masas uniformadas", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(535, 172, "1938: atacan comercios de judíos", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(700, 120, "1933: quema de libros", {a:"middle", fs:14, c:IX_NOTA}) + ixRot(400, 384, "partido único, propaganda y persecución: el Holocausto asesinó a seis millones de judíos", {a:"middle", fs:13, c:IX_NOTA});
+  return o; }};
+IX_ESC_AREA.totalitarismos = "Historia"; IX_ESC_NOM.totalitarismos = IX_ESCENAS.totalitarismos.t;
+(() => {
+  const T = ixT(/nazismo|\bnazis?\b|totalitarism|fascismo|fascista|estalinismo|\bstalin\b|\bhitler\b|mussolini|holocausto|\bshoa\b|antisemitismo|entreguerras|republica de weimar|genocidio judio/, "totalitarismos", "", "",
+    "En 1933 el partido nazi llega al gobierno de Alemania: prohíbe los demás partidos, controla la prensa con propaganda y persigue a judíos y opositores.",
+    "¿Cómo consiguieron los totalitarismos el apoyo de tanta gente? ¿Qué derechos se perdieron?",
+    {forma:"partes", centro:"Totalitarismos", items:"Partido único\nCulto al líder\nPropaganda y censura\nPersecución de opositores y minorías\nEl Estado controla todo"},
+    "Totalitarismo | se basa en un | Partido único\nTotalitarismo | usa | Propaganda y censura\nPropaganda | busca el | Apoyo de las masas\nNazismo | persiguió a | Judíos, gitanos y opositores\nPersecución | terminó en el | Holocausto",
+    "Crisis de 1929 y desocupación\nEl partido nazi suma votos\n1933: Hitler llega al gobierno\nSe prohíben los otros partidos y la prensa libre\nPersecución, guerra y Holocausto",
+    "1922 | año | Mussolini llega al poder en Italia.\n1933 | año | Hitler llega al gobierno en Alemania.\n6 | millones | Judíos asesinados en el Holocausto.",
+    "Un solo partido controla el Estado y la vida de las personas\nLa propaganda y la censura deciden qué se puede pensar y decir\nSe persigue a quien es distinto o piensa distinto\nRecordar el Holocausto ayuda a defender los derechos humanos",
+    "totalitarismo, propaganda, partido único, antisemitismo, Holocausto");
+  T.error = "Creer que los nazis llegaron al poder con un golpe: Hitler asumió en 1933 de forma legal y desde el gobierno destruyó la democracia.";
+  T.ejemplo = "Un afiche de propaganda de los años treinta muestra a una familia sonriente y, detrás, la figura enorme del líder. Para analizarlo: ¿quién lo hizo y para quién?, ¿qué quiere que sienta quien lo mira?, ¿qué deja afuera?";
+  T.ejTit = "Fuente para analizar";
+  T.tiempo = "1919 | Tratado de Versalles\n1922 | Mussolini llega al poder en Italia\n1929 | Crisis mundial\n1933 | Hitler llega al gobierno en Alemania\n1935 | Leyes de Núremberg contra los judíos\n1938 | Noche de los Cristales Rotos\n1939 | Comienza la Segunda Guerra Mundial\n1945 | Termina la guerra y se liberan los campos";
+  ixAntes("hamaca", T);
+  const H = IX_TEMAS.find(t => t.e === "hamaca"); if (H) H.k = /pendulo|oscilac|\bperiodo\b(?! (de entreguerras|colonial|historico|independiente|hispanico|precolombino|de la historia))/;
+})();
+IX_MINI = "";
+function ixDefecto(tipo){
+  const S = ixDefectoV103(tipo);
+  if (tipo === "ilustracion" && !S.escena && !val("img-detalle") && typeof hisTemas === "function"){
+    const H = hisTemas()[0];
+    if (H){ S.lugar = "aula"; S.situacion = `El curso estudia ${lcFirst(ixTema())} con fuentes de la época: qué pasó, por qué pasó y qué consecuencias tuvo.`; if (!val("pregunta")) S.pregunta = (H.preg && H.preg[0]) || "¿Qué pasó y por qué? ¿Qué consecuencias tuvo?"; }
+  }
+  return S;
+}
 
 /* ============================================================
    Inicio
