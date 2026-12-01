@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
 <style>body{margin:0}
+:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 body{margin:0}
 :root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 body{margin:0}
@@ -3204,6 +3205,31 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
   .btn, .pl-card, .sn-i, details.sec, input, select, textarea { transition: none !important; }
 }
 
+/* Versión 107: Mi curso › Clases */
+.cp-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.cp-n{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 8px;text-align:center;min-width:0}
+.cp-n b{display:block;font-size:24px;line-height:1.1;color:var(--ink)}
+.cp-n small{display:block;font-size:13px;color:var(--muted)}
+.cp-n.cp-per{border-color:color-mix(in srgb,var(--warn,#b45309) 45%,var(--line))}
+.cp-n.cp-sin{background:var(--surface-2)}
+.cp-barra{height:10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;margin:0 0 8px}
+.cp-barra span{display:block;height:100%;background:var(--accent);border-radius:999px}
+.cp-l{list-style:none;margin:6px 0 10px;padding:0}
+.cp-l li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cp-l li > span:first-child{flex:1 1 140px;min-width:0}
+.cp-l select{flex:1 1 200px;min-width:0;min-height:40px;max-width:100%}
+.cp-acc{display:flex;gap:6px;flex-wrap:wrap}
+.cp-l .btn{min-height:40px}
+.cp-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 12px;margin:4px 0 12px}
+.cp-add .f{flex:1 1 160px;min-width:0}
+.cp-add input,.cp-add select{width:100%;min-height:42px;box-sizing:border-box}
+.cp-add .btn{min-height:42px}
+.cp-rec{border:1px solid var(--line);border-radius:10px;background:var(--surface-2);padding:8px 12px;margin:8px 0}
+.cp-rec summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+.cp-rec li,.cp-rec p{font-size:14px;margin:6px 0}
+.cp-rec .cri-k{margin-right:6px}
+.cp-vacio{border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
+@media (max-width:420px){.cp-res{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -3242,6 +3268,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
           <button type="button" role="menuitem" id="btn-muestra"><b>Muestra de la escuela</b><small>Proyecto, fichas de stand, invitación, valoración y lista del día</small></button>
           <button type="button" role="menuitem" id="btn-conv"><b>Convivencia: qué hacer</b><small>Cómo actuar y a quién acudir ante cada situación, según los acuerdos de convivencia</small></button>
           <button type="button" role="menuitem" id="btn-diasesc"><b>Días sin clases de tu escuela</b><small>Asuetos y jornadas institucionales: Lapacho los saltea al contar tus clases</small></button>
+          <button type="button" role="menuitem" id="btn-clases"><b>Clases dadas y perdidas</b><small>Curso por curso: lo que diste, lo que se perdió y por qué, con las horas reloj</small></button>
           <button type="button" role="menuitem" id="btn-cierre"><b>Cierre del año</b><small>Fechas de diciembre y febrero, lo que falta entregar y lo que se sabe de 2027</small></button>
           <button type="button" role="menuitem" id="btn-salidas"><b>Salidas educativas</b><small>Autorizaciones y planilla del día</small></button>
           <button type="button" role="menuitem" id="btn-actos"><b>Actos y efemérides</b><small>Calendario y guion del acto</small></button>
@@ -3944,7 +3971,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-ef1151df77.js"></script>
+<script src="app-0211085b2a.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript

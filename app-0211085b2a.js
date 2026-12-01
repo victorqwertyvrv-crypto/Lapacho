@@ -1164,7 +1164,7 @@ const CAL = {
       "2026-05-01":"Día del Trabajador", "2026-05-25":"Día de la Revolución de Mayo",
       "2026-06-15":"Paso a la Inmortalidad del General Güemes", "2026-07-09":"Día de la Independencia",
       "2026-07-10":"día no laborable", "2026-08-17":"Paso a la Inmortalidad del General San Martín",
-      "2026-09-24":"Batalla de Tucumán (feriado provincial)", "2026-10-12":"Día del Respeto a la Diversidad Cultural",
+      "2026-09-24":"Batalla de Tucumán (feriado provincial)", "2026-10-12":"Día del Respeto a la Diversidad Cultural", "2026-11-09":"feriado nacional por la visita del papa (Decreto 1103/2026)",
       "2026-11-23":"Día de la Soberanía Nacional", "2026-12-07":"día no laborable",
       "2026-12-08":"Inmaculada Concepción de María", "2026-12-25":"Navidad"
     }
@@ -1783,6 +1783,13 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-01", fecha:"2026-12-01", items:[
+    "Mi curso tiene una pestaña nueva, «Clases»: cuenta las clases previstas según tu horario, las que diste, las que se perdieron (con el motivo) y las que quedaron sin registro, con las horas reloj y lo que falta hasta el cierre. También está en «Más herramientas › Clases dadas y perdidas».",
+    "El libreto de la clase suma frases para pasar del inicio al desarrollo y del desarrollo al cierre.",
+    "En el plan de descanso, cada salida tiene su «Nota de pedido» lista para firmar.",
+    "Normativa: el Consejo Federal aprobó el calendario 2027 (Res. CFE 529/26: 190 días o 900 horas reloj en secundaria) y un marco nuevo de Educación Especial (Res. CFE 530/26: desde la serie 2028 los títulos dejan de decir «con PPI»). Están en los criterios, en el PPI y en «Cierre del año».",
+    "Calendario: se sumó el feriado nacional del 9 de noviembre (Decreto 1103/2026). El calendario escolar 2027 de Tucumán y los días no laborables con fines turísticos de 2027 todavía no se publicaron."
+  ]},
   {id:"2026-11-29-cap", fecha:"2026-11-29", items:[
     "Capacitaciones: se sumaron tres propuestas de la UNT con puntaje: un curso de Matemática con IA (Extensión), «Población, territorio y ambiente» y el Congreso de Profesores de Francés (Filosofía y Letras). Las dos últimas ya cerraron la inscripción y quedan como referencia para próximas cohortes."
   ]},
@@ -13759,7 +13766,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "106 (28/11/2026)";
+const LAPACHO_VERSION = "107 (1/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -16055,7 +16062,7 @@ function htmlLicItem(x){
   const l = licPorId(x.id), lim = lcLimitePedido(l, x.iso);
   return `<li><b>${esc(l.n)}</b> el ${esc(lcDia(x.iso))}${l.id === "sangre" ? " (el día de la donación)" : lim !== x.iso ? `. Pedila a más tardar el ${esc(lcDia(lim))}` : ""}${l.conf ? ". A confirmar si alcanza a docentes" : ""}${lcJuevesSanto(x.iso) ? ". Es Jueves Santo: confirmá si ese día hay clases" : ""}.</li>`;
 }
-function htmlPlanRes(P, guardado){
+function htmlPlanResV106(P, guardado){
   if (!P.items.length) return `<p class="hint">En el período elegido no quedan fechas que sumen días de descanso con estas licencias${lcSaldoVisible() ? " y lo que ya registraste" : ""}. Probá con otro período o sumá otra licencia.</p>`;
   const L = lcSaldoVisible() ? leerLista(LEG_KEY, {}) : {}, reg = (L.licencias || []).map(x => x.desde);
   return `<div class="lc-card pl-sum">
@@ -16314,7 +16321,7 @@ const LB_DECIR = {
 };
 const LB_TIT = {inicio:"Inicio", desarrollo:"Desarrollo", cierre:"Cierre"};
 /* Arma las secciones del libreto de una clase */
-function libretoSecs(o){
+function libretoSecsV106(o){
   const C = ctxClase({materia:o.materia, tema:o.temaClase || o.tema}, o.terms) || {}, ideas = ideasPreviasDe([o.tema, o.temaClase || "", ...(o.terms || [])], 2);
   const fuentes = [o.temaClase || "", o.tema || "", (o.terms || []).join(" ")];
   const exp = C.area === "cn" ? ((lbBuscar(ANTICIPA, fuentes) || {}).exp || "") : "", an = (lbBuscar(ANALOGIAS, fuentes) || {}).t || "", T = (() => { try { return temaArt(o.tema); } catch (e) { return o.tema; } })() || "el tema";
@@ -25261,7 +25268,7 @@ function modeloDiagFisInforme(c){
       {h:"Aclaración", body:"Preguntas propias de Lapacho sobre ideas previas. Los niveles usan los nombres de Aprender, pero los cortes (40 %, 60 % y 85 % de respuestas correctas) son de Lapacho y no oficiales."}
     ], firmas:null};
 }
-function renderCurTab(t){
+function renderCurTabV106(t){
   if (t !== "diag") return renderCurTabV72(t);
   state.tabs.cur = t;
   const c = cursoSel(); renderCurTop();
@@ -33072,4 +33079,233 @@ function init59(){
   } catch (e) { registrarError("init59", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); } finally { ocultarSplash(); }
+
+/* ============================================================
+   Versión 107 (1/12/2026): actualización mensual de diciembre
+   - Mi curso › «Clases»: clases previstas según el horario del curso, dadas, perdidas (con motivo) y sin registro,
+     con las horas reloj y lo que queda hasta el cierre. Se guarda en el mismo curso (c.perdidas y c.clasesOk),
+     así que viaja en la copia de seguridad sin claves nuevas. Contexto normativo: Res. CFE 529/26 (190 días, 900 horas
+     reloj en secundaria, día efectivo con 4 horas reloj; medidas de recuperación del art. 6, que decide cada jurisdicción).
+   - Libreto: frases para pasar de un momento al otro (libretoSecs → libretoSecsV106).
+   - Plan de descanso: nota de pedido desde cada salida (htmlPlanRes → htmlPlanResV106).
+   - Normativa: Res. CFE 529/26 y 530/26 en los criterios, en el PPI y en «Cierre del año»; feriado nacional del 9/11/2026
+     (DNU 1103/2026) en el calendario.
+   ============================================================ */
+LP_ICS.clases = '<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9h17M8 2.5v4M16 2.5v4"/><path d="m8 14 2 2 3.5-3.5"/><path d="M15.5 16.5l3 3M18.5 16.5l-3 3"/>';
+LP_IC_ID["btn-clases"] = "clases";
+LP_GR.evaluar.push("btn-clases"); LP_GR_ID["btn-clases"] = "evaluar";
+const CP_MOT = [["paro", "Paro o medida de fuerza"], ["jornada", "Jornada institucional o capacitación"], ["acto", "Acto, salida o evento de la escuela"], ["clima", "Clima, corte de luz o agua, edificio"], ["licencia", "Licencia o falta docente"], ["examen", "Mesa de examen o evaluación externa"], ["otro", "Otro motivo"]];
+const CP_MOT_TXT = Object.fromEntries(CP_MOT);
+const CP_F = {
+  r529:["Res. CFE 529/26, calendario escolar 2027", "https://bnm.educacion.gob.ar/digital/normas/RCFE_529-26.pdf"],
+  r530:["Res. CFE 530/26, Educación Especial", "https://bnm.educacion.gob.ar/digital/normas/RCFE_530-26.pdf"],
+  dnu1103:["Decreto 1103/2026, feriado del 9/11/2026", "https://www.argentina.gob.ar/normativa/nacional/norma-430580/texto"]
+};
+const cpLink = k => { const f = CP_F[k]; return f ? `<a href="${esc(f[1])}" target="_blank" rel="noopener">${esc(f[0])}</a>` : ""; };
+const cpRot = k => criChip(k);
+function cpMinBloque(h){ const a = aMin(h.ini), b = aMin(h.fin); return a != null && b != null && b > a ? b - a : 40; }
+function cpHoras(min){ const h = Math.floor(min / 60), m = min % 60; return h ? `${h} h${m ? ` ${m} min` : ""}` : `${m} min`; }
+/* Todas las clases previstas del curso en el año del ciclo, según su horario */
+function cpPrevistas(c, year){
+  const C = CAL[year]; if (!C || !C.inicio || !C.fin) return null;
+  const H = (c.horario || []).filter(h => +h.dia >= 1 && +h.dia <= 5);
+  if (!H.length) return {sinHorario:true, L:[]};
+  const L = [];
+  for (let iso = C.inicio; iso <= C.fin; iso = lcMas(iso, 1)){
+    const d = fechaDe(iso);
+    const bl = H.filter(h => +h.dia === d.getDay()); if (!bl.length) continue;
+    const e = estadoDia(d);
+    if (e) continue;
+    L.push({iso, min:bl.reduce((s, h) => s + cpMinBloque(h), 0), n:bl.length});
+  }
+  return {L, inicio:C.inicio, fin:C.fin};
+}
+function cpRegistradas(c){
+  const S = new Set();
+  Object.entries(c.asis || {}).forEach(([f, m]) => { if (m && Object.keys(m).length) S.add(f); });
+  (c.temas || []).forEach(t => { if (t && t.f) S.add(t.f); });
+  (c.clasesOk || []).forEach(f => S.add(f));
+  return S;
+}
+function cpEstado(c, hoyI){
+  const hoy = hoyI || hoyIso(), year = +hoy.slice(0, 4);
+  let y = year; if (!CAL[y] || !CAL[y].inicio || hoy < CAL[y].inicio) y = CAL[year - 1] && CAL[year - 1].fin ? year - 1 : year;
+  const P = cpPrevistas(c, y); if (!P) return {sinCal:true, year:y};
+  if (P.sinHorario) return {sinHorario:true, year:y};
+  const reg = cpRegistradas(c), per = new Map((c.perdidas || []).filter(x => x && x.f).map(x => [x.f, x]));
+  const pas = P.L.filter(x => x.iso < hoy), hoyC = P.L.find(x => x.iso === hoy), fut = P.L.filter(x => x.iso > hoy);
+  const dadas = [], perdidas = [], sinReg = [];
+  pas.forEach(x => { if (per.has(x.iso)) perdidas.push({...x, p:per.get(x.iso)}); else if (reg.has(x.iso)) dadas.push(x); else sinReg.push(x); });
+  /* pérdidas cargadas en fechas que no figuran como previstas (p. ej. cambio de horario): se muestran igual */
+  const extra = [...per.values()].filter(p => p.f < hoy && !pas.some(x => x.iso === p.f)).map(p => ({iso:p.f, min:0, n:0, p}));
+  const sum = A => A.reduce((s, x) => s + x.min, 0);
+  return {year:y, inicio:P.inicio, fin:P.fin, prev:pas.length, dadas, perdidas:[...perdidas, ...extra].sort((a, b) => a.iso.localeCompare(b.iso)), sinReg, hoyC, fut,
+    minPrev:sum(pas), minDadas:sum(dadas), minPerd:sum(perdidas), minFut:sum(fut)};
+}
+function cpPorMotivo(perd){
+  const o = {}; perd.forEach(x => { const k = (x.p && CP_MOT_TXT[x.p.mot]) ? x.p.mot : "otro"; o[k] = (o[k] || 0) + 1; });
+  return CP_MOT.filter(([k]) => o[k]).map(([k, t]) => [t, o[k]]);
+}
+function htmlClasesCurso(c){
+  const E = cpEstado(c);
+  if (E.sinCal) return `<p class="hint">Todavía no está cargado el calendario escolar ${E.year} en Lapacho: cuando se publique, esta pestaña cuenta tus clases sola.</p>`;
+  if (E.sinHorario) return `<div class="cp-vacio"><p><b>Cargá el horario del curso</b> para que Lapacho cuente las clases previstas, las dadas y las perdidas.</p><button type="button" class="btn btn-sm btn-primary" data-act="config">Cargar el horario</button></div>`;
+  const pct = E.prev ? Math.round(E.dadas.length / E.prev * 100) : 0;
+  const mot = cpPorMotivo(E.perdidas);
+  const fila = x => `<li><span><b>${esc(lcDia(x.iso))}</b>${x.n > 1 ? ` · ${x.n} módulos` : ""}</span>
+      <label class="sr-only" for="cp-m-${x.iso}">Motivo de la clase perdida del ${esc(lcDia(x.iso))}</label>
+      <select id="cp-m-${x.iso}" data-cpmot="${x.iso}">${CP_MOT.map(([k, t]) => `<option value="${k}"${(x.p.mot || "otro") === k ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <button type="button" class="btn btn-sm" data-cp="quitar:${x.iso}" aria-label="Quitar la clase perdida del ${esc(lcDia(x.iso))}">Quitar</button></li>`;
+  const sinR = E.sinReg.slice(-12).reverse();
+  return `<div class="cp">
+    <div class="cp-res" role="group" aria-label="Resumen de clases de ${esc(nombreCurso(c))}">
+      <div class="cp-n"><b>${E.dadas.length}</b><small>dadas</small></div>
+      <div class="cp-n cp-per"><b>${E.perdidas.length}</b><small>perdidas</small></div>
+      <div class="cp-n cp-sin"><b>${E.sinReg.length}</b><small>sin registro</small></div>
+      <div class="cp-n"><b>${E.fut.length + (E.hoyC ? 1 : 0)}</b><small>por delante</small></div>
+    </div>
+    <div class="cp-barra" role="img" aria-label="${pct} % de las clases previstas hasta hoy figuran como dadas"><span style="width:${pct}%"></span></div>
+    <p class="hint">Hasta hoy había <b>${E.prev}</b> ${E.prev === 1 ? "clase prevista" : "clases previstas"} según tu horario (${esc(cpHoras(E.minPrev))} reloj), sin contar feriados, receso ni los días sin clases de tu escuela. Una clase cuenta como dada si tiene asistencia, tema en el libro o la marcaste vos. Desde mañana y hasta el ${esc(lcDiaA(E.fin))} quedan ${E.fut.length} (${esc(cpHoras(E.minFut))}).</p>
+    ${E.sinReg.length ? `<h3 class="sv-g">Clases sin registro</h3>
+      <p class="hint">No tienen asistencia ni tema. Indicá qué pasó; los más recientes primero${E.sinReg.length > 12 ? ` (se muestran 12 de ${E.sinReg.length})` : ""}.</p>
+      <div class="cur-bar"><button type="button" class="btn btn-sm" data-cp="todas">Marcar ${E.sinReg.length === 1 ? "la clase" : `las ${E.sinReg.length}`} como dadas</button></div>
+      <ul class="cp-l">${sinR.map(x => `<li><span><b>${esc(lcDia(x.iso))}</b>${x.n > 1 ? ` · ${x.n} módulos` : ""}</span><span class="cp-acc"><button type="button" class="btn btn-sm" data-cp="ok:${x.iso}">Se dio</button><button type="button" class="btn btn-sm" data-cp="perd:${x.iso}">Se perdió</button></span></li>`).join("")}</ul>` : ""}
+    <h3 class="sv-g">Clases perdidas</h3>
+    ${E.perdidas.length ? `<ul class="cp-l">${E.perdidas.map(fila).join("")}</ul>${mot.length ? `<p class="hint">Por motivo: ${mot.map(([t, n]) => `${esc(t.toLowerCase())} (${n})`).join(", ")}. Total: ${esc(cpHoras(E.minPerd))} reloj.</p>` : ""}` : `<p class="hint">No cargaste clases perdidas.</p>`}
+    <div class="cp-add"><div class="f"><label for="cp-f">Otra fecha</label><input type="date" id="cp-f" max="${esc(hoyIso())}"></div>
+      <div class="f"><label for="cp-mot">Motivo</label><select id="cp-mot">${CP_MOT.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></div>
+      <button type="button" class="btn btn-sm" data-cp="agregar">Agregar</button></div>
+    ${E.perdidas.length ? `<details class="cp-rec"><summary>Cómo recuperar lo que se perdió</summary>
+      <ul>
+        <li>${cpRot("sug")} Repasá qué saberes quedaron sin trabajar y priorizá los que sostienen lo que viene; lo accesorio puede ir como lectura o actividad breve.</li>
+        <li>${cpRot("sug")} Si sabés de antemano que no vas a estar, dejá una hoja con <button type="button" class="linkbtn" data-proxy="btn-ausencia">Actividades para cuando no estés</button>.</li>
+        <li>${cpRot("sug")} Reacomodá la secuencia en «Planificar»: Lapacho saltea los días sin clases que cargues en <button type="button" class="linkbtn" data-proxy="btn-diasesc">Días sin clases de tu escuela</button>.</li>
+        <li>${cpRot("norma")} El CFE prevé que cada jurisdicción recupere días u horas perdidas con medidas como extender la jornada, readecuar el receso, ampliar el ciclo, sumar días o usar medios tecnológicos. Las decide el Ministerio o la escuela, no cada docente. ${cpLink("r529")}, art. 6.</li>
+      </ul></details>` : ""}
+    <details class="cp-rec"><summary>Qué dice la norma sobre los días de clase</summary>
+      <p>${cpRot("norma")} Para 2027 el Consejo Federal fijó calendarios de 190 días de clase o 900 horas reloj en secundaria, y cuenta como día efectivo el que tiene al menos 4 horas reloj de actividades con estudiantes. Es una meta para el calendario de cada jurisdicción y escuela, no un mínimo de cada docente. ${cpLink("r529")}, arts. 1 y 2.</p>
+      <p>${cpRot("confirmar")} Si tu escuela te pide informar las clases perdidas, preguntá en qué formato. Este registro queda solo en tu dispositivo y en tu copia de seguridad.</p>
+    </details>
+    <div class="cur-bar"><button type="button" class="btn btn-sm" data-cp="word">Descargar el registro (Word)</button></div>
+  </div>`;
+}
+function modeloClasesCurso(c){
+  const E = cpEstado(c);
+  const datos = [["Curso", nombreCurso(c)], ["Espacio curricular", nombreMateria(c.materia) || ""], ["Escuela", c.escuela || ""], ["Ciclo lectivo", String(E.year || "")]].filter(x => x[1]);
+  const secs = [];
+  if (E.sinCal || E.sinHorario){ secs.push({h:"Resumen", body:E.sinHorario ? "Falta cargar el horario del curso." : "Falta el calendario escolar del año."}); }
+  else {
+    secs.push({h:"Resumen", tableOnly:true, table:{head:["", "Clases", "Horas reloj"], w:[4070, 2500, 2500], rows:[
+      ["Previstas hasta la fecha", String(E.prev), cpHoras(E.minPrev)], ["Dadas", String(E.dadas.length), cpHoras(E.minDadas)],
+      ["Perdidas", String(E.perdidas.length), cpHoras(E.minPerd)], ["Sin registro", String(E.sinReg.length), ""],
+      ["Por delante hasta el cierre", String(E.fut.length), cpHoras(E.minFut)]]}});
+    if (E.perdidas.length) secs.push({h:"Clases perdidas", tableOnly:true, table:{head:["Fecha", "Motivo"], w:[3000, 6070], rows:E.perdidas.map(x => [lcDia(x.iso) + "/" + x.iso.slice(0, 4), CP_MOT_TXT[x.p.mot] || CP_MOT_TXT.otro])}});
+    secs.push({h:"Observaciones", body:`Registro personal del docente, armado con el horario del curso y el calendario escolar ${E.year}. Se cuentan como dadas las clases con asistencia o tema registrado.`});
+  }
+  return {inst:val("institucion") || c.escuela || "", titulo:"Registro de clases dadas y perdidas", subtitulo:nombreCurso(c), faltaSub:"", datos, secs, firmas:null};
+}
+function cpGuardar(c, msg){ if (cguardar()){ renderCurTab("clases"); if (msg) toast(msg); } }
+function renderCurTab(t){
+  if (t !== "clases") return renderCurTabV106(t);
+  state.tabs.cur = t;
+  const c = cursoSel(); renderCurTop();
+  if (!c) return renderCurTabV106("config");
+  $("cur-panel").innerHTML = htmlClasesCurso(c);
+}
+/* ---------- Libreto: frases para pasar de un momento al otro ---------- */
+const LB_TRANS = {
+  inicio:T => [`Bueno, ya tenemos en el pizarrón lo que piensan. Ahora vamos a ponerlo a prueba con ${T}: dejen anotadas esas ideas, que al final volvemos a mirarlas.`,
+    `Guarden lo que respondieron, no lo borren. Lo vamos a necesitar al final. Ahora sí, arrancamos con ${T}.`],
+  desarrollo:() => ["Dejen lo que están haciendo un minuto, aunque no hayan terminado. Vamos a juntar lo que encontraron y volver a la pregunta del principio.",
+    "Último tramo: terminen la oración que están escribiendo y miren al frente. Vamos a ver qué nos llevamos de hoy."],
+  cierre:() => ["Antes de irse: ¿qué cambió de lo que pensaban al principio? La próxima clase arrancamos desde acá."]
+};
+function libretoSecs(o){
+  const secs = libretoSecsV106(o);
+  try {
+    const T = (() => { try { return temaArt(o.tema); } catch (e) { return o.tema; } })() || "el tema";
+    const pp = secs.find(s => s.h === "Paso a paso");
+    const ks = (o.momentos || []).map(m => m.k);
+    if (pp && pp.sub) pp.sub.forEach((s, i) => {
+      const k = ks[i]; if (!k || !LB_TRANS[k] || /Para pasar|Para despedirte/.test(s.body)) return;
+      const ops = LB_TRANS[k](T), f = ops[(String(o.temaClase || o.tema || "").length + i) % ops.length];
+      const sig = k === "inicio" ? "Para pasar al desarrollo, podés decir:" : k === "desarrollo" ? "Para pasar al cierre, podés decir:" : "Para despedirte:";
+      if (k === "cierre" || i < ks.length - 1) s.body += `\n${sig}\n- ${f}`;
+    });
+  } catch (e) { logSilencioso(e); }
+  return secs;
+}
+/* ---------- Plan de descanso: nota de pedido desde cada salida ---------- */
+function htmlPlanRes(P, guardado){
+  const h = htmlPlanResV106(P, guardado);
+  return h.replace(/(<button type="button" class="linkbtn" data-plver="(\d+)">Ver en la calculadora<\/button>)/g, (m, b, i) => `${b}<button type="button" class="linkbtn" data-plnota="${i}">Nota de pedido</button>`);
+}
+function modeloNotaPlan(it){
+  const notas = it.lic.map(x => { const l = licPorId(x.id); return l ? modeloNotaLic(calcLic(l, x.iso, 1)) : null; }).filter(Boolean);
+  if (!notas.length) return null;
+  const M = notas[0];
+  if (notas.length > 1){
+    M.titulo = "Notas de pedido de licencia"; M.subtitulo = "";
+    notas.slice(1).forEach(N => { const s = N.secs.map((x, k) => k === 0 ? {...x, pageBreak:true} : x); M.secs.push(...s); });
+  }
+  return M;
+}
+/* ---------- Normativa nueva ---------- */
+CRI_F.cfe529 = CP_F.r529; CRI_F.cfe530 = CP_F.r530;
+CRI_NORMAS.push(
+  {r:"norma", t:"Calendario 2027: 190 días de clase o 900 horas reloj en secundaria; un día es efectivo con al menos 4 horas reloj con estudiantes.", d:"Res. CFE 529/26 (4/11/2026), arts. 1 y 2. Las provincias debían informar su calendario antes del 30/11/2026 y el CFE los publica desde diciembre. «Mi curso › Clases» te muestra tus clases dadas y perdidas.", f:["cfe529"]},
+  {r:"norma", t:"Desde la serie 2028 los títulos de la educación obligatoria ya no llevan la denominación «con PPI».", d:"Res. CFE 530/26 (4/11/2026), art. 2: la trayectoria con PPI podrá figurar en un campo de texto del certificado analítico. El marco promueve la coenseñanza y las configuraciones de apoyo; la Res. CFE 311/16 sigue como antecedente.", f:["cfe530"]}
+);
+CI_FUENTES.res529 = CP_F.r529;
+(function(){ const x = CI_FIJAS.find(f => f.t === "Calendario escolar 2027"); if (x){ x.txt = "Las provincias debían informarlo al CFE antes del 30/11/2026; se publica desde diciembre"; x.fu = "res529"; } })();
+CT_RUTAS.push({id:"clases", t:"Clases dadas y perdidas", d:"Cuántas clases diste, cuántas se perdieron y por qué, curso por curso.", a:ctBtn("btn-clases"), p:[[/clases? perdid\w*|perd\w* (muchas |varias )?clases|no (pude dar|di) (la )?clase|paro\w*|se suspendi\w* (la|las) clases?|cuantas clases (di|dimos|llevo|van)|horas reloj|dias efectivos|recuperar (las )?clases/, 8]]});
+function abrirClasesCurso(){
+  const d = cdatos();
+  if (!d.cursos.length){ toast("Primero creá un curso en Mi curso."); abrirMiCurso(); return; }
+  abrirMiCurso("clases");
+  setTimeout(() => { try { if (state.tabs.cur !== "clases") renderCurTab("clases"); } catch (e) { logSilencioso(e); } }, 60);
+}
+function init120(){
+  try {
+    const tabs = $("cur-tabs");
+    if (tabs && !tabs.querySelector('[data-tab="clases"]')){ const ref = tabs.querySelector('[data-tab="temas"]'); (ref || tabs.lastElementChild).insertAdjacentHTML("afterend", `<button type="button" data-tab="clases" aria-pressed="false">Clases</button>`); }
+    /* las pestañas que se suman después del arranque (Diagnóstico y Clases) no tenían el clic de las demás */
+    if (tabs) tabs.addEventListener("click", e => { const tb = e.target.closest('[data-tab="clases"], [data-tab="diag"]'); if (tb) setTab("cur", tb.dataset.tab); });
+    const b = $("btn-clases"); if (b) b.addEventListener("click", abrirClasesCurso);
+    const pp = $("ppi-cfe157");
+    if (pp) pp.innerHTML = `<b>Norma nueva (Res. CFE 530/26):</b> desde la serie de títulos 2028 ya no se usa la denominación «con PPI»; la trayectoria con PPI podrá figurar en un campo de texto del certificado analítico (art. 2). El marco promueve la coenseñanza y las configuraciones de apoyo. ${cpLink("r530")}`;
+    document.addEventListener("click", e => {
+      const t = e.target;
+      const pn = t.closest("[data-plnota]");
+      if (pn){ const it = PL.res && PL.res.items[+pn.dataset.plnota]; const M = it && modeloNotaPlan(it); if (!M){ toast("No se pudo armar la nota."); return; }
+        bajarDoc(M, `nota-pedido-licencia-${it.b.desde}`, "docx", "Nota descargada. Revisala, firmala y presentala en la dirección."); return; }
+      const a = t.closest("#cur-panel [data-cp]"); if (!a) return;
+      const c = cursoSel(); if (!c) return;
+      const [k, f] = a.dataset.cp.split(":");
+      if (k === "ok"){ c.clasesOk = [...new Set([...(c.clasesOk || []), f])].sort(); c.perdidas = (c.perdidas || []).filter(x => x.f !== f); cpGuardar(c, `${lcDia(f)}: marcada como dada.`); }
+      else if (k === "perd"){ c.perdidas = [...(c.perdidas || []).filter(x => x.f !== f), {f, mot:"otro"}]; c.clasesOk = (c.clasesOk || []).filter(x => x !== f); cpGuardar(c, `${lcDia(f)}: marcada como perdida. Elegí el motivo.`); const s = $(`cp-m-${f}`); if (s) s.focus(); }
+      else if (k === "todas"){
+        const antes = (c.clasesOk || []).slice(), L = cpEstado(c).sinReg.map(x => x.iso);
+        c.clasesOk = [...new Set([...antes, ...L])].sort();
+        if (cguardar()){ renderCurTab("clases"); toast(`${L.length === 1 ? "Se marcó 1 clase" : `Se marcaron ${L.length} clases`} como dadas.`, {label:"Deshacer", fn:() => { c.clasesOk = antes; cpGuardar(c, "Listo, quedó como antes."); }}); }
+      }
+      else if (k === "quitar"){ c.perdidas = (c.perdidas || []).filter(x => x.f !== f); cpGuardar(c, "Se quitó la clase perdida."); }
+      else if (k === "agregar"){
+        const fi = $("cp-f"), m = $("cp-mot"), v = fi ? fi.value : "";
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)){ toast("Elegí la fecha."); if (fi) fi.focus(); return; }
+        if (v > hoyIso()){ toast("Cargá solo clases que ya pasaron."); return; }
+        c.perdidas = [...(c.perdidas || []).filter(x => x.f !== v), {f:v, mot:CP_MOT_TXT[m && m.value] ? m.value : "otro"}]; c.clasesOk = (c.clasesOk || []).filter(x => x !== v);
+        cpGuardar(c, "Clase perdida agregada."); const n = $("cp-f"); if (n) n.focus();
+      }
+      else if (k === "word") bajarDoc(modeloClasesCurso(c), `clases-dadas-y-perdidas-${slug(nombreCurso(c))}`, "docx", "Registro descargado.");
+    });
+    document.addEventListener("change", e => {
+      const s = e.target.closest && e.target.closest("[data-cpmot]"); if (!s) return;
+      const c = cursoSel(); if (!c) return;
+      const x = (c.perdidas || []).find(p => p.f === s.dataset.cpmot); if (!x) return;
+      x.mot = CP_MOT_TXT[s.value] ? s.value : "otro"; if (cguardar()) toast("Motivo guardado.");
+    });
+  } catch (e) { registrarError("init120", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); } finally { ocultarSplash(); }
