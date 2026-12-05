@@ -3092,6 +3092,47 @@ dialog#noticias{--gr:var(--g-carrera)}
 .aula-lib-doc .d-table td{color:#1a1a1a}
 /* Versión 116 */
 .nt-ics{margin-top:10px}
+/* Versión 119: ficha del estudiante y faltas seguidas */
+.rs-riesgo li .linkbtn + .linkbtn{margin-left:14px}
+.rs-b li .linkbtn.est-nom{font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;padding:0}
+.rs-seg{border-color:var(--warn, #b45309)}
+.rs-seg li .linkbtn:not(.est-nom){display:block;margin-top:2px}
+.est-pick{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.est-pick label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.est-pick-row{display:flex;gap:8px;flex-wrap:wrap}
+.est-pick-row select{flex:1;min-width:200px}
+.est-dlg{width:min(860px,calc(100vw - 24px));max-height:min(92vh,1100px);--gr:var(--g-evaluar);border-top:4px solid var(--gr)}
+.est-nav{display:flex;gap:8px;align-items:center;margin:4px 0 12px}
+.est-nav select{flex:1;min-width:0}
+.est-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:8px}
+.est-n{margin:0;font-size:20px}
+.est-alerta{margin:0 0 12px;padding:8px 12px;border-radius:10px;border:1px solid var(--danger, #b42318);background:var(--danger-soft, rgba(180,35,24,.08));color:var(--ink)}
+.est-ks{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:12px}
+.est-k{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.est-k small{color:var(--muted);font-size:12.5px}
+.est-k b{font-size:20px;line-height:1.2}
+.est-k span{font-size:12.5px;color:var(--muted)}
+.est-k.mal{border-left:4px solid var(--danger, #b42318)}
+.est-graf{margin:0 0 12px}
+.est-graf h4,.est-dlg h4{margin:12px 0 6px;font-size:15px}
+.est-svg{width:100%;max-width:520px;height:auto;display:block}
+.est-svg .est-ln{fill:none;stroke:var(--accent, #1f6f50);stroke-width:2}
+.est-svg .est-ap{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1}
+.est-svg .est-ax{font-size:10px;fill:var(--muted)}
+.est-svg .est-ok{fill:var(--accent, #1f6f50);stroke:var(--surface, #fff);stroke-width:2}
+.est-svg .est-no{fill:var(--danger, #b42318);stroke:var(--surface, #fff);stroke-width:2}
+.est-acc{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.est-tl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.est-tl li{display:flex;gap:10px;padding:6px 10px;border-radius:8px;border-left:4px solid var(--line);background:var(--surface);font-size:14px;line-height:1.4}
+.est-tl .est-f{flex:none;min-width:48px;font-weight:600;color:var(--muted)}
+.est-tl .est-asis{border-left-color:var(--danger, #b42318)}
+.est-tl .est-nota{border-left-color:var(--accent, #1f6f50)}
+.est-tl .est-nota-baja{border-left-color:var(--danger, #b42318)}
+.est-tl .est-pos{border-left-color:var(--acc-verde, #2e7d32)}
+.est-tl .est-neg{border-left-color:var(--warn, #b45309)}
+.est-tl .est-interv{border-left-color:var(--acc-azul, #2b5ea7)}
+@media (max-width:560px){.est-dlg{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.est-ks{grid-template-columns:1fr 1fr}.est-k b{font-size:18px}}
+
 @media (max-width:999px){.escx-filtros{grid-template-columns:1fr 1fr}.escx-q{grid-column:1/-1}.tra-ruta li{grid-template-columns:1fr}}
 
 @media (max-width:999px){.ix-tipos{grid-template-columns:repeat(2,minmax(0,1fr))}.ixt-desc{font-size:12px}}
@@ -4064,7 +4105,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-0bd8cabafb.js"></script>
+<script src="app-125456a73a.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript

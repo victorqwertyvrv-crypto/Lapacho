@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-seg", fecha:"2026-12-05", items:[
+    "Mi curso: «Ficha del estudiante» reúne todo de cada estudiante en una pantalla (asistencia, notas con su gráfico, situación, conducta, intervenciones y las últimas seis semanas) con accesos directos para actuar. Se abre desde «Esta semana» y desde las señales de riesgo.",
+    "«Esta semana» avisa quién faltó tres clases o más seguidas, y el registro de intervenciones en Word suma la columna «Seguimiento»."
+  ]},
   {id:"2026-12-05-docs4", fecha:"2026-12-05", items:[
     "Mi curso: el trabajo de recuperación de Física trae problemas concretos de cada tema (con números enteros) y consignas más claras. La memoria del año suma el balance, el rendimiento por período y los temas del año."
   ]},
@@ -9130,7 +9134,7 @@ function cronogramaAnual(unis){
 /* ============================================================
    Mi curso: resumen de la semana
    ============================================================ */
-function htmlSemanaCurso(c){
+function htmlSemanaCursoV118(c){
   const hoy = hoyIso(), lun = isoDe(lunesDe(new Date())), hace14 = (() => { const d = new Date(); d.setDate(d.getDate() - 14); return isoDe(d); })();
   const al = alumnosActivos(c), p = periodoActual(c), ap = aprobC(c);
   const clases = Object.keys(c.asis || {}).filter(f => f >= lun && f <= hoy).sort();
@@ -10282,7 +10286,7 @@ function htmlWA(c, sel){
 /* ============================================================
    Alerta temprana de trayectorias en riesgo
    ============================================================ */
-function riesgoAlumnos(c){
+function riesgoAlumnosV118(c){
   const p = periodoActual(c), ap = aprobC(c), h21 = (() => { const d = new Date(); d.setDate(d.getDate() - 21); return isoDe(d); })(), out = [];
   alumnosActivos(c).forEach(a => {
     const m = [], r = asisResumen(c, a.id, p);
@@ -13838,7 +13842,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "118 (05/12/2026)";
+const LAPACHO_VERSION = "119 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -24622,7 +24626,7 @@ async function bajarTrayectoria(aid, formato){
   const a = (c.alumnos || []).find(x => x.id === aid); if (!a){ toast("Elegí un estudiante."); return; }
   await bajarDoc(modeloTrayectoria(c, aid), `trayectoria-${slug(a.n || "estudiante")}`, formato || "docx", formato === "pdf" ? "Ficha de trayectoria descargada en PDF." : "Ficha de trayectoria descargada.");
 }
-function htmlRiesgo(c){
+function htmlRiesgoV118(c){
   return htmlRiesgoV69(c).replace(/(<button type="button" class="linkbtn" data-rsint="([^"]+)">Registrar una intervención<\/button>)/g, `$1<button type="button" class="linkbtn" data-trayec="$2">Ficha de trayectoria</button>`);
 }
 function htmlEntregar(c){
@@ -33725,12 +33729,156 @@ function modeloMemoria(c){
   } catch (e) { registrarError("memoria118", e, "aviso"); }
   return M;
 }
-function modeloInterv(c, aid){
+function modeloIntervV118(c, aid){
   const M = modeloIntervV117(c, aid);
   try {
     const doc = c.docente || val("docente") || "";
     M.datos = M.datos.map(d => d[0] === "Docente" ? ["Docente", doc] : d);
     if (M.firmas && M.firmas[0]) M.firmas[0][0] = doc;
+  } catch (e) { logSilencioso(e); }
+  return M;
+}
+
+/* ============================================================
+   Versión 119: seguimiento del curso
+   - Ficha del estudiante: todo de un estudiante en una sola pantalla. Asistencia (año y período, faltas
+     seguidas), notas de cada período con un gráfico de su evolución, situación al cierre, conducta,
+     intervenciones con su próxima revisión, una línea de tiempo de las últimas semanas y accesos
+     directos (intervención, mensaje, nota a la familia, ficha de trayectoria, recuperación).
+     Se abre desde «Esta semana» (elegir estudiante), desde las señales de riesgo y desde las listas.
+   - Faltas seguidas: «Esta semana» avisa quién faltó 3 clases o más seguidas (protocolo habitual para
+     llamar a la familia) y las señales de riesgo lo cuentan.
+   - Registro de intervenciones (Word): columna «Seguimiento» con la fecha para volver a ver o «Hecho».
+   ============================================================ */
+function faltasSeguidas(c, aid){
+  const fs = Object.keys(c.asis || {}).filter(f => (c.asis[f] || {})[aid]).sort();
+  let n = 0, desde = "";
+  for (let i = fs.length - 1; i >= 0; i--){ if (c.asis[fs[i]][aid] === "A"){ n++; desde = fs[i]; } else break; }
+  return {n, desde};
+}
+function riesgoAlumnos(c){
+  const R = riesgoAlumnosV118(c);
+  try {
+    alumnosActivos(c).forEach(a => {
+      const s = faltasSeguidas(c, a.id); if (s.n < 3) return;
+      const x = R.find(r => r.a.id === a.id), txt = `${s.n} faltas seguidas`;
+      if (x){ if (!x.m.includes(txt)) x.m.unshift(txt); }
+      else { const r = asisResumen(c, a.id, periodoActual(c)), pr = promPeriodo(c, a.id, periodoActual(c)); const m = [txt]; if (r.clases >= 4 && r.pct >= 15) m.push(`${r.pct} % de faltas`); if (pr != null && pr < aprobC(c)) m.push(`promedio ${fmtN(pr)}`); if (m.length >= 2) R.push({a, m}); }
+    });
+  } catch (e) { logSilencioso(e); }
+  return R;
+}
+function htmlSemanaCurso(c){
+  let h = htmlSemanaCursoV118(c);
+  try {
+    const al = alumnosActivos(c);
+    const seg = al.map(a => ({a, s:faltasSeguidas(c, a.id)})).filter(x => x.s.n >= 3).sort((x, y) => y.s.n - x.s.n);
+    const bloque = seg.length ? `<section class="rs-b rs-seg"><h3>Faltan varias clases seguidas <span>${seg.length}</span></h3><ul>${seg.map(x => `<li><button type="button" class="linkbtn est-nom" data-estf="${x.a.id}">${esc(x.a.n)}</button><small>${x.s.n} faltas seguidas, desde el ${dm(fechaDe(x.s.desde))}</small><button type="button" class="linkbtn" data-estwa="${x.a.id}">Mensaje a la familia</button></li>`).join("")}</ul></section>` : "";
+    if (bloque) h = h.includes('<div class="rs-grid">') ? h.replace('<div class="rs-grid">', '<div class="rs-grid">' + bloque) : h.replace(/<p class="rs-ok">[\s\S]*?<\/p>/, `<div class="rs-grid">${bloque}</div>`);
+    const sel = al.length ? `<div class="est-pick"><label for="est-sel">Ficha de un estudiante</label><div class="est-pick-row"><select id="est-sel">${al.map(a => `<option value="${a.id}">${esc(a.n)}</option>`).join("")}</select><button type="button" class="btn btn-sm" data-estver>Ver todo</button></div></div>` : "";
+    h = sel + h;
+    /* los nombres de las listas abren la ficha */
+    h = h.replace(/<li>([^<]{2,80})<small>/g, (m, n) => { const a = al.find(x => esc(x.n) === n); return a ? `<li><button type="button" class="linkbtn est-nom" data-estf="${a.id}">${n}</button><small>` : m; });
+  } catch (e) { registrarError("semana119", e, "aviso"); }
+  return h;
+}
+/* ---------- Ficha del estudiante ---------- */
+function svgNotasEst(c, aid){
+  const ap = aprobC(c), mx = maxC(c), pts = (c.evals || []).slice().sort((a, b) => (a.f || "").localeCompare(b.f || "")).map(e => ({e, v:notaEval(c, aid, e.id)})).filter(x => x.v != null);
+  if (pts.length < 2) return "";
+  const W = 320, H = 110, L = 26, R = 8, T = 8, B = 20, x = i => L + i * (W - L - R) / (pts.length - 1), y = v => T + (mx - v) * (H - T - B) / (mx - 1);
+  const ln = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  return `<svg class="est-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de las notas: ${pts.map(p => `${p.e.t} ${fmtN(p.v)}`).join(", ")}">
+    <line x1="${L}" x2="${W - R}" y1="${y(ap).toFixed(1)}" y2="${y(ap).toFixed(1)}" class="est-ap"/><text x="2" y="${(y(ap) + 3).toFixed(1)}" class="est-ax">${fmtN(ap)}</text>
+    <text x="2" y="${(y(mx) + 4).toFixed(1)}" class="est-ax">${mx}</text><text x="2" y="${(y(1) + 3).toFixed(1)}" class="est-ax">1</text>
+    <path d="${ln}" class="est-ln"/>${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" class="${p.v >= ap ? "est-ok" : "est-no"}"><title>${esc(p.e.t)}: ${fmtN(p.v)}</title></circle>`).join("")}
+  </svg>`;
+}
+function lineaTiempoEst(c, aid, dias){
+  const d = new Date(); d.setDate(d.getDate() - (dias || 42)); const desde = isoDe(d), ev = [];
+  Object.entries(c.asis || {}).forEach(([f, m]) => { if (f >= desde && m[aid] && m[aid] !== "P") ev.push({f, k:"asis", t:{A:"Ausente", T:"Llegó tarde", R:"Se retiró antes"}[m[aid]] || m[aid]}); });
+  (c.evals || []).forEach(e => { const v = notaEval(c, aid, e.id); if (e.f >= desde && v != null) ev.push({f:e.f, k:v >= aprobC(c) ? "nota" : "nota-baja", t:`${e.t}: ${fmtN(v)}`}); });
+  (c.cond || []).forEach(k => { if (k.aid === aid && k.f >= desde) ev.push({f:k.f, k:k.tipo === "+" ? "pos" : "neg", t:k.t}); });
+  (c.interv || []).forEach(x => { if (x.aid === aid && x.f >= desde) ev.push({f:x.f, k:"interv", t:`Intervención con ${lcFirst(x.con || "")}: ${x.que}`}); });
+  return ev.sort((a, b) => b.f.localeCompare(a.f)).slice(0, 18);
+}
+function htmlFichaEst(c, aid){
+  const a = alumnosActivos(c).find(x => x.id === aid); if (!a) return "<p class='hint'>No encontré a ese estudiante.</p>";
+  const p = periodoActual(c), ap = aprobC(c), rA = asisResumen(c, aid, null), rP = asisResumen(c, aid, p), seg = faltasSeguidas(c, aid), co = condicion(c, aid);
+  const per = (c.periodos || []).map((_, k) => ({k, pr:promPeriodo(c, aid, k)}));
+  const cond = (c.cond || []).filter(k => k.aid === aid), pos = cond.filter(k => k.tipo === "+").length, neg = cond.filter(k => k.tipo === "-").length;
+  const iv = (c.interv || []).filter(x => x.aid === aid).sort((x, y) => (y.f || "").localeCompare(x.f || "")), pend = iv.filter(x => x.rev && !x.hecho).sort((x, y) => x.rev.localeCompare(y.rev))[0];
+  let riesgo = []; try { riesgo = (riesgoAlumnos(c).find(x => x.a.id === aid) || {m:[]}).m; } catch (e) {}
+  const tarj = (t, v, s, mal) => `<div class="est-k${mal ? " mal" : ""}"><small>${t}</small><b>${v}</b>${s ? `<span>${s}</span>` : ""}</div>`;
+  const T = lineaTiempoEst(c, aid);
+  return `<div class="est-head"><h3 class="est-n">${esc(a.n)}</h3><span class="hint">${esc(c.curso || "")} · ${esc(nombreMateria(c.materia) || "")} · ${esc(c.ciclo || "")}</span></div>
+    ${riesgo.length ? `<p class="est-alerta"><b>Señales de riesgo:</b> ${esc(riesgo.join(", "))}.</p>` : ""}
+    <div class="est-ks">
+      ${tarj("Asistencia en el año", rA.clases ? `${100 - rA.pct} %` : "—", rA.clases ? `${rA.A} ausencias en ${rA.clases} clases` : "sin registros", rA.clases && rA.pct >= 15)}
+      ${tarj(`Asistencia en el ${nombrePeriodo(c, p)}`, rP.clases ? `${100 - rP.pct} %` : "—", seg.n >= 2 ? `${seg.n} faltas seguidas` : rP.clases ? `${rP.clases} clases` : "", seg.n >= 3 || (rP.clases && rP.pct >= 15))}
+      ${per.map(x => tarj(cap(nombrePeriodo(c, x.k)), x.pr != null ? fmtN(x.pr) : "—", x.pr == null ? "sin notas" : x.pr >= ap ? "aprobado" : `por debajo de ${fmtN(ap)}`, x.pr != null && x.pr < ap)).join("")}
+      ${tarj("Situación", esc(co.t || "—"), co.anual != null ? `nota anual ${fmtN(co.anual)}` : "", /dic|feb|previa/.test(co.k || ""))}
+      ${tarj("Conducta", `+${pos} / −${neg}`, cond.length ? `último: ${esc(cond.slice().sort((x, y) => (y.f || "").localeCompare(x.f || ""))[0].t)}` : "sin registros", neg >= 3)}
+      ${tarj("Intervenciones", String(iv.length), pend ? `volver a ver el ${dm(fechaDe(pend.rev))}` : iv.length ? `última: ${fechaCortaIso(iv[0].f)}` : "ninguna", !!(pend && pend.rev <= hoyIso()))}
+    </div>
+    ${svgNotasEst(c, aid) ? `<div class="est-graf"><h4>Notas en el año</h4>${svgNotasEst(c, aid)}<p class="hint">La línea punteada es la nota de aprobación (${fmtN(ap)}).</p></div>` : ""}
+    <div class="est-acc">
+      <button type="button" class="btn btn-sm btn-primary" data-estacc="interv" data-aid="${aid}">Registrar una intervención</button>
+      <button type="button" class="btn btn-sm" data-estacc="wa" data-aid="${aid}">Mensaje a la familia</button>
+      <button type="button" class="btn btn-sm" data-estacc="nota" data-aid="${aid}">Nota a la familia</button>
+      <button type="button" class="btn btn-sm" data-estacc="informe" data-aid="${aid}">Informe de trayectoria</button>
+      <button type="button" class="btn btn-sm" data-trayec="${aid}">Ficha de trayectoria (Word)</button>
+      ${co.k && /dic|feb|previa/.test(co.k) || per.some(x => x.pr != null && x.pr < ap) ? `<button type="button" class="btn btn-sm" data-estacc="recup" data-aid="${aid}">Trabajo de recuperación (Word)</button>` : ""}
+    </div>
+    <h4>Últimas seis semanas</h4>
+    ${T.length ? `<ul class="est-tl">${T.map(e => `<li class="est-${e.k}"><span class="est-f">${esc(dm(fechaDe(e.f)))}</span><span>${esc(e.t)}</span></li>`).join("")}</ul>` : `<p class="hint">Sin faltas, notas, registros de conducta ni intervenciones en las últimas seis semanas.</p>`}`;
+}
+function prepararFichaEst(){
+  if ($("est-dlg")) return;
+  const cont = $("micurso") || document.body;
+  cont.insertAdjacentHTML("beforeend", `<dialog class="lib est-dlg" id="est-dlg" aria-labelledby="est-dlg-t"><div class="lib-in"><div class="lib-head"><h2 id="est-dlg-t">Ficha del estudiante</h2><button type="button" class="linkbtn" data-estcerrar>Cerrar</button></div><div class="est-nav"><button type="button" class="btn btn-sm" data-estmov="-1" aria-label="Estudiante anterior">‹ Anterior</button><select id="est-dlg-sel" aria-label="Estudiante"></select><button type="button" class="btn btn-sm" data-estmov="1" aria-label="Estudiante siguiente">Siguiente ›</button></div><div id="est-dlg-body"></div></div></dialog>`);
+}
+function abrirFichaEst(aid){
+  const c = cursoSel(); if (!c) return;
+  prepararFichaEst();
+  const al = alumnosActivos(c); if (!al.length) return;
+  if (!al.some(a => a.id === aid)) aid = al[0].id;
+  const s = $("est-dlg-sel"); s.innerHTML = al.map(a => `<option value="${a.id}"${a.id === aid ? " selected" : ""}>${esc(a.n)}</option>`).join("");
+  $("est-dlg-body").innerHTML = htmlFichaEst(c, aid);
+  const d = $("est-dlg"); if (!d.open){ try { d.showModal(); } catch (e) { d.setAttribute("open", ""); } }
+}
+function cerrarFichaEst(){ const d = $("est-dlg"); if (d && d.open) d.close(); }
+function accionFichaEst(acc, aid){
+  const c = cursoSel(); if (!c) return;
+  if (acc === "recup"){ bajarDoc(modeloRecup(c, [aid]), `recuperacion-${slug((alumnosActivos(c).find(a => a.id === aid) || {}).n || "estudiante")}`, "docx", "Trabajo de recuperación descargado."); return; }
+  cerrarFichaEst();
+  CUR.famAid = aid; CUR.famModo = acc; setTab("cur", "familias");
+}
+function init131(){
+  try {
+    document.addEventListener("click", e => {
+      const t = e.target; if (!(t instanceof Element)) return;
+      const f = t.closest("[data-estf]"); if (f){ e.preventDefault(); abrirFichaEst(f.dataset.estf); return; }
+      if (t.closest("[data-estver]")){ const s = $("est-sel"); if (s) abrirFichaEst(s.value); return; }
+      const w = t.closest("[data-estwa]"); if (w){ accionFichaEst("wa", w.dataset.estwa); return; }
+      const a = t.closest("[data-estacc]"); if (a){ accionFichaEst(a.dataset.estacc, a.dataset.aid); return; }
+      const m = t.closest("[data-estmov]"); if (m){ const s = $("est-dlg-sel"), i = s.selectedIndex + (+m.dataset.estmov); if (i >= 0 && i < s.options.length){ s.selectedIndex = i; abrirFichaEst(s.value); } return; }
+      if (t.closest("[data-estcerrar]")) cerrarFichaEst();
+    });
+    document.addEventListener("change", e => { if (e.target instanceof Element && e.target.id === "est-dlg-sel") abrirFichaEst(e.target.value); });
+  } catch (e) { registrarError("init131", e, "aviso"); }
+}
+/* Señales de riesgo: «Ver ficha» */
+function htmlRiesgo(c){
+  return htmlRiesgoV118(c).replace(/<button type="button" class="linkbtn" data-rsint="([^"]+)">/g, `<button type="button" class="linkbtn" data-estf="$1">Ver ficha</button><button type="button" class="linkbtn" data-rsint="$1">`);
+}
+/* Registro de intervenciones: seguimiento */
+function modeloInterv(c, aid){
+  const M = modeloIntervV118(c, aid);
+  try {
+    const L = (c.interv || []).filter(x => x.aid === aid).sort((p, q) => (p.f || "").localeCompare(q.f || ""));
+    const T = (M.secs[0] || {}).table;
+    if (T && T.rows.length === L.length){ T.head = [...T.head, "Seguimiento"]; T.w = [1200, 1500, 2900, 2370, 1100]; T.rows = T.rows.map((r, i) => [...r, L[i].hecho ? "Hecho" : L[i].rev ? `Volver a ver el ${fechaCortaIso(L[i].rev)}` : ""]); }
   } catch (e) { logSilencioso(e); }
   return M;
 }
@@ -34421,4 +34569,4 @@ function init120(){
   } catch (e) { registrarError("init120", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); init131(); } finally { ocultarSplash(); }
