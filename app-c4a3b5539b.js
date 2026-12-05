@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-int2", fecha:"2026-12-05", items:[
+    "Licencias: «Guía para el suplente» arma un Word con todas las clases que perdés, día por día, con la planificación guardada de cada curso para ese día.",
+    "Noticias para docentes: «Agregar al calendario» baja las próximas fechas (cobros, fin de clases) con aviso el día antes, y «Tu día» te las recuerda."
+  ]},
   {id:"2026-12-05-int", fecha:"2026-12-05", items:[
     "Preguntas y pruebas: «Problemas de Física con su resolución» suma al banco los problemas del tema, y la clave de corrección de la prueba trae las resoluciones. El libreto de la clase también las incluye.",
     "Planificar avisa cuando el tema no figura en los saberes del año elegido y dice en qué año aparece. En el Inicio, la tarjeta de noticias muestra las próximas fechas."
@@ -7441,7 +7445,7 @@ function renderLegajo(){
     <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="lg-add">Agregar</button></div>`;
   legajoExtra();
 }
-function avisosLegajo(){
+function avisosLegajoV115(){
   const L = leerLista(LEG_KEY, {}), hoy = hoyIso(), d = new Date(); d.setDate(d.getDate() + 60); const lim = isoDe(d), av = [];
   (L.cursos || []).forEach(x => { if (x.vence && x.vence >= hoy && x.vence <= lim) av.push({f:x.vence, t:`La capacitación «${x.nombre}» vence el ${fechaCortaIso(x.vence)}.`, act:"legajo"}); });
   (L.constancias || []).forEach(x => { if (x.vence && x.vence >= hoy && x.vence <= lim) av.push({f:x.vence, t:`La constancia «${x.que}» vence el ${fechaCortaIso(x.vence)}.`, act:"legajo"}); if (x.pedida && !x.entregada) av.push({f:"5", t:`Constancia pendiente: ${x.que}.`, act:"legajo"}); });
@@ -13828,7 +13832,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "115 (05/12/2026)";
+const LAPACHO_VERSION = "116 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -33073,7 +33077,7 @@ function ntProximas(){
   ntDatos().items.forEach(i => (i.fechas || []).forEach(x => { if (x.f >= hoy) out.push({f:x.f, t:x.t, cat:i.cat}); }));
   return out.sort((a, b) => a.f.localeCompare(b.f)).slice(0, 6);
 }
-function htmlNoticias(){
+function htmlNoticiasV115(){
   const D = ntDatos(), v = ntVista(), prox = ntProximas();
   const lista = D.items.slice().sort((a, b) => b.f.localeCompare(a.f)).filter(i => !NT.cat || i.cat === NT.cat);
   const chips = [["", "Todas"]].concat(Object.entries(NT_CATS).map(([k, [n]]) => [k, n]));
@@ -33577,6 +33581,93 @@ function init128(){
 }
 
 /* ============================================================
+   Versión 116: evolución integral, segunda vuelta
+   - Licencias › «Guía para el suplente»: arma un Word con TODAS las clases que se pierden en la licencia
+     (día, hora, curso) y, para cada una, la planificación guardada de ese curso para ese día (inicio,
+     desarrollo y cierre), o la última planificación del curso si no hay una con esa fecha. Antes usaba
+     solo la planificación abierta.
+   - Noticias: «Agregar al calendario» baja un .ics con las próximas fechas (cobros, fin de clases), con
+     aviso el día antes, para Google Calendar o el calendario del celular.
+   - «Tu día»: avisa las fechas de las noticias de los próximos 3 días («Mañana: último día de clases»).
+   ============================================================ */
+function planesDelCurso(c){
+  const curso = norm(c.curso || ""), mat = c.materia || "";
+  return libLeer().map(e => e.data).filter(d => d && d.v && d.modo !== "anual" && (norm(d.v.curso || "") === curso || (!d.v.curso && d.v.materia === mat)) && (!mat || !d.v.materia || d.v.materia === mat));
+}
+function planParaClase(c, iso){
+  const P = planesDelCurso(c);
+  const exacto = P.find(d => d.modo === "clase" && d.v.fecha === iso);
+  if (exacto) return {d:exacto, exacto:true};
+  const sec = P.filter(d => d.modo === "secuencia" && d.v.fecha && d.v.fecha <= iso).sort((a, b) => b.v.fecha.localeCompare(a.v.fecha))[0];
+  if (sec) return {d:sec, exacto:false};
+  const ult = P.filter(d => d.v.fecha && d.v.fecha <= iso).sort((a, b) => b.v.fecha.localeCompare(a.v.fecha))[0] || P[0];
+  return ult ? {d:ult, exacto:false} : null;
+}
+function modeloSuplenteLic(r){
+  const P = lcClasesPerdidas(r), doc = val("docente") || "";
+  const cursos = cdatos().cursos || [], escuela = (cursos.find(c => c.escuela) || {}).escuela || val("institucion") || "";
+  const periodo = r.ini === r.hasta ? fechaCortaIso(r.ini) : `del ${fechaCortaIso(r.ini)} al ${fechaCortaIso(r.hasta)}`;
+  const filas = [], detalle = [];
+  P.forEach(x => {
+    const pl = planParaClase(x.c, x.iso), v = pl ? pl.d.v : null;
+    const que = !pl ? "Sin planificación guardada para este curso: dejar una actividad (Herramientas › Actividades para cuando no estés)."
+      : pl.exacto ? `Planificación del día: «${v.tema || "sin tema"}» (detalle abajo).`
+      : pl.d.modo === "secuencia" ? `Seguir la secuencia «${v.tema || "sin tema"}», en la clase que corresponda.`
+      : `Continuar con «${v.tema || "sin tema"}» (última planificación del curso).`;
+    filas.push([lcDia(x.iso), x.h.ini || "", `${x.c.curso}${x.c.materia ? " · " + nombreMateria(x.c.materia) : ""}`, que]);
+    if (pl && pl.exacto && !detalle.some(s => s.k === `${x.iso}|${x.c.id}`)){
+      const sub = [["Inicio", v.inicio], ["Desarrollo", v.desarrollo], ["Cierre", v.cierre], ["Recursos", v.recursos]].filter(([, t]) => t && t.trim()).map(([h, t]) => ({h, body:t}));
+      if (v.ficha && v.ficha.trim()) sub.push({h:"Consignas de la ficha para los estudiantes", body:consignasDe(v.ficha).map((q, k) => `${k + 1}. ${q}`).join("\n")});
+      detalle.push({k:`${x.iso}|${x.c.id}`, h:`${lcDia(x.iso)} · ${x.c.curso}: ${v.tema || "clase"}`, sub:sub.length ? sub : [{h:"Planificación", body:"", falta:"La planificación guardada no tiene actividades"}]});
+    }
+  });
+  const secs = [
+    {h:"Para quien me reemplaza", body:`Gracias por cubrir mis clases ${r.ini === r.hasta ? "del " + fechaCortaIso(r.ini) : periodo}. Abajo están los días, los cursos y lo que está planificado para cada uno. Al terminar cada clase, te pido que dejes anotado en preceptoría o en el libro de temas qué se llegó a hacer y quiénes estuvieron ausentes.`},
+    filas.length ? {h:"Clases de la licencia", tableOnly:true, table:{head:["Día", "Hora", "Curso", "Qué hacer"], w:[1300, 900, 2200, 4670], rows:filas}}
+      : {h:"Clases de la licencia", body:"Según el horario de Mi curso, en esos días no hay clases."},
+    ...detalle.map(({k, ...s}) => ({...s, pageBreak:false})),
+    {h:"Al terminar cada clase", body:toList(["Anotar en preceptoría o en el libro de temas qué se llegó a hacer.", "Registrar quiénes estuvieron ausentes.", "Dejar las producciones en preceptoría, en un sobre con el nombre del curso.", "Si algo quedó pendiente, anotarlo para retomarlo cuando vuelva."])}
+  ];
+  return {inst:escuela, titulo:"Guía para el suplente", subtitulo:`Licencia ${periodo}`, faltaSub:"", datos:[["Docente", doc], ["Licencia", `${r.l.n}${r.l.art ? " (" + r.l.art + ")" : ""}`], ["Período", periodo], ["Cursos", [...new Set(P.map(x => x.c.curso))].join(", ")]], secs, firmas:null};
+}
+async function bajarSuplenteLic(){
+  const r = LC.r; if (!r){ toast("Primero calculá la licencia."); return; }
+  await bajarDoc(modeloSuplenteLic(r), `guia-suplente-licencia-${r.ini}`, "docx", "Guía para el suplente descargada. Compartila con la escuela o imprimila.");
+}
+/* Noticias: calendario y avisos */
+async function ntIcs(){
+  const pr = ntProximas(); if (!pr.length){ toast("No hay fechas próximas en las noticias."); return; }
+  const ev = pr.map(x => ({uid:`noticia-${x.f}-${norm(x.t).replace(/[^a-z0-9]+/g, "-").slice(0, 30)}`, f:x.f, t:x.t, desc:"Noticias para docentes (Lapacho). Confirmá en la fuente.", aviso:true}));
+  await guardarArchivo("fechas-docentes.ics", new Blob([icsArchivo(ev)], {type:"text/calendar"}), "Fechas descargadas. Abrilas con Google Calendar o el calendario del celular: traen un aviso el día antes.");
+}
+function htmlNoticias(){
+  let h = htmlNoticiasV115();
+  try { if (ntProximas().length) h = h.replace('</ul></section>', '</ul><button type="button" class="btn btn-sm nt-ics" data-ntics>Agregar al calendario</button></section>'); } catch (e) { logSilencioso(e); }
+  return h;
+}
+function avisosNoticias(){
+  const hoy = hoyIso(), lim = lcMas(hoy, 3);
+  return ntProximas().filter(x => x.f >= hoy && x.f <= lim).map(x => {
+    const dif = Math.round((fechaDe(x.f) - fechaDe(hoy)) / 864e5);
+    return {f:x.f, act:"noticias", t:`${dif === 0 ? "Hoy" : dif === 1 ? "Mañana" : cap(diaCorto(fechaDe(x.f)))}: ${lcFirst(x.t)}.`};
+  });
+}
+function avisosLegajo(){
+  const av = avisosLegajoV115();
+  try { av.push(...avisosNoticias()); } catch (e) { logSilencioso(e); }
+  return av;
+}
+function init129(){
+  try {
+    document.addEventListener("click", e => {
+      const t = e.target; if (!(t instanceof Element)) return;
+      if (t.closest("[data-ntics]")) ntIcs();
+      const n = t.closest('[data-tdact="noticias"]'); if (n){ e.stopImmediatePropagation(); abrirNoticias(); }
+    }, true);
+  } catch (e) { registrarError("init129", e, "aviso"); }
+}
+
+/* ============================================================
    Inicio
    ============================================================ */
 function init(){
@@ -33778,7 +33869,7 @@ function htmlClasesPerdidas(r){
   if (!P.length) return `<h3 class="lic-h">Qué clases perdés</h3><p class="hint">Según tu horario, en esos días no tenés clases.</p>`;
   const L = P.slice(0, 30).map(x => `<li><b>${esc(lcDia(x.iso))}</b>${x.h.ini ? ` · ${esc(x.h.ini)}` : ""} · ${esc(x.c.curso)} · ${esc(nombreMateria(x.c.materia))}</li>`).join("");
   return `<h3 class="lic-h">Qué clases perdés (${P.length})</h3><ul class="lc-perd">${L}</ul>${P.length > 30 ? `<p class="hint">Y ${P.length - 30} más.</p>` : ""}
-    <div class="cur-bar">${$("btn-suplente") ? `<button type="button" class="btn btn-sm" data-lcsupl="">Guía para el suplente</button>` : ""}</div>
+    <div class="cur-bar"><button type="button" class="btn btn-sm" data-lcsupl="">Guía para el suplente (Word)</button></div>
     <p class="hint">Según tu horario de Mi curso, sin contar feriados, receso ni los días sin clases de tu escuela.</p>`;
 }
 function htmlCalcLic(r){
@@ -34012,7 +34103,7 @@ function init59(){
       LCD.dataset.ok59 = "1";
       LCD.addEventListener("click", e => {
         if (e.target.closest("[data-lcnota]") && LC.r){ bajarDoc(modeloNotaLic(LC.r), `nota-pedido-licencia-${LC.r.ini}`, "docx", "Nota descargada. Revisala, firmala y presentala en la dirección."); return; }
-        if (e.target.closest("[data-lcsupl]")){ const s = $("btn-suplente"); if (s) s.click(); }
+        if (e.target.closest("[data-lcsupl]")) bajarSuplenteLic();
       });
     }
     document.addEventListener("click", e => {
@@ -34262,4 +34353,4 @@ function init120(){
   } catch (e) { registrarError("init120", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); } finally { ocultarSplash(); }
