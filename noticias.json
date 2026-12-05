@@ -1,0 +1,108 @@
+{
+ "act": "2026-12-05",
+ "items": [
+  {
+   "f": "2026-11-30",
+   "cat": "pagos",
+   "t": "Sueldo de noviembre: el 80 % se paga el 4 y el 5 de diciembre",
+   "d": "Escuelas provinciales y secundarias transferidas cobran el viernes 4; los establecimientos de gestión privada, el sábado 5. El cronograma es por repartición, no por terminación de DNI.",
+   "fu": "Contexto Tucumán",
+   "u": "https://www.contextotucuman.com/nota/429848/el-jueves-comienza-el-pago-del-80_por_ciento-de-los-sueldos-a-estatales.html",
+   "fechas": [
+    {
+     "f": "2026-12-04",
+     "t": "Cobro del 80 % (escuelas provinciales)"
+    },
+    {
+     "f": "2026-12-05",
+     "t": "Cobro del 80 % (gestión privada)"
+    }
+   ]
+  },
+  {
+   "f": "2026-11-27",
+   "cat": "gremios",
+   "t": "ATEP pidió un aumento extraordinario o un bono de fin de año",
+   "d": "Pide que la actualización de septiembre a noviembre se calcule con la inflación y no con la recaudación, o un bono en diciembre. El Gobierno respondió que lo están analizando; todavía no hay fecha de reunión.",
+   "fu": "Contexto Tucumán",
+   "u": "https://www.contextotucuman.com/nota/429624/atep-pidio-un-aumento-salarial-extraordinario-o-un-bono-para-los-docentes-de-tucuman.html"
+  },
+  {
+   "f": "2026-11-18",
+   "cat": "gremios",
+   "t": "Estatales y docentes piden un aumento de emergencia antes de las fiestas",
+   "d": "ATE, ATEP y SADOP reclaman una mejora; SADOP pide reabrir la paritaria de la educación privada. El Gobierno recordó que el acuerdo vigente prevé la actualización de diciembre y que la negociación se reabre en febrero de 2027.",
+   "fu": "Contexto Tucumán",
+   "u": "https://www.contextotucuman.com/nota/428722/dirigentes-estatales-tucumanos-anticipan-un-pedido-de-aumento-salarial-de-emergencia-a-fin-de-ano.html"
+  },
+  {
+   "f": "2026-11-11",
+   "cat": "calendario",
+   "t": "Las clases terminan el viernes 18 de diciembre",
+   "d": "Para inicial, primaria y secundaria, en escuelas estatales y privadas. El Nivel Superior No Universitario también termina el cursado el 18.",
+   "fu": "Primera Fuente",
+   "u": "https://www.primerafuente.com.ar/noticias/133495/ministerio-educacion-confirmo-fecha-finalizacion-ciclo-lectivo-2026-tucuman",
+   "fechas": [
+    {
+     "f": "2026-12-18",
+     "t": "Último día de clases"
+    }
+   ]
+  },
+  {
+   "f": "2026-11-10",
+   "cat": "pagos",
+   "t": "Aguinaldo de diciembre: todavía sin cronograma para estatales",
+   "d": "La Provincia aún no anunció las fechas. El medio aguinaldo equivale al 50 % del mejor sueldo cobrado entre julio y diciembre; si no trabajaste el semestre completo, se paga la parte proporcional.",
+   "fu": "Contexto Tucumán",
+   "u": "https://www.contextotucuman.com/nota/427976/aguinaldo-de-diciembre-2026-como-se-calcula-y-cuando-se-cobra.html"
+  },
+  {
+   "f": "2026-11-03",
+   "cat": "calendario",
+   "t": "2027: las clases empezarían el 1 de marzo",
+   "d": "Lo anticipó el Ministerio de Educación; el calendario oficial se presenta en el Consejo Federal de Educación. Unas 300 escuelas primarias sumarían una hora diaria.",
+   "fu": "Contexto Tucumán",
+   "u": "https://www.contextotucuman.com/nota/427370/tucuman-cierra-el-ciclo-lectivo-con-mas-de-180-dias-de-clases-y-proyecta-sumar-horas-en-2027.html",
+   "fechas": [
+    {
+     "f": "2027-03-01",
+     "t": "Inicio de clases 2027 (anticipado, a confirmar)"
+    }
+   ]
+  },
+  {
+   "f": "2026-09-04",
+   "cat": "normativa",
+   "t": "Proyecto de ley: permutas entre docentes interinos",
+   "d": "El Ejecutivo envió a la Legislatura un régimen excepcional para que interinos intercambien cargos y horas con otros interinos y trabajen más cerca de su casa. Si se aprueba, las permutas rigen desde el 1 de febrero de 2027. Hoy el Estatuto (Ley 3470) solo la permite a titulares.",
+   "fu": "Contexto Tucumán",
+   "u": "https://www.contextotucuman.com/nota/414567/la-provincia-busca-aliviar-el-costo-y-el-tiempo-de-traslado-de-los-maestros-interinos-mediante-intercambios-voluntarios-de-cargos-y-horas.html"
+  },
+  {
+   "f": "2026-03-25",
+   "cat": "gremios",
+   "t": "Acuerdo salarial 2026: mínimo de $970.000 y revisiones trimestrales",
+   "d": "Decreto N.º 487/3 (Boletín Oficial del 25/3/2026). Punto índice de $1.272,14 desde febrero. En junio, septiembre y diciembre se actualizan el punto, el mínimo y las sumas fijas según el IPC, con tope en lo que crezca la recaudación provincial.",
+   "fu": "Contexto Tucumán",
+   "u": "https://www.contextotucuman.com/nota/377949/el-gobierno-de-tucuman-oficializo-el-acuerdo-salarial-docente-con-un-minimo-de-$-970-000-desde-marzo.html"
+  }
+ ],
+ "fuentes": [
+  {
+   "n": "Ministerio de Educación",
+   "d": "Novedades y circulares",
+   "u": "https://www.educaciontuc.gov.ar/"
+  },
+  {
+   "n": "Comunicados y padrones",
+   "d": "Juntas de Clasificación",
+   "u": "https://padrones.educaciontuc.gov.ar/"
+  },
+  {
+   "n": "Boletín Oficial",
+   "d": "Decretos y leyes",
+   "u": "https://boletin.tucuman.gob.ar/"
+  }
+ ]
+}

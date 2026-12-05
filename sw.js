@@ -8,7 +8,8 @@
      guarda además el programa ya compilado y Lapacho abre más rápido.
    - El resto de los archivos propios: la copia guardada al instante y se actualiza en segundo plano
      (stale-while-revalidate).
-   - version.json (la versión publicada) no se guarda: va siempre a la red.
+   - version.json (la versión publicada) y noticias.json (las noticias para docentes) no se guardan: van siempre
+     a la red. Sin conexión, la app usa la última copia de las noticias que guardó ella misma.
    Los datos del docente no pasan por acá: se guardan en el navegador (IndexedDB y localStorage).
    Cambiá VERSION solo si cambia la lista de archivos o la carpeta ocr/: al cambiarla se borra la copia guardada
    y los celulares vuelven a descargar la lectura de fotos (unos 10 MB). */
@@ -52,8 +53,8 @@ function redPrimero(e, r, u){
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;
-  /* version.json va siempre a la red: así la app se entera de que hay una versión nueva */
-  if (/\/version\.json$/.test(u.pathname)) return;
+  /* version.json y noticias.json van siempre a la red: así la app se entera de la versión nueva y de las noticias */
+  if (/\/(version|noticias)\.json$/.test(u.pathname)) return;
   if (r.mode === "navigate" || /(\/|\.html?|lapacho-config\.js|manifest\.json|sw\.js)$/.test(u.pathname)){ e.respondWith(redPrimero(e, r, u)); return; }
   if (/\/app-[0-9a-f]+\.js$/.test(u.pathname)){
     const limpiar = async () => { const c = await caches.open(VERSION); for (const k of await c.keys()) if (/\/app-[0-9a-f]+\.js$/.test(new URL(k.url).pathname) && k.url !== r.url) await c.delete(k); };

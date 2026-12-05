@@ -7,6 +7,9 @@ Qué hay en esta carpeta
 - sw.js: hace que funcione sin conexión una vez abierta.
 - icon-192.png, icon-512.png, icon-maskable-512.png: íconos.
 - lapacho-config.js: configuración de Google Drive (sin claves: solo el ID de cliente).
+- version.json: la versión publicada; la app instalada lo consulta para avisar que hay una nueva.
+- noticias.json: las noticias para docentes (paritarias, fechas de cobro, calendario). Si lo cambiás,
+  la app publicada muestra las noticias nuevas sin necesidad de subir otro index.html. Subí la fecha de "act".
 - ocr/: lectura de texto en fotos sin internet (Tesseract.js 5.1.1 y el modelo en español, unos 10 MB).
   Subí la carpeta completa, con sus subcarpetas core/ y lang/. Si no la subís, la lectura de fotos
   igual funciona, pero necesita internet.

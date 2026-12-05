@@ -1306,6 +1306,7 @@ const FORM = [
   {t:"Tema y contenidos", d:"Con el tema se sugieren los saberes y los contenidos", open:true, solo:"clase secuencia proyecto", fields:[
     {type:"libreto", solo:"clase secuencia"},
     {id:"tema", label:"Tema", ph:"Ej.: Leyes de Newton, Revolución Francesa, la célula…", full:true},
+    {id:"pregunta_g", label:"Pregunta guía (la que la clase o la secuencia ayuda a responder)", auto:true, full:true, rows:2, solo:"clase secuencia"},
     {type:"saberes"},
     {id:"contenidos", label:"Contenidos", auto:true, full:true, rows:5}
   ]},
@@ -1360,14 +1361,20 @@ const FORM = [
       {id:`an${i + 1}_p`, label:"Período", auto:true, rows:1, small:true},
       {id:`an${i + 1}_m`, label:"Modalidad", type:"select", auto:true, opts:[["secuencia","Secuencia didáctica"],["proyecto","Proyecto (ABP)"]]},
       {id:`an${i + 1}_s`, label:"Saberes y contenidos", auto:true, full:true, rows:3}
-    ]}))
+    ]})),
+    {id:"metodologia", label:"Estrategias de enseñanza", auto:true, full:true, rows:4},
+    {id:"seminarios", label:"Seminarios temáticos intensivos: tema de cada trimestre y aporte del espacio", auto:true, full:true, rows:3}
   ]},
   {t:"Evaluación", d:"Diagnóstica, formativa y sumativa, con criterios", fields:[
     {id:"diagnostica", label:"Diagnóstica", auto:true, rows:4},
     {id:"formativa", label:"Formativa", auto:true, rows:4},
     {id:"sumativa", label:"Sumativa", auto:true, full:true, rows:3},
     {id:"instrumentos", label:"Instrumentos", auto:true, rows:5},
-    {id:"criterios", label:"Criterios", auto:true, rows:5}
+    {id:"criterios", label:"Criterios", auto:true, rows:5},
+    {id:"devolucion", label:"Devolución: hacia dónde vamos, cómo vamos y qué sigue", auto:true, rows:4},
+    {id:"reajuste", label:"Actividad de reajuste para quien no alcanzó los criterios", auto:true, rows:4},
+    {id:"calificacion", label:"Acuerdos de calificación", auto:true, full:true, rows:3, solo:"anual"},
+    {id:"taller", label:"Criterios comunicados en el Taller Inicial", auto:true, full:true, rows:3, solo:"anual"}
   ]},
   {t:"Recursos y bibliografía", d:"Materiales de Educ.ar, normativa y bibliografía", fields:[
     {type:"catalogo"},
@@ -1575,7 +1582,7 @@ const planeaCita = p => `«${p.t}», PLaNEA ${PLANEA_AREAS[p.a]}, ${p.y}.º año
 /* ============================================================
    Sugerencias
    ============================================================ */
-function sugerencias(ctx){
+function sugerenciasV108(ctx){
   const o = mejorarClase(sugerenciasBase(ctx), ctx);
   if (o) o.rubrica_est = rubricaEstudiante(state.edited.rubrica ? val("rubrica") : o.rubrica);
   const integ = state.integra.filter(m => m !== ctx.materia);
@@ -1783,6 +1790,18 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-not", fecha:"2026-12-05", items:[
+    "Nueva sección «Noticias para docentes» (Tu carrera y en el Inicio): acuerdos gremiales, fechas de cobro, calendario escolar y normas, cada una con una descripción breve y un ícono para abrir la fuente. Arriba, las próximas fechas. Se actualizan solas cuando hay internet."
+  ]},
+  {id:"2026-12-05-cont", fecha:"2026-12-05", items:[
+    "Lapacho cuenta, sin datos personales, cuántos dispositivos la usan: un aviso la primera vez que se abre en un celular o computadora y una visita por día. No pide permisos, no usa cookies y no envía nada de lo que escribís. Se puede apagar en Ayuda › «¿Lapacho cuenta cuántas personas la usan?»."
+  ]},
+  {id:"2026-12-05-doc", fecha:"2026-12-05", items:[
+    "Planificaciones más completas: pregunta guía en la clase y la secuencia, y en Evaluación la devolución (qué está logrado, qué falta y qué sigue) y la actividad de reajuste que pide el Diseño Curricular.",
+    "Cuadro nuevo «Coherencia entre objetivos, actividades y evaluación»: cada objetivo con su nivel, dónde se trabaja y con qué se evalúa. Si un objetivo no tiene actividad o evidencia, lo marca para que lo completes.",
+    "Planificación anual: estrategias de enseñanza, seminarios temáticos intensivos por trimestre, acuerdos de calificación (al menos tres notas y una integradora, Res. 1224/5) y criterios comunicados en el Taller Inicial.",
+    "Proyecto: «Elementos del proyecto», los siete elementos del ABP con lo que dice tu planificación. Instrumentos: grilla de devolución por criterio. Si una actividad usa el celular, Recursos aclara que va según el acuerdo de convivencia (Ley 9.852)."
+  ]},
   {id:"2026-12-05-esc", fecha:"2026-12-05", items:[
     "Escuelas: están todas las de Tucumán (las 2.051 del Padrón Oficial de septiembre de 2026), de todos los niveles y modalidades, estatales y privadas. Antes había solo secundarias.",
     "Cada escuela dice qué niveles tiene y qué Junta de Clasificación la cubre, y tiene botones para verla en Google Maps y saber cómo llegar. La ubicación es exacta en 3 de cada 4; en las demás, Google Maps la busca por el nombre.",
@@ -2535,7 +2554,7 @@ function modeloFicha(){
   }
   return {inst:v("institucion"), datos, secs, firmas:null, titulo:"Ficha de trabajo", subtitulo:tema, faltaSub:"Tema"};
 }
-function modeloInstrumentos(){
+function modeloInstrumentosV108(){
   const v = val, sel = listaCSV("instsel", INST_DEF);
   const datos = [["Espacio curricular", labelOf("materia")], ["Curso", v("curso") || anioSec(v("anio"))], ["Docente", v("docente")]];
   const lineaEst = "Estudiante o grupo: ______________________________   Fecha: ____________";
@@ -3560,7 +3579,7 @@ function renderSaberes(lista, sel, autoSel){
 /* ============================================================
    Documento
    ============================================================ */
-function modelo(opts){
+function modeloV108(opts){
   const v = val;
   const datos = [
     ["Espacio curricular", labelOf("materia")],
@@ -13778,7 +13797,7 @@ function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "108 (05/12/2026)";
+const LAPACHO_VERSION = "111 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -24370,7 +24389,7 @@ function renderLib(){
     r.innerHTML = lpSegEstados(lib);
   } catch (e) { registrarError("renderLib68", e, "aviso"); }
 }
-function renderPanel(){
+function renderPanelV110(){
   renderPanelV67();
   try {
     const P = $("panel"); if (!P || !P.querySelector(".pn-acc")) return;
@@ -32773,6 +32792,335 @@ function init121(){
 }
 
 /* ============================================================
+   Versión 109: planificaciones y documentos más completos
+   - Pregunta guía en la clase y la secuencia (diseño inverso).
+   - Evaluación: devolución (hacia dónde vamos, cómo vamos y qué sigue) y actividad de reajuste,
+     como pide el Diseño Curricular de Tucumán (p. 25).
+   - Planificación anual con los apartados del Diseño Curricular: estrategias de enseñanza, seminarios
+     temáticos intensivos por trimestre, acuerdos de calificación (al menos tres notas y una integradora,
+     Res. 1224/5) y criterios comunicados en el Taller Inicial.
+   - Cuadro «Coherencia entre objetivos, actividades y evaluación» (alineamiento constructivo).
+   - Proyecto: «Elementos del proyecto», los siete del ABP con lo que dice la planificación.
+   - Instrumentos: grilla de devolución por criterio. Si una actividad usa el celular, Recursos lo aclara.
+   ============================================================ */
+const BLOOM_V = [
+  ["Recordar", "nombrar identificar reconocer definir enumerar listar mencionar localizar señalar recordar"],
+  ["Comprender", "explicar describir interpretar comparar clasificar resumir ejemplificar caracterizar distinguir parafrasear"],
+  ["Aplicar", "aplicar resolver calcular usar utilizar medir representar graficar operar emplear ejecutar realizar"],
+  ["Analizar", "analizar relacionar diferenciar organizar inferir vincular contrastar examinar descomponer establecer"],
+  ["Evaluar", "evaluar argumentar justificar fundamentar valorar criticar juzgar debatir defender verificar"],
+  ["Crear", "diseñar crear elaborar producir proponer planificar formular investigar construir modelizar redactar componer"]
+];
+const VERBOS_VAGOS109 = /^(comprender|entender|conocer|saber|aprender|apropiarse|internalizar|reflexionar|valorar la importancia)/;
+const STOP_COH = new Set("para sobre desde hasta entre contra durante mediante según como cada otros otras este esta estos estas ese esos esas aquel donde cuando porque aunque tambien también todos todas puede pueden partir través traves forma formas manera través situación situaciones vida cotidiana estudiantes grupo clase clases trabajo actividad actividades".split(" "));
+function bloomDe(obj){
+  const w = norm(obj).split(" ").find(x => x.length > 3) || "";
+  if (VERBOS_VAGOS109.test(norm(obj))) return {n:"Verbo poco observable", v:w};
+  for (const [n, vs] of BLOOM_V) if (vs.split(" ").some(x => norm(x) === w || (w.length > 5 && norm(x).startsWith(w.slice(0, 5))))) return {n, v:w};
+  return {n:"", v:w};
+}
+const RAIZ_GEN = new Set(["vincu", "relac", "espec", "usand", "situa", "cotid", "corre", "adecu", "difer", "punto", "parti"]);
+const raicesCoh = t => [...new Set(norm(t).split(" ").filter(w => w.length > 4 && !STOP_COH.has(w)).map(w => w.slice(0, 5)).filter(r => !RAIZ_GEN.has(r)))];
+const lineasCoh = t => (t || "").split("\n").map(l => l.replace(/^\s*(?:[-•*·]|\d+[.)])\s+/, "").trim()).filter(Boolean);
+function fuentesActividad(){
+  const v = val;
+  if (state.modo === "secuencia"){ const N = +v("nclases") || 5; return Array.from({length:N}, (_, i) => [`Clase ${i + 1}`, `${v(`sc${i + 1}_t`)} ${v(`sc${i + 1}_a`)}`]); }
+  if (state.modo === "proyecto") return [...ETAPAS.map((e, i) => [`Fase ${i + 1}`, v(e.id)]), ["Secuencia semanal", v("semanal")]];
+  return [["Inicio", v("inicio")], ["Desarrollo", v("desarrollo")], ["Cierre", v("cierre")]];
+}
+function fuentesEvidencia(){
+  const v = val, out = lineasCoh(v("criterios")).map(c => ["criterio", c]);
+  if (state.modo === "secuencia"){ const N = +v("nclases") || 5; for (let i = 1; i <= N; i++) if (v(`sc${i}_e`)) out.push([`evidencia de la clase ${i}`, v(`sc${i}_e`)]); }
+  lineasCoh(v("sumativa")).forEach(s => out.push(["sumativa", s]));
+  return out;
+}
+function cuadroCoherencia(){
+  const objs = lineasCoh(val("objetivos")); if (!objs.length) return null;
+  const act = fuentesActividad().filter(a => a[1] && a[1].trim()), evi = fuentesEvidencia();
+  const temaR = raicesCoh(`${val("tema")} ${val("nombre")} ${nombreMateria(val("materia"))}`);
+  const corta = (s, n) => { s = sinPunto(s); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; };
+  const rows = objs.slice(0, 8).map(o => {
+    const r = raicesCoh(o.split(" ").slice(1).join(" ")).filter(k => !temaR.includes(k)), b = bloomDe(o);
+    const toca = x => r.some(k => norm(x).includes(k));
+    const donde = act.filter(a => toca(a[1])).map(a => a[0]);
+    const vr = norm(o).split(" ")[0].slice(0, 5);
+    const ev = evi.find(e => toca(e[1])) || evi.find(e => norm(e[1]).split(" ")[0].slice(0, 5) === vr);
+    return [corta(o, 110), b.n || "—", donde.length ? donde.join(", ") : "A definir: ninguna actividad lo nombra", ev ? cap(corta(ev[1], 100)) : "A definir: ningún criterio lo evalúa"];
+  });
+  return {h:"Coherencia entre objetivos, actividades y evaluación", lead:"Cada objetivo, dónde se trabaja y con qué evidencia se evalúa.", tableOnly:true,
+    table:{head:["Objetivo", "Nivel (Bloom)", "Dónde se trabaja", "Cómo se evalúa"], w:[3100, 1300, 2000, 2670], rows}};
+}
+function elementosProyecto(){
+  const v = val, corta = s => { s = lineasCoh(s)[0] || ""; return s.length > 120 ? s.slice(0, 119).replace(/\s+\S*$/, "") + "…" : s; };
+  const busca = (re, ...ids) => { for (const id of ids){ const l = lineasCoh(v(id)).find(x => re.test(norm(x))); if (l) return corta(l); } return ""; };
+  const rows = [
+    ["Pregunta o problema desafiante", corta(v("pregunta")) || (/\?/.test(v("nombre")) ? v("nombre") : "")],
+    ["Indagación sostenida", parseSemanal(v("semanal")).length ? `${parseSemanal(v("semanal")).length} preguntas guía, una por semana` : corta(v("etapa4"))],
+    ["Autenticidad", corta(v("fundamentacion"))],
+    ["Voz y elección de los estudiantes", busca(/elig|eleccion|decid|propon|acuerd/, "organizacion", "etapa3", "dua_imp")],
+    ["Reflexión", busca(/reflex|autoevalu|diario|bitacora|metacogn/, "formativa", "organizacion", "etapa6")],
+    ["Crítica y revisión", busca(/revis|borrador|devoluc|coevalu|retroaliment/, "formativa", "etapa5", "intermedios") || corta(v("intermedios"))],
+    ["Producto público", [corta(v("producto")), corta(v("difusion"))].filter(Boolean).join(" · ")]
+  ].map(([e, t]) => [e, t || "A definir"]);
+  return {h:"Elementos del proyecto", lead:"Los siete elementos de un proyecto de aprendizaje (Gold Standard PBL) y dónde aparecen en esta planificación.", tableOnly:true,
+    table:{head:["Elemento", "En esta planificación"], w:[2600, 6470], rows}};
+}
+const USA_CELULAR = /\b(celular(es)?|telefono|smartphone|tel[eé]fonos?)\b/;
+function modelo(opts){
+  const M = modeloV108({...(opts || {}), crudo:true}), v = val, modo = state.modo;
+  let secs = M.secs;
+  const idx = h => secs.findIndex(s => s.h === h);
+  const ins = (h, sec, despues) => { const i = idx(h); secs.splice(i > -1 ? i + (despues ? 1 : 0) : secs.length, 0, sec); };
+  try {
+    if (v("pregunta_g") && (modo === "clase" || modo === "secuencia")){
+      const s = {h:"Pregunta guía", body:v("pregunta_g").trim(), quote:true};
+      if (modo === "secuencia") ins("Fundamentación didáctica", s, true); else secs.unshift(s);
+    }
+    if (modo === "anual"){
+      if (v("metodologia")) ins("Saberes por unidad", {h:"Estrategias de enseñanza", body:v("metodologia")}, true);
+      if (v("seminarios")) ins(v("metodologia") ? "Estrategias de enseñanza" : "Saberes por unidad", {h:"Seminarios temáticos intensivos", lead:"Una semana por trimestre, de cursado obligatorio (Diseño Curricular de Tucumán).", body:v("seminarios")}, true);
+    }
+    const ev = secs.find(s => s.h === "Evaluación");
+    if (ev && ev.sub){
+      if (modo === "anual"){
+        if (v("calificacion")) ev.sub.push({h:"Acuerdos de calificación", body:v("calificacion")});
+        if (v("taller")) ev.sub.push({h:"Criterios comunicados en el Taller Inicial", body:v("taller")});
+      }
+      if (v("devolucion")) ev.sub.push({h:"Devolución", body:v("devolucion")});
+      if (v("reajuste")) ev.sub.push({h:"Actividad de reajuste", body:v("reajuste")});
+    }
+    if (modo !== "anual"){ const c = cuadroCoherencia(); if (c) ins("Evaluación", c, true); }
+    if (modo === "proyecto") ins("Organización del trabajo", elementosProyecto(), true);
+    const rec = secs.find(s => s.h === "Recursos");
+    const actTxt = norm(fuentesActividad().map(a => a[1]).join(" ") + " " + v("recursos"));
+    if (rec && USA_CELULAR.test(actTxt) && !/9\.?852/.test(rec.body || "")) rec.body = (rec.body ? rec.body + "\n" : "") + "- Celular como herramienta pedagógica, según el acuerdo de convivencia de la escuela (Ley provincial 9.852).";
+  } catch (e) { registrarError("modelo109", e, "aviso"); }
+  if (!(opts && opts.crudo)) secs = aplicarFormato(secs);
+  return {...M, secs};
+}
+function modeloInstrumentos(){
+  const M = modeloInstrumentosV108();
+  try {
+    const crit = lineasCoh(val("criterios")).map(sinPunto).slice(0, 6);
+    if (crit.length) M.secs.push({h:"Devolución al estudiante", lead:"Para escribir en la producción: qué ya lográs y cuál es el paso siguiente en cada criterio.", tableOnly:true,
+      table:{head:["Criterio", "Lo que ya lográs", "Lo que sigue"], w:[3600, 2735, 2735], rows:crit.map(c => [c, "", ""])}});
+  } catch (e) { registrarError("inst109", e, "aviso"); }
+  return M;
+}
+function sugerencias(ctx){
+  const o = sugerenciasV108(ctx);
+  if (!o) return o;
+  try {
+    const t = ctx.tema ? temaArt(ctx.tema) : "el tema", gr = grupoDe(ctx.materia), mat = nombreMateria(ctx.materia) || "el espacio";
+    const T = ctx.tema && typeof IX_TEMAS !== "undefined" ? IX_TEMAS.find(x => x.k.test(norm(ctx.tema))) : null;
+    o.pregunta_g = T && T.q ? T.q.split("?")[0] + "?" : `¿Qué nos permite explicar ${t} de lo que pasa a nuestro alrededor?`;
+    o.devolucion = toList(["Devolución escrita con los criterios de evaluación: qué está logrado, qué falta y cuál es el paso siguiente.", "Tiempo en clase para revisar la producción con esa devolución antes de la nota.", "Autoevaluación breve al terminar: «qué aprendí, qué me costó, qué voy a hacer distinto»."]);
+    o.reajuste = toList([`Nueva consigna sobre ${t} para quien no alcanzó los criterios, con un ejemplo resuelto y los pasos separados.`, "Nueva fecha de entrega acordada y registrada; se evalúa con los mismos criterios."]);
+    o.metodologia = toList(gr === "cn" ? ["Indagación a partir de preguntas investigables, con hipótesis y registro de datos.", "Trabajo experimental que no termina en la comprobación: se discuten los resultados y sus límites.", "Modelización con esquemas, analogías y simulaciones.", "Argumentación con evidencia en debates y estudios de caso."]
+      : gr === "mat" ? ["Resolución de problemas antes de formalizar el procedimiento.", "Puesta en común de distintas estrategias y discusión de errores.", "Uso de representaciones gráficas, tablas y software (GeoGebra).", "Producción escrita de justificaciones."]
+      : gr === "cs" ? ["Trabajo con fuentes de distinto tipo (escritas, imágenes, mapas, testimonios).", "Preguntas problematizadoras y estudio de casos.", "Línea de tiempo y relación entre escalas (local, nacional, mundial).", "Debate y producción de textos argumentativos."]
+      : gr === "len" ? ["Lectura compartida y comentada.", "Escritura en borradores con devoluciones.", "Exposiciones orales con guion.", "Reflexión sobre el lenguaje a partir de los textos leídos."]
+      : ["Exposición dialogada con recuperación de ideas previas.", "Resolución de problemas y estudio de casos.", "Trabajo en grupos con roles.", "Producción con borradores y devoluciones."]);
+    o.seminarios = toList([`Primer trimestre · Memoria, Verdad y Justicia (24 de marzo): aporte de ${mat}.`, `Segundo trimestre · Educación Ambiental Integral: aporte de ${mat}.`, `Tercer trimestre · Educación Sexual Integral: aporte de ${mat}.`]);
+    o.calificacion = toList(["La nota de cada trimestre surge de al menos tres calificaciones y una instancia integradora (Res. 1224/5 MEd, Anexo II, citada en el Diseño Curricular de Tucumán).", "Al menos una de las calificaciones sale de un trabajo no escrito: exposición, experimento, debate o producción grupal.", "Escala, nota de aprobación y fechas de integración: según el acuerdo institucional de la escuela."]);
+    o.taller = toList(["En el Taller Inicial se comunican por escrito los criterios de evaluación, las formas de calificación y las condiciones de acreditación.", "Quedan pegados en la carpeta, firmados por el estudiante y la familia.", "Fecha en que se comunicaron: ____"]);
+  } catch (e) { registrarError("sug109", e, "aviso"); }
+  return o;
+}
+Object.assign(GOTO_H, {"Pregunta guía":"pregunta_g", "Estrategias de enseñanza":"metodologia", "Seminarios temáticos intensivos":"seminarios", "Acuerdos de calificación":"calificacion", "Criterios comunicados en el Taller Inicial":"taller", "Devolución":"devolucion", "Actividad de reajuste":"reajuste", "Coherencia entre objetivos, actividades y evaluación":"objetivos", "Elementos del proyecto":"pregunta"});
+
+/* ============================================================
+   Versión 110: contador anónimo de dispositivos (para el dueño de la app)
+   - La primera vez que Lapacho se abre en un dispositivo manda un único aviso «dispositivo nuevo»
+     a GoatCounter (sin cookies, sin pedir permisos). Además, una visita por día por dispositivo.
+   - No viaja ningún dato: ni nombres, ni escuela, ni lo que se escribe. Solo la ruta del aviso,
+     la versión y el tamaño de pantalla.
+   - Solo cuenta en la app publicada (https, fuera de claude.ai). Sin internet, lo intenta la próxima vez.
+   - Se puede apagar en este dispositivo desde la pregunta frecuente o con ?nocontar.
+   ============================================================ */
+const LP_CONTADOR = "lapacho-victor";
+function lpContadorActivo(){
+  try {
+    if (!LP_CONTADOR || /^__/.test(LP_CONTADOR)) return false;
+    if (location.protocol !== "https:" || /claude\.(ai|site)|claudeusercontent/.test(location.hostname)) return false;
+    if (/[?&]nocontar\b/.test(location.search)) localStorage.setItem("lp-nocontar", "1");
+    return localStorage.getItem("lp-nocontar") !== "1";
+  } catch (e) { return false; }
+}
+function lpContarEnviar(ruta, titulo, evento, alListo){
+  const q = new URLSearchParams({p:ruta, t:titulo, s:`${screen.width},${screen.height},${devicePixelRatio || 1}`, rnd:String(Math.random()).slice(2, 10)});
+  if (evento) q.set("e", "true");
+  const img = new Image();
+  img.referrerPolicy = "no-referrer";
+  img.onload = () => { try { alListo && alListo(); } catch (e) {} };
+  img.src = `https://${LP_CONTADOR}.goatcounter.com/count?${q}`;
+}
+function lpContar(){
+  if (!lpContadorActivo() || !navigator.onLine) return;
+  try {
+    const v = parseInt(LAPACHO_VERSION, 10) || 0, hoy = new Date().toISOString().slice(0, 10);
+    if (!localStorage.getItem("lp-contado")) lpContarEnviar("dispositivo-nuevo", "Dispositivo nuevo", true, () => localStorage.setItem("lp-contado", hoy));
+    if (localStorage.getItem("lp-visita") !== hoy) lpContarEnviar("/app", `Lapacho ${v}`, false, () => localStorage.setItem("lp-visita", hoy));
+  } catch (e) { logSilencioso(e); }
+}
+function lpNoContar(){
+  try { localStorage.setItem("lp-nocontar", "1"); toast("Listo: este dispositivo ya no se cuenta."); } catch (e) { logSilencioso(e); }
+}
+function init123(){
+  try {
+    setTimeout(lpContar, 4000);
+    window.addEventListener("online", () => setTimeout(lpContar, 2000));
+    document.addEventListener("click", e => { const t = e.target; if (t instanceof Element && t.closest("[data-nocontar]")) lpNoContar(); });
+  } catch (e) { registrarError("init123", e, "aviso"); }
+}
+
+/* ============================================================
+   Versión 111: Noticias para docentes
+   - Sección «Noticias para docentes» (menú Tu carrera y tarjeta en el Inicio): acuerdos gremiales,
+     fechas de cobro, calendario escolar y normas, cada una con fecha, una descripción breve y un
+     ícono que abre la fuente (sin mostrar la dirección).
+   - «Próximas fechas» arriba: lo que viene (cobros, fin de clases…) sacado de las noticias.
+   - Las noticias vienen con la app y, en la versión publicada, se actualizan solas desde
+     noticias.json (mismo sitio, sin pedir permisos). Si no hay internet, queda la última copia.
+   ============================================================ */
+const NT_CATS = {pagos:["Sueldos y pagos", "pagos"], gremios:["Gremios y paritarias", "gremios"], calendario:["Calendario escolar", "calendario"], normativa:["Normas y proyectos", "normativa"]};
+const NOTICIAS_BASE = {act:"2026-12-05", items:[
+  {f:"2026-11-30", cat:"pagos", t:"Sueldo de noviembre: el 80 % se paga el 4 y el 5 de diciembre", d:"Escuelas provinciales y secundarias transferidas cobran el viernes 4; los establecimientos de gestión privada, el sábado 5. El cronograma es por repartición, no por terminación de DNI.", fu:"Contexto Tucumán", u:"https://www.contextotucuman.com/nota/429848/el-jueves-comienza-el-pago-del-80_por_ciento-de-los-sueldos-a-estatales.html", fechas:[{f:"2026-12-04", t:"Cobro del 80 % (escuelas provinciales)"}, {f:"2026-12-05", t:"Cobro del 80 % (gestión privada)"}]},
+  {f:"2026-11-27", cat:"gremios", t:"ATEP pidió un aumento extraordinario o un bono de fin de año", d:"Pide que la actualización de septiembre a noviembre se calcule con la inflación y no con la recaudación, o un bono en diciembre. El Gobierno respondió que lo están analizando; todavía no hay fecha de reunión.", fu:"Contexto Tucumán", u:"https://www.contextotucuman.com/nota/429624/atep-pidio-un-aumento-salarial-extraordinario-o-un-bono-para-los-docentes-de-tucuman.html"},
+  {f:"2026-11-18", cat:"gremios", t:"Estatales y docentes piden un aumento de emergencia antes de las fiestas", d:"ATE, ATEP y SADOP reclaman una mejora; SADOP pide reabrir la paritaria de la educación privada. El Gobierno recordó que el acuerdo vigente prevé la actualización de diciembre y que la negociación se reabre en febrero de 2027.", fu:"Contexto Tucumán", u:"https://www.contextotucuman.com/nota/428722/dirigentes-estatales-tucumanos-anticipan-un-pedido-de-aumento-salarial-de-emergencia-a-fin-de-ano.html"},
+  {f:"2026-11-11", cat:"calendario", t:"Las clases terminan el viernes 18 de diciembre", d:"Para inicial, primaria y secundaria, en escuelas estatales y privadas. El Nivel Superior No Universitario también termina el cursado el 18.", fu:"Primera Fuente", u:"https://www.primerafuente.com.ar/noticias/133495/ministerio-educacion-confirmo-fecha-finalizacion-ciclo-lectivo-2026-tucuman", fechas:[{f:"2026-12-18", t:"Último día de clases"}]},
+  {f:"2026-11-10", cat:"pagos", t:"Aguinaldo de diciembre: todavía sin cronograma para estatales", d:"La Provincia aún no anunció las fechas. El medio aguinaldo equivale al 50 % del mejor sueldo cobrado entre julio y diciembre; si no trabajaste el semestre completo, se paga la parte proporcional.", fu:"Contexto Tucumán", u:"https://www.contextotucuman.com/nota/427976/aguinaldo-de-diciembre-2026-como-se-calcula-y-cuando-se-cobra.html"},
+  {f:"2026-11-03", cat:"calendario", t:"2027: las clases empezarían el 1 de marzo", d:"Lo anticipó el Ministerio de Educación; el calendario oficial se presenta en el Consejo Federal de Educación. Unas 300 escuelas primarias sumarían una hora diaria.", fu:"Contexto Tucumán", u:"https://www.contextotucuman.com/nota/427370/tucuman-cierra-el-ciclo-lectivo-con-mas-de-180-dias-de-clases-y-proyecta-sumar-horas-en-2027.html", fechas:[{f:"2027-03-01", t:"Inicio de clases 2027 (anticipado, a confirmar)"}]},
+  {f:"2026-09-04", cat:"normativa", t:"Proyecto de ley: permutas entre docentes interinos", d:"El Ejecutivo envió a la Legislatura un régimen excepcional para que interinos intercambien cargos y horas con otros interinos y trabajen más cerca de su casa. Si se aprueba, las permutas rigen desde el 1 de febrero de 2027. Hoy el Estatuto (Ley 3470) solo la permite a titulares.", fu:"Contexto Tucumán", u:"https://www.contextotucuman.com/nota/414567/la-provincia-busca-aliviar-el-costo-y-el-tiempo-de-traslado-de-los-maestros-interinos-mediante-intercambios-voluntarios-de-cargos-y-horas.html"},
+  {f:"2026-03-25", cat:"gremios", t:"Acuerdo salarial 2026: mínimo de $970.000 y revisiones trimestrales", d:"Decreto N.º 487/3 (Boletín Oficial del 25/3/2026). Punto índice de $1.272,14 desde febrero. En junio, septiembre y diciembre se actualizan el punto, el mínimo y las sumas fijas según el IPC, con tope en lo que crezca la recaudación provincial.", fu:"Contexto Tucumán", u:"https://www.contextotucuman.com/nota/377949/el-gobierno-de-tucuman-oficializo-el-acuerdo-salarial-docente-con-un-minimo-de-$-970-000-desde-marzo.html"}
+], fuentes:[
+  {n:"Ministerio de Educación", d:"Novedades y circulares", u:"https://www.educaciontuc.gov.ar/"},
+  {n:"Comunicados y padrones", d:"Juntas de Clasificación", u:"https://padrones.educaciontuc.gov.ar/"},
+  {n:"Boletín Oficial", d:"Decretos y leyes", u:"https://boletin.tucuman.gob.ar/"}
+]};
+const NT = {cat:"", datos:null, pidio:false};
+const NT_ICO_LINK = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>`;
+const NT_FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
+function ntValidas(j){
+  try {
+    if (!j || typeof j !== "object" || !NT_FECHA_RE.test(j.act || "") || !Array.isArray(j.items)) return null;
+    const txt = (x, n) => typeof x === "string" && x.trim() && x.length <= n;
+    const url = x => typeof x === "string" && /^https:\/\/[^\s"'<>]+$/.test(x) && x.length <= 400;
+    const items = j.items.filter(i => i && NT_FECHA_RE.test(i.f || "") && NT_CATS[i.cat] && txt(i.t, 160) && txt(i.d, 600) && txt(i.fu, 60) && url(i.u)).slice(0, 40)
+      .map(i => ({f:i.f, cat:i.cat, t:i.t, d:i.d, fu:i.fu, u:i.u, fechas:(Array.isArray(i.fechas) ? i.fechas : []).filter(x => x && NT_FECHA_RE.test(x.f || "") && txt(x.t, 90)).slice(0, 4).map(x => ({f:x.f, t:x.t}))}));
+    const fuentes = (Array.isArray(j.fuentes) ? j.fuentes : []).filter(x => x && txt(x.n, 50) && url(x.u)).slice(0, 8).map(x => ({n:x.n, d:typeof x.d === "string" ? x.d.slice(0, 60) : "", u:x.u}));
+    return items.length ? {act:j.act, items, fuentes:fuentes.length ? fuentes : NOTICIAS_BASE.fuentes} : null;
+  } catch (e) { return null; }
+}
+function ntDatos(){
+  if (NT.datos) return NT.datos;
+  let d = NOTICIAS_BASE;
+  try { const g = ntValidas(JSON.parse(localStorage.getItem("lp-noticias") || "null")); if (g && g.act > d.act) d = g; } catch (e) {}
+  NT.datos = d; return d;
+}
+/* En la versión publicada busca noticias.json del mismo sitio (no hace falta pedir permisos). */
+async function ntActualizar(){
+  if (NT.pidio) return; NT.pidio = true;
+  try {
+    if (location.protocol !== "https:" || /claude\.(ai|site)|claudeusercontent/.test(location.hostname) || !navigator.onLine) return;
+    const r = await fetch("noticias.json", {cache:"no-cache"}); if (!r.ok) return;
+    const j = ntValidas(await r.json()); if (!j || j.act <= ntDatos().act) return;
+    try { localStorage.setItem("lp-noticias", JSON.stringify(j)); } catch (e) {}
+    NT.datos = j;
+    ntPintar(); ntPanel();
+  } catch (e) { logSilencioso(e); }
+}
+function ntHoy(){ const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function ntFechaLarga(f){ const [y, m, d] = f.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-AR", {day:"numeric", month:"long", year:"numeric"}); }
+function ntFechaCorta(f){ const [y, m, d] = f.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-AR", {day:"numeric", month:"short"}).replace(".", ""); }
+function ntDiaSemana(f){ const [y, m, d] = f.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("es-AR", {weekday:"short"}).replace(".", ""); }
+function ntVista(){ return (leerPref().noticias || {}).vista || ""; }
+function ntNuevas(){ const v = ntVista(); return v ? ntDatos().items.filter(i => i.f > v).length : 0; }
+function ntLink(i, extra){ return `<a class="nt-src${extra ? " " + extra : ""}" href="${esc(i.u)}" target="_blank" rel="noopener noreferrer" title="Fuente: ${esc(i.fu)}" aria-label="Más información en ${esc(i.fu)} (se abre en otra pestaña)">${NT_ICO_LINK}</a>`; }
+function ntProximas(){
+  const hoy = ntHoy(), out = [];
+  ntDatos().items.forEach(i => (i.fechas || []).forEach(x => { if (x.f >= hoy) out.push({f:x.f, t:x.t, cat:i.cat}); }));
+  return out.sort((a, b) => a.f.localeCompare(b.f)).slice(0, 6);
+}
+function htmlNoticias(){
+  const D = ntDatos(), v = ntVista(), prox = ntProximas();
+  const lista = D.items.slice().sort((a, b) => b.f.localeCompare(a.f)).filter(i => !NT.cat || i.cat === NT.cat);
+  const chips = [["", "Todas"]].concat(Object.entries(NT_CATS).map(([k, [n]]) => [k, n]));
+  return `${prox.length ? `<section class="nt-prox" aria-labelledby="nt-prox-t"><h3 id="nt-prox-t">Próximas fechas</h3><ul>${prox.map(x => `<li class="nt-c-${x.cat}"><span class="nt-dia"><small>${esc(ntDiaSemana(x.f))}</small><b>${esc(ntFechaCorta(x.f))}</b></span><span>${esc(x.t)}</span></li>`).join("")}</ul></section>` : ""}
+    <div class="seg tabs nt-filtros" role="group" aria-label="Tema">${chips.map(([k, n]) => `<button type="button" data-ntcat="${k}" aria-pressed="${k === NT.cat}">${esc(n)}</button>`).join("")}</div>
+    ${lista.length ? `<ul class="nt-l">${lista.map((i, k) => `<li class="nt-i nt-c-${i.cat}"><article aria-labelledby="nt-h${k}">
+      <div class="nt-top"><span class="nt-cat">${esc(NT_CATS[i.cat][0])}</span><time datetime="${esc(i.f)}">${esc(ntFechaLarga(i.f))}</time>${v && i.f > v ? `<span class="nt-nueva">Nueva</span>` : ""}</div>
+      <div class="nt-cuerpo"><div><h3 id="nt-h${k}">${esc(i.t)}</h3><p>${esc(i.d)}</p><small class="nt-fu">Fuente: ${esc(i.fu)}</small></div>${ntLink(i)}</div>
+    </article></li>`).join("")}</ul>` : `<p class="hint">No hay noticias de este tema por ahora.</p>`}
+    <section class="nt-of" aria-labelledby="nt-of-t"><h3 id="nt-of-t">Dónde mirar lo oficial</h3><ul>${D.fuentes.map(x => `<li><span><b>${esc(x.n)}</b>${x.d ? `<small>${esc(x.d)}</small>` : ""}</span>${ntLink({u:x.u, fu:x.n})}</li>`).join("")}</ul></section>
+    <p class="hint nt-pie">Actualizado al ${esc(ntFechaLarga(D.act))}. Es un resumen de medios y organismos públicos: ante cualquier duda, abrí la fuente con el ícono.</p>`;
+}
+function ntPintar(){ const P = $("nt-panel"); if (P) P.innerHTML = htmlNoticias(); ntMenu(); }
+function ntMenu(){
+  const b = $("btn-noticias"); if (!b) return;
+  const n = ntNuevas(), s = b.querySelector(".nt-badge");
+  if (s) s.remove();
+  if (n) b.querySelector("b").insertAdjacentHTML("beforeend", ` <span class="nt-badge">${n} ${n === 1 ? "nueva" : "nuevas"}</span>`);
+}
+function prepararNoticias(){
+  if (!$("noticias")) document.body.insertAdjacentHTML("beforeend", `<dialog class="lib bancodlg" id="noticias" aria-labelledby="noticias-t"><div class="lib-in">
+    <div class="lib-head"><h2 id="noticias-t">Noticias para docentes</h2><button type="button" class="linkbtn" data-cerrar="noticias">Cerrar</button></div>
+    <p class="hint">Acuerdos gremiales, fechas de cobro, calendario escolar y normas que te tocan en Tucumán. El ícono <span class="nt-ico-txt">${NT_ICO_LINK}</span> abre la fuente.</p>
+    <div class="cp-panel" id="nt-panel"></div></div></dialog>`);
+  const ref = $("btn-tramites") || $("btn-legajo");
+  if (ref && !$("btn-noticias")) ref.insertAdjacentHTML("afterend", `<button type="button" role="menuitem" id="btn-noticias"><b>Noticias para docentes</b><small>Paritarias, fechas de cobro y calendario escolar</small></button>`);
+  const D = $("noticias");
+  if (D && !D.dataset.ok){
+    D.dataset.ok = "1";
+    const cer = D.querySelector("[data-cerrar]"); if (cer) cer.addEventListener("click", () => cerrarDialogo("noticias"));
+    D.addEventListener("click", e => {
+      const c = e.target.closest("[data-ntcat]"); if (!c) return;
+      NT.cat = c.dataset.ntcat; ntPintar();
+      const n = D.querySelector(`[data-ntcat="${NT.cat}"]`); if (n) n.focus();
+    });
+  }
+  const b = $("btn-noticias"); if (b && !b.dataset.ok){ b.dataset.ok = "1"; b.addEventListener("click", () => abrirNoticias()); }
+  ntMenu();
+}
+function abrirNoticias(cat){
+  prepararNoticias();
+  if (typeof cat === "string" && (cat === "" || NT_CATS[cat])) NT.cat = cat;
+  ntPintar(); abrirDialogo("noticias");
+  try { const p = leerPref().noticias || {}; const ult = ntDatos().items.reduce((m, i) => i.f > m ? i.f : m, ""); setTimeout(() => { prefSet("noticias", Object.assign({}, p, {vista:ult})); ntMenu(); }, 1500); } catch (e) { logSilencioso(e); }
+  ntActualizar();
+}
+function htmlNtPanel(){
+  const D = ntDatos(), v = ntVista(), top = D.items.slice().sort((a, b) => b.f.localeCompare(a.f)).slice(0, 3);
+  return `<section class="pn-card nt-card" aria-labelledby="nt-card-t"><h3 id="nt-card-t">Noticias para docentes</h3>
+    <ul class="pn-l">${top.map(i => `<li><span class="pn-f">${esc(ntFechaCorta(i.f))}</span><span><b>${esc(i.t)}</b><small>${esc(NT_CATS[i.cat][0])}${v && i.f > v ? " · Nueva" : ""}</small></span>${ntLink(i, "nt-src-sm")}</li>`).join("")}</ul>
+    <button type="button" class="btn btn-sm" data-ntabrir>Ver todas las noticias</button></section>`;
+}
+function ntPanel(){
+  try {
+    const P = $("panel"); if (!P) return;
+    const viejo = P.querySelector(".nt-card"); if (viejo) viejo.remove();
+    const g = P.querySelector(".pn-grid"); if (!g) return;
+    g.insertAdjacentHTML("afterbegin", htmlNtPanel());
+  } catch (e) { logSilencioso(e); }
+}
+function renderPanel(){ renderPanelV110(); ntPanel(); }
+try {
+  LP_ICS.diario = '<path d="M4.5 5h11v14H6a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M15.5 9h4v8.5a1.5 1.5 0 0 1-3 0V9"/><path d="M7.5 8.5h5M7.5 12h5M7.5 15.5h3"/>';
+  LP_IC_ID["btn-noticias"] = "diario"; LP_GR.carrera.push("btn-noticias"); LP_GR_ID["btn-noticias"] = "carrera";
+} catch (e) { logSilencioso(e); }
+try { prepararNoticias(); } catch (e) { logSilencioso(e); }
+try {
+  CT_RUTAS.push({id:"noticias", t:"Noticias para docentes", d:"Paritarias, aumentos, aguinaldo, fechas de cobro y calendario escolar.", a:() => abrirNoticias(), p:[[/\bnoticias?\b|paritaria\w*|aumento (salarial|de sueldo)|\baguinaldo\b|cuando (cobr|pag)\w*|fecha de (cobro|pago)|cronograma de pago\w*|\bbono\b|acuerdo (salarial|gremial)|novedades (docentes|salariales)/, 7]]});
+} catch (e) { logSilencioso(e); }
+function init124(){
+  try {
+    prepararNoticias(); ntPanel();
+    document.addEventListener("click", e => { const t = e.target; if (t instanceof Element && t.closest("[data-ntabrir]")) abrirNoticias(); });
+    setTimeout(ntActualizar, 5000);
+  } catch (e) { registrarError("init124", e, "aviso"); }
+}
+
+/* ============================================================
    Inicio
    ============================================================ */
 function init(){
@@ -33458,4 +33806,4 @@ function init120(){
   } catch (e) { registrarError("init120", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); } finally { ocultarSplash(); }
