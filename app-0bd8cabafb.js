@@ -1790,6 +1790,9 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-docs4", fecha:"2026-12-05", items:[
+    "Mi curso: el trabajo de recuperación de Física trae problemas concretos de cada tema (con números enteros) y consignas más claras. La memoria del año suma el balance, el rendimiento por período y los temas del año."
+  ]},
   {id:"2026-12-05-fix", fecha:"2026-12-05", items:[
     "Arreglo: con la versión 116, las funciones de Mi curso que usan las planificaciones vinculadas (programa, agenda, rúbricas, modo aula) podían fallar. Ya funcionan como antes."
   ]},
@@ -6358,7 +6361,7 @@ function contenidosSugeridos(c){
   if (!items.length) ((CURRICULUM[c.materia] || {})[c.anio] || (ORIENTADO[c.materia] || {})[c.anio] || []).forEach(x => items.push(sinPunto(x)));
   return items.slice(0, 6);
 }
-function modeloRecup(c, aids){
+function modeloRecupV117(c, aids){
   const secs = [];
   aids.forEach((aid, k) => {
     const a = c.alumnos.find(x => x.id === aid), cont = itemsLista(((c.recup || {})[aid] || {}).cont || "").filter(Boolean);
@@ -10234,7 +10237,7 @@ function htmlInterv(c, sel){
     <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" data-act2="iv-add">Registrar</button>${L.length ? `<button type="button" class="btn btn-sm" data-act2="iv-doc">Descargar el registro (Word)</button>` : ""}</div>
     ${L.length ? `<ul class="iv-l">${L.map(x => `<li class="${x.hecho ? "hecho" : ""}"><div><b>${fechaCortaIso(x.f)} · ${esc(x.con)}</b>${x.rev && !x.hecho ? `<span class="iv-rev">Volver a ver el ${dm(fechaDe(x.rev))}</span>` : ""}</div><p>${esc(x.que)}</p>${x.acu ? `<p class="hint">Acuerdo: ${esc(x.acu)}</p>` : ""}<div class="cur-bar">${x.rev && !x.hecho ? `<button type="button" class="linkbtn" data-ivok="${x.id}">Ya lo revisé</button>` : ""}<button type="button" class="seg-x" data-ivdel="${x.id}" aria-label="Borrar">×</button></div></li>`).join("")}</ul>` : `<p class="hint">Todavía no registraste intervenciones con este alumno. Anotar qué hiciste y qué se acordó te ayuda a acompañarlo y te respalda si te lo preguntan.</p>`}`;
 }
-function modeloInterv(c, aid){
+function modeloIntervV117(c, aid){
   const a = alumnosActivos(c).find(x => x.id === aid) || {}, L = (c.interv || []).filter(x => x.aid === aid).sort((p, q) => (p.f || "").localeCompare(q.f || ""));
   return {inst:c.escuela || val("institucion") || "", titulo:"Registro de intervenciones", subtitulo:a.n || "", faltaSub:"Estudiante",
     datos:[["Curso", c.curso || ""], ["Espacio curricular", nombreMateria(c.materia) || ""], ["Docente", val("docente")]],
@@ -10387,7 +10390,7 @@ function htmlMemoriaAnual(c){
     <p class="hint">${M.porUnidad ? "Agrupado por las unidades de tu planificación anual." : "Agrupado por período. Si guardás la planificación anual en este curso, se agrupa por unidad."}</p>
     <div class="cur-bar"><button type="button" class="btn btn-sm" data-act2="mem-doc">Descargar la memoria (Word)</button></div></details>`;
 }
-function modeloMemoria(c){
+function modeloMemoriaV117(c){
   const M = memoriaAnual(c), T = M.tot;
   const secs = [{h:"Resumen", body:`Clases registradas en el libro de temas: ${M.clases}.\nSalieron bien: ${T.bien}. Regular: ${T.regular}. Mal: ${T.mal}.${T.sin ? ` Sin valorar: ${T.sin}.` : ""}`}];
   M.G.forEach(g => {
@@ -13835,7 +13838,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "117 (05/12/2026)";
+const LAPACHO_VERSION = "118 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -33670,6 +33673,66 @@ function init129(){
       const n = t.closest('[data-tdact="noticias"]'); if (n){ e.stopImmediatePropagation(); abrirNoticias(); }
     }, true);
   } catch (e) { registrarError("init129", e, "aviso"); }
+}
+
+/* ============================================================
+   Versión 118: documentos de Mi curso
+   - Trabajo de recuperación: las consignas nombran el tema sin el detalle largo del saber, y en Física
+     cada «Resolvé un ejercicio que te indique tu docente» pasa a ser un problema concreto del tema, con
+     números enteros (del banco de la 112), con 7 renglones.
+   - Memoria del año: suma «Balance del año» (aprobados, a diciembre y a febrero, asistencia),
+     «Rendimiento por período» (promedio, aprobados y asistencia de cada trimestre) y «Temas del año».
+   - Registro de intervenciones: toma el docente del curso (antes podía decir «Completar»).
+   ============================================================ */
+function modeloRecup(c, aids){
+  const M = modeloRecupV117(c, aids);
+  try {
+    const fis = /fisic/.test(norm(c.materia || "")) || /fisic/.test(norm(nombreMateria(c.materia) || "")), usados = new Set();
+    M.secs.forEach(s => {
+      if (s.h !== "Actividades" || !s.sub) return;
+      s.sub.forEach(x => {
+        x.h = x.h.replace(/^(\d+\. Explicá con tus palabras en qué consisten? [^:]+?): .*? y da un ejemplo\.$/, "$1 y da un ejemplo.");
+        const m = x.h.match(/^(\d+)\. Resolvé una situación o un ejercicio sobre (.+?) que te indique tu docente, mostrando el procedimiento\.$/);
+        if (!m) return;
+        const tema = m[2], corto = tema.split(":")[0];
+        const P = fis ? (problemasFisica(tema) || []).filter(p => !usados.has(p)) : [];
+        if (P.length){ usados.add(P[0]); x.h = `${m[1]}. ${PROB_PREF} ${P[0]}`; x.lineas = Math.max(x.lineas || 4, 7); }
+        else x.h = `${m[1]}. Resolvé una situación o un ejercicio sobre ${corto} que te indique tu docente, mostrando el procedimiento.`;
+      });
+    });
+  } catch (e) { registrarError("recup118", e, "aviso"); }
+  return M;
+}
+function modeloMemoria(c){
+  const M = modeloMemoriaV117(c);
+  try {
+    const als = alumnosActivos(c), ap = aprobC(c), stA = estadisticas(c, "anual");
+    const cond = als.map(a => condicion(c, a.id).k), cuenta = ks => cond.filter(k => ks.includes(k)).length;
+    const bal = [];
+    if (stA.conNota) bal.push(`Aprobaron el año ${stA.aprob} de ${stA.conNota} estudiantes con nota final (${Math.round(stA.aprob / stA.conNota * 100)} %), con un promedio de ${fmtN(Math.round(stA.prom * 10) / 10)}.`);
+    const dic = cuenta(["dic", "dic-ok"]), feb = cuenta(["feb", "feb-ok"]), prev = cuenta(["previa"]), curso = cuenta(["curso"]);
+    if (dic || feb || prev) bal.push(`Van a la instancia de diciembre: ${dic}. A febrero: ${feb}.${prev ? ` Con la materia previa: ${prev}.` : ""}`);
+    if (curso) bal.push(`Todavía sin nota final: ${curso}.`);
+    if (stA.asis != null) bal.push(`Asistencia media del curso: ${stA.asis} %${stA.asis < 85 ? ", por debajo de lo esperable: conviene revisar el seguimiento de las inasistencias" : ""}.`);
+    const filas = (c.periodos || []).map((_, p) => { const st = estadisticas(c, p); return st.conNota || st.asis != null ? [cap(st.nombre), st.prom != null ? fmtN(Math.round(st.prom * 10) / 10) : "—", st.conNota ? `${st.aprob} de ${st.conNota} (${Math.round(st.aprob / st.conNota * 100)} %)` : "—", st.asis != null ? `${st.asis} %` : "—"] : null; }).filter(Boolean);
+    const temas = [...new Set((c.temas || []).slice().sort((a, b) => (a.f || "").localeCompare(b.f || "")).map(t => sinPunto(String(t.tema || "").trim())).filter(Boolean))];
+    const extra = [];
+    if (bal.length) extra.push({h:"Balance del año", body:toList(bal)});
+    if (filas.length > 1) extra.push({h:"Rendimiento por período", tableOnly:true, table:{head:["Período", "Promedio", "Aprobados", "Asistencia"], w:[2600, 1800, 2600, 2070], rows:filas}});
+    if (temas.length) extra.push({h:"Temas del año", body:toList(temas.slice(0, 40))});
+    const i = M.secs.findIndex(s => s.h === "Resultados del curso");
+    if (i > -1) M.secs.splice(i, 1, ...extra); else M.secs.splice(1, 0, ...extra);
+  } catch (e) { registrarError("memoria118", e, "aviso"); }
+  return M;
+}
+function modeloInterv(c, aid){
+  const M = modeloIntervV117(c, aid);
+  try {
+    const doc = c.docente || val("docente") || "";
+    M.datos = M.datos.map(d => d[0] === "Docente" ? ["Docente", doc] : d);
+    if (M.firmas && M.firmas[0]) M.firmas[0][0] = doc;
+  } catch (e) { logSilencioso(e); }
+  return M;
 }
 
 /* ============================================================
