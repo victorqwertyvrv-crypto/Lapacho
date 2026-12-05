@@ -1790,6 +1790,19 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-docs3", fecha:"2026-12-05", items:[
+    "Todos los documentos (Word, PDF y vista previa): las listas numeradas salen numeradas, las tablas tienen filas alternadas para leerlas mejor y el PDF trae el mismo pie que el Word, con «Página X de Y».",
+    "Guía para el suplente más corta (sin el cuadro de coherencia ni el DUA) y clave de corrección de la prueba con las preguntas completas."
+  ]},
+  {id:"2026-12-05-docs2", fecha:"2026-12-05", items:[
+    "Instrumentos de evaluación: «Clave de corrección de la ficha» con la resolución esperada de cada problema de Física.",
+    "Ficha de la secuencia: cada clase arranca con su propia situación para anticipar. La rúbrica también evalúa los criterios que salen de los objetivos."
+  ]},
+  {id:"2026-12-05-docs", fecha:"2026-12-05", items:[
+    "Documentos más completos: la pregunta guía coincide con el disparador de la clase, cada objetivo tiene su criterio de evaluación y la ficha de Física trae problemas concretos del tema.",
+    "Instrumentos: la rúbrica suma puntos y trae la tabla «Del puntaje a la nota»; nuevo «Registro de observación».",
+    "Word más prolijo: pie con el tema y el curso y «Página X de Y», rótulos en negrita y firmas al final (se pueden quitar en «Formato del documento»)."
+  ]},
   {id:"2026-12-05-not", fecha:"2026-12-05", items:[
     "Nueva sección «Noticias para docentes» (Tu carrera y en el Inicio): acuerdos gremiales, fechas de cobro, calendario escolar y normas, cada una con una descripción breve y un ícono para abrir la fuente. Arriba, las próximas fechas. Se actualizan solas cuando hay internet."
   ]},
@@ -2534,7 +2547,7 @@ function modeloActual(){
   return v === "libreto" ? modeloLibreto() : v === "ficha" ? modeloFicha() : v === "inst" ? modeloInstrumentos() : v === "registro" ? modeloRegistro() : modelo();
 }
 function temaVisible(){ return state.modo === "proyecto" ? (val("nombre") || val("tema")) : val("tema"); }
-function modeloFicha(){
+function modeloFichaV111(){
   const v = val, tema = temaVisible();
   const datos = [["Espacio curricular", labelOf("materia")], ["Curso", v("curso") || anioSec(v("anio"))], ["Nombre y apellido", BLANCO], ["Fecha", BLANCO]];
   let secs;
@@ -2767,7 +2780,7 @@ function aplicarFormato(secs){
   return secs.map((s, i) => { const k = orden.indexOf(s.h); const r = k > -1 ? k : (orden.length ? prev + 0.01 * (i + 1) : 1000 + i); if (k > -1) prev = k; else prev = r; return {s, r}; })
     .sort((a, b) => a.r - b.r).map(o => o.s).filter(s => !ocultas.has(s.h));
 }
-function renderFormato(){
+function renderFormatoV111(){
   const box = $("fmt-list");
   if (!box) return;
   const heads = modelo({crudo:true}).secs.map(s => s.h);
@@ -3051,7 +3064,8 @@ async function pdfDe(M){
     if (!body){ txt(`[${falta || "Completar"}]`, {color:[150, 110, 0]}); return; }
     body.split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
       const m = l.match(/^(?:[-•*·]|\d+[.)])\s+(.*)$/);
-      if (m) txt(m[1], {ind:14, bullet:true, after:2}); else txt(l);
+      const nm = l.match(/^(\d+)[.)]\s+/);
+      if (m) txt(nm ? `${nm[1]}. ${m[1]}` : m[1], {ind:14, bullet:!nm, after:2}); else { const et = etiquetaDoc(l); txt(l, et && !et[1] ? {style:"bold", after:2} : {}); }
     });
   };
   const tabla = (head, rows, wIn) => {
@@ -3070,6 +3084,7 @@ async function pdfDe(M){
     const dibujar = (f) => {
       let x0 = MX;
       if (f.hdr){ doc.setFillColor(238, 242, 240); doc.rect(MX, y, CW, f.h, "F"); }
+      else if (f.z){ doc.setFillColor(246, 248, 247); doc.rect(MX, y, ws.reduce((a, b) => a + b, 0), f.h, "F"); }
       doc.setDrawColor(191, 199, 195); doc.setLineWidth(0.5);
       f.ls.forEach((l, i) => {
         doc.rect(x0, y, ws[i], f.h);
@@ -3081,7 +3096,7 @@ async function pdfDe(M){
     };
     const fh = fila(head, true);
     need(fh.h + 20); dibujar(fh);
-    rows.forEach(r => { const f = fila(head.map((_, i) => r[i] || ""), false); if (y + f.h > H - MY){ doc.addPage(); y = MY; dibujar(fh); } dibujar(f); });
+    rows.forEach((r, ri) => { const f = fila(head.map((_, i) => r[i] || ""), false); f.z = ri % 2 === 1; if (y + f.h > H - MY){ doc.addPage(); y = MY; dibujar(fh); } dibujar(f); });
     y += 8;
   };
   const figura = async ({img, n}) => {
@@ -3160,7 +3175,8 @@ async function pdfDe(M){
     });
   }
   const np = doc.getNumberOfPages();
-  for (let i = 1; i <= np; i++){ doc.setPage(i); doc.setFont(F, "normal"); doc.setFontSize(8.5); doc.setTextColor(120, 120, 120); doc.text(String(i), W - MX, H - 32, {align:"right"}); }
+  const pieT = pdfTxt(piePdf(M));
+  for (let i = 1; i <= np; i++){ doc.setPage(i); doc.setDrawColor(210, 215, 212); doc.setLineWidth(0.5); doc.line(MX, H - 46, MX + CW, H - 46); doc.setFont(F, "normal"); doc.setFontSize(8); doc.setTextColor(120, 120, 120); doc.text(doc.splitTextToSize(pieT, CW - 90)[0] || "", MX, H - 32); doc.text(`Página ${i} de ${np}`, W - MX, H - 32, {align:"right"}); }
   return doc.output("blob");
 }
 async function descargarPDFV64(){
@@ -3225,7 +3241,7 @@ function fieldHTML(f){
       <p class="hint">Con la fecha de inicio y los días de clase se calcula la fecha de cada clase, salteando feriados y el receso.</p></div>`;
   }
   if (f.type === "instsel" || f.type === "transv"){
-    const ops = f.type === "instsel" ? [["rubrica","Rúbrica"],["rubricaest","Rúbrica para estudiantes"],["cotejo","Lista de cotejo"],["escala","Escala de valoración"],["ticket","Ticket de salida"]] : [["esi","Educación Sexual Integral"],["eai","Educación Ambiental Integral"],["edig","Educación digital e IA"]];
+    const ops = f.type === "instsel" ? [["rubrica","Rúbrica"],["rubricaest","Rúbrica para estudiantes"],["cotejo","Lista de cotejo"],["escala","Escala de valoración"],["obs","Registro de observación"],["ticket","Ticket de salida"]] : [["esi","Educación Sexual Integral"],["eai","Educación Ambiental Integral"],["edig","Educación digital e IA"]];
     const lbl = f.type === "instsel" ? "Instrumentos que vas a usar" : "Ejes que se trabajan en esta planificación";
     return `<div class="f full"><div class="f-head"><span class="lbl" id="${f.id}-lbl">${lbl}</span></div><input type="hidden" id="${f.id}">
       <div class="chips chips-row" role="group" aria-labelledby="${f.id}-lbl">${ops.map(([v, l]) => `<button type="button" class="chip chip-sm" data-${f.type}="${v}" aria-pressed="false">${l}</button>`).join("")}</div></div>`;
@@ -3605,7 +3621,7 @@ function modeloV108(opts){
     const dur = `${Nc} clases` + (v("tiempo") ? ` de ${v("tiempo")}` : "") + (csq ? `, ${csq} por semana` : "");
     datos.push(["Fecha de inicio", fmtFecha(v("fecha"))], ["Duración", dur], ["Ciclo lectivo", v("ciclo")]);
   } else {
-    datos.push(["Fecha", fmtFecha(v("fecha"))], ["Duración", v("tiempo")], ["Carácter de la clase", v("caracter")], ["Ciclo lectivo", v("ciclo")]);
+    datos.push(["Fecha", fmtFecha(v("fecha"))], ["Duración", /^\d+$/.test(v("tiempo").trim()) ? v("tiempo").trim() + " min" : v("tiempo")], ["Carácter de la clase", v("caracter")], ["Ciclo lectivo", v("ciclo")]);
   }
 
   const rep = reparto(minutos(v("tiempo")));
@@ -3794,7 +3810,7 @@ const EXP = {
   firma:"border-top:1px solid #000;padding-top:4pt;text-align:center;font-size:10pt;width:50%"
 };
 
-function blockHTML(body, falta, S, F){
+function blockHTMLV113(body, falta, S, F){
   if (!body) return `<p${S("p")}>${F(falta || "Completar")}</p>`;
   let out = "", inList = false;
   body.split("\n").forEach(line => {
@@ -3806,7 +3822,8 @@ function blockHTML(body, falta, S, F){
       out += `<li${S("li")}>${esc(m[1])}</li>`;
     } else {
       if (inList){ out += "</ul>"; inList = false; }
-      out += `<p${S("p")}>${esc(tr)}</p>`;
+      const et = etiquetaDoc(tr);
+      out += et ? (et[1] ? `<p${S("p")}><b>${esc(et[0])}:</b> ${esc(et[1])}</p>` : `<p class="d-etq"${S("p")}><b>${esc(et[0])}:</b></p>`) : `<p${S("p")}>${esc(tr)}</p>`;
     }
   });
   if (inList) out += "</ul>";
@@ -4170,6 +4187,7 @@ async function imgBytes(img){
 
 async function docxArchivos(M){
   M = M || modeloActual();
+  NUMDOCX.n = 0;
   const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
   const font = state.docFont === "sans" ? "Calibri" : "Georgia";
   const TW = 9070;
@@ -4183,7 +4201,7 @@ async function docxArchivos(M){
   const para = (runs, o = {}) => {
     const sp = (o.before != null ? ` w:before="${o.before}"` : "") + (o.after != null ? ` w:after="${o.after}"` : "");
     const pr = (o.style ? `<w:pStyle w:val="${o.style}"/>` : "") + (o.keep ? "<w:keepNext/>" : "") +
-      (o.num ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : "") +
+      (o.numId ? `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${o.numId}"/></w:numPr>` : o.num ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : "") +
       (o.top ? '<w:pBdr><w:top w:val="single" w:sz="6" w:space="4" w:color="333333"/></w:pBdr>' : "") +
       (sp ? `<w:spacing${sp}/>` : "") + (o.jc ? `<w:jc w:val="${o.jc}"/>` : "");
     return `<w:p>${pr ? `<w:pPr>${pr}</w:pPr>` : ""}${runs}</w:p>`;
@@ -4191,9 +4209,15 @@ async function docxArchivos(M){
   const falta = t => run(`[${t}]`, {hl:true});
   const bloque = (body, faltaTxt) => {
     if (!body) return para(falta(faltaTxt || "Completar"));
+    let prevNum = false;
     return body.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
-      const m = l.match(/^(?:[-•*·]|\d+[.)])\s+(.*)$/);
-      return m ? para(run(m[1]), {num:true, after:40}) : para(run(l));
+      const m = l.match(/^(?:[-•*·]|\d+[.)])\s+(.*)$/), esNum = /^\d+[.)]\s/.test(l);
+      if (esNum && !prevNum) NUMDOCX.n++;
+      prevNum = esNum;
+      if (m) return esNum ? para(run(m[1]), {numId:100 + NUMDOCX.n, after:40}) : para(run(m[1]), {num:true, after:40});
+      const et = etiquetaDoc(l);
+      if (et) return et[1] ? para(run(et[0] + ":", {b:true}) + run(" " + et[1])) : para(run(et[0] + ":", {b:true}), {keep:true, before:120, after:40});
+      return para(run(l));
     }).join("");
   };
   const borde = (lados, color) => `<w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(b =>
@@ -4202,11 +4226,11 @@ async function docxArchivos(M){
   const tabla = (head, rows, wIn) => {
     const n = head.length;
     const ws = wIn && wIn.length === n ? wIn : n === 2 ? [1500, TW - 1500] : n === 3 ? [3500, 1500, TW - 5000] : (() => { const f = n >= 5 ? 2470 : 1900; return [f, ...Array(n - 1).fill(Math.floor((TW - f) / (n - 1)))]; })();
-    const c = (t, i, hdr) => celda(para(run(t || "", {b:hdr, sz:20}), {after:0}), ws[i], hdr ? "EEF2F0" : "");
+    const c = (t, i, hdr, z) => celda(para(run(t || "", {b:hdr, sz:20}), {after:0}), ws[i], hdr ? "EEF2F0" : z ? "F6F8F7" : "");
     return `<w:tbl><w:tblPr><w:tblW w:w="${ws.reduce((a, b) => a + b, 0)}" w:type="dxa"/>${borde(["top","left","bottom","right","insideH","insideV"], "BFC7C3")}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="50" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="50" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
       `<w:tblGrid>${ws.map(w => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>` +
       `<w:tr><w:trPr><w:tblHeader/></w:trPr>${head.map((h, i) => c(h, i, true)).join("")}</w:tr>` +
-      rows.map(r => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${head.map((_, i) => c(r[i], i, false)).join("")}</w:tr>`).join("") +
+      rows.map((r, ri) => `<w:tr><w:trPr><w:cantSplit/></w:trPr>${head.map((_, i) => c(r[i], i, false, ri % 2 === 1)).join("")}</w:tr>`).join("") +
       `</w:tbl>` + para("", {after:60});
   };
 
@@ -4246,7 +4270,7 @@ async function docxArchivos(M){
       `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
   };
   const lineasDocx = n => `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/>${borde(["bottom","insideH"], "A0A0A0")}<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${TW}"/></w:tblGrid>` +
-    Array.from({length:n}, () => `<w:tr><w:trPr><w:trHeight w:val="440" w:hRule="atLeast"/></w:trPr>${celda(para("", {after:0}), TW)}</w:tr>`).join("") + `</w:tbl>` + para("", {after:60});
+    Array.from({length:n}, (_, i) => `<w:tr><w:trPr><w:trHeight w:val="440" w:hRule="atLeast"/></w:trPr>${celda(para("", {after:0, keep:i < n - 1}), TW)}</w:tr>`).join("") + `</w:tbl>` + para("", {after:60});
   const saltoPagina = `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
 
   let b = "";
@@ -4274,7 +4298,7 @@ async function docxArchivos(M){
     if (sec.pageBreak) b += saltoPagina;
     if (sec.h && !sec.sinH) b += para(run(sec.h), {style:"Heading1"});
     if (sec.der || sec.ref){ b += (sec.body || "").split("\n").filter(l => l.trim()).map(l => para(run(l, sec.ref ? {b:true} : {}), sec.der ? {jc:"right"} : {})).join(""); continue; }
-    if (sec.lead) b += para(run(sec.lead, {i:true}));
+    if (sec.lead) b += para(run(sec.lead, {i:true}), {keep:!!(sec.table || sec.sub)});
     if (sec.table) b += tabla(sec.table.head, sec.table.rows, sec.table.w);
     if (sec.onlyFigs) b += await figuras(sec.figs);
     else if (sec.tableOnly) {}
@@ -4319,8 +4343,11 @@ async function docxArchivos(M){
 </w:styles>`;
   const numbering = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:numbering xmlns:w="${W}"><w:abstractNum w:abstractNumId="0"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="567" w:hanging="283"/></w:pPr></w:lvl></w:abstractNum><w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num></w:numbering>`;
+  const pieTxt = [M.titulo, M.subtitulo, ((M.datos || []).find(d => d[0] === "Curso") || [])[1]].filter(Boolean).join(" · ").slice(0, 110);
+  const rp = `<w:rPr><w:color w:val="777777"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr>`;
+  const fld = c => `<w:r>${rp}<w:fldChar w:fldCharType="begin"/></w:r><w:r>${rp}<w:instrText xml:space="preserve"> ${c} </w:instrText></w:r><w:r>${rp}<w:fldChar w:fldCharType="separate"/></w:r><w:r>${rp}<w:t>1</w:t></w:r><w:r>${rp}<w:fldChar w:fldCharType="end"/></w:r>`;
   const pie = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:ftr xmlns:w="${W}"><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:color w:val="777777"/><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:rPr><w:color w:val="777777"/><w:sz w:val="18"/></w:rPr><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r><w:r><w:rPr><w:color w:val="777777"/><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:rPr><w:color w:val="777777"/><w:sz w:val="18"/></w:rPr><w:t>1</w:t></w:r><w:r><w:rPr><w:color w:val="777777"/><w:sz w:val="18"/></w:rPr><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>`;
+<w:ftr xmlns:w="${W}"><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="4" w:space="6" w:color="D2D7D4"/></w:pBdr><w:tabs><w:tab w:val="right" w:pos="${TW}"/></w:tabs><w:spacing w:after="0"/></w:pPr><w:r>${rp}<w:t xml:space="preserve">${x(pieTxt)}</w:t></w:r><w:r>${rp}<w:tab/></w:r><w:r>${rp}<w:t xml:space="preserve">Página </w:t></w:r>${fld("PAGE")}<w:r>${rp}<w:t xml:space="preserve"> de </w:t></w:r>${fld("NUMPAGES")}</w:p></w:ftr>`;
   const R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
   const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdEstilos" Type="${R}/styles" Target="styles.xml"/><Relationship Id="rIdNum" Type="${R}/numbering" Target="numbering.xml"/><Relationship Id="rIdPie" Type="${R}/footer" Target="footer1.xml"/>${rels.join("")}</Relationships>`;
@@ -4336,7 +4363,7 @@ async function docxArchivos(M){
     {name:"docProps/core.xml", data:core},
     {name:"word/document.xml", data:doc},
     {name:"word/styles.xml", data:styles},
-    {name:"word/numbering.xml", data:numbering},
+    {name:"word/numbering.xml", data:numeracionDocx(numbering)},
     {name:"word/footer1.xml", data:pie},
     {name:"word/_rels/document.xml.rels", data:docRels},
     ...media
@@ -7250,7 +7277,7 @@ function modeloPruebaBase(clave){
   const datos = [["Espacio curricular", labelOf("materia")], ["Curso", $("pr-curso").value.trim() || val("curso")], ["Fecha", $("pr-fecha").value ? fechaCortaIso($("pr-fecha").value) : "____ / ____ / ________"]];
   const inst = val("institucion") || (cursoSel() || {}).escuela || "";
   if (clave){
-    const rows = qs.map((q, i) => [String(i + 1), q.e.length > 70 ? q.e.slice(0, 68) + "…" : q.e, ...vs.map(v => {
+    const rows = qs.map((q, i) => [String(i + 1), q.e, ...vs.map(v => {
       if (q.tipo === "vf") return q.ok === "V" ? "Verdadero" : "Falso";
       if (q.tipo !== "mc") return "Desarrollo: ver criterios";
       const ver = versionPrueba(qs, v), qq = ver.find(x => x.id === q.id), pos = qq.perm.indexOf(q.ok), num = ver.indexOf(qq) + 1;
@@ -9083,7 +9110,7 @@ function cronogramaAnual(unis){
     return [String(i + 1), `${dm(w)} al ${dm(vie)}`, (u.t || `Unidad ${u.n}`).replace(/^(Unidad \d+):.*$/, "$1"), obs.join(". ")];
   });
   return [{h:"Cronograma semana por semana", lead:`${sem.length} semanas de clase según el calendario escolar de Tucumán ${year}${c.provisorio ? " (provisorio: el Ministerio todavía no publicó el calendario completo)" : ""}. Las semanas de cada unidad se reparten según la cantidad de saberes.`, tableOnly:true,
-    table:{head:["Semana", "Fechas", "Unidad", "Feriados, cierres y evaluaciones"], w:[850, 1950, 1200, 5070], rows:filas}}];
+    table:{head:["Semana", "Fechas", "Unidad", "Feriados, cierres y evaluaciones"], w:[1050, 1900, 1150, 4970], rows:filas}}];
 }
 
 /* ============================================================
@@ -13774,7 +13801,7 @@ function modeloGuion2(i){
 }
 
 /* ---------- Guía para el suplente: corta y operativa ---------- */
-const RX_SUPLENTE_FUERA = /^(Fundamentación.*|Núcleos de aprendizajes prioritarios.*|Saberes del diseño curricular|Propósitos|Capacidades|Competencias|Bibliografía|Fuentes y recursos digitales|Evaluación|Ejes transversales.*|Trabajo integrado con otros espacios|Objetivo general|Problema de cierre|Aportes de cada espacio curricular)$/i;
+const RX_SUPLENTE_FUERA = /^(Fundamentación.*|Núcleos de aprendizajes prioritarios.*|Saberes del diseño curricular|Propósitos|Capacidades|Competencias|Bibliografía|Fuentes y recursos digitales|Evaluación|Ejes transversales.*|Trabajo integrado con otros espacios|Objetivo general|Problema de cierre|Aportes de cada espacio curricular|Coherencia entre objetivos.*|DUA · .*|Elementos del proyecto)$/i;
 function modeloSuplente2(sinTec){
   const M = modeloSuplenteBase(sinTec);
   let secs = M.secs;
@@ -13792,12 +13819,12 @@ function modeloDiagnostico(c){ return modeloDiagnostico2(c); }
 function modeloPrueba(clave){ return modeloPrueba2(clave); }
 function renderActos(){ return renderActos2(); }
 function modeloGuion(i){ return modeloGuion2(i); }
-function modeloSuplente(sinTec){ return modeloSuplente2(sinTec); }
+function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "111 (05/12/2026)";
+const LAPACHO_VERSION = "114 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -32845,19 +32872,19 @@ function cuadroCoherencia(){
     const donde = act.filter(a => toca(a[1])).map(a => a[0]);
     const vr = norm(o).split(" ")[0].slice(0, 5);
     const ev = evi.find(e => toca(e[1])) || evi.find(e => norm(e[1]).split(" ")[0].slice(0, 5) === vr);
-    return [corta(o, 110), b.n || "—", donde.length ? donde.join(", ") : "A definir: ninguna actividad lo nombra", ev ? cap(corta(ev[1], 100)) : "A definir: ningún criterio lo evalúa"];
+    return [sinPunto(o), b.n || "—", donde.length ? donde.join(", ") : "A definir: ninguna actividad lo nombra", ev ? cap(sinPunto(ev[1])) : "A definir: ningún criterio lo evalúa"];
   });
   return {h:"Coherencia entre objetivos, actividades y evaluación", lead:"Cada objetivo, dónde se trabaja y con qué evidencia se evalúa.", tableOnly:true,
     table:{head:["Objetivo", "Nivel (Bloom)", "Dónde se trabaja", "Cómo se evalúa"], w:[3100, 1300, 2000, 2670], rows}};
 }
 function elementosProyecto(){
-  const v = val, corta = s => { s = lineasCoh(s)[0] || ""; return s.length > 120 ? s.slice(0, 119).replace(/\s+\S*$/, "") + "…" : s; };
+  const v = val, corta = s => { s = lineasCoh(s)[0] || ""; return s; };
   const busca = (re, ...ids) => { for (const id of ids){ const l = lineasCoh(v(id)).find(x => re.test(norm(x))); if (l) return corta(l); } return ""; };
   const rows = [
     ["Pregunta o problema desafiante", corta(v("pregunta")) || (/\?/.test(v("nombre")) ? v("nombre") : "")],
     ["Indagación sostenida", parseSemanal(v("semanal")).length ? `${parseSemanal(v("semanal")).length} preguntas guía, una por semana` : corta(v("etapa4"))],
     ["Autenticidad", corta(v("fundamentacion"))],
-    ["Voz y elección de los estudiantes", busca(/elig|eleccion|decid|propon|acuerd/, "organizacion", "etapa3", "dua_imp")],
+    ["Voz y elección de los estudiantes", busca(/elig|eleg|eleccion|decid|propon|acuerd/, "organizacion", "etapa3", "dua_imp")],
     ["Reflexión", busca(/reflex|autoevalu|diario|bitacora|metacogn/, "formativa", "organizacion", "etapa6")],
     ["Crítica y revisión", busca(/revis|borrador|devoluc|coevalu|retroaliment/, "formativa", "etapa5", "intermedios") || corta(v("intermedios"))],
     ["Producto público", [corta(v("producto")), corta(v("difusion"))].filter(Boolean).join(" · ")]
@@ -32866,7 +32893,7 @@ function elementosProyecto(){
     table:{head:["Elemento", "En esta planificación"], w:[2600, 6470], rows}};
 }
 const USA_CELULAR = /\b(celular(es)?|telefono|smartphone|tel[eé]fonos?)\b/;
-function modelo(opts){
+function modeloV111(opts){
   const M = modeloV108({...(opts || {}), crudo:true}), v = val, modo = state.modo;
   let secs = M.secs;
   const idx = h => secs.findIndex(s => s.h === h);
@@ -32898,7 +32925,7 @@ function modelo(opts){
   if (!(opts && opts.crudo)) secs = aplicarFormato(secs);
   return {...M, secs};
 }
-function modeloInstrumentos(){
+function modeloInstrumentosV111(){
   const M = modeloInstrumentosV108();
   try {
     const crit = lineasCoh(val("criterios")).map(sinPunto).slice(0, 6);
@@ -32907,7 +32934,7 @@ function modeloInstrumentos(){
   } catch (e) { registrarError("inst109", e, "aviso"); }
   return M;
 }
-function sugerencias(ctx){
+function sugerenciasV111(ctx){
   const o = sugerenciasV108(ctx);
   if (!o) return o;
   try {
@@ -33118,6 +33145,338 @@ function init124(){
     document.addEventListener("click", e => { const t = e.target; if (t instanceof Element && t.closest("[data-ntabrir]")) abrirNoticias(); });
     setTimeout(ntActualizar, 5000);
   } catch (e) { registrarError("init124", e, "aviso"); }
+}
+
+/* ============================================================
+   Versión 112: documentos más completos y prolijos
+   - Pregunta guía: sale de la pregunta del disparador del inicio, para que el documento cuente
+     una sola historia (antes podía ser la de la imagen y no coincidir con la clase).
+   - Criterios: si un objetivo no tenía criterio que lo evalúe, se agrega uno derivado del objetivo
+     («Identificar…» → «Identifica…»). El cuadro de coherencia deja de decir «A definir» con lo sugerido
+     y muestra los textos completos.
+   - Ficha de trabajo de Física: problemas concretos del tema con números enteros (g = 10 m/s²),
+     en lugar de «la situación problemática que te propone tu docente».
+   - Instrumentos: la rúbrica suma puntos por nivel y trae la tabla «Del puntaje a la nota»;
+     nuevo instrumento «Registro de observación»; la lista de cotejo viene marcada de entrada.
+   - Word: pie con el título, el tema y el curso a la izquierda y «Página X de Y» a la derecha;
+     rótulos en negrita («Intención docente:», «Inicio (15 min):», «Recursos:»…); firmas al final
+     (docente y Vº Bº de Dirección o Coordinación), que se pueden quitar en «Formato del documento».
+   - Arreglos: duración «80 min», columna «Semana» del cronograma anual y el reajuste de la anual
+     ya no nombra el tema de una clase.
+   ============================================================ */
+try { BLOOM_V[1][1] += " comunicar exponer expresar"; } catch (e) {}
+try { if (!INST_DEF.includes("cotejo")) INST_DEF.splice(1, 0, "cotejo"); } catch (e) {}
+
+/* «Etiqueta: texto» o «Etiqueta:» sola en una línea de un bloque del documento */
+function etiquetaDoc(l){
+  const m = String(l).match(/^([A-ZÁÉÍÓÚÑ][^:.;!?«»"“”()]{1,40}(?:\([^)]{1,20}\))?):(?:\s+(.+))?$/);
+  if (!m || m[1].trim().split(/\s+/).length > 4) return null;
+  return [m[1].trim(), (m[2] || "").trim()];
+}
+
+/* Verbo del objetivo (infinitivo) → criterio en tercera persona */
+const CONJ_IRREG = {medir:"mide", construir:"construye", distinguir:"distingue", producir:"produce", resolver:"resuelve", reconocer:"reconoce", describir:"describe", seguir:"sigue", elegir:"elige", concluir:"concluye", traducir:"traduce", proponer:"propone", componer:"compone", exponer:"expone", obtener:"obtiene", sostener:"sostiene", deducir:"deduce", inferir:"infiere", interpretar:"interpreta"};
+function criterioDeObjetivo(o){
+  const t = sinPunto(String(o).trim()), m = t.match(/^(\S+?)(r)(se)?(\s.*)$/i);
+  if (!m) return "";
+  const inf = (m[1] + m[2]).toLowerCase(), fin = m[1].slice(-1).toLowerCase();
+  let v = CONJ_IRREG[norm(inf)] || (fin === "a" ? m[1] : (fin === "e" || fin === "i") ? m[1].slice(0, -1) + "e" : "");
+  if (!v) return "";
+  return cap(v) + m[4] + ".";
+}
+function objetivoCubierto(o, crit, temaR){
+  const r = raicesCoh(o.split(" ").slice(1).join(" ")).filter(k => !temaR.includes(k));
+  const vr = norm(o).split(" ")[0].slice(0, 5);
+  return crit.some(c => r.filter(k => norm(c).includes(k)).length >= 1 || norm(c).split(" ")[0].slice(0, 5) === vr);
+}
+
+/* Problemas de Física con números enteros, por tema (se usan en la ficha de trabajo) */
+const FIS_PROB = [
+  {k:/caida libre|tiro vertical|lanzamiento vertical/, p:["Desde un puente se deja caer una piedra que tarda 3 s en llegar al agua. Usá g = 10 m/s². ¿Con qué velocidad llega? ¿Qué altura tiene el puente?", "Se lanza una pelota hacia arriba a 20 m/s. Usá g = 10 m/s². ¿Cuánto tarda en llegar al punto más alto? ¿Qué altura alcanza?"]},
+  {k:/mruv|uniformemente (acelerado|variado)|aceleracion/, p:["Un auto parte del reposo y en 8 s alcanza una velocidad de 24 m/s. ¿Cuál es su aceleración? ¿Qué distancia recorrió en ese tiempo?", "Una moto que va a 20 m/s frena de manera uniforme y se detiene en 5 s. ¿Cuál es su aceleración? ¿Qué distancia recorre hasta detenerse?"]},
+  {k:/rozamiento|friccion/, p:["Se arrastra una caja de 30 kg con una fuerza de 150 N y la fuerza de rozamiento es de 90 N. ¿Cuál es la fuerza neta? ¿Qué aceleración adquiere la caja?", "Un mueble se arrastra a velocidad constante haciendo una fuerza de 120 N. ¿Cuánto vale la fuerza de rozamiento? Explicá por qué."]},
+  {k:/cantidad de movimiento|impulso|choque|colision/, p:["Un carrito de 2 kg que va a 6 m/s choca con otro de 2 kg que está quieto y quedan unidos. ¿Con qué velocidad se mueven juntos?", "Una pelota de 1 kg llega a una pared a 8 m/s y rebota a 8 m/s en sentido contrario. ¿Cuánto cambió su cantidad de movimiento?"]},
+  {k:/arquimedes|empuje|flota/, p:["Un objeto de 2 dm³ se sumerge por completo en agua (densidad 1000 kg/m³). Usá g = 10 m/s². ¿Cuánto vale el empuje?", "Un bloque pesa 50 N fuera del agua y 30 N sumergido. ¿Cuánto vale el empuje? ¿Qué volumen tiene, en dm³? Usá g = 10 m/s² y densidad del agua 1000 kg/m³."]},
+  {k:/presion|hidrostatica|pascal/, p:["Una caja de 40 kg apoyada en el piso ocupa una superficie de 2 m². Usá g = 10 m/s². ¿Qué presión ejerce sobre el piso?", "¿Qué presión ejerce el agua sobre un buzo a 3 m de profundidad? Densidad del agua: 1000 kg/m³; g = 10 m/s²."]},
+  {k:/densidad/, p:["Un bloque de 600 g ocupa 200 cm³. ¿Cuál es su densidad? ¿Flota en el agua (densidad 1 g/cm³)? ¿Por qué?", "Una botella tiene 2 L de agua. ¿Qué masa de agua contiene si su densidad es 1 kg/L? ¿Y si fuera aceite, de densidad 900 g/L?"]},
+  {k:/potencia electrica|consumo|kwh|energia electrica/, p:["Una pava eléctrica de 2000 W se usa 6 minutos por día. ¿Cuánta energía consume en 30 días, en kWh?", "Una plancha funciona a 220 V y por ella circula una corriente de 5 A. ¿Qué potencia tiene?"]},
+  {k:/electric|ohm|circuito|corriente|resistencia|tension|voltaje/, p:["Una lámpara de 4 Ω se conecta a una batería de 12 V. ¿Qué corriente circula?", "Dos resistencias de 6 Ω y 4 Ω se conectan en serie a 20 V. ¿Cuál es la resistencia total? ¿Qué corriente circula?"]},
+  {k:/magnet|iman|brujula|induccion|transformador/, p:["Acercá una brújula a un cable por el que circula corriente (o mirá la simulación). Describí qué le pasa a la aguja y explicá por qué.", "Un transformador tiene 200 vueltas en la bobina de entrada y 50 en la de salida. Si entran 220 V, ¿qué tensión sale?"]},
+  {k:/potencia/, p:["Un motor eleva una carga de 50 kg a 12 m de altura en 20 s. Usá g = 10 m/s². ¿Qué trabajo realiza? ¿Qué potencia desarrolla?", "Una estudiante de 60 kg sube una escalera de 3 m de altura en 6 s. Usá g = 10 m/s². ¿Qué potencia desarrolla?"]},
+  {k:/energia|trabajo mecanico|cinetica|potencial|conservacion/, p:["Se suelta un carrito de 4 kg desde 5 m de altura por una rampa sin rozamiento. Usá g = 10 m/s². ¿Cuánta energía potencial tiene arriba? ¿Con qué velocidad llega abajo?", "Se empuja una caja con una fuerza de 50 N a lo largo de 8 m, en la dirección del movimiento. ¿Qué trabajo se realiza? Si la caja tiene 8 kg y partió del reposo, ¿con qué velocidad termina, sin rozamiento?"]},
+  {k:/calor|temperatura|termic|calorimetr|dilatacion/, p:["¿Cuánto calor hay que darle a 500 g de agua para calentarla de 20 °C a 80 °C? Calor específico del agua: 1 cal/(g·°C).", "Pasá a kelvin: 25 °C y 100 °C. ¿Cuántos kelvin aumenta la temperatura entre una y otra?"]},
+  {k:/gases|gas ideal|boyle|charles/, p:["Un gas ocupa 2 L a 300 K. Si se calienta a presión constante hasta 450 K, ¿qué volumen ocupa?", "Un gas a temperatura constante ocupa 6 L a 2 atm. ¿Qué volumen ocupa a 3 atm?"]},
+  {k:/onda|sonido|acustica|frecuencia|vibracion/, p:["Una onda en una cuerda tiene una longitud de onda de 2 m y una frecuencia de 5 Hz. ¿Con qué velocidad se propaga?", "Ves un relámpago y escuchás el trueno 3 s después. Si el sonido viaja a 340 m/s, ¿a qué distancia cayó el rayo?"]},
+  {k:/luz|optica|reflexion|refraccion|espejo|lente/, p:["Un rayo de luz llega a un espejo plano formando 35° con la normal. ¿Qué ángulo forma el rayo reflejado con la normal? Dibujá la situación.", "Estás parado a 2 m de un espejo plano. ¿A qué distancia de vos se forma tu imagen? Si te acercás 1 m al espejo, ¿a qué distancia queda?"]},
+  {k:/palanca|polea|maquinas? simples?/, p:["Con una palanca, una fuerza de 100 N aplicada a 2 m del punto de apoyo equilibra una carga ubicada a 50 cm del apoyo. ¿Cuánto pesa la carga?", "Con una polea móvil se levanta una carga de 600 N. ¿Qué fuerza hay que hacer, sin contar el rozamiento ni el peso de la polea?"]},
+  {k:/astronom|universo|sistema solar|planeta|gravitacion|luna|\bsol\b/, p:["La luz del Sol tarda unos 500 s en llegar a la Tierra y viaja a 300 000 km/s. ¿A qué distancia está el Sol?", "En la Luna la gravedad es unas seis veces menor que en la Tierra. ¿Cuánto pesaría allá una persona que en la Tierra pesa 600 N?"]},
+  {k:/newton|dinamica|fuerza|inercia|accion y reaccion|peso/, p:["Empujan un carrito de supermercado de 20 kg con una fuerza neta de 60 N. ¿Qué aceleración adquiere?", "Un auto de 1200 kg frena con una aceleración de 5 m/s². ¿Qué fuerza neta actúa sobre el auto? ¿Quién la ejerce?"]},
+  {k:/cinematica|movimiento|\bmru\b|velocidad|rapidez|trayectoria|desplazamiento/, p:["Un colectivo interurbano recorre 36 km en 30 minutos. ¿Cuál es su velocidad media en km/h? ¿Y en m/s?", "Una ciclista avanza con velocidad constante de 5 m/s. ¿Qué distancia recorre en 2 minutos? ¿Cuánto tarda en recorrer 1500 m?"]},
+  {k:/medicion|medida|unidades|magnitud|error/, p:["Pasá 72 km/h a m/s y 15 m/s a km/h. Mostrá cómo lo hiciste.", "Medí tres veces el largo de tu banco con una regla y calculá el promedio. ¿Por qué no dan siempre igual? ¿Cómo informarías el resultado?"]}
+];
+const PROB_PREF = "Resolvé (datos, incógnita, planteo y resultado con unidades):";
+function problemasFisica(tema, contenidos){
+  const t = norm(`${tema || ""} ${contenidos || ""}`);
+  const e = FIS_PROB.find(x => x.k.test(norm(tema || ""))) || FIS_PROB.find(x => x.k.test(t));
+  return e ? e.p : [];
+}
+
+function sugerenciasV112(ctx){
+  const o = sugerenciasV111(ctx);
+  if (!o) return o;
+  try {
+    const modo = state.modo;
+    /* Pregunta guía = la del disparador del inicio */
+    const fuente = modo === "secuencia" ? o.sc1_a : modo === "proyecto" ? o.etapa1 : o.inicio;
+    const disp = String(fuente || "").match(/«\s*(¿[^»?]{8,170}\?)\s*»/);
+    if (disp && modo !== "anual") o.pregunta_g = disp[1].trim();
+    /* Un criterio para cada objetivo que no tenía */
+    if (o.objetivos && o.criterios){
+      const objs = lineasCoh(o.objetivos), crit = lineasCoh(o.criterios);
+      const temaR = raicesCoh(`${ctx.tema || ""} ${val("nombre")} ${nombreMateria(ctx.materia)}`);
+      const nuevos = objs.filter(x => !objetivoCubierto(x, crit, temaR)).map(criterioDeObjetivo).filter(Boolean).filter(c => !crit.some(k => norm(k) === norm(c)));
+      if (nuevos.length) o.criterios = toList([...crit.map(c => /[.?!]$/.test(c) ? c : c + "."), ...nuevos].slice(0, 8));
+    }
+    /* Proyecto: que las fases trabajen todos los objetivos sugeridos */
+    if (modo === "proyecto" && o.objetivos){
+      const tt = ctx.tema ? temaArt(ctx.tema) : "el tema", fases = [1, 2, 3, 4, 5, 6].map(n => norm(o["etapa" + n] || "")).join(" ");
+      const objs = norm(o.objetivos);
+      if (/\bresolver\b/.test(objs) && o.etapa4 && !/problemat/.test(fases)) o.etapa4 += `\n- Resolución de situaciones problemáticas sobre ${tt} que el producto necesita, con datos, cálculos y unidades.`;
+      if (/\bexplicar\b/.test(objs) && o.etapa6 && !/explic/.test(norm(o.etapa6))) o.etapa6 += "\n- Cada equipo explica ante la audiencia el fenómeno con el vocabulario específico y responde preguntas.";
+    }
+    /* La anual no tiene el tema de una clase */
+    if (modo === "anual" && o.reajuste && ctx.tema){ const t = temaArt(ctx.tema); o.reajuste = o.reajuste.split(`sobre ${t}`).join("sobre los saberes de la unidad"); }
+    /* Ficha: la situación del inicio puede ser un video o una imagen */
+    if (o.ficha) o.ficha = o.ficha.replace("Observá la imagen que muestra tu docente y respondé:", "Pensá en la situación que se presentó al comienzo de la clase y respondé:");
+    /* Física: problemas concretos en la ficha */
+    if (o.ficha && /fisic/.test(norm(ctx.materia || "")) && o.ficha.includes(FICHA_PRACTICA.cn)){
+      const P = problemasFisica(ctx.tema, val("contenidos"));
+      if (P.length) o.ficha = o.ficha.replace(FICHA_PRACTICA.cn, P.map(p => `${PROB_PREF} ${p}`).join("\n"));
+    }
+  } catch (e) { registrarError("sug112", e, "aviso"); }
+  return o;
+}
+
+/* Firmas al final de las planificaciones (se pueden quitar en «Formato del documento») */
+function firmasDocOn(modo){ try { return ((leerPref().docFirmas || {})[modo || state.modo]) !== false; } catch (e) { return true; } }
+function modelo(opts){
+  const M = modeloV111(opts);
+  try {
+    if (!M.firmas && !(opts && opts.crudo) && ["clase", "secuencia", "proyecto", "anual"].includes(state.modo) && firmasDocOn())
+      M.firmas = [[val("docente") || "", "Docente"], ["", "Vº Bº Dirección o Coordinación"]];
+  } catch (e) { registrarError("firmas112", e, "aviso"); }
+  return M;
+}
+function renderFormato(){
+  renderFormatoV111();
+  try {
+    const box = $("fmt-list"); if (!box || box.querySelector("[data-fmtfirmas]")) return;
+    box.insertAdjacentHTML("beforeend", `<div class="fmt-row fmt-firmas"><label><input type="checkbox" data-fmtfirmas${firmasDocOn() ? " checked" : ""}> Firmas al final (docente y Vº Bº de Dirección o Coordinación)</label></div>`);
+  } catch (e) { logSilencioso(e); }
+}
+
+/* Instrumentos: puntaje de la rúbrica, tabla de conversión y registro de observación */
+function notaDePuntaje(p, n){ return Math.max(1, Math.min(10, Math.round(1 + 9 * (p - n) / (3 * n)))); }
+function tablaPuntajeNota(n){
+  const por = {};
+  for (let p = n; p <= 4 * n; p++){ const k = notaDePuntaje(p, n); (por[k] = por[k] || []).push(p); }
+  return Object.keys(por).map(Number).sort((a, b) => b - a).map(k => { const ps = por[k]; return [ps.length > 1 ? `${ps[0]} a ${ps[ps.length - 1]}` : String(ps[0]), String(k)]; });
+}
+function modeloInstrumentosV112(){
+  const M = modeloInstrumentosV111();
+  try {
+    const i = M.secs.findIndex(s => s.h === "Rúbrica" && s.table);
+    if (i > -1){
+      const T = M.secs[i].table, nombres = ["Destacado", "Logrado", "En proceso", "Inicial"];
+      if (T.head.length === 5 && nombres.every((x, k) => norm(T.head[k + 1]) === norm(x)) && T.rows.length){
+        T.head = ["Criterio", "Destacado (4)", "Logrado (3)", "En proceso (2)", "Inicial (1)"];
+        const n = T.rows.length;
+        M.secs.splice(i + 1, 0, {h:"Del puntaje a la nota", lead:`Cada criterio suma de 1 a 4 puntos: con ${n} criterios, el puntaje va de ${n} a ${4 * n}. Tabla orientativa; ajustala al acuerdo institucional de calificación.`, tableOnly:true,
+          table:{head:["Puntaje", "Nota"], w:[2600, 2600], rows:tablaPuntajeNota(n)}});
+      }
+    }
+    if (listaCSV("instsel", INST_DEF).includes("obs")){
+      const j = M.secs.findIndex(s => s.h === "Ticket de salida"), crit = lineasCoh(val("criterios")).length;
+      const sec = {h:"Registro de observación", lead:"Fecha: ____________   Actividad: ________________________________", tableOnly:true,
+        table:{head:["Estudiante", "Qué hizo o dijo", crit ? "Criterio con el que se relaciona" : "Aspecto observado", "Próximo paso"], w:[2100, 3170, 2000, 1800], rows:Array.from({length:12}, () => ["", "", "", ""])}};
+      if (j > -1) M.secs.splice(j, 0, sec); else M.secs.push(sec);
+      const k = M.secs.findIndex(s => s.h === "Instrumentos" && s.falta); if (k > -1) M.secs.splice(k, 1);
+    }
+  } catch (e) { registrarError("inst112", e, "aviso"); }
+  return M;
+}
+
+/* Ficha: más renglones para los problemas; en la secuencia de Física, problemas en la clase de integración */
+function modeloFichaV112(){
+  const M = modeloFichaV111();
+  try {
+    if (state.modo === "secuencia" && /fisic/.test(norm(val("materia") || ""))){
+      const P = problemasFisica(val("tema"), val("contenidos")), cl = M.secs.filter(s => /^Clase \d/.test(s.h) && s.sub);
+      const dest = cl.find(s => /integra|cuantitativ|problema|aplicac/.test(norm(s.h))) || cl[Math.max(0, cl.length - 2)];
+      if (P.length && dest && !dest.sub.some(x => x.h.includes(PROB_PREF))){
+        let at = dest.sub.findIndex(x => /ticket de salida/i.test(x.h)); if (at < 0) at = dest.sub.length;
+        dest.sub.splice(at, 0, ...P.map(p => ({h:`${PROB_PREF} ${p}`, lineas:7})));
+        dest.sub.forEach((x, k) => { x.h = `${k + 1}. ` + x.h.replace(/^\d+\.\s+/, ""); });
+      }
+    }
+    M.secs.forEach(s => (s.sub || []).forEach(x => { if (/Resolv[eé]/.test(x.h) && x.lineas) x.lineas = Math.max(x.lineas, 7); }));
+  } catch (e) { registrarError("ficha112", e, "aviso"); }
+  return M;
+}
+
+function init125(){
+  try {
+    document.addEventListener("change", e => {
+      const t = e.target; if (!(t instanceof Element) || !t.matches("[data-fmtfirmas]")) return;
+      const p = leerPref().docFirmas || {}; p[state.modo] = t.checked; prefSet("docFirmas", Object.assign({}, p));
+      try { renderDoc(); } catch (er) { logSilencioso(er); }
+    });
+  } catch (e) { registrarError("init125", e, "aviso"); }
+}
+
+/* ============================================================
+   Versión 113: documentos, segunda vuelta
+   - Clave de corrección: los problemas de Física de la ficha traen su resolución esperada, y el
+     documento de Instrumentos suma «Clave de corrección de la ficha» (para el docente).
+   - Ficha de la secuencia: cada clase usa su propia situación para anticipar («¿Cómo podríamos saber…?»)
+     en lugar de «Realizá la actividad propuesta en clase».
+   - Rúbrica: también evalúa los criterios que salen de los objetivos (hasta seis filas).
+   ============================================================ */
+const FIS_RESP = [
+  ["v = g · t = 10 m/s² · 3 s = 30 m/s. h = ½ · g · t² = ½ · 10 m/s² · 9 s² = 45 m.", "t = v₀ ÷ g = 20 m/s ÷ 10 m/s² = 2 s. h = v₀² ÷ (2 · g) = 400 ÷ 20 = 20 m."],
+  ["a = Δv ÷ t = 24 m/s ÷ 8 s = 3 m/s². d = ½ · a · t² = ½ · 3 · 64 = 96 m.", "a = (0 − 20 m/s) ÷ 5 s = −4 m/s² (frena). d = velocidad media · t = 10 m/s · 5 s = 50 m."],
+  ["F neta = 150 N − 90 N = 60 N. a = F ÷ m = 60 N ÷ 30 kg = 2 m/s².", "Fr = 120 N: a velocidad constante la fuerza neta es cero, así que el rozamiento equilibra la fuerza aplicada."],
+  ["Antes: p = 2 kg · 6 m/s = 12 kg·m/s. Después se mueven juntos: v = 12 ÷ (2 + 2) = 3 m/s.", "Δp = 1 kg · 8 m/s − 1 kg · (−8 m/s) = 16 kg·m/s (cambia de sentido)."],
+  ["Desaloja 2 dm³ de agua, es decir 2 kg: E = 2 kg · 10 m/s² = 20 N.", "E = 50 N − 30 N = 20 N. Agua desalojada: 2 kg, entonces V = 2 dm³."],
+  ["P = F ÷ A = 400 N ÷ 2 m² = 200 Pa.", "P = ρ · g · h = 1000 · 10 · 3 = 30 000 Pa."],
+  ["ρ = m ÷ V = 600 g ÷ 200 cm³ = 3 g/cm³. No flota: es más denso que el agua.", "Agua: 2 L · 1 kg/L = 2 kg. Aceite: 2 L · 900 g/L = 1800 g."],
+  ["6 min por día durante 30 días = 180 min = 3 h. E = 2 kW · 3 h = 6 kWh.", "P = V · I = 220 V · 5 A = 1100 W."],
+  ["I = V ÷ R = 12 V ÷ 4 Ω = 3 A.", "R total = 6 Ω + 4 Ω = 10 Ω. I = 20 V ÷ 10 Ω = 2 A."],
+  ["La aguja se desvía: la corriente crea un campo magnético alrededor del cable (experiencia de Oersted). Si se invierte la corriente, se desvía al revés.", "V salida = 220 V · 50 ÷ 200 = 55 V."],
+  ["W = m · g · h = 50 · 10 · 12 = 6000 J. P = 6000 J ÷ 20 s = 300 W.", "W = 60 · 10 · 3 = 1800 J. P = 1800 J ÷ 6 s = 300 W."],
+  ["Ep = m · g · h = 4 · 10 · 5 = 200 J. Abajo toda es cinética: 200 J = ½ · 4 · v², v = 10 m/s.", "W = F · d = 50 N · 8 m = 400 J. 400 J = ½ · 8 kg · v², v = 10 m/s."],
+  ["Q = m · c · ΔT = 500 g · 1 cal/(g·°C) · 60 °C = 30 000 cal.", "25 °C = 298 K y 100 °C = 373 K (se suma 273). Aumenta 75 K."],
+  ["V₂ = V₁ · T₂ ÷ T₁ = 2 L · 450 K ÷ 300 K = 3 L.", "V₂ = P₁ · V₁ ÷ P₂ = 2 atm · 6 L ÷ 3 atm = 4 L."],
+  ["v = λ · f = 2 m · 5 Hz = 10 m/s.", "d = v · t = 340 m/s · 3 s = 1020 m."],
+  ["35°: el ángulo de reflexión es igual al de incidencia.", "La imagen se forma 2 m detrás del espejo: a 4 m de vos. Si te acercás 1 m, queda a 2 m."],
+  ["100 N · 200 cm = R · 50 cm, entonces R = 400 N.", "Con polea móvil la fuerza es la mitad: 600 N ÷ 2 = 300 N."],
+  ["d = c · t = 300 000 km/s · 500 s = 150 000 000 km.", "600 N ÷ 6 = 100 N."],
+  ["a = F ÷ m = 60 N ÷ 20 kg = 3 m/s².", "F = m · a = 1200 kg · 5 m/s² = 6000 N. La ejerce el piso sobre las ruedas (rozamiento al frenar)."],
+  ["30 min es media hora: v = 72 km/h. En m/s: 72 000 m ÷ 3600 s = 20 m/s.", "d = 5 m/s · 120 s = 600 m. t = 1500 m ÷ 5 m/s = 300 s (5 minutos)."],
+  ["72 km/h = 72 000 m ÷ 3600 s = 20 m/s. 15 m/s = 15 · 3600 ÷ 1000 = 54 km/h.", "Respuesta abierta: el promedio de las tres medidas; se informa con su incertidumbre (por ejemplo, la mitad de la diferencia entre la mayor y la menor)."]
+];
+try { FIS_PROB.forEach((e, i) => { e.r = FIS_RESP[i] || []; }); } catch (e) {}
+function respuestaDe(txt){
+  const t = String(txt || "");
+  for (const e of FIS_PROB) for (let k = 0; k < e.p.length; k++) if (t.includes(e.p[k])) return e.r[k] || "";
+  return "";
+}
+function claveFicha(){
+  const filas = [];
+  if (state.modo === "secuencia"){
+    const F = modeloFicha();
+    F.secs.forEach(s => (s.sub || []).forEach(x => { const r = respuestaDe(x.h); if (r) filas.push([`${s.h.split(":")[0]}, actividad ${parseInt(x.h, 10)}`, r]); }));
+  } else consignasDe(val("ficha")).forEach((q, k) => { const r = respuestaDe(q); if (r) filas.push([`Actividad ${k + 1}`, r]); });
+  return filas;
+}
+
+/* Rúbrica: también los criterios que salen de los objetivos */
+function sugerencias(ctx){
+  const o = sugerenciasV112(ctx);
+  if (!o) return o;
+  try {
+    if (o.rubrica && o.criterios && o.objetivos){
+      const lineas = o.rubrica.split("\n").filter(l => l.trim()), en = new Set(lineas.slice(1).map(l => norm(l.split("|")[0].trim())));
+      const derivados = lineasCoh(o.objetivos).map(criterioDeObjetivo).filter(Boolean).map(sinPunto);
+      const crit = lineasCoh(o.criterios).map(sinPunto).filter(c => derivados.some(d => norm(d) === norm(c)) && !en.has(norm(c)));
+      const libres = Math.max(0, 7 - lineas.length);
+      crit.slice(0, libres).forEach(c => lineas.push(`${c} | Lo hace sin ayuda y con precisión, y lo explica con sus palabras | Lo hace correctamente | Lo hace en parte o con ayuda | Todavía no lo logra; necesita un ejemplo guiado`));
+      o.rubrica = lineas.join("\n");
+    }
+  } catch (e) { registrarError("sug113", e, "aviso"); }
+  return o;
+}
+
+/* Ficha de la secuencia: la situación para anticipar de cada clase */
+function modeloFicha(){
+  const M = modeloFichaV112();
+  try {
+    if (state.modo === "secuencia"){
+      const usadas = new Set();
+      M.secs.forEach(s => {
+        const n = (s.h.match(/^Clase (\d+)/) || [])[1]; if (!n || !s.sub) return;
+        const a = val(`sc${n}_a`), x = s.sub.find(y => /Realizá la actividad propuesta en clase/.test(y.h)); if (!x) return;
+        const sit0 = (a.match(/Situación para anticipar:\s*«([^»]{10,260}\?)»/) || [])[1], sit = sit0 && !usadas.has(norm(sit0)) ? sit0 : "";
+        const otra = [...a.matchAll(/«\s*(¿[^»?]{8,170}\?)\s*»/g)].map(m => m[1]).find(q => !usadas.has(norm(q)));
+        const q = sit || otra; if (!q) return;
+        usadas.add(norm(q));
+        x.h = x.h.replace(/Realizá la actividad propuesta en clase[^.]*\./, sit ? `Antes de la actividad, respondé: «${q}» Después anotá qué observaron y si coincidió con lo que pensabas.` : `Respondé: «${q}» Justificá con lo trabajado en clase.`);
+      });
+    }
+  } catch (e) { registrarError("ficha113", e, "aviso"); }
+  return M;
+}
+
+/* Instrumentos: clave de corrección de la ficha (para el docente) */
+function modeloInstrumentos(){
+  const M = modeloInstrumentosV112();
+  try {
+    const filas = claveFicha();
+    if (filas.length) M.secs.push({h:"Clave de corrección de la ficha", lead:"Para el docente. La numeración es la de la ficha de trabajo.", tableOnly:true, pageBreak:true,
+      table:{head:["Actividad", "Resolución esperada"], w:[2200, 6870], rows:filas}});
+  } catch (e) { registrarError("inst113", e, "aviso"); }
+  return M;
+}
+
+/* ============================================================
+   Versión 114: todos los documentos (Word, PDF y vista previa)
+   - Listas numeradas de verdad: las líneas «1.», «2.»… salen numeradas en Word, en el PDF y en la
+     vista previa (antes se convertían en viñetas y se perdía el orden: orden del acto, pasos, etc.).
+     Cada lista arranca de 1.
+   - Tablas con filas alternadas en gris muy claro (Word, PDF y vista previa): se leen mejor.
+   - PDF con el mismo pie que el Word: título · tema · curso y «Página X de Y».
+   - Guía para el suplente sin el cuadro de coherencia ni el DUA (es para dar la clase, no para analizarla).
+   - Clave de corrección de la prueba con las preguntas completas.
+   ============================================================ */
+const NUMDOCX = {n:0};
+function numeracionDocx(xml){
+  try {
+    if (!NUMDOCX.n) return xml;
+    const abs = `<w:abstractNum w:abstractNumId="1"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="567" w:hanging="340"/></w:pPr></w:lvl></w:abstractNum>`;
+    const nums = Array.from({length:NUMDOCX.n}, (_, k) => `<w:num w:numId="${101 + k}"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>`).join("");
+    const i = xml.indexOf("</w:abstractNum>");
+    if (i < 0) return xml;
+    xml = xml.slice(0, i + 16) + abs + xml.slice(i + 16);
+    return xml.replace("</w:numbering>", nums + "</w:numbering>");
+  } catch (e) { logSilencioso(e); return xml; }
+}
+/* Vista previa: viñetas y listas numeradas, con los rótulos en negrita */
+function blockHTML(body, falta, S, F){
+  if (!body) return `<p${S("p")}>${F(falta || "Completar")}</p>`;
+  let out = "", lista = "";
+  const cerrar = () => { if (lista){ out += `</${lista}>`; lista = ""; } };
+  body.split("\n").forEach(line => {
+    const tr = line.trim();
+    if (!tr){ cerrar(); return; }
+    const m = tr.match(/^(?:[-•*·]|\d+[.)])\s+(.*)$/);
+    if (m){
+      const tipo = /^\d+[.)]\s/.test(tr) ? "ol" : "ul";
+      if (lista !== tipo){ cerrar(); out += `<${tipo}${S("ul")}>`; lista = tipo; }
+      out += `<li${S("li")}>${esc(m[1])}</li>`;
+    } else {
+      cerrar();
+      const et = etiquetaDoc(tr);
+      out += et ? (et[1] ? `<p${S("p")}><b>${esc(et[0])}:</b> ${esc(et[1])}</p>` : `<p class="d-etq"${S("p")}><b>${esc(et[0])}:</b></p>`) : `<p${S("p")}>${esc(tr)}</p>`;
+    }
+  });
+  cerrar();
+  return out;
+}
+function piePdf(M){ return [M.titulo, M.subtitulo, ((M.datos || []).find(d => d[0] === "Curso") || [])[1]].filter(Boolean).join(" · ").slice(0, 110); }
+function modeloSuplente(sinTec){
+  const M = modeloSuplenteV113(sinTec);
+  try { if (!sinTec) M.secs = M.secs.map(s => s.sub ? {...s, sub:s.sub.filter(x => !/^DUA · /.test(x.h || ""))} : s).filter(s => !(s.sub && !s.sub.length && !s.body)); } catch (e) { logSilencioso(e); }
+  return M;
 }
 
 /* ============================================================
@@ -33806,4 +34165,4 @@ function init120(){
   } catch (e) { registrarError("init120", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); } finally { ocultarSplash(); }

@@ -3074,6 +3074,13 @@ dialog#noticias{--gr:var(--g-carrera)}
 /* La pestaña «Clases» de Mi curso (versión 107) no tenía ícono */
 #cur-tabs button[data-tab="clases"]{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%225%22 width=%2216%22 height=%2215%22 rx=%222%22/%3E%3Cpath d=%22M8 3v4M16 3v4M4 10h16%22/%3E%3Cpath d=%22M9 15l2 2 4-4%22/%3E%3C/svg%3E")}
 
+/* Versión 112: rótulos de los bloques del documento */
+.paper .d-etq{margin:12px 0 2px}
+.fmt-firmas{border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+/* Versión 114: filas alternadas y listas numeradas en el documento */
+.paper .d-table tbody tr:nth-child(even) td{background:rgba(127,127,127,.07)}
+.paper ol{padding-left:1.6em;margin:4px 0 8px}
+.paper ol li{margin:2px 0}
 @media (max-width:999px){.escx-filtros{grid-template-columns:1fr 1fr}.escx-q{grid-column:1/-1}.tra-ruta li{grid-template-columns:1fr}}
 
 @media (max-width:999px){.ix-tipos{grid-template-columns:repeat(2,minmax(0,1fr))}.ixt-desc{font-size:12px}}
@@ -4046,7 +4053,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-4dc58527a1.js"></script>
+<script src="app-5116535b6b.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
