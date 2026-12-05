@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-leg", fecha:"2026-12-05", items:[
+    "Mi legajo abre en «Resumen»: horas cátedra activas, escuelas, antigüedad docente aproximada, capacitaciones, licencias del año, constancias pendientes, próximas fechas y tu semana con todas las escuelas (avisa superposiciones de horario).",
+    "Cada fila del legajo ahora se puede editar, y «Cargos y horario semanal» arma un Word para completar la declaración jurada de cargos."
+  ]},
   {id:"2026-12-05-seg2", fecha:"2026-12-05", items:[
     "Ficha del estudiante: el gráfico compara cada nota con el promedio del curso, los acuerdos pendientes se marcan como revisados ahí mismo y se puede anotar en conducta sin salir de la ficha.",
     "Mi curso › Esta semana: «Informe de seguimiento (Word)» para la reunión con preceptoría o el equipo de orientación (señales de riesgo, faltas seguidas, acuerdos y acciones). «Tu día» avisa cuando alguien acumula faltas seguidas sin una intervención registrada."
@@ -7449,7 +7453,7 @@ const LEG = {
   constancias:{t:"Constancias", campos:[["que", "Constancia", "in"], ["para", "Para qué", "in"], ["pedida", "Pedida", "date"], ["entregada", "Entregada", "date"], ["vence", "Vence", "date"]]}
 };
 let legTab = "titulos";
-function renderLegajo(){
+function renderLegajoV120(){
   const L = leerLista(LEG_KEY, {}), sch = LEG[legTab], lista = L[legTab] || [];
   document.querySelectorAll('[data-tabs="leg"] [data-tab]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === legTab)));
   const celda = (x, [k, , t]) => t === "date" ? (x[k] ? fechaCortaIso(x[k]) : "") : esc(x[k] || "");
@@ -13846,7 +13850,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "120 (05/12/2026)";
+const LAPACHO_VERSION = "121 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -34014,6 +34018,160 @@ function init132(){
 }
 
 /* ============================================================
+   Versión 121: sección docente (Mi legajo)
+   - Pestaña «Resumen», la primera: horas cátedra activas por situación de revista, escuelas,
+     antigüedad docente aproximada (con los cargos cargados, sin contar dos veces los períodos que se
+     superponen), capacitaciones, licencias del año, constancias pendientes, próximas fechas de la Junta,
+     cargos activos, horario semanal armado con Mi curso (avisa superposiciones y cambios de escuela
+     con poco margen) y lo que falta para completar el legajo.
+   - Cada fila del legajo se puede editar (antes solo agregar o borrar).
+   - «Cargos y horario semanal» (Word): cargos activos, horas por escuela y el horario de la semana, para
+     completar la declaración jurada de cargos y la planilla de horarios de cada escuela.
+   ============================================================ */
+let LEG_EDIT = null;
+const DIAS_LEG = [[1, "Lunes"], [2, "Martes"], [3, "Miércoles"], [4, "Jueves"], [5, "Viernes"], [6, "Sábado"]];
+function legCargosActivos(L){ const hoy = hoyIso(); return (L.cargos || []).filter(x => !x.baja || x.baja >= hoy); }
+function antiguedadDocente(L){
+  const hoy = hoyIso();
+  const iv = (L.cargos || []).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.alta || "") && x.alta <= hoy).map(x => [x.alta, /^\d{4}-\d{2}-\d{2}$/.test(x.baja || "") && x.baja < hoy ? x.baja : hoy]).filter(([a, b]) => b >= a).sort((p, q) => p[0].localeCompare(q[0]));
+  if (!iv.length) return null;
+  const U = [];
+  iv.forEach(([a, b]) => { const u = U[U.length - 1]; if (u && a <= u[1]) { if (b > u[1]) u[1] = b; } else U.push([a, b]); });
+  const dias = U.reduce((s, [a, b]) => s + Math.round((fechaDe(b) - fechaDe(a)) / 864e5) + 1, 0);
+  const anios = Math.floor(dias / 365.25), meses = Math.floor((dias - anios * 365.25) / 30.44);
+  return {dias, anios, meses, desde:U[0][0], cortes:U.length - 1};
+}
+function textoAntig(A){
+  if (!A) return "";
+  const p = [];
+  if (A.anios) p.push(`${A.anios} ${A.anios === 1 ? "año" : "años"}`);
+  if (A.meses || !A.anios) p.push(`${A.meses} ${A.meses === 1 ? "mes" : "meses"}`);
+  return p.join(" y ");
+}
+function cursosVigentes(){
+  const an = String(new Date().getFullYear());
+  return (cdatos().cursos || []).filter(c => !c.ciclo || String(c.ciclo) >= an);
+}
+function horarioSemanal(){
+  const filas = [];
+  cursosVigentes().forEach(c => (c.horario || []).forEach(h => { if (h && h.dia != null && h.ini) filas.push({dia:+h.dia, ini:h.ini, fin:h.fin || "", c}); }));
+  filas.sort((a, b) => a.dia - b.dia || a.ini.localeCompare(b.ini));
+  const choques = [], justos = [];
+  for (let i = 0; i < filas.length; i++) for (let j = i + 1; j < filas.length; j++){
+    const a = filas[i], b = filas[j]; if (a.dia !== b.dia || !a.fin || !b.ini) continue;
+    if (b.ini < a.fin) choques.push([a, b]);
+    else if (j === i + 1 && norm(a.c.escuela || "") !== norm(b.c.escuela || "") && a.c.escuela && b.c.escuela){
+      const gap = (+b.ini.slice(0, 2) * 60 + +b.ini.slice(3, 5)) - (+a.fin.slice(0, 2) * 60 + +a.fin.slice(3, 5));
+      if (gap >= 0 && gap < 20) justos.push([a, b, gap]);
+    }
+  }
+  return {filas, choques, justos};
+}
+const nomDia = d => (DIAS_LEG.find(x => x[0] === +d) || [0, DIAS_SEM[+d] || ""])[1];
+const cursoTxt = c => `${c.curso || ""}${c.materia ? " · " + nombreMateria(c.materia) : ""}`;
+function htmlResumenLegajo(){
+  const L = leerLista(LEG_KEY, {}), hoy = hoyIso(), an = hoy.slice(0, 4);
+  const act = legCargosActivos(L), hs = act.reduce((s, x) => s + (+x.horas || 0), 0);
+  const porRev = ["Titular", "Interino", "Suplente"].map(r => [r, act.filter(x => x.revista === r).reduce((s, x) => s + (+x.horas || 0), 0)]).filter(x => x[1]);
+  const escuelas = [...new Set(act.map(x => (x.escuela || "").trim()).filter(Boolean))];
+  const A = antiguedadDocente(L);
+  const cur = L.cursos || [], pts = cur.reduce((s, x) => s + (+String(x.puntaje || 0).replace(",", ".") || 0), 0), hsC = cur.reduce((s, x) => s + (+x.horas || 0), 0);
+  const lic = (L.licencias || []).filter(x => (x.desde || "").slice(0, 4) === an && x.estado !== "Rechazada"), diasLic = lic.reduce((s, x) => s + (+x.dias || 0), 0);
+  const pend = (L.constancias || []).filter(x => x.pedida && !x.entregada);
+  const lim = (() => { const d = new Date(); d.setDate(d.getDate() + 60); return isoDe(d); })();
+  const vencen = [...cur.filter(x => x.vence && x.vence >= hoy && x.vence <= lim).map(x => `La capacitación «${x.nombre}» vence el ${fechaCortaIso(x.vence)}`), ...(L.constancias || []).filter(x => x.vence && x.vence >= hoy && x.vence <= lim).map(x => `La constancia «${x.que}» vence el ${fechaCortaIso(x.vence)}`)];
+  const junta = (L.juntaf || []).filter(x => (x.hasta || x.desde || "") >= hoy).sort((a, b) => (a.desde || a.hasta || "").localeCompare(b.desde || b.hasta || "")).slice(0, 3);
+  const H = horarioSemanal();
+  const k = (t, v, s, cls) => `<div class="lg-k${cls ? " " + cls : ""}"><small>${t}</small><b>${v}</b>${s ? `<span>${s}</span>` : ""}</div>`;
+  const falta = [];
+  if (!(L.titulos || []).length) falta.push(["titulos", "Cargá tu título (y su registro o legalización): es lo primero que piden la Junta y cada escuela."]);
+  if (!(L.cargos || []).length) falta.push(["cargos", "Cargá tus cargos y horas, con la fecha de alta: con eso se calcula tu antigüedad y se arma el horario."]);
+  else if ((L.cargos || []).some(x => !x.alta)) falta.push(["cargos", "Hay cargos sin fecha de alta: completala para que la antigüedad salga bien."]);
+  if (!(L.junta || []).length) falta.push(["junta", "Cargá las materias en las que estás inscripto en Junta, con tu puntaje y tu número de orden."]);
+  if (cursosVigentes().length && !H.filas.length) falta.push(["", "Tus cursos no tienen horario: cargalo en «Mi curso › Datos del curso» para ver la semana completa."]);
+  return `<div class="lg-res">
+    <div class="lg-ks">
+      ${k("Horas cátedra activas", String(hs), porRev.length ? porRev.map(([r, n]) => `${r} ${n}`).join(" · ") : act.length ? "sin horas cargadas" : "sin cargos activos")}
+      ${k("Escuelas", String(escuelas.length), escuelas.length ? esc(escuelas.slice(0, 3).join(", ")) + (escuelas.length > 3 ? "…" : "") : "")}
+      ${k("Antigüedad docente", A ? textoAntig(A) : "—", A ? `desde el ${fechaCortaIso(A.desde)}${A.cortes ? `, con ${A.cortes} ${A.cortes === 1 ? "interrupción" : "interrupciones"}` : ""}` : "cargá la fecha de alta de tus cargos")}
+      ${k("Capacitaciones", String(cur.length), cur.length ? `${hsC} horas · ${coma(pts)} puntos cargados` : "")}
+      ${k(`Licencias en ${an}`, String(diasLic), lic.length ? `${diasLic === 1 ? "día" : "días"} en ${lic.length} ${lic.length === 1 ? "licencia" : "licencias"}` : "ninguna cargada")}
+      ${k("Constancias pendientes", String(pend.length), pend.length ? esc(pend.slice(0, 2).map(x => x.que).join(", ")) : "nada pendiente", pend.length ? "aviso" : "")}
+    </div>
+    ${A ? `<p class="hint">La antigüedad es aproximada: suma el tiempo entre el alta y la baja de los cargos que cargaste, sin contar dos veces los períodos en que tuviste más de un cargo. La que reconoce la liquidación de sueldos o la Junta sale de tu certificación de servicios.</p>` : ""}
+    ${vencen.length || junta.length ? `<section class="lg-sec"><h3>Próximas fechas</h3><ul class="lg-l">${vencen.map(t => `<li>${esc(t)}.</li>`).join("")}${junta.map(x => `<li>Junta: ${esc(x.que)}${x.desde ? ` desde el ${fechaCortaIso(x.desde)}` : ""}${x.hasta ? ` hasta el ${fechaCortaIso(x.hasta)}` : ""}.</li>`).join("")}</ul></section>` : ""}
+    <section class="lg-sec"><h3>Cargos activos</h3>${act.length ? `<div class="seg-wrap" tabindex="0" role="region" aria-label="Cargos activos"><table class="seg-t"><thead><tr><th>Escuela</th><th>Cargo o espacio</th><th>Horas</th><th>Revista</th><th>Desde</th></tr></thead><tbody>${act.map(x => `<tr><td>${esc(x.escuela || "")}</td><td>${esc(x.cargo || "")}</td><td>${esc(x.horas || "")}</td><td>${esc(x.revista || "")}</td><td>${x.alta ? fechaCortaIso(x.alta) : ""}</td></tr>`).join("")}</tbody></table></div>` : `<p class="hint">No hay cargos activos cargados. <button type="button" class="linkbtn" data-legir="cargos">Cargar un cargo</button></p>`}</section>
+    <section class="lg-sec"><h3>Tu semana</h3>${H.filas.length ? `<div class="lg-sem">${DIAS_LEG.filter(([d]) => H.filas.some(f => f.dia === d)).map(([d, n]) => `<div class="lg-dia"><b>${n}</b><ul>${H.filas.filter(f => f.dia === d).map(f => `<li><span>${esc(f.ini)}${f.fin ? "–" + esc(f.fin) : ""}</span>${esc(cursoTxt(f.c))}${f.c.escuela ? `<small>${esc(f.c.escuela)}</small>` : ""}</li>`).join("")}</ul></div>`).join("")}</div>
+      ${H.choques.map(([a, b]) => `<p class="lg-alerta">${esc(nomDia(a.dia))}: ${esc(cursoTxt(a.c))} (${esc(a.ini)}–${esc(a.fin)}) se superpone con ${esc(cursoTxt(b.c))} (${esc(b.ini)}–${esc(b.fin)}). Revisá el horario en Mi curso.</p>`).join("")}
+      ${H.justos.map(([a, b, g]) => `<p class="lg-aviso">${esc(nomDia(a.dia))}: entre ${esc(a.c.escuela)} y ${esc(b.c.escuela)} tenés ${g} minutos para trasladarte (${esc(a.fin)} a ${esc(b.ini)}).</p>`).join("")}` : `<p class="hint">Cuando tus cursos de Mi curso tengan horario, acá vas a ver la semana completa, con todas tus escuelas.</p>`}</section>
+    ${falta.length ? `<section class="lg-sec"><h3>Para completar tu legajo</h3><ul class="lg-l">${falta.map(([t, x]) => `<li>${esc(x)}${t ? ` <button type="button" class="linkbtn" data-legir="${t}">Ir</button>` : ""}</li>`).join("")}</ul></section>` : ""}
+    <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" data-legch>Cargos y horario semanal (Word)</button></div>
+  </div>`;
+}
+function modeloCargosHorario(){
+  const L = leerLista(LEG_KEY, {}), act = legCargosActivos(L), H = horarioSemanal(), doc = val("docente") || ((cdatos().cursos || []).find(c => c.docente) || {}).docente || "", A = antiguedadDocente(L);
+  const porEsc = {}; act.forEach(x => { const e = (x.escuela || "Sin escuela").trim(); porEsc[e] = (porEsc[e] || 0) + (+x.horas || 0); });
+  const res = [`Horas cátedra activas: ${act.reduce((s, x) => s + (+x.horas || 0), 0)}${Object.keys(porEsc).length > 1 ? ` (${Object.entries(porEsc).map(([e, h]) => `${e}: ${h}`).join("; ")})` : ""}.`];
+  if (A) res.push(`Antigüedad docente aproximada, según los cargos cargados: ${textoAntig(A)} (desde el ${fechaCortaIso(A.desde)}).`);
+  res.push(H.choques.length ? `Superposiciones horarias: ${H.choques.length}. Revisarlas antes de presentar la declaración.` : H.filas.length ? "Sin superposiciones horarias entre los cursos cargados." : "Sin horario cargado en Mi curso.");
+  const secs = [{h:"Resumen", body:toList(res)}];
+  secs.push(act.length ? {h:"Cargos activos", tableOnly:true, table:{head:["Escuela", "Cargo o espacio curricular", "Horas cátedra", "Situación de revista", "Alta"], w:[2600, 2700, 1100, 1370, 1300], rows:act.map(x => [x.escuela || "", x.cargo || "", String(x.horas || ""), x.revista || "", x.alta ? fechaCortaIso(x.alta) : ""])}} : {h:"Cargos activos", body:"", falta:"Sin cargos cargados en Mi legajo"});
+  if (H.filas.length) secs.push({h:"Horario semanal", tableOnly:true, table:{head:["Día", "Horario", "Escuela", "Curso y espacio curricular"], w:[1300, 1500, 2900, 3370], rows:H.filas.map(f => [nomDia(f.dia), `${f.ini}${f.fin ? "–" + f.fin : ""}`, f.c.escuela || "", cursoTxt(f.c)])}});
+  if (H.choques.length) secs.push({h:"Superposiciones para revisar", body:toList(H.choques.map(([a, b]) => `${nomDia(a.dia)}: ${cursoTxt(a.c)} (${a.ini}–${a.fin}) y ${cursoTxt(b.c)} (${b.ini}–${b.fin}).`))});
+  secs.push({h:"Para tener en cuenta", body:"Es un resumen de trabajo para completar la declaración jurada de cargos y la planilla de horarios que pide cada escuela. No reemplaza los formularios oficiales ni la certificación de servicios."});
+  return {inst:doc || "Documento personal", titulo:"Cargos y horario semanal", subtitulo:`${doc ? doc + " · " : ""}${fechaCortaIso(hoyIso())}`, faltaSub:"", datos:[["Docente", doc], ["Fecha", fechaCortaIso(hoyIso())]], secs, firmas:null};
+}
+function renderLegajo(){
+  if (legTab === "resumen"){
+    document.querySelectorAll('[data-tabs="leg"] [data-tab]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === "resumen")));
+    $("leg-panel").innerHTML = htmlResumenLegajo();
+    return;
+  }
+  renderLegajoV120();
+  try {
+    const P = $("leg-panel"); if (!P) return;
+    P.querySelectorAll(".seg-wrap:not([tabindex])").forEach(w => { w.tabIndex = 0; w.setAttribute("role", "region"); w.setAttribute("aria-label", LEG[legTab].t); });
+    P.querySelectorAll("[data-legdel]").forEach(b => { if (!b.previousElementSibling || !b.previousElementSibling.matches("[data-legedit]")) b.insertAdjacentHTML("beforebegin", `<button type="button" class="linkbtn lg-ed" data-legedit="${b.dataset.legdel}" aria-label="Editar">Editar</button>`); });
+    if (LEG_EDIT){
+      const x = ((leerLista(LEG_KEY, {})[legTab]) || []).find(y => y.id === LEG_EDIT);
+      if (!x){ LEG_EDIT = null; return; }
+      LEG[legTab].campos.forEach(([k]) => { const i = $("lg-" + k); if (i && x[k] != null) i.value = x[k]; });
+      const b = $("lg-add"); if (b){ b.textContent = "Guardar cambios"; b.insertAdjacentHTML("afterend", `<button type="button" class="btn btn-sm" data-legcancel>Cancelar</button>`); }
+      const tr = P.querySelector(`[data-legedit="${LEG_EDIT}"]`); if (tr) tr.closest("tr").classList.add("lg-editando");
+    }
+  } catch (e) { registrarError("legajo121", e, "aviso"); }
+}
+function editarLegajo(id){
+  LEG_EDIT = id; renderLegajo();
+  const f = $("lg-" + LEG[legTab].campos[0][0]); if (f){ f.focus(); f.scrollIntoView({block:"center"}); }
+}
+function guardarEdicionLegajo(){
+  const L = leerLista(LEG_KEY, {}), i = (L[legTab] || []).findIndex(x => x.id === LEG_EDIT); if (i < 0){ LEG_EDIT = null; renderLegajo(); return; }
+  const o = {...L[legTab][i]}; LEG[legTab].campos.forEach(([k]) => { const inp = $("lg-" + k); if (inp) o[k] = inp.value || ""; });
+  if (!o[LEG[legTab].campos[0][0]]){ toast(`Completá «${LEG[legTab].campos[0][1]}».`); return; }
+  L[legTab][i] = o; LEG_EDIT = null;
+  if (guardarLista(LEG_KEY, L)){ renderLegajo(); renderTuDia(); toast("Cambios guardados."); }
+}
+function init133(){
+  try {
+    legTab = "resumen";
+    const tabs = document.querySelector('[data-tabs="leg"]');
+    if (tabs && !tabs.querySelector('[data-tab="resumen"]')) tabs.insertAdjacentHTML("afterbegin", `<button type="button" data-tab="resumen" aria-pressed="true">Resumen</button>`);
+    if (tabs) tabs.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (!b) return; LEG_EDIT = null; if (b.dataset.tab === "resumen"){ legTab = "resumen"; renderLegajo(); } }, true);
+    const P = $("leg-panel");
+    if (P) P.addEventListener("click", e => {
+      const t = e.target; if (!(t instanceof Element)) return;
+      if (t.id === "lg-add" && LEG_EDIT){ e.stopImmediatePropagation(); guardarEdicionLegajo(); return; }
+      const ed = t.closest("[data-legedit]"); if (ed){ e.stopImmediatePropagation(); editarLegajo(ed.dataset.legedit); return; }
+      if (t.closest("[data-legcancel]")){ e.stopImmediatePropagation(); LEG_EDIT = null; renderLegajo(); return; }
+      const ir = t.closest("[data-legir]"); if (ir){ e.stopImmediatePropagation(); legTab = ir.dataset.legir; LEG_EDIT = null; renderLegajo(); return; }
+      if (t.closest("[data-legch]")){ e.stopImmediatePropagation(); bajarDoc(modeloCargosHorario(), `cargos-y-horario-${hoyIso()}`, "docx", "Cargos y horario descargados. Te sirven para completar la declaración jurada de cargos."); }
+    }, true);
+    const D = $("legajo"); if (D) D.addEventListener("close", () => { LEG_EDIT = null; });
+  } catch (e) { registrarError("init133", e, "aviso"); }
+}
+
+/* ============================================================
    Inicio
    ============================================================ */
 function init(){
@@ -34699,4 +34857,4 @@ function init120(){
   } catch (e) { registrarError("init120", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); init131(); init132(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); init131(); init132(); init133(); } finally { ocultarSplash(); }
