@@ -10,7 +10,6 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
 <style>body{margin:0}
-:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 body{margin:0}
 :root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 body{margin:0}
@@ -3002,6 +3001,31 @@ li.lp-flash{animation:lpFlash 1.2s ease-out}
 .ixt-badges{display:flex;flex-wrap:wrap;gap:4px}
 .ixt-badge{font-size:11.5px;font-weight:600;line-height:1.2;padding:2px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--accent);color:var(--ink)}
 .ixt-hint{margin:2px 0 0}
+/* v107: catálogo de escuelas, Juntas y gremios */
+.escx-filtros{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;align-items:end;margin:6px 0}
+.escx-filtros label{display:flex;flex-direction:column;gap:3px;font-size:13px;font-weight:600;min-width:0}
+.escx-filtros input,.escx-filtros select{font:inherit;font-size:15px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--field);color:var(--ink);min-width:0;width:100%;box-sizing:border-box}
+.escx-n{font-weight:600;margin:6px 0}
+.escx-lista{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.escx-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;background:var(--surface);font-size:14px;overflow-wrap:anywhere}
+.escx-card small{color:var(--muted)}
+.escx-card a{overflow-wrap:anywhere}
+.escx-nivs{display:flex;flex-wrap:wrap;gap:4px}
+.escx-niv{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--ink)}
+.escx-junta{font-size:13px}
+.escx-ubic{font-size:12.5px;color:var(--muted)}
+.escx-viejo{color:var(--warn)}
+.escx-acc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.escx-acc a.btn{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;box-sizing:border-box}
+.tra-ofi-nota{font-style:italic}
+.tra-ruta{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}
+.tra-ruta li{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface);font-size:14px}
+.tra-zonas{border-collapse:collapse;margin:6px 0;font-size:14px;min-width:280px}
+.tra-zonas caption{text-align:left;font-size:12.5px;color:var(--muted);padding-bottom:4px}
+.tra-zonas th,.tra-zonas td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.tra-zonas thead th{background:var(--surface-2)}
+@media (max-width:999px){.escx-filtros{grid-template-columns:1fr 1fr}.escx-q{grid-column:1/-1}.tra-ruta li{grid-template-columns:1fr}}
+
 @media (max-width:999px){.ix-tipos{grid-template-columns:repeat(2,minmax(0,1fr))}.ixt-desc{font-size:12px}}
 @media (prefers-reduced-motion:no-preference){.ixt{transition:border-color .15s,background-color .15s}}
 
@@ -3556,7 +3580,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
 <details class="faq"><summary>¿Por qué cambian los atajos de «Hoy»?</summary><p>Lapacho cuenta, solo en tu dispositivo, cuántas veces abrís cada herramienta, y pone como atajos las cuatro que más usás. Ese registro no se envía a ningún lado. Lo ves y lo borrás en «Hoy › Ver qué usás más». El resto de las herramientas está en «Más», ordenado por grupos y con buscador.</p></details>
 <details class="faq"><summary>¿Me corresponde un traslado, una permuta o un ascenso?</summary><p>En «Tu carrera › Trámites docentes», pestaña «¿Me corresponde?», elegís el trámite y respondés unas pocas preguntas (por ejemplo, cuántos años pasaron desde tu último traslado o tu concepto). Lapacho te dice si cumplís cada requisito, con el artículo del Estatuto del Docente (Ley 3470). En «Papeles» está la lista de lo que pide el Ministerio en cada caso. Es orientativo: lo que vale es lo que resuelvan la Junta y el Ministerio.</p></details>
 <details class="faq"><summary>¿Cómo uso mis libros para planificar?</summary><p>En «Más herramientas › Biblioteca» están las fichas de tus libros: qué dicen, cómo usarlos en clase y cómo citarlos. La pestaña «Para esta planificación» mira el tema que escribiste y te propone las ideas previas de tus alumnos, problemas para empezar y libros para fundamentar; con un toque los sumás a tu planificación. Cada ficha aclara si el archivo es el libro completo, un fragmento o un resumen, y qué parte se pudo leer. Los libros escaneados como imagen no se pueden leer: su ficha se basa en lo que se sabe del libro.</p></details>
-<details class="faq"><summary>¿Qué colectivo me deja en la escuela?</summary><p>En «Más herramientas › Líneas de colectivo de Tucumán», pestaña «Por escuela», buscás la escuela y ves las líneas que pasan por su calle o llegan a su localidad. En «De un lugar a otro» escribís tu calle o tu barrio y el de la escuela, y te muestra los ramales que pasan por los dos. El recorrido informa la calle y no la cuadra, así que en una avenida larga puede quedar lejos. Los datos son de colectucus.com.ar (no oficial, 2/11/2026). Para TESA y Exprebus, con horarios por parada, usá «Colectivos TESA y Exprebus».</p></details>
+<details class="faq"><summary>¿Qué colectivo me deja en la escuela?</summary><p>En «Más herramientas › Líneas de colectivo de Tucumán», pestaña «Por escuela», buscás la escuela y ves las líneas que pasan por su calle o llegan a su localidad. En «De un lugar a otro» escribís tu calle o tu barrio y el de la escuela, y te muestra los ramales que pasan por los dos. El recorrido informa la calle y no la cuadra, así que en una avenida larga puede quedar lejos. Los datos son de colectucus.com.ar (no oficial, 5/12/2026). Para TESA y Exprebus, con horarios por parada, usá «Colectivos TESA y Exprebus».</p></details>
 <details class="faq"><summary>Son muchas herramientas: ¿cómo encuentro la que necesito?</summary><p>Escribí lo que pasa en «Contame qué pasa», arriba en el inicio (o en Herramientas): por ejemplo, «se pelearon dos alumnos» o «la directora me pide quedarme hasta tarde». Lapacho te propone la herramienta y el caso, y te explica por qué. No necesita internet y lo que escribís no se guarda.</p></details>
 <details class="faq"><summary>¿Cómo sé si me corresponde lo que me pide la dirección?</summary><p>En «Herramientas › Para la escuela › Derechos y obligaciones», pestaña «¿Me corresponde?», elegís la situación (mensajes fuera de horario, tareas fuera de tu jornada, cambio de curso, un acta para firmar, una sanción) y te dice si corresponde, por qué, con qué norma y qué hacer. En «Cómo reclamar» armás la nota a la dirección. Es información orientativa: ante un conflicto, consultá a tu gremio.</p></details>
 <details class="faq"><summary>¿Y si otra persona usa mi computadora?</summary><p>En «Ajustes › Proteger con PIN» elegís un número que se pide para abrir Mi curso, el modo aula, el PPI, las actas y tu legajo. El PIN bloquea la pantalla, pero no cifra los datos guardados en el navegador. Lo que sí se cifra, con la contraseña que elijas, es la copia de seguridad.</p></details>
@@ -3971,7 +3995,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-0211085b2a.js"></script>
+<script src="app-f85f7f7120.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
