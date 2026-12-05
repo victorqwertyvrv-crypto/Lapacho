@@ -1790,6 +1790,9 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-fix", fecha:"2026-12-05", items:[
+    "Arreglo: con la versión 116, las funciones de Mi curso que usan las planificaciones vinculadas (programa, agenda, rúbricas, modo aula) podían fallar. Ya funcionan como antes."
+  ]},
   {id:"2026-12-05-int2", fecha:"2026-12-05", items:[
     "Licencias: «Guía para el suplente» arma un Word con todas las clases que perdés, día por día, con la planificación guardada de cada curso para ese día.",
     "Noticias para docentes: «Agregar al calendario» baja las próximas fechas (cobros, fin de clases) con aviso el día antes, y «Tu día» te las recuerda."
@@ -13832,7 +13835,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "116 (05/12/2026)";
+const LAPACHO_VERSION = "117 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -33590,12 +33593,14 @@ function init128(){
      aviso el día antes, para Google Calendar o el calendario del celular.
    - «Tu día»: avisa las fechas de las noticias de los próximos 3 días («Mañana: último día de clases»).
    ============================================================ */
-function planesDelCurso(c){
-  const curso = norm(c.curso || ""), mat = c.materia || "";
-  return libLeer().map(e => e.data).filter(d => d && d.v && d.modo !== "anual" && (norm(d.v.curso || "") === curso || (!d.v.curso && d.v.materia === mat)) && (!mat || !d.v.materia || d.v.materia === mat));
+function planesSuplCurso(c){
+  const curso = norm(c.curso || ""), mat = c.materia || "", ok = d => d && d.v && d.modo !== "anual";
+  const vinc = planesDelCurso(c), ids = new Set(vinc.map(e => e.id));
+  const otros = libLeer().filter(e => !ids.has(e.id)).map(e => e.data).filter(d => ok(d) && (norm(d.v.curso || "") === curso || (!d.v.curso && d.v.materia === mat)) && (!mat || !d.v.materia || d.v.materia === mat));
+  return vinc.map(e => e.data).filter(ok).concat(otros);
 }
 function planParaClase(c, iso){
-  const P = planesDelCurso(c);
+  const P = planesSuplCurso(c);
   const exacto = P.find(d => d.modo === "clase" && d.v.fecha === iso);
   if (exacto) return {d:exacto, exacto:true};
   const sec = P.filter(d => d.modo === "secuencia" && d.v.fecha && d.v.fecha <= iso).sort((a, b) => b.v.fecha.localeCompare(a.v.fecha))[0];
