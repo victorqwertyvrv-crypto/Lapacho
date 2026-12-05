@@ -3133,6 +3133,25 @@ dialog#noticias{--gr:var(--g-carrera)}
 .est-tl .est-interv{border-left-color:var(--acc-azul, #2b5ea7)}
 @media (max-width:560px){.est-dlg{width:100vw;max-height:100dvh;height:100dvh;border-radius:0}.est-ks{grid-template-columns:1fr 1fr}.est-k b{font-size:18px}}
 
+/* Versión 120: ficha del estudiante, segunda vuelta */
+.est-svg .est-cu{fill:none;stroke:var(--acc-azul, #2b5ea7);stroke-width:2;stroke-linecap:round;stroke-dasharray:.5 4}
+.est-ley{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+.est-ley span{display:inline-flex;align-items:center;gap:6px}
+.est-ley span::before{content:"";display:inline-block;width:18px;height:0;border-top:2px solid var(--accent, #1f6f50)}
+.est-ley .est-ley-c::before{border-top:3px dotted var(--acc-azul, #2b5ea7)}
+.est-ley .est-ley-a::before{border-top:1px dashed var(--muted)}
+.est-acu ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.est-acu li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid var(--line);border-left:4px solid var(--acc-azul, #2b5ea7);border-radius:10px;background:var(--surface)}
+.est-acu li.vence{border-left-color:var(--danger, #b42318)}
+.est-acu li div{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:14px;line-height:1.4}
+.est-acu li small{color:var(--muted);font-size:12.5px}
+.est-acu li .btn{flex:none}
+.est-cond{margin:8px 0}
+.est-cond h4 label{font:inherit}
+.est-cond-row{display:flex;gap:8px;flex-wrap:wrap}
+.est-cond-row input{flex:1;min-width:180px}
+@media (max-width:560px){.est-acu li{flex-direction:column;align-items:stretch}.est-cond-row input{min-width:100%}}
+
 @media (max-width:999px){.escx-filtros{grid-template-columns:1fr 1fr}.escx-q{grid-column:1/-1}.tra-ruta li{grid-template-columns:1fr}}
 
 @media (max-width:999px){.ix-tipos{grid-template-columns:repeat(2,minmax(0,1fr))}.ixt-desc{font-size:12px}}
@@ -4105,7 +4124,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-125456a73a.js"></script>
+<script src="app-12eaf690d3.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
