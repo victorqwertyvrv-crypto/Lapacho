@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-int", fecha:"2026-12-05", items:[
+    "Preguntas y pruebas: «Problemas de Física con su resolución» suma al banco los problemas del tema, y la clave de corrección de la prueba trae las resoluciones. El libreto de la clase también las incluye.",
+    "Planificar avisa cuando el tema no figura en los saberes del año elegido y dice en qué año aparece. En el Inicio, la tarjeta de noticias muestra las próximas fechas."
+  ]},
   {id:"2026-12-05-docs3", fecha:"2026-12-05", items:[
     "Todos los documentos (Word, PDF y vista previa): las listas numeradas salen numeradas, las tablas tienen filas alternadas para leerlas mejor y el PDF trae el mismo pie que el Word, con «Página X de Y».",
     "Guía para el suplente más corta (sin el cuadro de coherencia ni el DUA) y clave de corrección de la prueba con las preguntas completas."
@@ -3572,7 +3576,7 @@ function renderCatalogo(){
   mb.textContent = more;
 }
 
-function renderSaberes(lista, sel, autoSel){
+function renderSaberesV114(lista, sel, autoSel){
   const hint = $("saberes-hint");
   if (!lista.length){
     hint.textContent = "Elegí espacio curricular y año para ver los saberes.";
@@ -13816,7 +13820,7 @@ function modeloSuplente2(sinTec){
 /* Los nombres de siempre apuntan a las versiones nuevas */
 function modeloPrograma(c){ return modeloPrograma2(c); }
 function modeloDiagnostico(c){ return modeloDiagnostico2(c); }
-function modeloPrueba(clave){ return modeloPrueba2(clave); }
+function modeloPruebaV114(clave){ return modeloPrueba2(clave); }
 function renderActos(){ return renderActos2(); }
 function modeloGuion(i){ return modeloGuion2(i); }
 function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
@@ -13824,7 +13828,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "114 (05/12/2026)";
+const LAPACHO_VERSION = "115 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -16445,7 +16449,7 @@ function lbMirar(evid){
   return evid ? [evid] : [];
 }
 function lbApoyo(){ return [val("adecuaciones"), val("dua_rep"), val("dua_acc"), val("dua_imp")].map(x => String(x || "").trim()).filter(Boolean).slice(0, 2).join("\n"); }
-function modeloLibreto(){
+function modeloLibretoV114(){
   const v = val, secu = state.modo === "secuencia", tema = temaVisible(), mat = v("materia");
   const terms = consignasDe(v("contenidos")).map(x => lcFirst(sinPunto(x))).filter(x => !esProced(x)).slice(0, 8);
   const datos = [["Espacio curricular", labelOf("materia")], ["Curso", v("curso") || anioSec(v("anio"))]];
@@ -33116,7 +33120,7 @@ function abrirNoticias(cat){
   try { const p = leerPref().noticias || {}; const ult = ntDatos().items.reduce((m, i) => i.f > m ? i.f : m, ""); setTimeout(() => { prefSet("noticias", Object.assign({}, p, {vista:ult})); ntMenu(); }, 1500); } catch (e) { logSilencioso(e); }
   ntActualizar();
 }
-function htmlNtPanel(){
+function htmlNtPanelV114(){
   const D = ntDatos(), v = ntVista(), top = D.items.slice().sort((a, b) => b.f.localeCompare(a.f)).slice(0, 3);
   return `<section class="pn-card nt-card" aria-labelledby="nt-card-t"><h3 id="nt-card-t">Noticias para docentes</h3>
     <ul class="pn-l">${top.map(i => `<li><span class="pn-f">${esc(ntFechaCorta(i.f))}</span><span><b>${esc(i.t)}</b><small>${esc(NT_CATS[i.cat][0])}${v && i.f > v ? " · Nueva" : ""}</small></span>${ntLink(i, "nt-src-sm")}</li>`).join("")}</ul>
@@ -33477,6 +33481,99 @@ function modeloSuplente(sinTec){
   const M = modeloSuplenteV113(sinTec);
   try { if (!sinTec) M.secs = M.secs.map(s => s.sub ? {...s, sub:s.sub.filter(x => !/^DUA · /.test(x.h || ""))} : s).filter(s => !(s.sub && !s.sub.length && !s.body)); } catch (e) { logSilencioso(e); }
   return M;
+}
+
+/* ============================================================
+   Versión 115: evolución integral — lo nuevo de los documentos llega al resto de la app
+   - Preguntas y pruebas: «Sumar problemas de Física» trae del banco los problemas del tema (con
+     números enteros) como preguntas de tipo «Problema», con su resolución. La clave de corrección de
+     la prueba muestra esas resoluciones.
+   - Libreto de la clase: «Problemas de la ficha: resolución esperada», para tenerla a mano en el aula.
+   - Planificar: si el tema no figura en los saberes del año elegido, avisa en qué año del Diseño
+     Curricular aparece.
+   - Inicio: la tarjeta de noticias muestra las próximas fechas (cobros, fin de clases).
+   - «Contame qué pasa» encuentra los problemas de Física y la clave de corrección.
+   ============================================================ */
+const FIS_TEMAS = ["Caída libre y tiro vertical", "MRUV y aceleración", "Rozamiento", "Cantidad de movimiento y choques", "Empuje (Arquímedes)", "Presión", "Densidad", "Consumo y potencia eléctrica", "Circuitos y ley de Ohm", "Magnetismo y transformadores", "Potencia mecánica", "Trabajo y energía", "Calor y temperatura", "Gases", "Ondas y sonido", "Luz y espejos", "Palancas y poleas", "Astronomía", "Leyes de Newton", "Movimiento rectilíneo uniforme", "Mediciones y unidades"];
+function fisTemaIdx(tema){
+  const t = norm(tema || ""); if (!t) return -1;
+  return FIS_PROB.findIndex(x => x.k.test(t));
+}
+function prepararProbFis(){
+  const bar = $("pq-traer") && $("pq-traer").parentElement; if (!bar || $("pq-fis")) return;
+  bar.insertAdjacentHTML("afterend", `<div class="pq-fis" id="pq-fis"><label for="pq-fis-t">Problemas de Física con su resolución</label><div class="pq-fis-row"><select id="pq-fis-t">${FIS_TEMAS.map((n, i) => `<option value="${i}">${esc(n)}</option>`).join("")}</select><button type="button" class="btn btn-sm" id="pq-fis-add">Sumar al banco</button></div><p class="hint">Con números enteros (g = 10 m/s²). Se guardan como «Problema» y la clave de corrección muestra la resolución.</p></div>`);
+  $("pq-fis-add").addEventListener("click", sumarProblemasFisica);
+}
+function syncProbFis(){ const s = $("pq-fis-t"), i = fisTemaIdx(val("tema")); if (s && i > -1 && !s.dataset.tocado) s.value = String(i); }
+function sumarProblemasFisica(){
+  const i = +($("pq-fis-t") || {}).value, e = FIS_PROB[i]; if (!e) return;
+  const l = leerLista(PREG_KEY, []);
+  const nuevas = e.p.map((p, k) => ({id:nuevoIdC("q"), tipo:"prob", e:p, op:[], ok:"", pts:"", r:(e.r || [])[k] || "", tema:FIS_TEMAS[i], materia:val("materia") || "fisica"})).filter(q => !l.some(x => x.e === q.e));
+  if (!nuevas.length){ toast("Esos problemas ya están en el banco."); return; }
+  if (guardarLista(PREG_KEY, [...nuevas, ...l])){
+    PRUEBA.sel = [...new Set([...PRUEBA.sel, ...nuevas.map(q => q.id)])];
+    renderPreg(); toast(`Se sumaron ${nuevas.length} problemas de «${FIS_TEMAS[i]}» y quedaron marcados para la prueba.`);
+  }
+}
+/* Clave de la prueba: resolución de los problemas que la tienen */
+function modeloPrueba(clave){
+  const M = modeloPruebaV114(clave);
+  try {
+    if (!clave) return M;
+    const l = leerLista(PREG_KEY, []), qs = PRUEBA.sel.map(id => l.find(x => x.id === id)).filter(Boolean);
+    const conR = qs.map((q, i) => ({q, n:i + 1})).filter(x => x.q.r);
+    if (!conR.length) return M;
+    const T = (M.secs[0] || {}).table;
+    if (T) T.rows.forEach((row, i) => { if (qs[i] && qs[i].r) for (let k = 2; k < row.length - 1; k++) if (row[k] === "Desarrollo: ver criterios") row[k] = "Problema: ver «Resoluciones»"; });
+    M.secs.push({h:"Resoluciones", lead:"Numeración de la versión A.", tableOnly:true, table:{head:["N.º", "Resolución esperada"], w:[700, 8370], rows:conR.map(x => [String(x.n), x.q.r])}});
+  } catch (e) { registrarError("prueba115", e, "aviso"); }
+  return M;
+}
+/* Libreto: resolución de los problemas de la ficha */
+function modeloLibreto(){
+  const M = modeloLibretoV114();
+  try {
+    const filas = claveFicha();
+    if (filas.length) M.secs.push({h:"Problemas de la ficha: resolución esperada", tableOnly:true, table:{head:["Actividad", "Resolución"], w:[2200, 6870], rows:filas}});
+  } catch (e) { registrarError("libreto115", e, "aviso"); }
+  return M;
+}
+/* Planificar: el tema figura en otro año */
+function temaEnOtroAnio(){
+  const mat = val("materia"), an = val("anio"), tema = val("tema");
+  if (!mat || !an || !tema || !CURRICULUM[mat]) return [];
+  const propio = (CURRICULUM[mat][an] || []);
+  if (propio.length && autoSaberes(propio, tema).length) return [];
+  return Object.keys(CURRICULUM[mat]).filter(k => k !== an && autoSaberes(CURRICULUM[mat][k] || [], tema).length).sort((a, b) => +a - +b);
+}
+function renderSaberes(lista, sel, autoSel){
+  renderSaberesV114(lista, sel, autoSel);
+  try {
+    const hint = $("saberes-hint"); if (!hint || state.saberesSel || autoSel.length || !lista.length) return;
+    const otros = temaEnOtroAnio(); if (!otros.length) return;
+    const nombres = otros.map(a => anioSec(a)).filter(Boolean);
+    if (nombres.length) hint.textContent = `El tema no figura en los saberes de ${anioSec(val("anio")) || "este año"}: aparece en ${nombres.length > 1 ? nombres.slice(0, -1).join(", ") + " y " + nombres[nombres.length - 1] : nombres[0]}. Igual podés planificarlo: marcá los saberes de este año con los que se relaciona.`;
+  } catch (e) { logSilencioso(e); }
+}
+/* Inicio: próximas fechas en la tarjeta de noticias */
+function htmlNtPanel(){
+  let h = htmlNtPanelV114();
+  try {
+    const pr = ntProximas().slice(0, 3); if (!pr.length) return h;
+    const tira = `<p class="nt-tira"><span>Próximas fechas:</span> ${pr.map(x => `<b>${esc(ntDiaSemana(x.f))} ${esc(ntFechaCorta(x.f))}</b> ${esc(x.t)}`).join(" · ")}</p>`;
+    h = h.replace('<ul class="pn-l">', tira + '<ul class="pn-l">');
+  } catch (e) { logSilencioso(e); }
+  return h;
+}
+try {
+  CT_RUTAS.push({id:"probfis", t:"Problemas de Física con su resolución", d:"Sumarlos al banco de preguntas para la prueba, con la clave de corrección.", a:() => { ctBtn("btn-preg")(); setTimeout(() => { const s = $("pq-fis-t"); if (s) s.focus(); }, 300); }, p:[[/problemas? de fisica|ejercicios? de fisica|clave de correccion|resolucion de (los )?problemas|problemas resueltos/, 7]]});
+} catch (e) { logSilencioso(e); }
+function init128(){
+  try {
+    prepararProbFis(); syncProbFis();
+    document.addEventListener("change", e => { const t = e.target; if (!(t instanceof Element)) return; if (t.id === "pq-fis-t") t.dataset.tocado = "1"; if (t.id === "tema" || t.id === "materia") syncProbFis(); });
+    const b = $("btn-preg"); if (b) b.addEventListener("click", () => setTimeout(syncProbFis, 50));
+  } catch (e) { registrarError("init128", e, "aviso"); }
 }
 
 /* ============================================================
@@ -34165,4 +34262,4 @@ function init120(){
   } catch (e) { registrarError("init120", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); } finally { ocultarSplash(); }
