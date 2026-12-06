@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-05-docs", fecha:"2026-12-05", items:[
+    "Todos los documentos: si la escuela, el docente o la firma del docente están cargados en la planificación o en Mi curso, ya no quedan en «[Completar]».",
+    "Word: las tablas cortas no se cortan entre dos páginas y las firmas ya no quedan solas en una hoja. El registro de clases dadas suma el cumplimiento y las fechas sin registro, y el legajo en Word abre con un resumen."
+  ]},
   {id:"2026-12-05-leg", fecha:"2026-12-05", items:[
     "Mi legajo abre en «Resumen»: horas cátedra activas, escuelas, antigüedad docente aproximada, capacitaciones, licencias del año, constancias pendientes, próximas fechas y tu semana con todas las escuelas (avisa superposiciones de horario).",
     "Cada fila del legajo ahora se puede editar, y «Cargos y horario semanal» arma un Word para completar la declaración jurada de cargos."
@@ -3064,7 +3068,7 @@ async function jpegDe(src){
     return {data:c.toDataURL("image/jpeg", 0.88), w:c.width, h:c.height};
   } catch (e) { return null; }
 }
-async function pdfDe(M){
+async function pdfDeV121(M){
   const J = await cargarJsPDF();
   const doc = new J({unit:"pt", format:"a4"});
   const W = 595.28, H = 841.89, MX = 64, MY = 60, CW = W - 2 * MX;
@@ -3975,7 +3979,7 @@ function docHTMLV88(exp, M){
   return h;
 }
 
-function docText(M){
+function docTextV121(M){
   M = M || modeloActual();
   const out = [];
   const bullet = s => s.replace(/^\s*(?:[-*·•])\s+/, "• ");
@@ -4211,7 +4215,7 @@ async function imgBytes(img){
   return {bytes:u, ext: mime === "image/jpeg" ? "jpeg" : "png"};
 }
 
-async function docxArchivos(M){
+async function docxArchivosV121(M){
   M = M || modeloActual();
   NUMDOCX.n = 0;
   const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
@@ -7477,7 +7481,7 @@ function avisosLegajoV115(){
   try { av.push(...avisosMuestra(), ...avisosDiasEsc()); } catch (e) { logSilencioso(e); }
   return av;
 }
-function modeloLegajo(){
+function modeloLegajoV121(){
   const L = leerLista(LEG_KEY, {});
   return {inst:val("docente") || "Documento personal", titulo:"Legajo docente", subtitulo:val("docente") || "", faltaSub:"Docente", datos:[["Docente", val("docente")], ["Actualizado", fechaCortaIso(hoyIso())]],
     secs:Object.entries(LEG).map(([k, s]) => (L[k] || []).length ? {h:s.t, tableOnly:true, table:{head:s.campos.map(c => c[1]), rows:L[k].map(x => s.campos.map(([kk, , t]) => t === "date" ? (x[kk] ? fechaCortaIso(x[kk]) : "") : String(x[kk] || "")))}} : {h:s.t, body:"", falta:"Sin datos cargados"}), firmas:null};
@@ -13850,7 +13854,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "121 (05/12/2026)";
+const LAPACHO_VERSION = "122 (05/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -27843,7 +27847,7 @@ function bibOrdenar(){
   el.value = nuevo; el.dispatchEvent(new Event("input", {bubbles:true}));
   toast(`Bibliografía ordenada alfabéticamente${n0 > n1 ? `; saqué ${n0 - n1 === 1 ? "una repetida" : `${n0 - n1} repetidas`}` : ""}.`, {label:"Deshacer", fn:() => { el.value = antes; el.dispatchEvent(new Event("input", {bubbles:true})); }});
 }
-function docHTML(exp, M){
+function docHTMLV121(exp, M){
   let h = docHTMLV88(exp, M);
   try {
     const i = h.search(/<h2[^>]*>Bibliografía<\/h2>/); if (i < 0) return h;
@@ -33498,7 +33502,7 @@ function blockHTML(body, falta, S, F){
   cerrar();
   return out;
 }
-function piePdf(M){ return [M.titulo, M.subtitulo, ((M.datos || []).find(d => d[0] === "Curso") || [])[1]].filter(Boolean).join(" · ").slice(0, 110); }
+function piePdfV121(M){ return [M.titulo, M.subtitulo, ((M.datos || []).find(d => d[0] === "Curso") || [])[1]].filter(Boolean).join(" · ").slice(0, 110); }
 function modeloSuplente(sinTec){
   const M = modeloSuplenteV113(sinTec);
   try { if (!sinTec) M.secs = M.secs.map(s => s.sub ? {...s, sub:s.sub.filter(x => !/^DUA · /.test(x.h || ""))} : s).filter(s => !(s.sub && !s.sub.length && !s.body)); } catch (e) { logSilencioso(e); }
@@ -34172,6 +34176,201 @@ function init133(){
 }
 
 /* ============================================================
+   Versión 122: todos los documentos (Word, PDF y vista previa)
+   - Datos que ya están en la app no quedan en «[Completar]»: si falta la escuela del encabezado, el
+     docente, la escuela o el curso en los datos, o el nombre en la firma del docente, se toman de la
+     planificación abierta o de Mi curso.
+   - Word: las tablas cortas (hasta 14 filas y poco texto) no se cortan entre dos páginas; en las largas, el
+     encabezado queda con la primera fila. Las firmas ya no quedan solas en una hoja: se llevan con
+     ellas las últimas líneas del documento. Control de líneas viudas y huérfanas en todo el texto.
+   - Word: el autor del archivo (Propiedades) es el docente aunque no haya planificación abierta.
+   ============================================================ */
+function docenteDeApp(){
+  let d = "";
+  try { d = val("docente") || ""; } catch (e) { logSilencioso(e); }
+  if (!d) try { const c = cursoSel(); d = (c && c.docente) || ((cdatos().cursos || []).find(x => x.docente) || {}).docente || ""; } catch (e) { logSilencioso(e); }
+  return String(d || "").trim();
+}
+function escuelaDeApp(){
+  let e = "";
+  try { e = val("institucion") || ""; } catch (err) { logSilencioso(err); }
+  if (!e) try { const c = cursoSel(); e = (c && c.escuela) || ((cdatos().cursos || []).find(x => x.escuela) || {}).escuela || ""; } catch (err) { logSilencioso(err); }
+  return String(e || "").trim();
+}
+function pulirModelo(M){
+  if (!M || typeof M !== "object" || M._pulido) return M;
+  try {
+    const doc = docenteDeApp(), esc2 = escuelaDeApp(), c = (() => { try { return cursoSel(); } catch (e) { return null; } })();
+    const R = {...M, _pulido:true};
+    if (!String(R.inst || "").trim() && esc2) R.inst = esc2;
+    if (!String(R.subtitulo || "").trim()){ const fs2 = norm(R.faltaSub || ""); if (/docente/.test(fs2) && doc) R.subtitulo = doc; else if (/escuela|institucion/.test(fs2) && esc2) R.subtitulo = esc2; }
+    if (Array.isArray(M.secs)) R.secs = M.secs.map(sc => sc && (sc.table || sc.sub) ? {...sc, table:sc.table ? {...sc.table} : sc.table, sub:sc.sub ? sc.sub.map(x => x && x.table ? {...x, table:{...x.table}} : x) : sc.sub} : sc);
+    pulirTablas(R);
+    if (Array.isArray(M.datos)) R.datos = M.datos.map(d => {
+      if (!Array.isArray(d) || String(d[1] || "").trim()) return d;
+      const k = norm(d[0] || "");
+      if (/^(docente|profesor\/?a?|profesora|docente a cargo|a cargo)$/.test(k) && doc) return [d[0], doc, ...d.slice(2)];
+      if (/^(escuela|institucion|establecimiento)$/.test(k) && esc2) return [d[0], esc2, ...d.slice(2)];
+      if (/^(ciclo lectivo|ciclo)$/.test(k)) return [d[0], String(new Date().getFullYear()), ...d.slice(2)];
+      return d;
+    });
+    if (Array.isArray(M.firmas) && doc) R.firmas = M.firmas.map(f => Array.isArray(f) && !String(f[0] || "").trim() && /^(docente|firma y aclaraci[oó]n del docente|firma del docente|docente a cargo)$/i.test(String(f[1] || "").trim()) ? [doc, f[1]] : f);
+    return R;
+  } catch (e) { registrarError("pulirModelo", e, "aviso"); return M; }
+}
+/* Arreglos de paginación sobre el XML del Word */
+function conKeepNext(par){
+  if (/<w:keepNext\/>/.test(par)) return par;
+  if (par.startsWith("<w:p><w:pPr>")){
+    const m = par.match(/^<w:p><w:pPr>(<w:pStyle [^>]*\/>)?/);
+    return par.replace(m[0], m[0] + "<w:keepNext/>");
+  }
+  return par.replace(/^<w:p>/, "<w:p><w:pPr><w:keepNext/></w:pPr>");
+}
+const RX_PAR = /<w:p>(?:(?!<w:p>)[\s\S])*?<\/w:p>/g;
+function paginarDocx(xml){
+  /* tablas de datos: las cortas no se parten; las largas mantienen el encabezado con la primera fila */
+  xml = xml.replace(/<w:tbl>(?:(?!<w:tbl>)[\s\S])*?<\/w:tbl>/g, tb => {
+    if (!/<w:tblHeader\/>/.test(tb)) return tb;
+    const filas = tb.match(/<w:tr>[\s\S]*?<\/w:tr>/g) || [];
+    if (filas.length < 2) return tb;
+    const texto = (tb.match(/<w:t[ >][^<]*/g) || []).reduce((n, t) => n + t.length, 0);
+    const corta = filas.length <= 15 && texto <= 1400;
+    filas.forEach((tr, i) => {
+      if (i === filas.length - 1 || (!corta && i > 0)) return;
+      tb = tb.replace(tr, tr.replace(RX_PAR, conKeepNext));
+    });
+    return tb;
+  });
+  /* tablas de 7 columnas o más: letra de 9 puntos para que entren las palabras largas */
+  xml = xml.replace(/<w:tbl>(?:(?!<w:tbl>)[\s\S])*?<\/w:tbl>/g, tb => (tb.match(/<w:gridCol /g) || []).length >= 7 && /<w:tblHeader\/>/.test(tb) ? tb.replace(/<w:sz w:val="20"\/><w:szCs w:val="20"\/>/g, '<w:sz w:val="18"/><w:szCs w:val="18"/>') : tb);
+  /* firmas: se llevan con ellas las dos últimas líneas con texto */
+  const k = xml.search(/<w:p><w:pPr><w:spacing w:before="1200"\/><\/w:pPr><\/w:p><w:tbl><w:tblPr><w:tblW w:w="\d+" w:type="dxa"\/><w:tblBorders>(?:<w:\w+ w:val="nil"\/>){6}<\/w:tblBorders><w:tblLayout w:type="fixed"\/><w:tblCellMar><w:left w:w="340"/);
+  if (k > 0){
+    const antes = xml.slice(0, k), despues = xml.slice(k);
+    const pars = [...antes.matchAll(RX_PAR)].filter(m => /<w:t[ >]/.test(m[0]) && !/<w:br w:type="page"\/>/.test(m[0]));
+    let out = antes;
+    pars.slice(-2).reverse().forEach(m => { out = out.slice(0, m.index) + conKeepNext(m[0]) + out.slice(m.index + m[0].length); });
+    /* lo que queda entre la última línea con texto y la firma también se lleva */
+    const ult = pars.length ? pars[pars.length - 1].index : -1;
+    if (ult > -1){
+      const cola = out.slice(ult).replace(RX_PAR, (p, off) => off === 0 ? p : conKeepNext(p));
+      out = out.slice(0, ult) + cola;
+    }
+    xml = out + despues.replace('<w:p><w:pPr><w:spacing w:before="1200"/></w:pPr></w:p>', '<w:p><w:pPr><w:keepNext/><w:spacing w:before="900"/></w:pPr></w:p>');
+  }
+  return xml;
+}
+async function docxArchivos(M){
+  const P = pulirModelo(M || modeloActual());
+  const A = await docxArchivosV121(P);
+  try {
+    A.forEach(a => {
+      if (a.name === "word/document.xml") a.data = paginarDocx(a.data);
+      else if (a.name === "word/styles.xml") a.data = a.data.replace("<w:pPrDefault><w:pPr>", "<w:pPrDefault><w:pPr><w:widowControl/>");
+      else if (a.name === "word/footer1.xml"){ const xx = t => xmlEsc(t).replace(/'/g, "&apos;"), vie = piePdfV121(P), nue = pieDoc(P); if (vie !== nue) a.data = a.data.replace(`>${xx(vie)}<`, `>${xx(nue)}<`); }
+      else if (a.name === "docProps/core.xml" && /<dc:creator><\/dc:creator>/.test(a.data)){ const d = docenteDeApp(); if (d) a.data = a.data.replace("<dc:creator></dc:creator>", `<dc:creator>${xmlEsc(d)}</dc:creator>`); }
+    });
+  } catch (e) { registrarError("docx122", e, "aviso"); }
+  return A;
+}
+async function pdfDe(M){ return pdfDeV121(pulirModelo(M || modeloActual())); }
+function docHTML(exp, M){ return docHTMLV121(exp, M ? pulirModelo(M) : M); }
+function docText(M){ return docTextV121(M ? pulirModelo(M) : M); }
+/* Registro de clases: horas de las clases sin registro, cumplimiento y fechas para completar */
+function modeloClasesCurso(c){
+  const M = modeloClasesCursoV121(c);
+  try {
+    const E = cpEstado(c); if (E.sinCal || E.sinHorario) return M;
+    const R = (M.secs.find(s => s.h === "Resumen") || {}).table;
+    const minSin = E.sinReg.reduce((s, x) => s + (x.min || 0), 0);
+    if (R) R.rows = R.rows.map(r => r[0] === "Sin registro" ? [r[0], r[1], E.sinReg.length ? cpHoras(minSin) : "—"] : r);
+    const extra = [];
+    if (E.prev) extra.push({h:"Cumplimiento", body:toList([
+      `Clases dadas: ${E.dadas.length} de ${E.prev} previstas hasta la fecha (${Math.round(E.dadas.length / E.prev * 100)} %).`,
+      E.perdidas.length ? `Perdidas: ${E.perdidas.length}${(() => { const m = cpPorMotivo(E.perdidas); return m.length ? ` (${m.map(([t, n]) => `${lcFirst(t)}: ${n}`).join("; ")})` : ""; })()}.` : "Sin clases perdidas registradas.",
+      E.sinReg.length ? `Sin registro: ${E.sinReg.length}. Si se dieron, conviene cargar la asistencia o el tema en Mi curso para que cuenten.` : "Todas las clases previstas tienen registro."
+    ])});
+    if (E.sinReg.length){
+      const porMes = {}; E.sinReg.forEach(x => { const k = x.iso.slice(0, 7); (porMes[k] = porMes[k] || []).push(+x.iso.slice(8, 10)); });
+      const MES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      extra.push({h:"Clases sin registro", lead:"Días con clase según el horario, sin asistencia ni tema cargados.", tableOnly:true, table:{head:["Mes", "Días"], w:[2200, 6870], rows:Object.keys(porMes).sort().map(k => [cap(MES[+k.slice(5, 7) - 1]), porMes[k].join(", ")])}});
+    }
+    const i = M.secs.findIndex(s => s.h === "Observaciones");
+    M.secs.splice(i > -1 ? i : M.secs.length, 0, ...extra);
+    if (!M.datos.some(d => d[0] === "Docente") && c.docente) M.datos.splice(1, 0, ["Docente", c.docente]);
+  } catch (e) { registrarError("clases122", e, "aviso"); }
+  return M;
+}
+/* Legajo en Word: abre con el mismo resumen que la pantalla */
+function modeloLegajo(){
+  const M = modeloLegajoV121();
+  try {
+    const L = leerLista(LEG_KEY, {}), hoy = hoyIso(), an = hoy.slice(0, 4), act = legCargosActivos(L), A = antiguedadDocente(L);
+    const hs = act.reduce((s, x) => s + (+x.horas || 0), 0), cur = L.cursos || [];
+    const lic = (L.licencias || []).filter(x => (x.desde || "").slice(0, 4) === an && x.estado !== "Rechazada"), pend = (L.constancias || []).filter(x => x.pedida && !x.entregada);
+    const res = [];
+    if (act.length) res.push(`Horas cátedra activas: ${hs}, en ${new Set(act.map(x => norm(x.escuela || ""))).size} ${new Set(act.map(x => norm(x.escuela || ""))).size === 1 ? "escuela" : "escuelas"}.`);
+    if (A) res.push(`Antigüedad docente aproximada, según los cargos cargados: ${textoAntig(A)} (desde el ${fechaCortaIso(A.desde)}).`);
+    if (cur.length) res.push(`Capacitaciones cargadas: ${cur.length}, ${cur.reduce((s, x) => s + (+x.horas || 0), 0)} horas.`);
+    res.push(`Licencias en ${an}: ${lic.reduce((s, x) => s + (+x.dias || 0), 0)} días.`);
+    if (pend.length) res.push(`Constancias pedidas sin entregar: ${pend.map(x => x.que).join(", ")}.`);
+    if (res.length > 1) M.secs.unshift({h:"Resumen", body:toList(res)});
+    M.secs.forEach(sc => { if (sc.table) sc.table.head = sc.table.head.map(h => String(h).replace(/\s*\(se calculan solos\)/, "")); });
+  } catch (e) { registrarError("legajo122", e, "aviso"); }
+  return M;
+}
+/* Pie de página sin repetir el curso cuando ya está en el subtítulo */
+function pieDoc(M){
+  const cur = ((M.datos || []).find(d => d[0] === "Curso") || [])[1];
+  const p = [M.titulo, M.subtitulo];
+  if (cur && !norm(String(M.subtitulo || "")).includes(norm(String(cur)))) p.push(cur);
+  return p.filter(Boolean).join(" · ").slice(0, 110);
+}
+function piePdf(M){ return pieDoc(M); }
+/* Anchos de columna según el contenido, para las tablas que no los traen */
+const tokMax = s => String(s == null ? "" : s).split(/\s+/).reduce((m, t) => Math.max(m, t.length), 0);
+function minAnchos(head, rows){
+  const f = head.length >= 7 ? 0.9 : 1;
+  return head.map((h, i) => Math.min(2600, Math.max(600, Math.max(tokMax(h) * 132 * f, ...rows.map(r => tokMax(r[i]) * 118 * f)) + 240)));
+}
+function autoAnchos(head, rows, TW){
+  TW = TW || 9070;
+  const n = head.length, CH = 105, PAD = 200;
+  const col = i => [head[i], ...rows.map(r => r[i])].map(v => String(v == null ? "" : v));
+  const minC = minAnchos(head, rows), want = [];
+  for (let i = 0; i < n; i++){
+    const v = col(i);
+    const cel = v.slice(1).map(s => s.length), largo = cel.length ? Math.max(...cel) : 0;
+    want.push(Math.max(minC[i], Math.min(5200, Math.max(largo, Math.ceil(v[0].length / 2)) * CH + PAD)));
+  }
+  const suma = A => A.reduce((s, x) => s + x, 0);
+  let w;
+  if (suma(want) <= TW){ const k = TW / suma(want); w = want.map(x => x * k); }
+  else if (suma(minC) >= TW){
+    const chicas = minC.map(x => x <= 1450), fijo = suma(minC.filter((x, i) => chicas[i])), resto = suma(minC.filter((x, i) => !chicas[i]));
+    if (resto && TW - fijo > resto * 0.6){ const k = (TW - fijo) / resto; w = minC.map((x, i) => chicas[i] ? x : x * k); }
+    else { const k = TW / suma(minC); w = minC.map(x => x * k); }
+  }
+  else { const R = TW - suma(minC), D = want.map((x, i) => x - minC[i]), sd = suma(D) || 1; w = minC.map((x, i) => x + R * D[i] / sd); }
+  w = w.map(x => Math.floor(x)); w[w.length - 1] += TW - suma(w);
+  return w;
+}
+function pulirTablas(M){
+  try {
+    const fix = t => {
+      if (!(t && Array.isArray(t.head) && t.head.length >= 3 && Array.isArray(t.rows))) return;
+      const conW = Array.isArray(t.w) && t.w.length === t.head.length;
+      if (!conW){ t.w = autoAnchos(t.head, t.rows); return; }
+      const mn = minAnchos(t.head, t.rows), tot = t.w.reduce((a, b) => a + b, 0);
+      if (t.w.some((w, i) => w + 60 < mn[i])) t.w = autoAnchos(t.head, t.rows, tot);
+    };
+    (M.secs || []).forEach(s => { fix(s.table); (s.sub || []).forEach(x => fix(x.table)); });
+  } catch (e) { logSilencioso(e); }
+  return M;
+}
+
+/* ============================================================
    Inicio
    ============================================================ */
 function init(){
@@ -34738,7 +34937,7 @@ function htmlClasesCurso(c){
     <div class="cur-bar"><button type="button" class="btn btn-sm" data-cp="word">Descargar el registro (Word)</button></div>
   </div>`;
 }
-function modeloClasesCurso(c){
+function modeloClasesCursoV121(c){
   const E = cpEstado(c);
   const datos = [["Curso", nombreCurso(c)], ["Espacio curricular", nombreMateria(c.materia) || ""], ["Escuela", c.escuela || ""], ["Ciclo lectivo", String(E.year || "")]].filter(x => x[1]);
   const secs = [];
