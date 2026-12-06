@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-06-docs3", fecha:"2026-12-06", items:[
+    "Actas y salidas con tres firmas o más: todas las firmas quedan juntas en la misma hoja. Trámites, guías y listas sin firmas: la última hoja ya no queda con una sola línea.",
+    "Notas a la dirección (elevación, pedido de licencia, notas de entregas): el «De» y la firma salen con tu nombre si está cargado en Mi curso."
+  ]},
   {id:"2026-12-06-docs", fecha:"2026-12-06", items:[
     "PDF: las tablas cortas no se cortan entre páginas y las firmas ya no quedan solas en la última hoja.",
     "Cartas y notas: el lugar de la fecha se completa con la localidad de tus cursos o de tu inscripción en la Junta. El currículum suma un perfil con tus datos y ordena la experiencia de la más reciente a la más antigua."
@@ -3077,7 +3081,8 @@ async function pdfDeV121(M, forzarEn){
   const doc = new J({unit:"pt", format:"a4"});
   const W = 595.28, H = 841.89, MX = 64, MY = 60, CW = W - 2 * MX;
   const F = state.docFont === "sans" ? "helvetica" : "times";
-  let y = MY, U = 0, orfana = false, uFirmas = 0;
+  let y = MY, U = 0, orfana = false, uFirmas = 0, uPag = 0;
+  { const ap = doc.addPage.bind(doc); doc.addPage = (...a) => { uPag = U; return ap(...a); }; }
   const UH = new Set();
   const need = h => { if (y + h > H - MY){ doc.addPage(); y = MY; } };
   const txt = (s, o = {}) => {
@@ -3208,7 +3213,7 @@ async function pdfDeV121(M, forzarEn){
     const wf = CW / 2 - 20;
     M.firmas.forEach(([n, r], j) => {
       const i = j % 2;
-      if (i === 0){ const pg0 = doc.getNumberOfPages(); if (j === 0) uFirmas = U; need(90); if (j === 0 && doc.getNumberOfPages() > pg0) orfana = true; y += j ? 50 : 60; }
+      if (i === 0){ const pg0 = doc.getNumberOfPages(); if (j === 0) uFirmas = U; need(j === 0 ? 90 + 80 * (Math.ceil(M.firmas.length / 2) - 1) : 90); if (j === 0 && doc.getNumberOfPages() > pg0) orfana = true; y += j ? 50 : 60; }
       const x0 = MX + i * (wf + 40);
       doc.setDrawColor(40, 40, 40); doc.line(x0, y, x0 + wf, y);
       doc.setFont(F, "normal"); doc.setFontSize(9.5); doc.setTextColor(28, 29, 27);
@@ -3217,7 +3222,8 @@ async function pdfDeV121(M, forzarEn){
     });
   }
   if (orfana && !forzarEn && uFirmas > 2){ let k = uFirmas - 1; while (k > 2 && UH.has(k - 1)) k--; return pdfDeV121(M, k); }
-  pdfDeV121.info = {orfana, forzado:forzarEn || 0};
+  if (!M.firmas && !forzarEn && doc.getNumberOfPages() > 1 && uPag > 3 && U - uPag + 1 <= 1){ let k = U - 1; while (k > 2 && UH.has(k - 1)) k--; return pdfDeV121(M, k); }
+  pdfDeV121.info = {orfana, forzado:forzarEn || 0, solaUltima:!M.firmas && doc.getNumberOfPages() > 1 && U - uPag + 1 <= 1};
   const np = doc.getNumberOfPages();
   const pieT = pdfTxt(piePdf(M));
   for (let i = 1; i <= np; i++){ doc.setPage(i); doc.setDrawColor(210, 215, 212); doc.setLineWidth(0.5); doc.line(MX, H - 46, MX + CW, H - 46); doc.setFont(F, "normal"); doc.setFontSize(8); doc.setTextColor(120, 120, 120); doc.text(doc.splitTextToSize(pieT, CW - 90)[0] || "", MX, H - 32); doc.text(`Página ${i} de ${np}`, W - MX, H - 32, {align:"right"}); }
@@ -13868,7 +13874,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "123 (06/12/2026)";
+const LAPACHO_VERSION = "124 (06/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -34211,7 +34217,7 @@ function escuelaDeApp(){
   if (!e) try { const c = cursoSel(); e = (c && c.escuela) || ((cdatos().cursos || []).find(x => x.escuela) || {}).escuela || ""; } catch (err) { logSilencioso(err); }
   return String(e || "").trim();
 }
-function pulirModelo(M){
+function pulirModeloV123(M){
   if (!M || typeof M !== "object" || M._pulido) return M;
   try {
     const doc = docenteDeApp(), esc2 = escuelaDeApp(), c = (() => { try { return cursoSel(); } catch (e) { return null; } })();
@@ -34242,7 +34248,7 @@ function conKeepNext(par){
   return par.replace(/^<w:p>/, "<w:p><w:pPr><w:keepNext/></w:pPr>");
 }
 const RX_PAR = /<w:p>(?:(?!<w:p>)[\s\S])*?<\/w:p>/g;
-function paginarDocx(xml){
+function paginarDocxV123(xml){
   /* tablas de datos: las cortas no se parten; las largas mantienen el encabezado con la primera fila */
   xml = xml.replace(/<w:tbl>(?:(?!<w:tbl>)[\s\S])*?<\/w:tbl>/g, tb => {
     if (!/<w:tblHeader\/>/.test(tb)) return tb;
@@ -34438,6 +34444,54 @@ function modeloAvisoFamilias(c, inst){
     }
   } catch (e) { logSilencioso(e); }
   return M;
+}
+
+/* ============================================================
+   Versión 124: documentos, tercera vuelta
+   - Firmas de tres personas o más (actas, salidas): el segundo renglón de firmas ya no queda solo en
+     otra hoja; todas las firmas van juntas (Word y PDF).
+   - Documentos sin firmas (trámites, guías, listas): la última hoja ya no queda con una sola línea;
+     se lleva las dos anteriores (Word y PDF).
+   - Notas a la dirección (elevación, pedido de licencia, notas de entregas): el «De» y la firma salen
+     con el nombre del docente cuando está cargado en Mi curso.
+   ============================================================ */
+function pulirModelo(M){
+  const R = pulirModeloV123(M);
+  try {
+    if (!R || typeof R !== "object" || R._pulido2) return R;
+    const doc = docenteDeApp(); if (!doc) return R;
+    let tocado = false;
+    const datos = Array.isArray(R.datos) ? R.datos.map(d => {
+      if (Array.isArray(d) && /^de$/i.test(String(d[0] || "").trim()) && /^\s*(_{3,})?\s*(,|$)/.test(String(d[1] || ""))){ tocado = true; return [d[0], String(d[1] || "").replace(/^\s*(_{3,})?\s*/, doc), ...d.slice(2)]; }
+      return d;
+    }) : R.datos;
+    let firmas = R.firmas;
+    if (tocado && Array.isArray(firmas) && firmas.length === 1 && !String(firmas[0][0] || "").trim()) firmas = [[doc, firmas[0][1]]];
+    return {...R, datos, firmas, _pulido2:true};
+  } catch (e) { registrarError("pulir124", e, "aviso"); return R; }
+}
+function paginarDocx(xml){
+  xml = paginarDocxV123(xml);
+  try {
+    const RX_FT = /<w:tbl><w:tblPr><w:tblW w:w="\d+" w:type="dxa"\/><w:tblBorders>(?:<w:\w+ w:val="nil"\/>){6}<\/w:tblBorders><w:tblLayout w:type="fixed"\/><w:tblCellMar><w:left w:w="340"[\s\S]*?<\/w:tbl>/g;
+    const ft = xml.match(RX_FT) || [];
+    if (ft.length > 1){
+      /* todas las filas de firmas juntas: cada tabla de firmas, menos la última, se une a la siguiente */
+      ft.slice(0, -1).forEach(tb => { xml = xml.replace(tb, tb.replace(RX_PAR, conKeepNext)); });
+      xml = xml.replace(/(?:<w:p><\/w:p>)?<w:p><w:pPr><w:spacing w:before="700"\/><\/w:pPr><\/w:p>(?=<w:tbl><w:tblPr><w:tblW w:w="\d+" w:type="dxa"\/><w:tblBorders>(?:<w:\w+ w:val="nil"\/>){6})/g, m => (m.startsWith("<w:p></w:p>") ? "<w:p><w:pPr><w:keepNext/></w:pPr></w:p>" : "") + '<w:p><w:pPr><w:keepNext/><w:spacing w:before="700"/></w:pPr></w:p>');
+    } else if (!ft.length){
+      /* sin firmas: las tres últimas líneas con texto van juntas */
+      const fin = xml.lastIndexOf("<w:sectPr");
+      const cuerpo = fin > 0 ? xml.slice(0, fin) : xml, cola = fin > 0 ? xml.slice(fin) : "";
+      const pars = [...cuerpo.matchAll(RX_PAR)].filter(m => /<w:t[ >]/.test(m[0]) && !/<w:br w:type="page"\/>/.test(m[0]));
+      if (pars.length >= 6){
+        let out = cuerpo;
+        pars.slice(-3, -1).reverse().forEach(m => { out = out.slice(0, m.index) + conKeepNext(m[0]) + out.slice(m.index + m[0].length); });
+        xml = out + cola;
+      }
+    }
+  } catch (e) { registrarError("paginar124", e, "aviso"); }
+  return xml;
 }
 
 /* ============================================================
