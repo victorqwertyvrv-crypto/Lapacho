@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-06-docs", fecha:"2026-12-06", items:[
+    "PDF: las tablas cortas no se cortan entre páginas y las firmas ya no quedan solas en la última hoja.",
+    "Cartas y notas: el lugar de la fecha se completa con la localidad de tus cursos o de tu inscripción en la Junta. El currículum suma un perfil con tus datos y ordena la experiencia de la más reciente a la más antigua."
+  ]},
   {id:"2026-12-05-docs", fecha:"2026-12-05", items:[
     "Todos los documentos: si la escuela, el docente o la firma del docente están cargados en la planificación o en Mi curso, ya no quedan en «[Completar]».",
     "Word: las tablas cortas no se cortan entre dos páginas y las firmas ya no quedan solas en una hoja. El registro de clases dadas suma el cumplimiento y las fechas sin registro, y el legajo en Word abre con un resumen."
@@ -3068,12 +3072,13 @@ async function jpegDe(src){
     return {data:c.toDataURL("image/jpeg", 0.88), w:c.width, h:c.height};
   } catch (e) { return null; }
 }
-async function pdfDeV121(M){
+async function pdfDeV121(M, forzarEn){
   const J = await cargarJsPDF();
   const doc = new J({unit:"pt", format:"a4"});
   const W = 595.28, H = 841.89, MX = 64, MY = 60, CW = W - 2 * MX;
   const F = state.docFont === "sans" ? "helvetica" : "times";
-  let y = MY;
+  let y = MY, U = 0, orfana = false, uFirmas = 0;
+  const UH = new Set();
   const need = h => { if (y + h > H - MY){ doc.addPage(); y = MY; } };
   const txt = (s, o = {}) => {
     const size = o.size || 10.5, lh = size * (o.lh || 1.38), ind = o.ind || 0;
@@ -3081,6 +3086,8 @@ async function pdfDeV121(M){
     const col = o.color || [28, 29, 27]; doc.setTextColor(col[0], col[1], col[2]);
     const lines = doc.splitTextToSize(pdfTxt(s), CW - ind);
     lines.forEach((ln, i) => {
+      U++; if (forzarEn && U === forzarEn && y > MY){ doc.addPage(); y = MY; }
+      if (lines.length >= 2 && (i === 0 || i === lines.length - 2) && y > MY && y + 2 * lh > H - MY){ doc.addPage(); y = MY; }
       need(lh);
       if (i === 0 && o.bullet){ doc.setFillColor(60, 60, 60); doc.circle(MX + ind - 8, y + size * 0.62, 1.4, "F"); }
       if (o.align === "center") doc.text(ln, MX + CW / 2, y + size * 0.85, {align:"center"});
@@ -3098,7 +3105,7 @@ async function pdfDeV121(M){
       if (m) txt(nm ? `${nm[1]}. ${m[1]}` : m[1], {ind:14, bullet:!nm, after:2}); else { const et = etiquetaDoc(l); txt(l, et && !et[1] ? {style:"bold", after:2} : {}); }
     });
   };
-  const tabla = (head, rows, wIn) => {
+  const tabla = (head, rows, wIn, medir) => {
     const n = head.length;
     const base = wIn && wIn.length === n ? wIn : n === 2 ? [1500, 7570] : n === 3 ? [3500, 1500, 4070] : [n >= 5 ? 2470 : 1900, ...Array(n - 1).fill(1)];
     const sum = base.reduce((a, b) => a + b, 0);
@@ -3125,8 +3132,12 @@ async function pdfDeV121(M){
       y += f.h;
     };
     const fh = fila(head, true);
+    const filas = rows.map((r, ri) => { const f = fila(head.map((_, i) => r[i] || ""), false); f.z = ri % 2 === 1; return f; });
+    const alto = fh.h + filas.reduce((a, f) => a + f.h, 0);
+    if (medir) return {alto, n:filas.length, fh:fh.h};
+    if (filas.length <= 15 && alto <= (H - 2 * MY) * 0.55 && y + alto > H - MY && y > MY + 60){ doc.addPage(); y = MY; }
     need(fh.h + 20); dibujar(fh);
-    rows.forEach((r, ri) => { const f = fila(head.map((_, i) => r[i] || ""), false); f.z = ri % 2 === 1; if (y + f.h > H - MY){ doc.addPage(); y = MY; dibujar(fh); } dibujar(f); });
+    filas.forEach(f => { U++; if ((forzarEn && U === forzarEn && y > MY) || y + f.h > H - MY){ doc.addPage(); y = MY; dibujar(fh); } dibujar(f); });
     y += 8;
   };
   const figura = async ({img, n}) => {
@@ -3166,8 +3177,9 @@ async function pdfDeV121(M){
   y += 14;
   for (const sec of M.secs){
     if (sec.pageBreak){ doc.addPage(); y = MY; }
-    need(sec.sinH ? 16 : 40);
-    if (sec.h && !sec.sinH) txt(sec.h.toUpperCase(), {size:9.8, style:"bold", after:5});
+    need(sec.sinH ? 16 : 58);
+    if (sec.table && sec.h && !sec.sinH){ const m = tabla(sec.table.head, sec.table.rows, sec.table.w, true); const corta = m.n <= 15 && m.alto <= (H - 2 * MY) * 0.55; need(24 + (sec.lead ? 18 : 0) + (corta ? m.alto : m.fh + 40)); }
+    if (sec.h && !sec.sinH){ UH.add(U + 1); txt(sec.h.toUpperCase(), {size:9.8, style:"bold", after:5}); }
     if (sec.lead) txt(sec.lead, {style:"italic"});
     if (sec.table) tabla(sec.table.head, sec.table.rows, sec.table.w);
     if (sec.onlyFigs){ for (const f of sec.figs || []) await figura(f); }
@@ -3176,7 +3188,7 @@ async function pdfDeV121(M){
     else if (sec.sub){
       for (const sb of sec.sub){
         need(30);
-        txt(sb.h, {size:10.5, style:"bold", after:3});
+        UH.add(U + 1); txt(sb.h, {size:10.5, style:"bold", after:3});
         if ("rubrica" in sb){ const {head, rows} = parseRubrica(sb.rubrica); if (rows.length) tabla(head, rows); else txt("[Completar la rúbrica]"); }
         else {
           if (sb.body || !sb.lineas) bloque(sb.body, sb.falta);
@@ -3196,7 +3208,7 @@ async function pdfDeV121(M){
     const wf = CW / 2 - 20;
     M.firmas.forEach(([n, r], j) => {
       const i = j % 2;
-      if (i === 0){ need(90); y += j ? 50 : 60; }
+      if (i === 0){ const pg0 = doc.getNumberOfPages(); if (j === 0) uFirmas = U; need(90); if (j === 0 && doc.getNumberOfPages() > pg0) orfana = true; y += j ? 50 : 60; }
       const x0 = MX + i * (wf + 40);
       doc.setDrawColor(40, 40, 40); doc.line(x0, y, x0 + wf, y);
       doc.setFont(F, "normal"); doc.setFontSize(9.5); doc.setTextColor(28, 29, 27);
@@ -3204,6 +3216,8 @@ async function pdfDeV121(M){
       doc.setTextColor(90, 90, 90); doc.setFontSize(8.5); doc.text(pdfTxt(r), x0 + wf / 2, y + 25, {align:"center"});
     });
   }
+  if (orfana && !forzarEn && uFirmas > 2){ let k = uFirmas - 1; while (k > 2 && UH.has(k - 1)) k--; return pdfDeV121(M, k); }
+  pdfDeV121.info = {orfana, forzado:forzarEn || 0};
   const np = doc.getNumberOfPages();
   const pieT = pdfTxt(piePdf(M));
   for (let i = 1; i <= np; i++){ doc.setPage(i); doc.setDrawColor(210, 215, 212); doc.setLineWidth(0.5); doc.line(MX, H - 46, MX + CW, H - 46); doc.setFont(F, "normal"); doc.setFontSize(8); doc.setTextColor(120, 120, 120); doc.text(doc.splitTextToSize(pieT, CW - 90)[0] || "", MX, H - 32); doc.text(`Página ${i} de ${np}`, W - MX, H - 32, {align:"right"}); }
@@ -9497,7 +9511,7 @@ function avisosCarpeta(){
 }
 
 /* ---------- CV, carta y escuelas privadas ---------- */
-function modeloCV(){
+function modeloCVV122(){
   const L = leerLista(LEG_KEY, {}), tit = L.titulos || [], cur = L.cursos || [], car = L.cargos || [], jun = L.junta || [];
   return {inst:"Currículum docente", titulo:val("docente") || "", subtitulo:"Profesor/a de educación secundaria", faltaSub:"Apellido y nombre",
     datos:[["Teléfono", ""], ["Correo electrónico", ""], ["Localidad", (origenActual(juntaLeer()) || {}).loc || ""]],
@@ -13529,7 +13543,7 @@ const simTitulo = t => String(t || "").replace(/^Simulaci[oó]n:\s*/i, "");
    ============================================================ */
 const fechaCarta = iso => { const d = fechaDe(iso || hoyIso()); return d ? `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` : ""; };
 const nombreNatural = n => { const s = String(n || "").trim(); return s.includes(",") ? s.split(",").map(x => x.trim()).filter(Boolean).reverse().join(" ") : s; };
-function localidadNota(escuela){
+function localidadNotaV122(escuela){
   const L = lugarInfo(val("lugar") || escuela || val("institucion") || "");
   return L.lugar || "________________";
 }
@@ -13854,7 +13868,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "122 (05/12/2026)";
+const LAPACHO_VERSION = "123 (06/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -25168,7 +25182,7 @@ function renderTuDia(){
   } catch (e) { logSilencioso(e); }
 }
 /* ---------- avisos a las familias (Mi curso › Cierre) ---------- */
-function modeloAvisoFamilias(c, inst){
+function modeloAvisoFamiliasV122(c, inst){
   const D = ciLeer(), dic = inst === "dic";
   const al = alumnosActivos(c).filter(a => { try { return condicion(c, a.id).k === inst; } catch (e) { return false; } });
   const aco = dic ? ciRango(D.acoDicD, D.acoDicH) : ciRango(D.acoFebD, D.acoFebH), mesa = ciFecha(dic ? D.mesaDic : D.mesaFeb);
@@ -34366,6 +34380,62 @@ function pulirTablas(M){
       if (t.w.some((w, i) => w + 60 < mn[i])) t.w = autoAnchos(t.head, t.rows, tot);
     };
     (M.secs || []).forEach(s => { fix(s.table); (s.sub || []).forEach(x => fix(x.table)); });
+  } catch (e) { logSilencioso(e); }
+  return M;
+}
+
+/* ============================================================
+   Versión 123: documentos, segunda vuelta
+   - PDF: las tablas cortas no se cortan entre páginas y las firmas ya no quedan solas en la última
+     hoja (se llevan las dos últimas líneas), igual que en Word desde la 122.
+   - Cartas y notas: si la escuela no está en el padrón de la app, el lugar de la fecha sale de la
+     localidad de tus cursos o de tu localidad en la Junta (antes quedaba «________, 6 de diciembre»).
+   - Currículum: perfil armado con tus datos (título, años de experiencia, escuelas y espacios), la
+     experiencia de la más reciente a la más antigua, con la situación de revista y «en curso», y el
+     título como subtítulo.
+   - Aviso a la familia (diciembre o febrero): si nadie del curso va a esa instancia, lo dice en lugar
+     de salir en blanco.
+   ============================================================ */
+function localidadNota(escuela){
+  const l = localidadNotaV122(escuela);
+  if (!/^_+$/.test(l)) return l;
+  try {
+    for (const c of cursosVigentes()){ const L = lugarInfo(c.escuela || ""); if (L && L.lugar) return L.lugar; }
+    const o = origenActual(juntaLeer()); if (o && o.loc) return o.loc;
+  } catch (e) { logSilencioso(e); }
+  return l;
+}
+function modeloCV(){
+  const M = modeloCVV122();
+  try {
+    const L = leerLista(LEG_KEY, {}), tit = (L.titulos || []).filter(t => t.titulo), car = (L.cargos || []).slice(), cur = (L.cursos || []).slice(), hoy = hoyIso();
+    if (!String(M.titulo || "").trim()){ const d = docenteDeApp(); if (d) M.titulo = d; }
+    if (tit.length) M.subtitulo = tit.map(t => t.titulo).join(" · ");
+    const A = antiguedadDocente(L), escs = [...new Set(car.map(c => (c.escuela || "").trim()).filter(Boolean))];
+    const esp = [...new Set([...(L.junta || []).map(x => x.materia), ...car.map(c => String(c.cargo || "").replace(/\s+\d.*$/, "").trim())].filter(Boolean))];
+    const perfil = [];
+    if (tit.length) perfil.push(`${tit[0].titulo}${tit[0].inst ? ` (${tit[0].inst}${tit[0].anio ? ", " + tit[0].anio : ""})` : ""}.`);
+    if (A) perfil.push(`Experiencia docente en el nivel secundario desde ${A.desde.slice(0, 4)}${A.anios ? ` (${textoAntig(A)})` : ""}${escs.length ? `, en ${escs.length === 1 ? "la escuela " + escs[0] : escs.length + " escuelas"}` : ""}.`);
+    if (esp.length) perfil.push(`Espacios curriculares: ${esp.slice(0, 6).join(", ")}.`);
+    if (cur.length) perfil.push(`Capacitaciones realizadas: ${cur.length} (${cur.reduce((s, x) => s + (+x.horas || 0), 0)} horas en total).`);
+    if (perfil.length >= 2) M.secs.unshift({h:"Perfil", body:perfil.join(" ")});
+    const ex = M.secs.find(s => s.h === "Experiencia docente" && s.table);
+    if (ex){
+      car.sort((a, b) => (b.alta || "").localeCompare(a.alta || ""));
+      ex.table = {head:["Escuela", "Cargo o espacio", "Horas", "Período"], w:[3000, 3170, 800, 2100], rows:car.map(c => [c.escuela || "", `${c.cargo || ""}${c.revista ? ` (${lcFirst(c.revista)})` : ""}`, String(c.horas || ""), c.alta ? (c.baja && c.baja < hoy ? `${fechaCortaIso(c.alta)} a ${fechaCortaIso(c.baja)}` : `Desde ${fechaCortaIso(c.alta)} (en curso)`) : (c.baja ? `Hasta ${fechaCortaIso(c.baja)}` : "")])};
+    }
+    const ca = M.secs.find(s => s.h === "Capacitaciones" && s.table);
+    if (ca){ cur.sort((a, b) => (b.fecha || "").localeCompare(a.fecha || "")); ca.table.rows = cur.map(c => [c.nombre || "", c.inst || "", String(c.horas || ""), (c.fecha || "").slice(0, 4)]); }
+  } catch (e) { registrarError("cv123", e, "aviso"); }
+  return M;
+}
+function modeloAvisoFamilias(c, inst){
+  const M = modeloAvisoFamiliasV122(c, inst);
+  try {
+    if (!M.secs.length){
+      const dic = inst === "dic";
+      M.secs.push({h:"Sin estudiantes en esta instancia", body:`Según las notas cargadas en Mi curso, nadie de ${c.curso} tiene que ir a la instancia de ${dic ? "diciembre" : "febrero y marzo"} en ${nombreMateria(c.materia)}. Si falta cargar alguna nota final, completala en Mi curso › Notas y volvé a generar el aviso.`});
+    }
   } catch (e) { logSilencioso(e); }
   return M;
 }
