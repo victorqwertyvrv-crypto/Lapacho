@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-07-seg3", fecha:"2026-12-07", items:[
+    "Seguimiento: señales nuevas de evaluaciones sin nota y de faltas en aumento; la ficha del estudiante muestra sus fortalezas y lo que le falta rendir, y arma un Plan de acompañamiento en Word.",
+    "Mi curso › Esta semana: «Mapa del curso» ubica a cada estudiante según asistencia y promedio; tocar un punto abre su ficha."
+  ]},
   {id:"2026-12-06-coh", fecha:"2026-12-06", items:[
     "Revisión de coherencia: controla que el curso coincida con el año, que la fecha no caiga en feriado o receso y que ese día tengas clase con ese curso según tu horario (y que el bloque dure lo mismo que la clase). También mira los tiempos de cada momento, si el cierre vuelve a la pregunta del inicio y si el tema ya figura en el libro de temas.",
     "Al descargar cualquier documento, el aviso dice qué datos quedaron para completar."
@@ -13878,7 +13882,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "125 (06/12/2026)";
+const LAPACHO_VERSION = "126 (07/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -33792,7 +33796,7 @@ function faltasSeguidas(c, aid){
   for (let i = fs.length - 1; i >= 0; i--){ if (c.asis[fs[i]][aid] === "A"){ n++; desde = fs[i]; } else break; }
   return {n, desde};
 }
-function riesgoAlumnos(c){
+function riesgoAlumnosV125(c){
   const R = riesgoAlumnosV118(c);
   try {
     alumnosActivos(c).forEach(a => {
@@ -33884,7 +33888,7 @@ function abrirFichaEst(aid){
   const d = $("est-dlg"); if (!d.open){ try { d.showModal(); } catch (e) { d.setAttribute("open", ""); } }
 }
 function cerrarFichaEst(){ const d = $("est-dlg"); if (d && d.open) d.close(); }
-function accionFichaEst(acc, aid){
+function accionFichaEstV125(acc, aid){
   const c = cursoSel(); if (!c) return;
   if (acc === "recup"){ bajarDoc(modeloRecup(c, [aid]), `recuperacion-${slug((alumnosActivos(c).find(a => a.id === aid) || {}).n || "estudiante")}`, "docx", "Trabajo de recuperación descargado."); return; }
   cerrarFichaEst();
@@ -33948,7 +33952,7 @@ function svgNotasEst(c, aid){
     <path d="${ln}" class="est-ln"/>${pts.map((p, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4" class="${p.v >= ap ? "est-ok" : "est-no"}"><title>${esc(p.e.t)}: ${fmtN(p.v)}${p.cu != null ? ` · promedio del curso ${fmtN(Math.round(p.cu * 10) / 10)}` : ""}</title></circle>`).join("")}
   </svg>`;
 }
-function htmlFichaEst(c, aid){
+function htmlFichaEstV125(c, aid){
   let h = htmlFichaEstV119(c, aid);
   try {
     if (!alumnosActivos(c).some(a => a.id === aid)) return h;
@@ -34012,7 +34016,7 @@ async function bajarSeguimiento(){
   const c = cursoSel(); if (!c){ toast("Primero elegí un curso."); return; }
   await bajarDoc(modeloSeguimiento(c), `seguimiento-${slug(c.curso || "curso")}-${hoyIso()}`, "docx", "Informe de seguimiento descargado. Llevalo a la reunión con preceptoría o con el equipo de orientación.");
 }
-function htmlSemanaCurso(c){
+function htmlSemanaCursoV125(c){
   let h = htmlSemanaCursoV119(c);
   try { h = h.replace('<button type="button" class="btn btn-sm" data-estver>Ver todo</button>', '<button type="button" class="btn btn-sm" data-estver>Ver todo</button><button type="button" class="btn btn-sm" data-estinf>Informe de seguimiento (Word)</button>'); } catch (e) { logSilencioso(e); }
   return h;
@@ -34592,6 +34596,150 @@ async function bajarDoc(M, nombre, formato, msg){
   const base = msg || (formato === "pdf" ? "PDF descargado." : "Documento de Word descargado.");
   const extra = F.length ? ` Quedan para completar: ${listaNatural(F.slice(0, 4))}${F.length > 4 ? " y otros" : ""}.` : "";
   return bajarDocV124(M, nombre, formato, base + extra);
+}
+
+/* ============================================================
+   Versión 126: seguimiento de los estudiantes, tercera vuelta
+   - Señales nuevas: evaluaciones sin nota (el curso ya la tiene y el estudiante no) y faltas en
+     aumento (el último mes falta mucho más que en el resto del año). Aparecen en las señales de
+     riesgo, en la ficha y en el informe de seguimiento.
+   - Ficha del estudiante: «Fortalezas» (mejores notas, registros positivos, asistencia, notas en alza)
+     y «Evaluaciones sin nota», con fecha.
+   - Plan de acompañamiento (Word) desde la ficha: situación actual, fortalezas, dificultades,
+     objetivos, acciones de docente, estudiante, familia y preceptoría con fechas, y un cuadro para las
+     revisiones. Con firmas.
+   - Esta semana › «Mapa del curso»: cada estudiante según asistencia y promedio del período, con los
+     cuatro cuadrantes; tocar un punto abre su ficha.
+   ============================================================ */
+function sinNotaEst(c, aid, p){
+  const al = alumnosActivos(c), hoy = hoyIso(); if (!al.length) return [];
+  return evalsDe(c, p == null ? periodoActual(c) : p).filter(e => !e.f || e.f <= hoy).filter(e => notaEval(c, aid, e.id) == null && al.filter(a => notaEval(c, a.id, e.id) != null).length >= Math.ceil(al.length / 2));
+}
+function faltasRecientes(c, aid, dias){
+  const d = new Date(); d.setDate(d.getDate() - (dias || 28)); const desde = isoDe(d), r = {A:0, T:0, R:0, P:0, clases:0};
+  Object.entries(c.asis || {}).forEach(([f, m]) => { if (f < desde) return; const v = m[aid]; if (!v) return; r[v] = (r[v] || 0) + 1; r.clases++; });
+  const fal = r.A + (r.T + r.R) * 0.5;
+  return {clases:r.clases, A:r.A, pct:r.clases ? Math.round(fal / r.clases * 100) : 0};
+}
+function senalesNuevas(c, aid){
+  const m = [], sn = sinNotaEst(c, aid);
+  if (sn.length >= 2) m.push(`sin nota en ${sn.length} evaluaciones`);
+  const fr = faltasRecientes(c, aid), rA = asisResumen(c, aid, null), rP = asisResumen(c, aid, periodoActual(c));
+  if (fr.clases >= 4 && fr.pct >= 30 && fr.pct >= rA.pct + 15 && fr.pct >= rP.pct + 10) m.push(`faltas en aumento (${fr.pct} % en el último mes)`);
+  return m;
+}
+function riesgoAlumnos(c){
+  const R = riesgoAlumnosV125(c);
+  try {
+    const p = periodoActual(c), ap = aprobC(c);
+    alumnosActivos(c).forEach(a => {
+      const nuevas = senalesNuevas(c, a.id); if (!nuevas.length) return;
+      const x = R.find(r => r.a.id === a.id);
+      if (x){ nuevas.forEach(t => { if (!x.m.includes(t)) x.m.push(t); }); return; }
+      const m = [...nuevas], r = asisResumen(c, a.id, p), pr = promPeriodo(c, a.id, p), s = faltasSeguidas(c, a.id);
+      if (s.n >= 3) m.unshift(`${s.n} faltas seguidas`);
+      if (r.clases >= 4 && r.pct >= 15) m.push(`${r.pct} % de faltas`);
+      if (pr != null && pr < ap) m.push(`promedio ${fmtN(pr)}`);
+      if (m.length >= 2) R.push({a, m});
+    });
+  } catch (e) { logSilencioso(e); }
+  return R;
+}
+function fortalezasEst(c, aid){
+  const out = [], ap = aprobC(c), mx = maxC(c);
+  const ns = (c.evals || []).map(e => ({e, v:notaEval(c, aid, e.id)})).filter(x => x.v != null);
+  ns.filter(x => x.v >= Math.max(ap, mx * 0.7)).sort((a, b) => b.v - a.v || (b.e.f || "").localeCompare(a.e.f || "")).slice(0, 3).forEach(x => out.push(`${fmtN(x.v)} en «${x.e.t}»`));
+  const ord = ns.slice().sort((a, b) => (a.e.f || "").localeCompare(b.e.f || ""));
+  if (ord.length >= 3){ const u = ord[ord.length - 1].v, prev = ord.slice(0, -1).reduce((s, x) => s + x.v, 0) / (ord.length - 1); if (u >= prev + 1) out.push(`notas en alza (última ${fmtN(u)})`); }
+  const pos = (c.cond || []).filter(k => k.aid === aid && k.tipo === "+"), cuenta = {};
+  pos.forEach(k => { cuenta[k.t] = (cuenta[k.t] || 0) + 1; });
+  Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 2).forEach(([t, n]) => out.push(`${lcFirst(t)}${n > 1 ? ` (${n} veces)` : ""}`));
+  const rA = asisResumen(c, aid, null); if (rA.clases >= 8 && rA.pct <= 8) out.push(`asistencia del ${100 - rA.pct} %`);
+  return out;
+}
+function htmlFichaEst(c, aid){
+  let h = htmlFichaEstV125(c, aid);
+  try {
+    if (!alumnosActivos(c).some(a => a.id === aid)) return h;
+    const F = fortalezasEst(c, aid), S = sinNotaEst(c, aid);
+    const bloque = `${F.length ? `<section class="est-fort"><h4>Fortalezas</h4><ul>${F.map(t => `<li>${esc(cap(t))}</li>`).join("")}</ul></section>` : ""}${S.length ? `<section class="est-sinnota"><h4>Evaluaciones sin nota</h4><ul>${S.map(e => `<li><b>${esc(e.t)}</b>${e.f ? ` <span>${esc(fechaCortaIso(e.f))}</span>` : ""}</li>`).join("")}</ul><p class="hint">El resto del curso ya tiene nota. Si estuvo ausente, conviene acordar una nueva fecha.</p></section>` : ""}`;
+    if (bloque) h = h.replace(/(<section class="est-acu">|<section class="est-cond">)/, bloque + "$1");
+    h = h.replace('<button type="button" class="btn btn-sm" data-trayec=', `<button type="button" class="btn btn-sm" data-estacc="plan" data-aid="${aid}">Plan de acompañamiento (Word)</button><button type="button" class="btn btn-sm" data-trayec=`);
+  } catch (e) { registrarError("ficha126", e, "aviso"); }
+  return h;
+}
+function masDias(n){ const d = new Date(); d.setDate(d.getDate() + n); return isoDe(d); }
+function modeloPlanAcomp(c, aid){
+  const a = alumnosActivos(c).find(x => x.id === aid) || {n:""}, p = periodoActual(c), ap = aprobC(c);
+  const rA = asisResumen(c, aid, null), rP = asisResumen(c, aid, p), pr = promPeriodo(c, aid, p), co = condicion(c, aid), seg = faltasSeguidas(c, aid), S = sinNotaEst(c, aid);
+  let R = []; try { R = (riesgoAlumnos(c).find(x => x.a.id === aid) || {m:[]}).m; } catch (e) { logSilencioso(e); }
+  const iv = (c.interv || []).filter(x => x.aid === aid).sort((x, y) => (y.f || "").localeCompare(x.f || ""));
+  const sit = [];
+  if (rA.clases) sit.push(`Asistencia en el año: ${100 - rA.pct} % (${rA.A} ausencias en ${rA.clases} clases)${rP.clases ? `; en el ${nombrePeriodo(c, p)}: ${100 - rP.pct} %` : ""}.`);
+  if (seg.n >= 2) sit.push(`Faltas seguidas: ${seg.n}, desde el ${fechaCortaIso(seg.desde)}.`);
+  (c.periodos || []).forEach((_, k) => { const x = promPeriodo(c, aid, k); if (x != null) sit.push(`Promedio del ${nombrePeriodo(c, k)}: ${fmtN(Math.round(x * 10) / 10)}${x < ap ? ` (por debajo de ${fmtN(ap)})` : ""}.`); });
+  if (co && co.t) sit.push(`Situación: ${lcFirst(co.t)}.`);
+  if (S.length) sit.push(`Sin nota en: ${S.map(e => e.t).join(", ")}.`);
+  if (iv.length) sit.push(`Intervenciones registradas: ${iv.length} (la última, el ${fechaCortaIso(iv[0].f)}: ${iv[0].que || ""}).`);
+  const F = fortalezasEst(c, aid);
+  const obj = [];
+  if (S.length) obj.push(`Entregar o rendir lo pendiente: ${S.map(e => e.t).join(", ")}.`);
+  if (pr != null && pr < ap) obj.push(`Alcanzar al menos ${fmtN(ap)} en las evaluaciones que quedan del ${nombrePeriodo(c, p)}.`);
+  if (seg.n >= 3 || (rP.clases >= 4 && rP.pct >= 15)) obj.push("Sostener la asistencia: avisar cuando no pueda venir y ponerse al día con lo trabajado.");
+  if ((c.cond || []).filter(k => k.aid === aid && k.tipo === "-").length >= 3) obj.push("Cumplir los acuerdos de trabajo en clase (materiales, tareas, participación).");
+  const temasBajos = (c.evals || []).filter(e => { const v = notaEval(c, aid, e.id); return v != null && v < ap; }).map(e => e.t);
+  const acc = [];
+  acc.push(["Docente", temasBajos.length || S.length ? `Revisar con el estudiante ${[...temasBajos, ...S.map(e => e.t)].slice(0, 4).join(", ")} y proponer una actividad para recuperarlo.` : "Hacer una devolución de sus avances y proponer una meta para el próximo mes.", fechaCortaIso(masDias(7))]);
+  acc.push(["Estudiante", S.length ? `Entregar ${S.map(e => e.t).slice(0, 3).join(", ")}.` : "Consultar las dudas en clase y llevar la carpeta completa.", fechaCortaIso(masDias(14))]);
+  acc.push(["Familia o responsable", "Acompañar la asistencia y la organización de las tareas; firmar este plan.", fechaCortaIso(masDias(7))]);
+  if (seg.n >= 3 || (rP.clases >= 4 && rP.pct >= 15)) acc.push(["Preceptoría", "Seguir la asistencia y avisar al docente si vuelve a faltar.", "Semanal"]);
+  const doc = c.docente || docenteDeApp();
+  return {inst:c.escuela || escuelaDeApp(), titulo:"Plan de acompañamiento", subtitulo:a.n, faltaSub:"Estudiante",
+    datos:[["Estudiante", a.n], ["Curso", c.curso || ""], ["Espacio curricular", nombreMateria(c.materia) || ""], ["Docente", doc], ["Fecha", fechaCortaIso(hoyIso())], ["Próxima revisión", fechaCortaIso(masDias(14))]],
+    secs:[
+      {h:"Situación actual", body:sit.length ? toList(sit) : "", falta:sit.length ? "" : "Sin datos cargados en Mi curso"},
+      {h:"Fortalezas", body:F.length ? toList(F.map(t => cap(t) + ".")) : "", falta:F.length ? "" : "Completar: qué hace bien, qué le interesa, en qué se destaca"},
+      {h:"Dificultades detectadas", body:R.length ? toList(R.map(t => cap(t) + ".")) : "", falta:R.length ? "" : "Completar"},
+      {h:"Objetivos del acompañamiento", body:obj.length ? toList(obj) : "", falta:obj.length ? "" : "Completar: qué tiene que lograr y para cuándo"},
+      {h:"Acciones", tableOnly:true, table:{head:["Quién", "Qué hace", "Hasta cuándo"], w:[2100, 5270, 1700], rows:acc}},
+      {h:"Revisiones", lead:"Se completa en cada encuentro de seguimiento.", tableOnly:true, table:{head:["Fecha", "Qué se revisó", "Cómo sigue"], w:[1500, 3900, 3670], rows:[[fechaCortaIso(masDias(14)), "", ""], [fechaCortaIso(masDias(28)), "", ""], ["", "", ""]]}}
+    ],
+    firmas:[[doc, "Docente"], [a.n, "Estudiante"], ["", "Familia o responsable"]]};
+}
+function accionFichaEst(acc, aid){
+  if (acc === "plan"){ const c = cursoSel(); if (!c) return; bajarDoc(modeloPlanAcomp(c, aid), `plan-de-acompanamiento-${slug((alumnosActivos(c).find(a => a.id === aid) || {}).n || "estudiante")}`, "docx", "Plan de acompañamiento descargado. Revisalo con el estudiante y la familia, y completen las firmas."); return; }
+  return accionFichaEstV125(acc, aid);
+}
+/* ---------- Mapa del curso ---------- */
+function htmlMapaCurso(c){
+  const p = periodoActual(c), ap = aprobC(c), mx = maxC(c), lim = 100 - (+c.limiteFaltas || 20);
+  const pts = alumnosActivos(c).map(a => { const r = asisResumen(c, a.id, p), pr = promPeriodo(c, a.id, p); return r.clases && pr != null ? {a, x:100 - r.pct, y:pr} : null; }).filter(Boolean);
+  if (pts.length < 3) return "";
+  const W = 340, H = 220, L = 34, Rr = 10, T = 10, B = 30, X = v => L + (Math.max(40, v) - 40) / 60 * (W - L - Rr), Y = v => T + (mx - v) / (mx - 1) * (H - T - B);
+  const q = (fx, fy) => pts.filter(p2 => fx(p2.x >= lim) && fy(p2.y >= ap)).length;
+  const cuad = [[q(x => x, y => y), "Asisten y aprueban"], [q(x => !x, y => y), "Faltan y aprueban"], [q(x => x, y => !y), "Asisten y no aprueban"], [q(x => !x, y => !y), "Faltan y no aprueban"]];
+  const desc = cuad.map(([n, t]) => `${t}: ${n}`).join("; ");
+  return `<section class="rs-b rs-mapa"><h3>Mapa del curso</h3><p class="hint">Asistencia y promedio del ${esc(nombrePeriodo(c, p))}. Tocá un punto para abrir la ficha.</p>
+    <div class="mapa-wrap"><svg class="mapa-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Mapa del curso. ${esc(desc)}.">
+      <rect x="${L}" y="${T}" width="${(X(lim) - L).toFixed(1)}" height="${(Y(ap) - T).toFixed(1)}" class="mq-b"/>
+      <rect x="${X(lim).toFixed(1)}" y="${Y(ap).toFixed(1)}" width="${(W - Rr - X(lim)).toFixed(1)}" height="${(H - B - Y(ap)).toFixed(1)}" class="mq-b"/>
+      <rect x="${L}" y="${Y(ap).toFixed(1)}" width="${(X(lim) - L).toFixed(1)}" height="${(H - B - Y(ap)).toFixed(1)}" class="mq-m"/>
+      <line x1="${X(lim).toFixed(1)}" x2="${X(lim).toFixed(1)}" y1="${T}" y2="${H - B}" class="mq-l"/><line x1="${L}" x2="${W - Rr}" y1="${Y(ap).toFixed(1)}" y2="${Y(ap).toFixed(1)}" class="mq-l"/>
+      <text x="${L}" y="${H - 12}" class="mq-ax">40 %</text><text x="${X(lim) - 12}" y="${H - 12}" class="mq-ax">${lim} %</text><text x="${W - Rr - 30}" y="${H - 12}" class="mq-ax">100 %</text><text x="${(L + W) / 2 - 30}" y="${H - 1}" class="mq-ax">Asistencia</text>
+      <text x="2" y="${(Y(mx) + 4).toFixed(1)}" class="mq-ax">${mx}</text><text x="2" y="${(Y(ap) + 4).toFixed(1)}" class="mq-ax">${fmtN(ap)}</text><text x="2" y="${(Y(1) + 3).toFixed(1)}" class="mq-ax">1</text>
+      ${pts.map(p2 => `<a href="#" data-estmapa="${p2.a.id}" aria-label="${esc(p2.a.n)}: asistencia ${p2.x} %, promedio ${fmtN(Math.round(p2.y * 10) / 10)}"><circle cx="${X(p2.x).toFixed(1)}" cy="${Y(p2.y).toFixed(1)}" r="6" class="${p2.y >= ap && p2.x >= lim ? "mq-ok" : "mq-no"}"><title>${esc(p2.a.n)}: asistencia ${p2.x} %, promedio ${fmtN(Math.round(p2.y * 10) / 10)}</title></circle></a>`).join("")}
+    </svg>
+    <ul class="mapa-q">${cuad.map(([n, t], i) => `<li class="${i === 0 ? "ok" : i === 3 ? "mal" : ""}"><b>${n}</b> ${esc(t.toLowerCase())}</li>`).join("")}</ul></div></section>`;
+}
+function htmlSemanaCurso(c){
+  let h = htmlSemanaCursoV125(c);
+  try { const m = htmlMapaCurso(c); if (m) h = h.replace(/(<section class="rs-b rs-riesgo)/, m + "$1") === h ? h + m : h.replace(/(<section class="rs-b rs-riesgo)/, m + "$1"); } catch (e) { registrarError("mapa126", e, "aviso"); }
+  return h;
+}
+function init138(){
+  try {
+    document.addEventListener("click", e => { const t = e.target; if (!(t instanceof Element)) return; const m = t.closest("[data-estmapa]"); if (m){ e.preventDefault(); abrirFichaEst(m.dataset.estmapa); } });
+  } catch (e) { registrarError("init138", e, "aviso"); }
 }
 
 /* ============================================================
@@ -35280,4 +35428,4 @@ function init120(){
   } catch (e) { registrarError("init120", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); init131(); init132(); init133(); } finally { ocultarSplash(); }
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }

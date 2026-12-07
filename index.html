@@ -3178,6 +3178,26 @@ dialog#noticias{--gr:var(--g-carrera)}
 .seg-t tr.lg-editando td{background:var(--surface-2)}
 @media (max-width:560px){.lg-ks{grid-template-columns:repeat(2,minmax(0,1fr))}.lg-k b{font-size:18px}}
 
+/* Versión 126: seguimiento, tercera vuelta */
+.est-fort ul,.est-sinnota ul{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.est-fort li{padding:4px 10px;border-radius:999px;border:1px solid var(--line);border-left:4px solid var(--acc-verde, #2e7d32);background:var(--surface);font-size:13.5px}
+.est-sinnota li{padding:4px 10px;border-radius:8px;border:1px solid var(--line);border-left:4px solid var(--warn, #b45309);background:var(--surface);font-size:13.5px}
+.est-sinnota li span{color:var(--muted)}
+.rs-mapa .mapa-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.rs-mapa .mapa-svg{flex:1 1 300px;width:100%;max-width:460px;height:auto;display:block}
+.mapa-svg .mq-b{fill:rgba(180,83,9,.07)}
+.mapa-svg .mq-m{fill:rgba(180,35,24,.09)}
+.mapa-svg .mq-l{stroke:var(--muted);stroke-dasharray:4 4;stroke-width:1}
+.mapa-svg .mq-ax{font-size:10px;fill:var(--muted)}
+.mapa-svg .mq-ok{fill:var(--accent, #1f6f50);stroke:var(--surface, #fff);stroke-width:2}
+.mapa-svg .mq-no{fill:var(--danger, #b42318);stroke:var(--surface, #fff);stroke-width:2}
+.mapa-svg a:focus-visible circle{stroke:var(--ink);stroke-width:3}
+.rs-mapa ul.mapa-q{flex:1 1 220px;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:6px}
+.rs-mapa .mapa-q li{padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;background:var(--surface)}
+.rs-mapa .mapa-q li b{font-size:16px;margin-right:4px}
+.rs-mapa .mapa-q li.ok{border-left:4px solid var(--accent, #1f6f50)}
+.rs-mapa .mapa-q li.mal{border-left:4px solid var(--danger, #b42318)}
+
 @media (max-width:999px){.escx-filtros{grid-template-columns:1fr 1fr}.escx-q{grid-column:1/-1}.tra-ruta li{grid-template-columns:1fr}}
 
 @media (max-width:999px){.ix-tipos{grid-template-columns:repeat(2,minmax(0,1fr))}.ixt-desc{font-size:12px}}
@@ -4150,7 +4170,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-4a0c433698.js"></script>
+<script src="app-f8b8e1f519.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript
