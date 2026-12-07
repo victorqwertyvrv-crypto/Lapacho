@@ -1790,6 +1790,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-06-coh", fecha:"2026-12-06", items:[
+    "Revisión de coherencia: controla que el curso coincida con el año, que la fecha no caiga en feriado o receso y que ese día tengas clase con ese curso según tu horario (y que el bloque dure lo mismo que la clase). También mira los tiempos de cada momento, si el cierre vuelve a la pregunta del inicio y si el tema ya figura en el libro de temas.",
+    "Al descargar cualquier documento, el aviso dice qué datos quedaron para completar."
+  ]},
   {id:"2026-12-06-docs3", fecha:"2026-12-06", items:[
     "Actas y salidas con tres firmas o más: todas las firmas quedan juntas en la misma hoja. Trámites, guías y listas sin firmas: la última hoja ya no queda con una sola línea.",
     "Notas a la dirección (elevación, pedido de licencia, notas de entregas): el «De» y la firma salen con tu nombre si está cargado en Mi curso."
@@ -5859,7 +5863,7 @@ function xlsxLibro(hojas){
 }
 const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 async function bajarXlsx(nombre, hojas, msg){ await guardarArchivo(nombre, new Blob([xlsxLibro(hojas)], {type:XLSX_MIME}), msg || "Planilla descargada."); }
-async function bajarDoc(M, nombre, formato, msg){
+async function bajarDocV124(M, nombre, formato, msg){
   try {
     if (formato === "pdf"){ PDF_REEMPLAZOS = 0; const b = await pdfDe(M); await guardarArchivo(nombre + ".pdf", b, PDF_REEMPLAZOS ? "PDF descargado. Algunos símbolos (letras griegas, subíndices) se escribieron con letras: para conservarlos tal cual, usá Word o «Imprimir»." : (msg || "PDF descargado.")); }
     else { const b = zipStore(await docxArchivos(M)); await guardarArchivo(nombre + ".docx", b, msg || "Documento de Word descargado."); }
@@ -13874,7 +13878,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "124 (06/12/2026)";
+const LAPACHO_VERSION = "125 (06/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -23195,7 +23199,7 @@ function avisosPPI311(){
 }
 
 /* ---------- 4. Revisar la coherencia: reglas nuevas ---------- */
-function revisarCoherencia(){
+function revisarCoherenciaV124(){
   const R = revisarCoherenciaV60();
   try {
     const A = (rot, n, t, id) => R.av.push({n, t, id, rot});
@@ -34492,6 +34496,102 @@ function paginarDocx(xml){
     }
   } catch (e) { registrarError("paginar124", e, "aviso"); }
   return xml;
+}
+
+/* ============================================================
+   Versión 125: coherencia y criterio profesional
+   - Revisión de coherencia, datos de la planificación: el curso coincide con el año elegido; la fecha
+     no cae en fin de semana, feriado, receso ni fuera del ciclo lectivo; según el horario de Mi curso,
+     ese día hay clase con ese curso y el bloque dura lo que dura la clase; en la secuencia, los días
+     elegidos coinciden con el horario.
+   - Tiempos de la clase: minutos sin asignar, momentos sin tiempo y un cierre demasiado corto para la
+     puesta en común.
+   - El cierre vuelve a la pregunta del inicio.
+   - El tema ya figura en el libro de temas del curso (para no repetirlo sin querer o para planificarlo
+     como repaso).
+   - Al descargar cualquier documento, el aviso dice qué datos quedaron para completar.
+   ============================================================ */
+function cursoDelPlan(){
+  try {
+    const cu = norm(val("curso") || ""), mat = val("materia") || ""; if (!cu) return null;
+    return (cdatos().cursos || []).find(c => norm(c.curso || "") === cu && (!mat || !c.materia || c.materia === mat)) || null;
+  } catch (e) { return null; }
+}
+const minDe = h => { const m = String(h || "").match(/^(\d{1,2}):(\d{2})/); return m ? +m[1] * 60 + +m[2] : null; };
+function minutosMomento(id){
+  const t = val(id) || ""; const m = t.match(/\((\d{1,3})\s*(?:min|minutos)\)|(\d{1,3})\s*(?:min|minutos)\b/gi) || [];
+  return m.length ? m.map(x => parseInt(x.replace(/\D/g, ""), 10)).reduce((a, b) => a + b, 0) : null;
+}
+const DIA_NOM = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+function revisarCoherencia(){
+  const R = revisarCoherenciaV124();
+  try {
+    const A = (n, t, id, rot) => R.av.push(rot ? {n, t, id, rot} : {n, t, id});
+    const modo = state.modo || "clase";
+    /* curso y año */
+    const an = val("anio"), cu = val("curso");
+    const ma = String(cu || "").match(/^\s*(\d)/), la = an ? String(anioSec(an) || "") : "", na = la.match(/(\d)/);
+    if (ma && na && ma[1] !== na[1]) A("medio", `El curso «${cu}» no coincide con el año elegido (${la}). Revisá cuál es el correcto: los saberes, los NAP y los problemas salen del año.`, "curso");
+    /* fecha, calendario y horario */
+    const f = val("fecha"), c = cursoDelPlan();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f || "") && modo !== "anual"){
+      const d = fechaDe(f), e = estadoDia(d);
+      if (e) A("medio", `La fecha ${modo === "clase" ? "de la clase" : "de inicio"} (${fechaCortaIso(f)}) cae en ${e}.`, "fecha");
+      else if (c && (c.horario || []).length){
+        const bloques = c.horario.filter(h => +h.dia === d.getDay());
+        if (!bloques.length) A("info", `Según tu horario de Mi curso, ${c.curso} no tiene ${nombreMateria(c.materia) || "clase"} los ${DIA_NOM[d.getDay()]}. Revisá la fecha.`, "fecha");
+        else if (modo === "clase"){
+          const durB = bloques.reduce((s, h) => { const a = minDe(h.ini), b = minDe(h.fin); return s + (a != null && b != null && b > a ? b - a : 0); }, 0), dur = parseInt(val("tiempo"), 10);
+          if (durB && dur && Math.abs(durB - dur) > 10) A("info", `La clase está planificada para ${dur} minutos y en tu horario los ${DIA_NOM[d.getDay()]} tenés ${durB} minutos con ${c.curso}.`, "tiempo");
+        }
+      }
+    }
+    if (modo === "secuencia" && c && (c.horario || []).length && val("dias")){
+      const hor = [...new Set(c.horario.map(h => +h.dia))].sort(), dias = val("dias").split(",").map(Number).filter(n => n >= 1 && n <= 6).sort();
+      if (dias.length && dias.join() !== hor.join()) A("info", `Los días elegidos para la secuencia (${dias.map(x => DIA_NOM[x]).join(", ")}) no son los de tu horario con ${c.curso} (${hor.map(x => DIA_NOM[x]).join(", ")}). Las fechas de cada clase salen de esos días.`, "dias");
+    }
+    /* tiempos de cada momento (clase) */
+    if (modo === "clase" && typeof enClase === "function" && enClase()){
+      const dur = parseInt(val("tiempo"), 10), m = ["inicio", "desarrollo", "cierre"].map(minutosMomento), hay = m.filter(x => x != null);
+      if (hay.length && hay.length < 3) A("info", `${["El inicio", "El desarrollo", "El cierre"].filter((_, i) => m[i] == null).join(" y ")} no ${m.filter(x => x == null).length > 1 ? "tienen" : "tiene"} tiempo asignado. Con los minutos de cada momento se ve si la clase entra en el módulo.`, ["inicio", "desarrollo", "cierre"][m.findIndex(x => x == null)]);
+      if (dur && hay.length === 3){ const tot = hay.reduce((a, b) => a + b, 0); if (tot < dur - 10) A("info", `Los tiempos de los momentos suman ${tot} minutos y la clase dura ${dur}: quedan ${dur - tot} sin asignar.`, "desarrollo"); }
+      if (dur >= 60 && m[2] != null && m[2] < 8) A("info", `El cierre tiene ${m[2]} minutos. Para la puesta en común y un ticket de salida suelen hacer falta al menos 10.`, "cierre");
+    }
+    /* el cierre vuelve a la pregunta del inicio */
+    const cierre = norm(modo === "clase" ? val("cierre") : ""), preg = (val("pregunta") || "").trim() || ((val("inicio") || "").match(/¿[^?]{8,160}\?/) || [""])[0];
+    if (cierre.trim() && preg){
+      const temaR = raicesCoh(`${val("tema")} ${nombreMateria(val("materia"))}`), k = raicesCoh(preg).filter(x => !temaR.includes(x));
+      if (!/(pregunta|volv|retom|respond|al principio|del inicio|inicial)/.test(cierre) && !k.some(x => cierre.includes(x))) A("info", `El cierre no vuelve a la pregunta del inicio («${recorte(preg.replace(/^¿|\?$/g, ""))}»). Retomarla al final ayuda a que los estudiantes vean qué aprendieron.`, "cierre");
+    }
+    /* el tema ya figura en el libro de temas del curso */
+    const tema = (val("tema") || "").trim();
+    if (c && tema && (c.temas || []).length){
+      const kt = raicesCoh(tema), hoy = val("fecha") || hoyIso();
+      const ya = (c.temas || []).filter(t => t.f && t.f < hoy && kt.length && kt.filter(x => norm(t.tema || "").includes(x)).length >= Math.min(2, kt.length)).sort((a, b) => b.f.localeCompare(a.f));
+      if (ya.length) A("info", `El tema ya figura en el libro de temas de ${c.curso} (${ya.slice(0, 3).map(t => fechaCortaIso(t.f)).join(", ")}). Si es un repaso o una profundización, conviene decirlo en el propósito y partir de lo que ya saben.`, "tema");
+    }
+  } catch (e) { registrarError("coherencia125", e, "aviso"); }
+  return R;
+}
+/* ---------- Al descargar: qué quedó para completar ---------- */
+const RX_FALTA_ALUMNO = /^(nombre|apellido|estudiante|alumn|dni|familia|responsable|grupo|integrantes|firma|fecha de entrega)/;
+const RX_DOC_ALUMNO = /(ficha|prueba|evaluaci[oó]n diagn[oó]stica|autoevaluaci|ticket|gui[oó]n|valoraci|cuestionario|trabajo pr[aá]ctico|actividades para|planilla de salida|autorizaci)/i;
+function faltasDoc(M){
+  try {
+    const P = pulirModelo(M || modeloActual()); if (!P) return [];
+    if (RX_DOC_ALUMNO.test(`${P.titulo || ""} ${P.subtitulo || ""}`)) return [];
+    const F = [];
+    if (!String(P.subtitulo || "").trim() && P.faltaSub) F.push(lcFirst(P.faltaSub));
+    (P.datos || []).forEach(d => { if (Array.isArray(d) && d[0] && !String(d[1] == null ? "" : d[1]).replace(/_+/g, "").trim() && !RX_FALTA_ALUMNO.test(norm(d[0]))) F.push(lcFirst(String(d[0]))); });
+    (P.secs || []).forEach(s => { if (s && s.falta && !String(s.body || "").trim() && !s.table && !(s.sub || []).length && s.h) F.push(lcFirst(String(s.h))); });
+    return [...new Set(F)];
+  } catch (e) { logSilencioso(e); return []; }
+}
+async function bajarDoc(M, nombre, formato, msg){
+  const F = faltasDoc(M);
+  const base = msg || (formato === "pdf" ? "PDF descargado." : "Documento de Word descargado.");
+  const extra = F.length ? ` Quedan para completar: ${listaNatural(F.slice(0, 4))}${F.length > 4 ? " y otros" : ""}.` : "";
+  return bajarDocV124(M, nombre, formato, base + extra);
 }
 
 /* ============================================================
