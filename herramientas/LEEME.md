@@ -11,8 +11,13 @@ saca el programa principal a `app-<código>.js` (el código sale del contenido) 
 service worker lo guarda y Chrome conserva el programa ya compilado, así que la app abre unas dos veces más rápido
 desde la segunda vez. Subir siempre `index.html` y su `app-<código>.js` juntos.
 
+Desde la versión 131 (09/12/2026) también saca jsPDF y pdf.js (unos 1,7 MB) a la carpeta `lib/`, copiándolos de
+`node_modules`. En `index.html` queda solo una referencia (`data-src`) y la app los descarga recién al armar un PDF o
+leer uno; el service worker los guarda para usarlos sin internet. Así `index.html` pasa de 2,1 MB a 400 KB y la
+primera apertura es más rápida.
+
 Para publicar una versión nueva:
-1. Armar `index.html` (y `app-<código>.js`) con el comando de arriba.
+1. Armar `index.html` (y `app-<código>.js` y `lib/`) con el comando de arriba.
 2. Subir los dos a la rama `main` (`git add -A` incluye el borrado del programa anterior). El service worker pide primero la red, así que los celulares con internet toman la versión
    nueva la próxima vez que abren la app; no hace falta tocar nada más.
 3. Cambiar `VERSION` en `sw.js` solo si cambia la lista de archivos o la carpeta `ocr/`.

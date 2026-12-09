@@ -2,7 +2,8 @@ LAPACHO (PLANIFICADOR DE CLASES) PARA ANDROID
 Archivos para publicar en GitHub Pages e instalar como aplicación.
 
 Qué hay en esta carpeta
-- index.html: el planificador completo (funciona sin internet).
+- index.html y app-<código>.js: el planificador completo (funciona sin internet). Se suben siempre juntos.
+- lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.
 - icon-192.png, icon-512.png, icon-maskable-512.png: íconos.

@@ -46,6 +46,19 @@ try { playwright = require('playwright'); } catch (e) { playwright = require('/o
   for (const f of fs.readdirSync(dir)) if (/^app-[0-9a-f]+\.js$/.test(f) && f !== nombre) fs.unlinkSync(path.join(dir, f));
   fs.writeFileSync(path.join(dir, nombre), cod);
   s = s.slice(0, prin.index) + `<script src="${nombre}"></script>` + s.slice(prin.index + prin[0].length);
+  /* Desde la versión 131, jsPDF y pdf.js (1,7 MB) van en archivos aparte, en lib/. Antes viajaban como texto dentro
+     de index.html, que se pide a la red cada vez que se abre la app y competía con el programa en la primera carga.
+     El service worker los guarda una sola vez; la página los encuentra por el atributo data-src. */
+  const LIBS = [['jspdf-lib', 'jspdf-2.5.1.umd.min.js', jspdf], ['pdfjs-lib', 'pdf-3.11.174.min.js', path.join(pdfjs, 'pdf.min.js')], ['pdfjs-worker', 'pdf.worker-3.11.174.min.js', path.join(pdfjs, 'pdf.worker.min.js')]];
+  fs.mkdirSync(path.join(dir, 'lib'), {recursive: true});
+  for (const [id, archivo, origen] of LIBS){
+    const re = new RegExp(`<script type="text/plain" id="${id}">([\\s\\S]*?)<\\/script>`), m = s.match(re);
+    if (!m) throw new Error('No se encontró la librería ' + id);
+    const original = fs.readFileSync(origen, 'utf8');
+    if (m[1] !== original.replace(/<\/script/gi, '<\\/script')) console.warn('Aviso: la copia incluida de', id, 'no coincide con la de npm; se usa la de npm');
+    fs.writeFileSync(path.join(dir, 'lib', archivo), original);
+    s = s.replace(re, () => `<script type="text/plain" id="${id}" data-src="lib/${archivo}"></script>`);
+  }
   /* version.json: la app instalada lo pide sin pasar por la copia guardada para saber si hay una versión nueva */
   const ver = (src.match(/const LAPACHO_VERSION = "(\d+)/) || [])[1];
   if (ver) fs.writeFileSync(path.join(dir, 'version.json'), JSON.stringify({version: ver, app: nombre}) + '\n');

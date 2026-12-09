@@ -2,7 +2,8 @@
    Estrategias por tipo de recurso:
    - Página, configuración y manifiesto: primero la red (con 4 segundos de espera) para recibir siempre la versión
      nueva; sin conexión, la copia guardada.
-   - Íconos y lectura de fotos (ocr/), que no cambian entre versiones: primero la copia guardada (cache first).
+   - Íconos, lectura de fotos (ocr/) y librerías de PDF (lib/, desde la versión 131), que no cambian entre versiones:
+     primero la copia guardada (cache first). Las de lib/ llevan la versión de la librería en el nombre.
    - El programa (app-<código>.js): cada versión tiene su propio nombre, así que se guarda una vez y se usa siempre
      desde la copia (cache first). Al guardar uno nuevo se borran los anteriores. Servido desde la copia, Chrome
      guarda además el programa ya compilado y Lapacho abre más rápido.
@@ -13,8 +14,9 @@
    Los datos del docente no pasan por acá: se guardan en el navegador (IndexedDB y localStorage).
    Cambiá VERSION solo si cambia la lista de archivos o la carpeta ocr/: al cambiarla se borra la copia guardada
    y los celulares vuelven a descargar la lectura de fotos (unos 10 MB). */
-const VERSION = "lapacho-2026-11-22a";
-const ARCHIVOS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./lapacho-config.js"];
+const VERSION = "lapacho-2026-12-09a";
+const ARCHIVOS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./lapacho-config.js",
+  "./lib/jspdf-2.5.1.umd.min.js", "./lib/pdf-3.11.174.min.js", "./lib/pdf.worker-3.11.174.min.js"];
 const OCR = ["./ocr/tesseract.min.js", "./ocr/worker.min.js", "./ocr/core/tesseract-core-simd-lstm.wasm.js", "./ocr/core/tesseract-core-lstm.wasm.js", "./ocr/lang/spa.traineddata.gz"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
@@ -64,6 +66,6 @@ self.addEventListener("fetch", e => {
     }));
     return;
   }
-  if (/\/ocr\/|\/icon-[^/]+\.png$/.test(u.pathname)){ e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => guardar(r, res)))); return; }
+  if (/\/ocr\/|\/lib\/|\/icon-[^/]+\.png$/.test(u.pathname)){ e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => guardar(r, res)))); return; }
   e.respondWith(caches.match(r).then(m => { const red = fetch(r).then(res => guardar(r, res)).catch(() => m); return m || red; }));
 });
