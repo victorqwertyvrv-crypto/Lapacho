@@ -3432,6 +3432,9 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
 .toast{left:16px;right:16px;width:fit-content;max-width:min(520px,calc(100% - 32px));margin-inline:auto;transform:none;line-height:1.35}
 @keyframes lpToast127{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){.toast.lp-toast-in{animation-name:lpToast127}}
+/* Versión 129: Mi curso, Carrera y Más ocupan la pantalla hasta la barra de abajo, que queda visible */
+.app.nav-app dialog.panel-sec[open]{position:fixed;inset:0 0 var(--panel-abajo,calc(65px + env(safe-area-inset-bottom,0px))) var(--panel-izq,0px);width:auto;max-width:none;height:auto;max-height:none!important;margin:0;border:0;border-radius:0;box-shadow:none;z-index:29;animation:none;display:flex;flex-direction:column;overscroll-behavior:contain}
+.app.nav-app dialog.panel-sec[open]>.lib-in{flex:1 1 auto;min-height:0;height:auto;max-height:none;overflow:auto;overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -4174,7 +4177,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-3e1a940994.js"></script>
+<script src="app-5a6ae49fed.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript

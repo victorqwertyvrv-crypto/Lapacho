@@ -1793,6 +1793,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-09-pantallas", fecha:"2026-12-09", items:[
+    "En el celular, Mi curso, Carrera y Más se abren como pantallas: la barra de abajo queda siempre visible y pasás de una a otra con un toque.",
+    "Más tiene los grupos ordenados: «Clase sin voz» está en «En el aula», «Clases dadas y perdidas» y «Cierre del año» en «Gestión y convivencia», y los colectivos en «Viajes y colectivos» (antes estaban en Carrera)."
+  ]},
   {id:"2026-12-09-ejemplo", fecha:"2026-12-09", items:[
     "Mientras ves el ejemplo de Física, «Creá tu primer curso» empieza vacío (sin «8.º A» ni Física), y la feria de ciencias y el laboratorio ya no copian el curso ni el tema del ejemplo."
   ]},
@@ -2900,6 +2904,8 @@ function renderBancoV65(){
 }
 function abrirDialogoV43(id){
   const dlg = $(id);
+  /* Versión 129: en el celular, Mi curso, Carrera y Más se abren como pantallas, con la barra de abajo visible */
+  if (esPanelSec(id)){ abrirPanelSec(dlg); const h0 = dlg.querySelector(".lib-head h2"); if (h0){ h0.tabIndex = -1; h0.focus({preventScroll:true}); } return; }
   dlg.appendChild($("toast"));
   if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
   const h = dlg.querySelector(".lib-head h2"); if (h){ h.tabIndex = -1; h.focus({preventScroll:true}); }
@@ -10631,6 +10637,7 @@ const NAV_MQ = window.matchMedia ? window.matchMedia("(max-width:760px), (max-wi
 function aplicarNav(){ const app = document.querySelector(".app"); if (app) app.classList.toggle("nav-app", NAV_MQ.matches); }
 function irSeccion(s, quieto){
   const app = document.querySelector(".app"); if (!app) return;
+  if (!quieto) cerrarPanelesSec();
   app.dataset.sec = s;
   document.querySelectorAll("#tabbar [data-sec]").forEach(b => b.setAttribute("aria-current", b.dataset.sec === s ? "page" : "false"));
   if (s === "hoy") renderTuDia();
@@ -10683,6 +10690,7 @@ function bindNav(){
   aplicarNav();
   try { NAV_MQ.addEventListener("change", aplicarNav); } catch (e) { try { NAV_MQ.addListener(aplicarNav); } catch (e2) { logSilencioso(e2); } }
   irSeccion(seccionInicial(cdatos().cursos.length ? "hoy" : "plan"), true);
+  try { bindPanelesSec(); } catch (e) { registrarError("panelesSec", e, "aviso"); }
 }
 
 /* ============================================================
@@ -13891,7 +13899,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "128 (09/12/2026)";
+const LAPACHO_VERSION = "129 (09/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -22197,9 +22205,10 @@ function renderPanelV62(){
 /* ---------- 3. «Más» agrupado: grupos cortos, plegados, y se recuerda el último que abriste ---------- */
 const HOJA_GRUPOS = [
   ["Preparar la clase", ["btn-libreto", "btn-banco", "btn-biblio", "btn-preg", "btn-coher"]],
-  ["En el aula", ["btn-repaso", "btn-ausencia", "btn-rutinas", "btn-dinam", "btn-ia"]],
+  ["En el aula", ["btn-repaso", "btn-ausencia", "btn-sinvoz", "btn-rutinas", "btn-dinam", "btn-ia"]],
   ["Proyectos y eventos", ["btn-feria", "btn-muestra", "btn-salidas", "btn-actos"]],
-  ["Gestión y convivencia", ["btn-conv", "btn-derechos", "btn-diasesc", "btn-actas", "btn-ppi"]]
+  ["Gestión y convivencia", ["btn-conv", "btn-derechos", "btn-diasesc", "btn-clases", "btn-cierre", "btn-actas", "btn-ppi"]],
+  ["Viajes y colectivos", ["btn-cole", "btn-lineas"]]
 ];
 function agruparHoja(){
   const L = $("hoja-l"); if (!L || L.querySelector(".hoja-d")) return;
@@ -22240,6 +22249,7 @@ function agruparHoja(){
   });
 }
 function abrirHoja(tipo){
+  try { moverColectivos(); const h = $("hoja"); if (h) h.dataset.tipo = tipo === "carrera" ? "carrera" : "mas"; } catch (e) { logSilencioso(e); }
   abrirHojaV52(tipo);
   try { if (tipo !== "carrera") agruparHoja(); } catch (e) { registrarError("agruparHoja", e, "aviso"); }
 }
@@ -35436,5 +35446,81 @@ function init120(){
     });
   } catch (e) { registrarError("init120", e, "aviso"); }
 }
+
+/* ============================================================
+   Versión 129: Mi curso, Carrera y Más como pantallas en el celular
+   - Antes se abrían como ventanas encima de todo y tapaban la barra de abajo: para cambiar de sección
+     había que tocar «Cerrar». Ahora se abren sin bloquear la barra (dialog.show en vez de showModal),
+     ocupan la pantalla hasta la barra, y tocar otra sección cambia directo. «Cerrar», «Atrás» y Esc
+     siguen volviendo a la sección de antes. En la computadora no cambia nada.
+   - Mientras está abierta una de estas pantallas, lo de abajo queda inerte (no se alcanza con el teclado
+     ni con el lector de pantalla), como pasaba con la ventana.
+   - Más: «Clase sin voz» pasa a «En el aula»; «Clases dadas y perdidas» y «Cierre del año» a «Gestión y
+     convivencia»; los colectivos (TESA, Exprebus y líneas urbanas) salen de Carrera y van a «Viajes y colectivos».
+   ============================================================ */
+const PANEL_SEC_IDS = ["micurso", "hoja"];
+function esPanelSec(id){ return PANEL_SEC_IDS.includes(id) && NAV_MQ.matches && !!document.querySelector(".app.nav-app"); }
+function panelSecAbierto(){ return document.querySelector("dialog.panel-sec[open]"); }
+function abrirPanelSec(dlg){
+  document.querySelectorAll("dialog.panel-sec[open]").forEach(d => { if (d !== dlg) d.close(); });
+  const app = $("app"), t = $("toast"); if (app && t && t.parentElement !== app) app.appendChild(t);
+  medirBarraPanel(); dlg.classList.add("panel-sec");
+  if (!dlg.dataset.panelSec){
+    dlg.dataset.panelSec = "1";
+    dlg.addEventListener("close", () => { if (!panelSecAbierto()){ dlg.classList.remove("panel-sec"); inertePanelSec(false); } else dlg.classList.remove("panel-sec"); marcarTabPanel(); });
+  }
+  if (!dlg.open){ if (dlg.show) dlg.show(); else dlg.setAttribute("open", ""); }
+  const L = dlg.querySelector(".lib-in"); if (L) L.scrollTop = 0;
+  inertePanelSec(true); marcarTabPanel();
+}
+/* La pantalla termina donde empieza la barra: se mide la barra real (cambia con el tamaño de letra y el zoom de la app) */
+function medirBarraPanel(){
+  const app = $("app"), tb = $("tabbar"); if (!app || !tb) return;
+  const z = parseFloat(getComputedStyle(app).zoom) || 1, r = tb.getBoundingClientRect();
+  if (r.height) app.style.setProperty("--panel-abajo", `${r.bottom >= innerHeight - 1 && r.width > r.height ? r.height / z : 0}px`);
+  if (r.width) app.style.setProperty("--panel-izq", `${r.left <= 1 && r.height > r.width ? r.width / z : 0}px`);
+}
+function cerrarPanelesSec(){ document.querySelectorAll("dialog.panel-sec[open]").forEach(d => d.close()); }
+/* Lo que queda debajo de la pantalla no se puede alcanzar; la barra, los avisos y las otras ventanas sí */
+function inertePanelSec(on){
+  const app = $("app"); if (!app) return;
+  [...app.children].forEach(n => {
+    if (n.tagName === "DIALOG" || n.id === "tabbar" || n.id === "toast") return;
+    if (on && !n.inert){ n.inert = true; n.dataset.inertePanel = "1"; }
+    else if (!on && n.dataset.inertePanel){ n.inert = false; delete n.dataset.inertePanel; }
+  });
+}
+function marcarTabPanel(){
+  const app = $("app"), d = panelSecAbierto();
+  const go = d ? (d.id === "micurso" ? "curso" : d.dataset.tipo === "carrera" ? "carrera" : "mas") : "";
+  document.querySelectorAll("#tabbar button").forEach(b => {
+    const ok = go ? b.dataset.go === go : !!(b.dataset.sec && app && b.dataset.sec === app.dataset.sec);
+    b.setAttribute("aria-current", ok ? "page" : "false");
+  });
+}
+/* Los colectivos pasan de Carrera a Más (los botones y lo que hacen no cambian) */
+function moverColectivos(){
+  const menu = document.querySelector("#m-herr [role='menu']"), cole = $("btn-cole"); if (!menu || !cole) return;
+  const lin = $("btn-lineas");
+  if (cole.closest("#m-herr") && (!lin || lin.closest("#m-herr"))) return;
+  let g = menu.querySelector(".menu-g[data-viajes]");
+  if (!g){ g = document.createElement("span"); g.className = "menu-g"; g.dataset.viajes = "1"; g.textContent = "Viajes y colectivos"; menu.appendChild(g); }
+  menu.appendChild(cole); if (lin) menu.appendChild(lin);
+}
+function bindPanelesSec(){
+  moverColectivos();
+  /* Tocar Hoy o Planificar cierra la pantalla abierta; Mi curso, Carrera y Más la cambian */
+  $("tabbar").addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest("button"); if (!b || !panelSecAbierto()) return;
+    if (b.dataset.sec){ cerrarPanelesSec(); if (b.dataset.sec === ($("app") || {}).dataset.sec) setTimeout(marcarTabPanel, 0); }
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !panelSecAbierto() || document.querySelector("dialog[open]:not(.panel-sec)")) return;
+    const d = panelSecAbierto(); if (d){ e.preventDefault(); d.close(); }
+  });
+  try { NAV_MQ.addEventListener("change", () => { if (!NAV_MQ.matches) cerrarPanelesSec(); }); } catch (e) { logSilencioso(e); }
+  window.addEventListener("resize", () => { if (panelSecAbierto()) medirBarraPanel(); });
+}
+try { LP_IC_TXT.push([/^viajes/, "colectivo"], [/^para la escuela/, "escuela"]); LP_GR_TXT.push([/^viajes/, "carrera"]); } catch (e) { logSilencioso(e); }
 
 try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
