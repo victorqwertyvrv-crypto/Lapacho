@@ -24,6 +24,7 @@ Funciones principales: planificaciones, «Mi curso» (asistencia, seguimiento de
 - `index.html` y `app-*.js` son archivos generados: no se editan a mano. La fuente es la página publicada de Lapacho; se reconstruye con `node herramientas/construir_android.js <pagina.html> index.html`.
 - Los commits siguen el formato «Versión N: descripción» (la versión actual está en `version.json`).
 - Al subir una versión nueva, usar `git add -A` para incluir el borrado del `app-*.js` anterior.
+- Después de cada mejora, con las pruebas pasadas, abrir el pull request hacia `main` sin preguntar (lo pidió el dueño del repositorio). La fusión la hace él.
 
 ## Reglas importantes
 
