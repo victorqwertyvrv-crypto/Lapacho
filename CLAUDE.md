@@ -6,7 +6,8 @@ Funciones principales: planificaciones, «Mi curso» (asistencia, seguimiento de
 
 ## Estructura del repositorio
 
-- `index.html`: página de la aplicación instalada, con el CSS y las bibliotecas empaquetadas (jsPDF, pdf.js). Unos 2 MB.
+- `index.html`: página de la aplicación instalada, con el CSS. Unos 400 KB.
+- `lib/`: jsPDF y pdf.js (con su worker), separados de `index.html` desde la versión 131. Los genera `construir_android.js` desde `node_modules`; llevan la versión de la librería en el nombre.
 - `app-<código>.js`: el programa principal (unos 4 MB), separado de `index.html`. El código del nombre sale del contenido. Siempre se sube junto con `index.html`.
 - `sw.js`: service worker. La constante `VERSION` se cambia solo si cambia la lista de archivos o la carpeta `ocr/`.
 - `manifest.json`: nombre, colores (`#1F6B52`), íconos y atajos («Pasar lista», «Modo aula», nueva planificación).
@@ -21,7 +22,7 @@ Funciones principales: planificaciones, «Mi curso» (asistencia, seguimiento de
 ## Cómo se publica
 
 - Se sirve con GitHub Pages desde la rama `main` (`.nojekyll` presente).
-- `index.html` y `app-*.js` son archivos generados: no se editan a mano. La fuente es la página publicada de Lapacho; se reconstruye con `node herramientas/construir_android.js <pagina.html> index.html`.
+- `index.html`, `app-*.js` y `lib/` son archivos generados: no se editan a mano. La fuente es la página publicada de Lapacho; se reconstruye con `node herramientas/construir_android.js <pagina.html> index.html`.
 - Los commits siguen el formato «Versión N: descripción» (la versión actual está en `version.json`).
 - Al subir una versión nueva, usar `git add -A` para incluir el borrado del `app-*.js` anterior.
 - Después de cada mejora, con las pruebas pasadas, abrir el pull request hacia `main` sin preguntar (lo pidió el dueño del repositorio). La fusión la hace él.

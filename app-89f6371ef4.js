@@ -1793,6 +1793,13 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-09-mejoras131", fecha:"2026-12-09", items:[
+    "La app instalada abre más rápido: las herramientas de PDF se descargan aparte, una sola vez y en segundo plano. La primera vez, la pantalla de carga explica por qué tarda.",
+    "Saberes del diseño: si el tema es de otro año (por ejemplo, «Revolución de Mayo» en 3.º), Lapacho ya no marca saberes parecidos de este año y te avisa en qué año está.",
+    "Arriba dice dónde se guarda lo que hacés (en este celular, o también en Drive si lo conectaste), y el recordatorio de copia de seguridad tiene en cuenta Drive.",
+    "En el celular, Planificar abre de a una sección.",
+    "Hay menos botones repetidos en Inicio."
+  ]},
   {id:"2026-12-09-aspecto", fecha:"2026-12-09", items:[
     "Lapacho tiene letra propia (Asap, diseñada en Buenos Aires) que se ve igual en cualquier celular, incluso sin conexión.",
     "Colores más sobrios: fondo gris claro, tarjetas planas e íconos de un solo color. El rosa del lapacho marca solo la fecha de hoy.",
@@ -3086,7 +3093,7 @@ function cargarJsPDF(){
   } catch (e) { logSilencioso(e); }
   if (!jsPDFCarga) jsPDFCarga = new Promise((res, rej) => {
     const sc = document.createElement("script");
-    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    sc.src = urlLib131("jspdf-lib") || "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
     sc.onload = () => (window.jspdf && window.jspdf.jsPDF) ? res(window.jspdf.jsPDF) : rej(new Error("jspdf"));
     sc.onerror = () => { jsPDFCarga = null; rej(new Error("red")); };
     document.head.appendChild(sc);
@@ -4835,10 +4842,10 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
-    $("status").textContent = "Guardado a las " + new Date().toLocaleTimeString("es-AR", {hour:"2-digit", minute:"2-digit"});
+    $("status").textContent = textoGuardado131();
   } catch (e) {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs.filter(i => i.kind !== "upload")}));
@@ -6612,8 +6619,8 @@ function avisosDelDiaV53(){
   });
   const y = new Date().getFullYear();
   [y, y + 1].forEach(yy => Object.entries((CAL[yy] || {}).feriados || {}).forEach(([f, n]) => { if (f >= hoy && f <= lim7 && fechaDe(f).getDay() % 6) av.push({f, t:`${dm(fechaDe(f))}: ${n}. No hay clases.`}); }));
-  const ult = (leerPref().respaldo || 0), hayDatos = cdatos().cursos.some(c => alumnosActivos(c).length) || libLeer().length > 0;
-  if (hayDatos && Date.now() - ult > 7 * 864e5) av.push({f:"0", t:ult ? `Hace ${Math.floor((Date.now() - ult) / 864e5)} días que no guardás una copia de seguridad.` : "Todavía no guardaste una copia de seguridad de tus cursos.", act:"respaldo"});
+  const ult = Math.max(leerPref().respaldo || 0, ultDrive131()), hayDatos = cdatos().cursos.some(c => alumnosActivos(c).length) || libLeer().length > 0;
+  if (hayDatos && Date.now() - ult > 7 * 864e5) av.push({f:"0", t:ult ? `Hace ${Math.floor((Date.now() - ult) / 864e5)} días que no guardás una copia de seguridad.` : "Tus cursos están guardados solo en este dispositivo: descargá una copia de seguridad.", act:"respaldo"});
   av.push(...avisosLegajo(), ...avisosCargos());
   return av.sort((a, b) => a.f.localeCompare(b.f)).slice(0, 7);
 }
@@ -7228,10 +7235,10 @@ async function descargarSinConexion(){
   const js = FUENTE.js.replace(/<\/script/gi, "<\\/script");
   /* Se incluye la librería de PDF para que la descarga en PDF también funcione sin internet */
   let pdfLib = "";
-  try { const r = await fetch(JSPDF_URL); if (r.ok) pdfLib = (await r.text()).replace(/<\/script/gi, "<\\/script"); } catch (e) { logSilencioso(e); }
+  try { const r = await fetch(urlLib131("jspdf-lib") || JSPDF_URL); if (r.ok) pdfLib = (await r.text()).replace(/<\/script/gi, "<\\/script"); } catch (e) { logSilencioso(e); }
   let html = `<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Lapacho, planificador docente</title>\n<style>body{margin:0}\n${FUENTE.css}</style>\n</head>\n<body>\n${FUENTE.app}\n<script>${js}<\/script>\n${pdfLib ? `<script type="text/plain" id="jspdf-lib">${pdfLib}<\/script>\n` : ""}</body>\n</html>\n`;
   let pdfjs = "";
-  try { const [a, b] = await Promise.all([fetch(PDFJS_URL), fetch(PDFJS_WORKER)]); if (a.ok && b.ok){ const esc2 = t => t.replace(/<\/script/gi, "<\\/script"); pdfjs = `<script type="text/plain" id="pdfjs-lib">${esc2(await a.text())}<\/script>\n<script type="text/plain" id="pdfjs-worker">${esc2(await b.text())}<\/script>\n`; } } catch (e) { logSilencioso(e); }
+  try { const [a, b] = await Promise.all([fetch(urlLib131("pdfjs-lib") || PDFJS_URL), fetch(urlLib131("pdfjs-worker") || PDFJS_WORKER)]); if (a.ok && b.ok){ const esc2 = t => t.replace(/<\/script/gi, "<\\/script"); pdfjs = `<script type="text/plain" id="pdfjs-lib">${esc2(await a.text())}<\/script>\n<script type="text/plain" id="pdfjs-worker">${esc2(await b.text())}<\/script>\n`; } } catch (e) { logSilencioso(e); }
   if (pdfjs){ const k = html.lastIndexOf("</body>"); html = html.slice(0, k) + pdfjs + html.slice(k); }
   if (!pdfLib) toast("Ojo: no se pudo incluir la librería de PDF. Sin internet, usá Word o «Más › Imprimir».");
   await guardarArchivo("lapacho.html", new Blob([html], {type:"text/html"}), "Versión sin conexión descargada. Abrila con el navegador del celular o la computadora.");
@@ -10001,7 +10008,9 @@ const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.mi
 const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 /* En la versión sin conexión, pdf.js viaja dentro del archivo como texto y se carga recién cuando hace falta */
 const pdfLocal = {};
-function urlLocal(id){ if (pdfLocal[id]) return pdfLocal[id]; const el = document.getElementById(id); if (!el || !el.textContent.trim()) return null; return (pdfLocal[id] = URL.createObjectURL(new Blob([el.textContent], {type:"text/javascript"}))); }
+/* En la app instalada (versión 131) las librerías van en archivos aparte (lib/…), que el service worker guarda */
+function urlLib131(id){ const el = document.getElementById(id); return el && el.dataset && el.dataset.src ? new URL(el.dataset.src, location.href).href : null; }
+function urlLocal(id){ if (pdfLocal[id]) return pdfLocal[id]; const lib = urlLib131(id); if (lib) return (pdfLocal[id] = lib); const el = document.getElementById(id); if (!el || !el.textContent.trim()) return null; return (pdfLocal[id] = URL.createObjectURL(new Blob([el.textContent], {type:"text/javascript"}))); }
 async function pdfAImagenes(file, max){
   if (!window.pdfjsLib) await cargarScript(urlLocal("pdfjs-lib") || PDFJS_URL);
   window.pdfjsLib.GlobalWorkerOptions.workerSrc = urlLocal("pdfjs-worker") || PDFJS_WORKER;
@@ -13904,7 +13913,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "130 (09/12/2026)";
+const LAPACHO_VERSION = "131 (09/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -14687,7 +14696,7 @@ function aliasSaberes(tema){
   SABER_ALIAS.forEach(([re, w]) => { if (re.test(t)) extra.push(w); });
   return extra.join(" ");
 }
-function autoSaberes(lista, tema){
+function autoSaberesV131(lista, tema){
   const r = autoSaberesBase(lista, tema);
   if (r.length) return r;
   const ex = aliasSaberes(tema);
@@ -30766,8 +30775,8 @@ function abrirCuadernillo(){
     const h = D.querySelector(".hint"); if (h) h.textContent += " Lo que elijas queda guardado con la planificación.";
   }
 }
-function foto(){ const f = fotoV96(); if (state.cuad) f.cuad = JSON.parse(JSON.stringify(state.cuad)); return f; }
-function aplicar(saved){
+function fotoV131(){ const f = fotoV96(); if (state.cuad) f.cuad = JSON.parse(JSON.stringify(state.cuad)); return f; }
+function aplicarV131(saved){
   const r = aplicarV96(saved);
   state.cuad = saved && saved.cuad && typeof saved.cuad === "object" ? JSON.parse(JSON.stringify(saved.cuad)) : null;
   IXC.orden = []; IXC.fuera = new Set();
@@ -33624,7 +33633,7 @@ function temaEnOtroAnio(){
   if (propio.length && autoSaberes(propio, tema).length) return [];
   return Object.keys(CURRICULUM[mat]).filter(k => k !== an && autoSaberes(CURRICULUM[mat][k] || [], tema).length).sort((a, b) => +a - +b);
 }
-function renderSaberes(lista, sel, autoSel){
+function renderSaberesV131(lista, sel, autoSel){
   renderSaberesV114(lista, sel, autoSel);
   try {
     const hint = $("saberes-hint"); if (!hint || state.saberesSel || autoSel.length || !lista.length) return;
@@ -35528,4 +35537,102 @@ function bindPanelesSec(){
 }
 try { LP_IC_TXT.push([/^viajes/, "colectivo"], [/^para la escuela/, "escuela"]); LP_GR_TXT.push([/^viajes/, "carrera"]); } catch (e) { logSilencioso(e); }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* === Versión 131: carga más liviana, saberes del año correcto, dónde se guardan los datos, una sección por vez y menos botones repetidos === */
+/* Saberes: si lo único que coincide en este año es una palabra muy general del tema (como «revolución» en
+   «Revolución de Mayo», que en 3.º marcaba «Revolución Mexicana»), falta el nombre propio del tema y otro año
+   del mismo espacio coincide mejor,
+   no se marca nada y la pista dice en qué año está. Si la coincidencia es específica (como «ecuaciones» en 3.º),
+   se marca igual y la pista suma en qué año figura el tema completo. Entre saberes que empatan, queda el que
+   comparte más palabras del tema y de sus equivalencias. */
+const DF131 = {};
+function df131(mat, w){
+  const k = mat + "|" + w;
+  if (DF131[k] == null) DF131[k] = Object.values(CURRICULUM[mat] || {}).flat().filter(it => norm(it).includes(w)).length;
+  return DF131[k];
+}
+function autoSaberes(lista, tema){
+  const r = autoSaberesV131(lista, tema);
+  if (legado131(tema)) return r;
+  try {
+    const wt = temaWords(tema); if (!r.length || !wt.length) return r;
+    const ex = aliasSaberes(tema), wa = ex ? temaWords(ex).filter(w => !wt.includes(w)) : [];
+    const fz = it => score(it, wt) * 2 + score(it, wa);
+    const mejor = Math.max(...r.map(i => fz(lista[i])));
+    const r2 = r.filter(i => fz(lista[i]) === mejor);
+    const mat = val("materia"), C = CURRICULUM[mat], propio = C && Object.keys(C).find(k => C[k] === lista);
+    if (!propio) return r2;
+    /* Palabras del tema escritas con mayúscula (salvo la primera): nombres propios como «Mayo» o «Industrial» */
+    const propias = temaWords(String(tema).split(/\s+/).slice(1).filter(p => /^[A-ZÁÉÍÓÚÑ]/.test(p)).join(" "));
+    const debil = it => { const n = norm(it), m = wt.filter(w => n.includes(w)); return m.length > 0 && m.length < wt.length && m.every(w => df131(mat, w) >= 4) && propias.some(w => !m.includes(w)); };
+    const fuertes = r2.filter(i => !debil(lista[i]));
+    if (fuertes.length) return fuertes;
+    const aca = Math.max(...r2.map(i => fz(lista[i])));
+    return Object.keys(C).some(k => k !== propio && Math.max(0, ...(C[k] || []).map(fz)) > aca) ? [] : r2;
+  } catch (e) { logSilencioso(e); return r; }
+}
+function renderSaberes(lista, sel, autoSel){
+  renderSaberesV131(lista, sel, autoSel);
+  try {
+    const hint = $("saberes-hint"); if (!hint || !autoSel.length || state.saberesSel) return;
+    const an = val("anio"), C = CURRICULUM[val("materia")], wt = temaWords(val("tema")); if (!C || wt.length < 2) return;
+    const completo = l => (l || []).some(it => score(it, wt) === wt.length);
+    if (completo(lista)) return;
+    const otros = Object.keys(C).filter(k => k !== an && completo(C[k])).sort((a, b) => +a - +b).map(a => anioSec(a)).filter(Boolean);
+    if (otros.length) hint.textContent += ` El tema completo figura en ${otros.length > 1 ? otros.slice(0, -1).join(", ") + " y " + otros[otros.length - 1] : otros[0]}.`;
+  } catch (e) { logSilencioso(e); }
+}
+try {
+  /* Estos alias no cuentan para una planificación anterior a la 131 con su tema de siempre (ver legado131) */
+  const nuevo131 = re => ({test: t => !legado131(t) && re.test(t)});
+  SABER_ALIAS.push(
+    [nuevo131(/\b(revolucion de mayo|semana de mayo|cabildo abierto|primera junta|25 de mayo)/), "revoluciones 1810 independencias"],
+    [nuevo131(/\b(voley|voleibol|basquet|handball|handbol|futbol|hockey|rugby|softbol|atletismo|natacion)/), "deportes juegos deportivos reglados"],
+    [nuevo131(/\b(clima|climas|bioma|biomas|ecorregion)/), "ambientes ambiental naturales diversidad"]
+  );
+} catch (e) { logSilencioso(e); }
+/* Dónde quedan los datos: en este celular (o compu), y además en Drive si está conectado */
+function ultDrive131(){ try { const st = gdEstado(); return st.activo && st.ult ? st.ult : 0; } catch (e) { return 0; } }
+function donde131(){
+  if (!matchMedia("(pointer: coarse)").matches) return "esta compu";
+  return Math.min(screen.width, screen.height) < 600 ? "este celular" : "esta tablet";
+}
+function textoGuardado131(){
+  const h = new Date().toLocaleTimeString("es-AR", {hour:"2-digit", minute:"2-digit"});
+  return `Guardado en ${donde131()} a las ${h}${ultDrive131() ? ", con copia en Drive" : ""}`;
+}
+/* En el celular, con «Una sección por vez», al entrar y al armar la planificación queda abierta una sola sección */
+function lpUnaAbierta131(){
+  try {
+    if (!lpPasoUno()) return;
+    const secs = lpPasosVisibles(); if (!secs.length) return;
+    const abiertas = [...document.querySelectorAll("#form-secs details.sec[open]")]; if (abiertas.length < 2) return;
+    const cur = secs.find(d => d.id === lpPasoActual && d.open) || secs.find(d => d.open) || secs[0];
+    abiertas.forEach(o => { if (o !== cur) o.open = false; });
+    if (!cur.open) cur.open = true;
+    lpPasoActual = cur.id; renderPasos();
+  } catch (e) { registrarError("lpUnaAbierta131", e, "aviso"); }
+}
+function initV131(){
+  try {
+    setTimeout(lpUnaAbierta131, 0);
+    const e = $("empezar"); if (e) e.addEventListener("click", () => setTimeout(lpUnaAbierta131, 700));
+    /* Para quien recién empieza, «Nueva planificación» en Inicio abre la guía «Armá tu primera planificación»
+       (el botón «Armar mi primera planificación» de «Para empezar» quedó oculto porque repetía este acceso) */
+    window.addEventListener("click", ev => {
+      const t = ev.target instanceof Element && ev.target.closest(".td-rap [data-proxy='btn-nueva'], .pn-acc [data-proxy='btn-nueva']"); if (!t) return;
+      const pri = document.querySelector("[data-pn63='primera']"); if (!pri) return;
+      ev.preventDefault(); ev.stopImmediatePropagation(); pri.click();
+    }, true);
+  } catch (e) { registrarError("initV131", e, "aviso"); }
+}
+
+/* Las planificaciones guardadas antes de la versión 131 conservan los saberes que tenían marcados:
+   la regla nueva se aplica recién si cambian el tema, el espacio o el año */
+function claveLeg131(m, a, t){ return [m || "", a || "", norm(t || "").trim()].join("|"); }
+function legado131(tema){ return !!state.leg131 && state.leg131 === claveLeg131(val("materia"), val("anio"), tema); }
+function foto(){ const f = fotoV131(); f.r131 = 1; f.leg131 = state.leg131 || ""; return f; }
+function aplicar(saved){
+  state.leg131 = saved && saved.v ? (saved.r131 ? (saved.leg131 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV131(saved);
+}
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
