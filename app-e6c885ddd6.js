@@ -1793,6 +1793,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-09-aspecto", fecha:"2026-12-09", items:[
+    "Lapacho tiene letra propia (Asap, diseñada en Buenos Aires) que se ve igual en cualquier celular, incluso sin conexión.",
+    "Colores más sobrios: fondo gris claro, tarjetas planas e íconos de un solo color. El rosa del lapacho marca solo la fecha de hoy.",
+    "Si elegiste otro estilo de vista en Ajustes, se ve igual que antes."
+  ]},
   {id:"2026-12-09-pantallas", fecha:"2026-12-09", items:[
     "En el celular, Mi curso, Carrera y Más se abren como pantallas: la barra de abajo queda siempre visible y pasás de una a otra con un toque.",
     "Más tiene los grupos ordenados: «Clase sin voz» está en «En el aula», «Clases dadas y perdidas» y «Cierre del año» en «Gestión y convivencia», y los colectivos en «Viajes y colectivos» (antes estaban en Carrera)."
@@ -13899,7 +13904,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "129 (09/12/2026)";
+const LAPACHO_VERSION = "130 (09/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -25211,7 +25216,7 @@ function renderTuDia(){
     const hoy = hoyIso(); if (hoy < "2026-11-01" || hoy > "2026-12-18") return;
     if (T.querySelector(".ci-td")) return;
     const r = ciFaltan(), D = ciLeer(), hechas = CI_TAREAS.filter(([k]) => (D.tareas || {})[k]).length;
-    T.insertAdjacentHTML("beforeend", `<p class="ci-td">Cierre del año: ${r ? `faltan ${r.n} ${r.n === 1 ? "día" : "días"} de clase` : "terminan las clases"} (18/12) · ${hechas} de ${CI_TAREAS.length} tareas hechas. <button type="button" class="linkbtn" data-proxy="btn-cierre">Ver qué falta</button></p>`);
+    T.insertAdjacentHTML("beforeend", `<p class="ci-td">Cierre del año: ${r ? `faltan ${r.n} ${r.n === 1 ? "día" : "días"} de clase` : "terminan las clases"} ${r ? "hasta el 18/12" : "el 18/12"}. Tareas hechas: ${hechas} de ${CI_TAREAS.length}. <button type="button" class="linkbtn" data-proxy="btn-cierre">Ver qué falta</button></p>`);
   } catch (e) { logSilencioso(e); }
 }
 /* ---------- avisos a las familias (Mi curso › Cierre) ---------- */
