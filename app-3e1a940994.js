@@ -1442,6 +1442,9 @@ const KEEP_ON_NEW = ["institucion","docente","coformador","ciclo","lugar","seman
 const STORE_KEY = "planificador-clases-v2";
 
 const EXAMPLE = {materia:"fisica", anio:"8", curso:"8.º A", tema:"Leyes de Newton", tiempo:"80 minutos", caracter:"Desarrollo"};
+/* Versión 128: un dato de la planificación para llenar otro formulario. Mientras se ve el ejemplo, lo que sigue
+   igual al ejemplo no se copia (el curso nuevo no arranca con «8.º A» ni Física); lo que escribió el docente, sí. */
+function valPlan(id){ const v = val(id); return state.example && Object.prototype.hasOwnProperty.call(EXAMPLE, id) && v === EXAMPLE[id] ? "" : v; }
 
 /* ============================================================
    Utilidades
@@ -1790,6 +1793,9 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-09-ejemplo", fecha:"2026-12-09", items:[
+    "Mientras ves el ejemplo de Física, «Creá tu primer curso» empieza vacío (sin «8.º A» ni Física), y la feria de ciencias y el laboratorio ya no copian el curso ni el tema del ejemplo."
+  ]},
   {id:"2026-12-09-aviso", fecha:"2026-12-09", items:[
     "Al armar una planificación, el aviso es más corto, aparece con la marca de listo y ya no tapa el documento. Tocá cada dato de «Falta completar» para ir directo a ese campo."
   ]},
@@ -5925,7 +5931,7 @@ function reCur(){ renderCurTab(state.tabs.cur || "asis"); }
 /* ---------- Datos del curso / curso nuevo ---------- */
 function htmlConfig(c){
   const nuevo = !c;
-  const base = c || {curso:val("curso"), materia:val("materia"), anio:val("anio"), ciclo:val("ciclo") || String(new Date().getFullYear()), escuela:val("institucion"), docente:val("docente"), regimen:"trim", escala:{max:10, aprob:6, redondeo:"entero"}, condApr:"promedio", limiteFaltas:20, horario:[], alumnos:[], planes:state.planId ? [state.planId] : []};
+  const base = c || {curso:valPlan("curso"), materia:valPlan("materia"), anio:valPlan("anio"), ciclo:val("ciclo") || String(new Date().getFullYear()), escuela:val("institucion"), docente:val("docente"), regimen:"trim", escala:{max:10, aprob:6, redondeo:"entero"}, condApr:"promedio", limiteFaltas:20, horario:[], alumnos:[], planes:state.planId ? [state.planId] : []};
   const lista = alumnosActivos(base).map(a => a.n).join("\n");
   const lib = libLeer();
   const ps = c ? c.periodos : periodosDefault(base.ciclo, base.regimen);
@@ -13885,7 +13891,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "127 (09/12/2026)";
+const LAPACHO_VERSION = "128 (09/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -15699,10 +15705,10 @@ function abrirFeria(){
     const opts = (F && F.opts) || [["7", "1.º año"], ["8", "2.º año"], ["9", "3.º año"], ["10", "4.º año"], ["11", "5.º año"], ["12", "6.º año"]];
     a.innerHTML = `<option value="">Elegí el año</option>` + opts.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
   }
-  m.value = val("materia") || m.value || "fisica";
-  a.value = val("anio") || a.value;
-  if (temaVisible()) $("fe-tema").value = temaVisible();
-  if (val("curso") && !$("fe-cur").value) $("fe-cur").value = val("curso");
+  m.value = valPlan("materia") || m.value || "fisica";
+  a.value = valPlan("anio") || a.value;
+  if (temaVisible() && (state.modo === "proyecto" || valPlan("tema"))) $("fe-tema").value = temaVisible();
+  if (valPlan("curso") && !$("fe-cur").value) $("fe-cur").value = valPlan("curso");
   FER.clave = ""; FER.qEditada = false;
   renderFeria();
   abrirDialogo("feria");
@@ -28276,7 +28282,7 @@ function abrirLab(pid){
   const p = pid ? LAB_PRACTICAS.find(x => x.id === pid) : labPorTema(temaVisible(), val("contenidos"), val("materia"));
   LAB.pid = p ? p.id : "";
   $("lab-pr").value = LAB.pid;
-  if (!$("lab-cur").value) $("lab-cur").value = val("curso") || anioSec(val("anio")) || "";
+  if (!$("lab-cur").value) $("lab-cur").value = valPlan("curso") || anioSec(valPlan("anio")) || "";
   if (!$("lab-dur").value) $("lab-dur").value = val("tiempo") || "";
   labLlenar(p);
   abrirDialogo("lab");
