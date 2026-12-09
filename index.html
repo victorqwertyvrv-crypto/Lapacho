@@ -3428,6 +3428,10 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
 .cp-rec .cri-k{margin-right:6px}
 .cp-vacio{border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center}
 @media (max-width:420px){.cp-res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Versión 127: el aviso de abajo se centra con márgenes y no con left:50%, que lo dejaba en media pantalla y muy alto */
+.toast{left:16px;right:16px;width:fit-content;max-width:min(520px,calc(100% - 32px));margin-inline:auto;transform:none;line-height:1.35}
+@keyframes lpToast127{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){.toast.lp-toast-in{animation-name:lpToast127}}
 </style>
 </head>
 <body>
@@ -4170,7 +4174,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-f8b8e1f519.js"></script>
+<script src="app-860fd1b491.js"></script>
 <script type="text/plain" id="jspdf-lib">/** @license
  *
  * jsPDF - PDF Document creation from JavaScript

@@ -1790,6 +1790,9 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-09-aviso", fecha:"2026-12-09", items:[
+    "Al armar una planificación, el aviso es más corto, aparece con la marca de listo y ya no tapa el documento. Tocá cada dato de «Falta completar» para ir directo a ese campo."
+  ]},
   {id:"2026-12-07-seg3", fecha:"2026-12-07", items:[
     "Seguimiento: señales nuevas de evaluaciones sin nota y de faltas en aumento; la ficha del estudiante muestra sus fortalezas y lo que le falta rendir, y arma un Plan de acompañamiento en Word.",
     "Mi curso › Esta semana: «Mapa del curso» ubica a cada estudiante según asistencia y promedio; tocar un punto abre su ficha."
@@ -13212,7 +13215,7 @@ function resumenDevolucion(){
   const R = evaluarDidactica();
   if (R.vacio || !R.total) return "";
   const prob = R.total - R.ok;
-  return `<p class="dev-res"><span>Devolución didáctica: <b>${R.ok} de ${R.total}</b> criterios logrados${prob ? ` · ${prob} para revisar` : ""}</span><button type="button" class="linkbtn" data-devol>Ver la devolución y el prompt</button></p>`;
+  return `<p class="dev-res"><span>Devolución didáctica: <b>${R.ok} de ${R.total}</b> criterios logrados${prob ? ` · ${prob} para revisar` : ""}</span><button type="button" class="linkbtn" data-devol>Ver la devolución</button></p>`;
 }
 function abrirDevolucion(){ DV.dev = ""; DV.msg = ""; renderDevolucion(); abrirDialogo("devol"); }
 function renderDevolucion(){
@@ -13882,7 +13885,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "126 (07/12/2026)";
+const LAPACHO_VERSION = "127 (09/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -22270,7 +22273,7 @@ function prepararPrimerUso(){
     poner("materia", x.m, ["input", "change"]); poner("anio", x.a, ["input", "change"]); poner("tema", x.t, ["input", "change"]);
     try { scheduleSave(); } catch (err) { logSilencioso(err); }
     try { if (document.querySelector(".app.nav-app") && !window.matchMedia("(min-width:900px)").matches) setView("doc"); } catch (err) { logSilencioso(err); }
-    toast("Planificación armada. Lo resaltado en amarillo es lo que falta completar.");
+    toast("Planificación armada. Completá lo resaltado en amarillo.");
   });
   new MutationObserver(marcarPrimerUso).observe(N, {attributes:true, attributeFilter:["hidden"]});
   marcarPrimerUso();
@@ -26469,7 +26472,7 @@ function init96(){
       const a = e.target.closest && e.target.closest("[data-ftadd]"); if (a){ ftAgregar(a.dataset.ftadd); return; }
       if (e.target.closest && e.target.closest("[data-ftver]")) ftVerTodas();
       /* «Armar mi planificación»: suma sola la figura que mejor coincide (si el docente no puso ninguna) */
-      if (e.target.closest && e.target.closest("#empezar")) setTimeout(() => { try { const L = figurasTema(); if (L.length && !state.images.some(im => im.kind === "tema")){ ftAgregar(L[0].id, true); toast("Planificación armada, con una figura del tema. Lo resaltado en amarillo es lo que falta completar."); } } catch (er) { logSilencioso(er); } }, 700);
+      if (e.target.closest && e.target.closest("#empezar")) setTimeout(() => { try { const L = figurasTema(); if (L.length && !state.images.some(im => im.kind === "tema")){ ftAgregar(L[0].id, true); toast("Planificación armada, con una figura del tema. Completá lo resaltado en amarillo."); } } catch (er) { logSilencioso(er); } }, 700);
     });
     ftRender();
   } catch (e) { registrarError("init96", e, "aviso"); }
