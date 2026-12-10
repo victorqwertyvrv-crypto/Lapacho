@@ -1793,6 +1793,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-10-mejoras132", fecha:"2026-12-10", items:[
+    "Saberes del diseño: Lapacho compara palabras enteras, así «Sistema digestivo» ya no marca «Ecosistemas» ni «Ríos de Tucumán» marca «territorios». El nombre del espacio («químicos» en Química) no cuenta para elegir.",
+    "En la primera visita ya no dice «Guardado» antes de que escribas algo.",
+    "En Hoy, la cuenta dice «Quedan 7 días de clase hasta el…», y el recordatorio del cierre del año ya no la repite."
+  ]},
   {id:"2026-12-09-mejoras131", fecha:"2026-12-09", items:[
     "La app instalada abre más rápido: las herramientas de PDF se descargan aparte, una sola vez y en segundo plano. La primera vez, la pantalla de carga explica por qué tarda.",
     "Saberes del diseño: si el tema es de otro año (por ejemplo, «Revolución de Mayo» en 3.º), Lapacho ya no marca saberes parecidos de este año y te avisa en qué año está.",
@@ -4842,7 +4847,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13913,7 +13918,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "131 (09/12/2026)";
+const LAPACHO_VERSION = "132 (10/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -16369,7 +16374,7 @@ function htmlCuentaClases(){
   const i = R.despues ? 5 : nivelCuenta(R.n), pct = Math.round(R.hechos / R.total * 100);
   if (i === 5) return `<div class="td-cuenta td-c5" role="group" aria-label="${esc(CUENTA_TXT[5])}">${caraSvg(5)}<span><b>${esc(CUENTA_TXT[5])}</b><small>Buen descanso</small></span></div>`;
   const tit = `Quedan ${R.n} días de clase hasta el ${lcDia(R.fin)}${R.mios != null ? `, ${R.mios} con tus cursos` : ""}. Se cuentan los días hábiles del ciclo lectivo, sin fines de semana, feriados ni receso.`;
-  return `<div class="td-cuenta td-c${i}" role="group" aria-label="${esc(tit)}" title="${esc(tit)}">${caraSvg(i)}<span><b><span class="td-cn">${R.n}</span> ${R.n === 1 ? "día de clase" : "días de clase"}</b><small>${esc(CUENTA_TXT[i])}${R.mios != null ? ` · ${R.mios} con tus cursos` : ""}</small><span class="td-cbar" aria-hidden="true"><i style="width:${pct}%"></i></span></span></div>`;
+  return `<div class="td-cuenta td-c${i}" role="group" aria-label="${esc(tit)}" title="${esc(tit)}">${caraSvg(i)}<span><b>${R.n === 1 ? "Queda" : "Quedan"} <span class="td-cn">${R.n}</span> ${R.n === 1 ? "día de clase" : "días de clase"}</b><small>hasta el ${esc(lcDia(R.fin))}${R.mios != null ? `, ${R.mios} con tus cursos` : ""}</small><span class="td-cbar" aria-hidden="true"><i style="width:${pct}%"></i></span></span></div>`;
 }
 function cabTuDia45(){
   let c = "";
@@ -25225,7 +25230,7 @@ function renderTuDia(){
     const hoy = hoyIso(); if (hoy < "2026-11-01" || hoy > "2026-12-18") return;
     if (T.querySelector(".ci-td")) return;
     const r = ciFaltan(), D = ciLeer(), hechas = CI_TAREAS.filter(([k]) => (D.tareas || {})[k]).length;
-    T.insertAdjacentHTML("beforeend", `<p class="ci-td">Cierre del año: ${r ? `faltan ${r.n} ${r.n === 1 ? "día" : "días"} de clase` : "terminan las clases"} ${r ? "hasta el 18/12" : "el 18/12"}. Tareas hechas: ${hechas} de ${CI_TAREAS.length}. <button type="button" class="linkbtn" data-proxy="btn-cierre">Ver qué falta</button></p>`);
+    T.insertAdjacentHTML("beforeend", `<p class="ci-td">Cierre del año: ${T.querySelector(".td-cuenta") ? `${hechas} de ${CI_TAREAS.length} tareas hechas.` : `${r ? `faltan ${r.n} ${r.n === 1 ? "día" : "días"} de clase` : "terminan las clases"} ${r ? "hasta el 18/12" : "el 18/12"}. Tareas hechas: ${hechas} de ${CI_TAREAS.length}.`} <button type="button" class="linkbtn" data-proxy="btn-cierre">Ver qué falta</button></p>`);
   } catch (e) { logSilencioso(e); }
 }
 /* ---------- avisos a las familias (Mi curso › Cierre) ---------- */
@@ -35550,7 +35555,7 @@ function df131(mat, w){
   if (DF131[k] == null) DF131[k] = Object.values(CURRICULUM[mat] || {}).flat().filter(it => norm(it).includes(w)).length;
   return DF131[k];
 }
-function autoSaberes(lista, tema){
+function autoSaberesV132(lista, tema){
   const r = autoSaberesV131(lista, tema);
   if (legado131(tema)) return r;
   try {
@@ -35596,7 +35601,7 @@ function donde131(){
   if (!matchMedia("(pointer: coarse)").matches) return "esta compu";
   return Math.min(screen.width, screen.height) < 600 ? "este celular" : "esta tablet";
 }
-function textoGuardado131(){
+function textoGuardadoV132(){
   const h = new Date().toLocaleTimeString("es-AR", {hour:"2-digit", minute:"2-digit"});
   return `Guardado en ${donde131()} a las ${h}${ultDrive131() ? ", con copia en Drive" : ""}`;
 }
@@ -35630,9 +35635,43 @@ function initV131(){
    la regla nueva se aplica recién si cambian el tema, el espacio o el año */
 function claveLeg131(m, a, t){ return [m || "", a || "", norm(t || "").trim()].join("|"); }
 function legado131(tema){ return !!state.leg131 && state.leg131 === claveLeg131(val("materia"), val("anio"), tema); }
-function foto(){ const f = fotoV131(); f.r131 = 1; f.leg131 = state.leg131 || ""; return f; }
-function aplicar(saved){
+function fotoV132(){ const f = fotoV131(); f.r131 = 1; f.leg131 = state.leg131 || ""; return f; }
+function aplicarV132(saved){
   state.leg131 = saved && saved.v ? (saved.r131 ? (saved.leg131 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV131(saved);
+}
+/* === Versión 132: saberes por palabra entera, «Guardado» recién cuando hay algo guardado y cuenta de días más clara === */
+/* Saberes: una palabra del tema cuenta solo si una palabra del saber empieza igual («sistema» ya no coincide con
+   «ecosistemas», ni «ríos» con «territorios»), y el nombre del espacio («químicos» en Química) no cuenta si el tema
+   tiene otras palabras. Las planificaciones guardadas antes conservan lo que tenían (ver legado132). */
+function scoreInicio132(text, words){
+  const ws = norm(text).split(/[^a-z0-9ñ]+/).filter(Boolean);
+  return words.reduce((acc, w) => acc + (ws.some(x => x.startsWith(w)) ? 1 : 0), 0);
+}
+function sinMateria132(tema){
+  const ms = new Set(temaWords(labelOf("materia") || ""));
+  if (!ms.size) return tema;
+  const partes = String(tema || "").split(/\s+/), quedan = partes.filter(p => { const w = temaWords(p); return !(w.length && w.every(x => ms.has(x))); });
+  return temaWords(quedan.join(" ")).length ? quedan.join(" ") : tema;
+}
+function legado132(tema){ return legado131(tema) || (!!state.leg132 && state.leg132 === claveLeg131(val("materia"), val("anio"), tema)); }
+function autoSaberes(lista, tema){
+  if (legado132(tema)) return autoSaberesV132(lista, tema);
+  const sc = score; score = scoreInicio132;
+  try { return autoSaberesV132(lista, sinMateria132(tema)); }
+  catch (e) { logSilencioso(e); return []; }
+  finally { score = sc; }
+}
+function foto(){ const f = fotoV132(); f.r132 = 1; f.leg132 = state.leg132 || ""; return f; }
+function aplicar(saved){
+  state.leg132 = saved && saved.v ? (saved.r132 ? (saved.leg132 || "") : saved.r131 ? claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema) : "") : "";
+  return aplicarV132(saved);
+}
+/* «Guardado en este celular…» aparece recién cuando hay algo tuyo guardado (no en la primera visita) */
+const EDITO132 = {v:false};
+document.addEventListener("input", ev => { if (ev.isTrusted !== false && ev.target instanceof Element && ev.target.closest("#app, dialog")) EDITO132.v = true; }, true);
+function textoGuardado131(){
+  try { if (!libLeer().length && !EDITO132.v && (state.example || (!val("materia") && !val("tema")))) return ""; } catch (e) { logSilencioso(e); }
+  return textoGuardadoV132();
 }
 try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
