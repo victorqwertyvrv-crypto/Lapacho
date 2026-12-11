@@ -1,0 +1,73 @@
+# Pruebas de Lapacho. Corren solas cada vez que se sube una versión o se propone un cambio.
+# Si algo falla, GitHub marca el cambio con una cruz roja y avisa por correo.
+name: Pruebas de Lapacho
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Todos los días a las 18:00 de Tucumán (21:00 UTC), después de la publicación diaria
+    - cron: "0 21 * * *"
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publicacion:
+    name: Lo publicado está completo
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Versión, archivos sin conexión y nada privado en el repositorio
+        run: node herramientas/pruebas/verificar_publicacion.js
+
+  humo:
+    name: La app abre y genera los documentos
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Abrir la app y generar los documentos de Mi curso
+        run: node herramientas/pruebas/humo.js
+
+  en-linea:
+    name: GitHub Pages muestra la última versión
+    # Solo en la revisión diaria o a mano: después de un push, Pages tarda unos minutos en actualizarse
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Comparar la versión publicada con la del repositorio
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          esperada=$(node -p "require('./version.json').version")
+          sitio=$(gh api "repos/${{ github.repository }}/pages" --jq .html_url)
+          url="${sitio%/}/version.json"
+          publicada=$(curl -fsSL "$url?nocache=$(date +%s)" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")
+          echo "Repositorio: $esperada · En línea: $publicada"
+          if [ "$esperada" != "$publicada" ]; then
+            echo "::error::GitHub Pages muestra la versión $publicada y el repositorio tiene la $esperada. Revisá la pestaña Actions › pages-build-deployment."
+            exit 1
+          fi

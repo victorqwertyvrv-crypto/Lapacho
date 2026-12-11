@@ -24,3 +24,12 @@ Para publicar una versión nueva:
 
 No hay datos de estudiantes ni de docentes en este repositorio, ni claves: `lapacho-config.js` solo lleva el ID de
 cliente de Google (que identifica a la aplicación, no a una persona).
+
+## Pruebas antes de publicar
+
+Antes de subir una versión, correr desde la carpeta del repositorio:
+
+    node herramientas/pruebas/verificar_publicacion.js
+    node herramientas/pruebas/humo.js
+
+La primera controla que la versión y los archivos coincidan y que no haya nada privado. La segunda abre la app, arma un curso inventado y genera los documentos de «Mi curso». En GitHub corren solas (pestaña Actions › «Pruebas de Lapacho») y, si algo falla, GitHub avisa por correo.
