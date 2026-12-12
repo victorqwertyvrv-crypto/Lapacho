@@ -1793,6 +1793,12 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras140", fecha:"2026-12-12", items:[
+    "En el celular, las etiquetas, las ayudas y las opciones tienen letra de 16 px, y los botones y enlaces miden al menos 44 px para tocarlos bien con el dedo.",
+    "El campo que estás completando ahora se marca con un contorno bien visible.",
+    "Si elegís Física con el tema «Leyes de Newton» (el del ejemplo), la planificación también se guarda en «Mis planificaciones».",
+    "Cuando mirás otro documento (el libreto para repasar, la ficha, los instrumentos…) aparece el botón «Volver a la planificación», y Lapacho ya no abre con el libreto como vista."
+  ]},
   {id:"2026-12-12-mejoras139", fecha:"2026-12-12", items:[
     "En Biología, la situación de inicio, la pregunta para anticipar, la figura y los NAP ahora coinciden con el tema. «La Tierra, su historia y dinámica» y «Ecosistemas y dinámica de poblaciones» ya no traen la figura de Newton, y «Salud y ambiente» ya no empieza con el río crecido sino con el dengue y los criaderos del mosquito.",
     "Situaciones nuevas de Tucumán para empezar las clases de Biología: las capas de roca de la quebrada de los Sosa, la selva de yungas del cerro San Javier, la compostera de la huerta escolar, el vacunatorio y el centro de salud del barrio.",
@@ -4935,7 +4941,7 @@ function libActualizarV64(){
   const d = foto();
   if (!d.v.materia && !d.v.tema) return;
   if (d.modo === "anual" && !d.v.materia) return;
-  if (state.example && d.modo === "clase" && d.v.tema === EXAMPLE.tema && d.v.materia === EXAMPLE.materia) return;
+  if (state.example && !EDITO132.v && d.modo === "clase" && d.v.tema === EXAMPLE.tema && d.v.materia === EXAMPLE.materia) return;
   d.images = d.images.map(({png, ...r}) => r);
   if (!state.planId) state.planId = nuevoPlanId();
   const lib = libLeer();
@@ -13958,7 +13964,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "139 (12/12/2026)";
+const LAPACHO_VERSION = "140 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -23877,6 +23883,7 @@ async function abrirVistaA4(){
 function renderDoc(){
   renderDocV63();
   try { const sl = vistaEfectiva() === "slides"; ["btn-a4", "btn-a4m"].forEach(id => { const b = $(id); if (b) b.hidden = sl; }); } catch (e) { logSilencioso(e); }
+  try { vista139Barra(); } catch (e) { logSilencioso(e); }
 }
 
 /* ---------- Mis planificaciones: estado, buscador y filtros ---------- */
@@ -34850,7 +34857,7 @@ function init(){
   const pref = leerPref();
   state.zoom = ZOOMS.includes(pref.zoom) ? pref.zoom : 1;
   state.contraste = !!pref.contraste;
-  state.vista = VISTAS[pref.vista] ? pref.vista : "plan";
+  state.vista = VISTAS[pref.vista] && pref.vista !== "libreto" ? pref.vista : "plan";
   state.opcAbiertas = !!pref.opc;
   aplicarPref();
   aplicarOpc();
@@ -36682,6 +36689,24 @@ function initV139(){
     kf("bio-cadena", s => new RegExp(s + "|ecologia"));
     if (typeof ftRender === "function") ftRender();
   } catch (e) { registrarError("initV139", e, "aviso"); }
+}
+
+/* === Versión 140: arreglos de la prueba integral ===
+   1) «Mis planificaciones» guarda también la planificación que coincide con el ejemplo (Física, «Leyes de Newton») cuando
+      el docente la eligió o la editó (se mira EDITO132, que marca la escritura real); el ejemplo sin tocar sigue sin guardarse.
+   2) Cuando se mira otro documento (libreto para repasar, ficha, instrumentos, registro, presentación) aparece
+      «Volver a la planificación» junto al selector «Ver», y Lapacho ya no abre con el libreto como vista.
+   3) Letra de 16 px, zonas táctiles de 44 px y foco visible: son solo reglas de CSS al final de la hoja de estilos. */
+function vista139Barra(){
+  const sel = $("vista"); if (!sel) return;
+  let b = $("vista-volver");
+  if (!b){
+    const rotulo = sel.closest("label"); if (!rotulo) return;
+    b = document.createElement("button"); b.type = "button"; b.id = "vista-volver"; b.className = "btn btn-sm"; b.textContent = "Volver a la planificación"; b.hidden = true;
+    rotulo.insertAdjacentElement("afterend", b);
+    b.addEventListener("click", () => { sel.value = "plan"; sel.dispatchEvent(new Event("change")); });
+  }
+  b.hidden = vistaEfectiva() === "plan";
 }
 
 try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
