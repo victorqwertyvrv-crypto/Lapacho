@@ -1793,6 +1793,13 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras142", fecha:"2026-12-12", items:[
+    "En Química, cada tema tiene ahora su propia situación de inicio: el trapiche del ingenio quedó para «Métodos de separación de fases» y los otros temas ya no lo repiten. «Soluciones» empieza con el suero casero (2.º) o con la etiqueta de la lavandina (4.º), y «Sistemas dispersos» con la luz de una linterna en tres vasos.",
+    "Preguntas nuevas para anticipar en Química: los colores de los fuegos artificiales, la pastilla efervescente en la balanza, el reactivo que se acaba primero, el alcohol que se seca antes que el agua y el antiácido; y el litio de los salares del Noroeste para las propiedades periódicas.",
+    "Los NAP de Química se eligen tema por tema: «Equilibrio químico y velocidad de reacción» sugiere el de equilibrio, y «Soluciones y sistemas dispersos» y «Procesos endotérmicos y exotérmicos» ya no quedan sin NAP.",
+    "Figuras nuevas de Química: de la caña al bioetanol, la vinaza y el oxígeno del río, solución, coloide y suspensión, y propiedades periódicas. Fórmulas nuevas, como imagen: densidad, número másico, conservación de la masa, combustión del metano, molaridad, dilución, neutralización, pH y pOH, respiración celular, fermentación alcohólica y partes por millón.",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
   {id:"2026-12-12-mejoras141", fecha:"2026-12-12", items:[
     "En Matemática, el problema de entrada, la figura, las fórmulas y los NAP ahora coinciden con el tema. «Trigonometría» ya no empieza con las empanadas sino con la altura del mástil, y «Teorema de Pitágoras» sugiere el NAP de la relación pitagórica y no el de Tales.",
     "Problemas de entrada nuevos: el mástil del patio, la vuelta al mundo, la diagonal del cuadrado, la pileta del club, los abanderados del acto, el colectivo que sale de la terminal, el plazo fijo, las notas con el mismo promedio y las horas de sueño.",
@@ -4900,7 +4907,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13971,7 +13978,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "141 (12/12/2026)";
+const LAPACHO_VERSION = "142 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -27818,7 +27825,7 @@ function fxCaja(L, fs){
   });
   return {w:x, a, d, dib:(X, Y) => items.map(it => it.bx.dib(X + it.x, Y)).join("")};
 }
-function fxSvg(src, fs){
+function fxSvgV142(src, fs){
   fs = fs || 44;
   const C = fxCaja(fxParse(src), fs), pad = fs * 0.4, h = C.a + C.d + 2 * pad, wf = C.w + 2 * pad, W = Math.max(wf, h * 4.2);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W.toFixed(0)} ${h.toFixed(0)}" font-family="${FX_FONT.replace(/'/g, "&apos;")}" fill="#111"><rect width="${W.toFixed(0)}" height="${h.toFixed(0)}" fill="#ffffff"/>${C.dib((W - C.w) / 2, pad + C.a)}</svg>`;
@@ -35864,7 +35871,7 @@ const ANT136 = [
   {k:"potencia watt watts", q:"Dos estudiantes suben la misma escalera, uno corriendo y otro caminando. ¿Quién hace más trabajo? ¿Quién desarrolla más potencia?", exp:"un voluntario sube la escalera de la escuela; se mide la altura, se cronometra el tiempo y se calcula la potencia con P = m · g · h / t"},
   {k:"electrostatica carga cargas electrizacion frotamiento", q:"¿Por qué después de peinarnos el peine atrae papelitos?", exp:"se frota un globo con el pelo o con lana y se lo acerca a papelitos, a un chorrito de agua y a otro globo frotado"}
 ];
-function anticipaDe(terms, mat){
+function anticipaDeV142(terms, mat){
   const q137 = qui137(mat), b139 = bio139(mat);
   if (!fis136(mat) && !q137 && !b139) return anticipaDeV136(terms, mat);
   try {
@@ -35916,7 +35923,7 @@ function napClaves136(){
     }));
   } catch (e) { logSilencioso(e); }
 }
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV142(materia, anio, pesos, max, anual){
   const nueva137 = (materia === "fisica" && !legado136(val("tema"))) || (materia === "quimica" && !legado137(val("tema"))) || (materia === "biologia" && !legado139(val("tema"))) || (materia === "matematica" && !legado141(val("tema")));
   if (!nueva137 || !pesos || !pesos.pal136) return napSugeridosV136(materia, anio, pesos, max, anual);
   try {
@@ -35944,7 +35951,7 @@ function napSugeridos(materia, anio, pesos, max, anual){
   } catch (e) { logSilencioso(e); return napSugeridosV136(materia, anio, pesos, max, anual); }
 }
 /* ---------- Fórmulas: sin repetidas y, si el tema nombra una figura, primero las de esa figura ---------- */
-function fxDelTema(){
+function fxDelTemaV142(){
   const L = fxDelTemaV136();
   try {
     const tn = ftNorm(val("tema")), ids = new Set(figurasTema().filter(f => { try { return f.k.test(tn); } catch (e) { return false; } }).map(f => f.id));
@@ -36215,7 +36222,7 @@ const CTX137 = [
   {a:["cn"], solo137:"quimica", k:"industrial industria materiales bioetanol alcohol fermentacion combustibles produccion", ver:"una foto de la destilería de alcohol de {ingenio}", q:"¿Cómo se hace, a partir de la caña, el alcohol que se mezcla con la nafta?", cts:"la producción de bioetanol en Tucumán y su uso como combustible"},
   {a:["cn"], solo137:"quimica", k:"acido acidos base bases citrico limon neutralizacion", ver:"una foto de una plantación o de una planta de empaque de limones de Tucumán", q:"¿Por qué el limón tiene gusto agrio? ¿Qué otras cosas de la cocina son ácidas como él?", cts:"la producción de limón en Tucumán, la primera del país, y los productos que se obtienen de la fruta"}
 ];
-function ctxDiscOk(c){
+function ctxDiscOkV142(c){
   if (c && c.solo137) return mat136() === c.solo137 && !(c.solo137 === "biologia" ? legado139 : legado137)(val("tema"));
   return ctxDiscOkV137(c);
 }
@@ -36724,8 +36731,8 @@ function legado141(tema){
   try { return legado139(tema) || (!!state.leg141 && state.leg141 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV141(); f.r141 = 1; f.leg141 = state.leg141 || ""; return f; }
-function aplicar(saved){
+function fotoV142(){ const f = fotoV141(); f.r141 = 1; f.leg141 = state.leg141 || ""; return f; }
+function aplicarV142(saved){
   state.leg141 = saved && saved.v ? (saved.r141 ? (saved.leg141 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV141(saved);
 }
@@ -36972,7 +36979,7 @@ const FX141 = [
   ["m-trigo", "Tangente de un ángulo", "tg \\alpha = \\frac{cateto opuesto}{cateto adyacente}", ""]
 ];
 /* Las figuras nuevas de Matemática, solo en Matemática */
-function figurasTema(){
+function figurasTemaV142(){
   const L = figurasTemaV141();
   try { const m = val("materia"); return L.filter(f => !/^m141-/.test(f.id) || !m || m === "matematica"); }
   catch (e) { logSilencioso(e); return L; }
@@ -36998,4 +37005,206 @@ function matProbDe(terms){
   } catch (e) { logSilencioso(e); return matProbDeV141(terms); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* ============================================================
+   Versión 142: Química, segunda revisión de coherencia.
+   Cada tema tiene su propia situación de inicio (antes el trapiche se repetía en cinco temas),
+   los NAP se asignan tema por tema y se suman figuras y fórmulas. Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado142(tema){
+  try { return legado141(tema) || (!!state.leg142 && state.leg142 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV142(); f.r142 = 1; f.leg142 = state.leg142 || ""; return f; }
+function aplicar(saved){
+  state.leg142 = saved && saved.v ? (saved.r142 ? (saved.leg142 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV142(saved);
+}
+function qui142(m){ return mat136(m) === "quimica" && !legado142(val("tema")); }
+const anio142 = () => { try { return String(val("anio") || ""); } catch (e) { return ""; } };
+
+/* Situaciones de inicio para los temas que repetían el trapiche, el limón o la etiqueta del agua mineral */
+const CTX142 = [
+  {a:["cn"], solo137:"quimica142", anios:["7"], k:"sistemas materiales homogeneos heterogeneos componentes", ver:"una foto de tres frascos: uno con agua de {rio} juntada después de una tormenta, otro con agua con sal y otro con agua y aceite", q:"¿En cuáles se ve a simple vista que hay más de un material? Y en el agua con sal, ¿hay uno solo?", cts:"el agua de los ríos de la provincia y los materiales que arrastra después de las lluvias"},
+  {a:["cn"], solo137:"quimica142", anios:["8"], k:"soluciones solucion soluto solvente concentracion disolucion", ver:"una foto del cartel del centro de salud que explica cómo preparar el suero casero con agua hervida, azúcar y sal", q:"¿Por qué hay que medir la sal y el azúcar con tanto cuidado? ¿Qué pasaría si ponemos el doble?", cts:"el suero casero para prevenir la deshidratación en los días de calor"},
+  {a:["cn"], solo137:"quimica142", anios:["9"], k:"soluciones sistemas dispersos dispersion coloides suspensiones", ver:"una foto de tres vasos con agua: uno con sal, otro con un chorrito de leche y otro con tierra, iluminados de costado con una linterna", q:"¿En cuál se ve el haz de luz atravesando el líquido? ¿Cuál se separa si lo dejamos quieto un rato?", cts:"las mezclas de la cocina: el agua con sal, la leche, la mayonesa y la gelatina"},
+  {a:["cn"], solo137:"quimica142", anios:["10"], k:"soluciones solucion concentracion molaridad dilucion", ver:"una foto de la etiqueta de un bidón de lavandina, donde dice cuántos gramos de cloro activo tiene por litro", q:"¿Qué quiere decir ese número? Si para lavar las verduras se pone una cucharadita en un litro de agua, ¿cuánto cloro queda en ese litro?", cts:"el uso seguro de la lavandina en la casa y la potabilización del agua"},
+  {a:["cn"], solo137:"quimica142", anios:["10"], k:"propiedades periodicas periodica tabla estructura atomica elementos", ver:"una foto del salar del Hombre Muerto, en Catamarca, de donde se extrae litio", q:"¿Por qué el litio sirve para las baterías de los celulares? ¿Qué tiene en común con el sodio de la sal de mesa?", cts:"la extracción de litio en los salares del Noroeste y su uso en las baterías"}
+];
+/* Contextos de la versión 137 que ya no se usan en algunos temas */
+const NO142 = [
+  ["¿Cómo se pasa del jugo de la caña al azúcar que compramos en el almacén?", (tn, a) => /soluciones|sistemas materiales|dispersos/.test(tn)],
+  ["¿Por qué el limón tiene gusto agrio? ¿Qué otras cosas de la cocina son ácidas como él?", (tn, a) => a === "11"]
+];
+function ctxDiscOk(c){
+  try {
+    if (c && c.solo137 === "quimica142") return qui142() && (!c.anios || c.anios.includes(anio142()));
+    if (c && c.no142 && qui142() && c.no142(ftNorm(val("tema")), anio142())) return false;
+  } catch (e) { logSilencioso(e); }
+  return ctxDiscOkV142(c);
+}
+
+/* Preguntas para anticipar escritas para un tema y un año */
+const ANT142 = [
+  {anios:["9"], t:/estructura atomica y (la )?tabla/, k:"", q:"¿Por qué los fuegos artificiales de Año Nuevo tienen colores distintos, si todos explotan igual?", exp:"el docente acerca a la llama de un mechero un alambre con sal de mesa (la llama se pone amarilla) y otro con sulfato de cobre (verde); se relaciona cada color con los electrones de cada elemento"},
+  {anios:["9"], t:/^reacciones/, k:"", q:"Si ponemos una pastilla efervescente en agua, dentro de una botella tapada con un globo, ¿la balanza va a marcar lo mismo antes y después? ¿Y si la botella queda destapada?", exp:"se pesa en una balanza de cocina la botella con agua, la pastilla y el globo antes y después de la reacción, primero cerrada y después abierta"},
+  {anios:["10"], t:/^reacciones/, k:"", q:"Para un sándwich hacen falta 2 rodajas de pan y 1 feta de jamón. Si tenemos 10 rodajas y 4 fetas, ¿cuántos sándwiches salen y qué sobra? ¿Pasa algo parecido en una reacción química?", exp:"se ponen 2 cucharaditas de bicarbonato en botellas con distintas cantidades de vinagre, con un globo en cada pico, y se comparan los globos para encontrar el reactivo que se acaba primero"},
+  {anios:["10"], t:/fuerzas intermoleculares/, k:"", q:"Si mojamos una mano con agua y la otra con alcohol, ¿cuál se seca primero? ¿Por qué?", exp:"se ponen gotas de agua, de alcohol y de aceite sobre un vidrio y se mide cuánto tarda cada una en evaporarse; después se cuenta cuántas gotas de cada líquido entran sobre una moneda"},
+  {anios:["11"], t:/acidos y bases/, k:"", q:"¿Por qué un antiácido calma la acidez de estómago? ¿Qué le pasa al ácido?", exp:"con agua de repollo colorado como indicador, se agrega leche de magnesia gota a gota a un vaso con vinagre y se observa el cambio de color hasta que la solución queda neutra"}
+];
+function anticipaDe(terms, mat){
+  try {
+    if (qui142(mat)){
+      const t0 = ftNorm((terms || [])[0] || ""), a = anio142();
+      const x = t0 && ANT142.find(x => x.anios.includes(a) && x.t.test(t0));
+      if (x) return x;
+    }
+  } catch (e) { logSilencioso(e); }
+  return anticipaDeV142(terms, mat);
+}
+
+/* NAP asignados tema por tema (el comienzo del enunciado del documento nacional) */
+const NAPQ142 = [
+  [["7"], /sistemas materiales/, ["Propiedades de los materiales para elegir métodos de separación", "Modelo cinético corpuscular"]],
+  [["8"], /^uniones/, ["Teoría atómico-molecular: moléculas", "Uso inicial de la tabla periódica y del lenguaje químico"]],
+  [["8"], /^soluciones/, ["Modelo cinético corpuscular", "Consecuencias ambientales de la solubilidad"]],
+  [["9"], /estructura atomica y (la )?tabla/, ["Tabla periódica como herramienta", "Reacciones nucleares explicadas con un modelo atómico"]],
+  [["9"], /^reacciones/, ["Teoría atómico-molecular para explicar la conservación", "Variables que influyen en la velocidad"]],
+  [["9"], /sistemas dispersos/, ["Soluciones acuosas ácidas, básicas y neutras"]],
+  [["9"], /endotermicos|exotermicos/, ["Teoría atómico-molecular para explicar la conservación"]],
+  [["10"], /propiedades periodicas/, ["Propiedades de sustancias y materiales explicadas", "Lenguaje químico"]],
+  [["10"], /^reacciones/, ["Aspectos materiales y energéticos", "Lenguaje químico"]],
+  [["10"], /^soluciones/, ["Propiedades de sustancias y materiales explicadas", "Aspectos materiales y energéticos"]],
+  [["11"], /organica/, ["Ventajas y desventajas de materiales sintéticos", "Propiedades de sustancias y materiales explicadas"]],
+  [["11"], /equilibrio/, ["Equilibrio químico y factores", "Aspectos materiales y energéticos"]],
+  [["12"], /ambiental/, ["Posición crítica sobre temas controversiales", "Ventajas y desventajas de materiales sintéticos"]],
+  [["12"], /industrial/, ["Ventajas y desventajas de materiales sintéticos", "Reacciones químicas de la vida cotidiana", "Equilibrio químico y factores"]]
+];
+function napSugeridos(materia, anio, pesos, max, anual){
+  const R = napSugeridosV142(materia, anio, pesos, max, anual);
+  try {
+    if (anual || materia !== "quimica" || legado142(val("tema"))) return R;
+    const tn = ftNorm(val("tema")), a = String(anio || ""), m = NAPQ142.find(x => x[0].includes(a) && x[1].test(tn));
+    const D = m && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    m[2].forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    if (!out.length) return R;
+    return [...out, ...(R || []).filter(x => x.gen)];
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras nuevas de Química */
+const q142Vaso = (x, y, w, h, liq, puntos) => `<path d="M${x} ${y} V${y + h} Q${x} ${y + h + 12} ${x + 12} ${y + h + 12} H${x + w - 12} Q${x + w} ${y + h + 12} ${x + w} ${y + h} V${y}" fill="none" stroke="${FT_TINTA}" stroke-width="3"/><rect x="${x + 3}" y="${y + 40}" width="${w - 6}" height="${h + 8 - 40}" fill="${liq}"/>${puntos}`;
+const FIG142 = [
+  {id:"q142-bioetanol", mat:"quimica", t:"De la caña al bioetanol: azúcar, melaza, fermentación y destilación", k:/quimica industrial|bioetanol|fermentacion alcoholica/, svg:() => {
+    let o = ftT(400, 36, "De la caña de azúcar al bioetanol", {a:"middle", fs:22, b:true});
+    const caja = (x, y, w, L, f, b, b1) => hisCaja(x, y, w, 64, f, b, L, {fs:15, b1:b1 == null ? 1 : b1});
+    o += caja(20, 70, 170, ["Caña de azúcar", "cosecha (zafra)"], HIS_CLARO.verde, FT_VERDE);
+    o += ftFlecha(194, 102, 224, 102, FT_TINTA, 2.5);
+    o += caja(228, 70, 150, ["Trapiche", "molienda: jugo"], HIS_CLARO.gris, FT_SUAVE);
+    o += ftFlecha(382, 102, 422, 102, FT_TINTA, 2.5);
+    o += caja(426, 70, 170, ["Cocción", "y cristalización"], HIS_CLARO.gris, FT_SUAVE);
+    o += ftFlecha(600, 102, 640, 102, FT_TINTA, 2.5);
+    o += caja(644, 70, 130, ["Azúcar"], HIS_CLARO.naranja, FT_NARANJA);
+    o += ftFlecha(511, 138, 511, 196, FT_TINTA, 2.5) + ftT(522, 172, "queda la melaza", {fs:14, c:FT_SUAVE});
+    o += caja(426, 200, 170, ["Fermentación", "levaduras, 30 a 35 °C"], HIS_CLARO.azul, FT_AZUL);
+    o += ftT(511, 290, "C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂", {a:"middle", fs:16, b:true, c:FT_AZUL});
+    o += ftFlecha(422, 232, 382, 232, FT_TINTA, 2.5);
+    o += caja(228, 200, 150, ["Destilación", "separa el alcohol"], HIS_CLARO.gris, FT_SUAVE);
+    o += ftFlecha(224, 232, 194, 232, FT_TINTA, 2.5);
+    o += caja(20, 200, 170, ["Bioetanol", "se mezcla con nafta"], HIS_CLARO.verde, FT_VERDE);
+    o += ftFlecha(303, 268, 303, 330, FT_ROJO, 2.5);
+    o += hisCaja(183, 334, 240, 64, HIS_CLARO.rojo, FT_ROJO, ["Vinaza", "residuo de la destilación"], {fs:15, b1:1});
+    o += ftT(440, 360, "Se trata antes de volcarla: se usa para", {fs:15, c:FT_SUAVE}) + ftT(440, 382, "fertirriego, compost o biogás.", {fs:15, c:FT_SUAVE});
+    o += ftT(400, 440, "La fermentación es una reacción química; la destilación, un método de separación.", {a:"middle", fs:16, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"q142-ambiental", mat:"quimica", t:"La vinaza y el río: qué pasa con el oxígeno del agua", k:/quimica ambiental|contaminacion del agua|vinaza|efluentes?/, svg:() => {
+    let o = ftT(400, 36, "Los residuos de un ingenio y el oxígeno del río", {a:"middle", fs:22, b:true});
+    o += hisCaja(20, 76, 205, 92, HIS_CLARO.gris, FT_SUAVE, ["Ingenio y destilería", "vinaza: líquida, oscura,", "ácida y con mucha", "materia orgánica"], {fs:14, b1:1});
+    o += ftFlecha(229, 110, 300, 110, FT_ROJO, 2.5) + ftT(264, 98, "sin tratar", {a:"middle", fs:13, c:FT_ROJO});
+    o += `<path d="M300 90 C380 70 460 110 540 90 S700 70 780 90 V150 C700 130 620 170 540 150 S380 130 300 150 Z" fill="#cfe0ea" stroke="${FT_AZUL}" stroke-width="2"/>`;
+    o += ftT(540, 124, "el río", {a:"middle", fs:16, b:true, c:FT_AZUL});
+    o += hisCaja(300, 176, 480, 92, HIS_CLARO.rojo, FT_ROJO, ["Las bacterias descomponen la materia orgánica y consumen", "el oxígeno disuelto en el agua: los peces se ahogan,", "el agua se oscurece y aparece mal olor."], {fs:15});
+    o += ftFlecha(122, 172, 122, 300, FT_VERDE, 2.5) + ftT(133, 240, "tratada", {fs:13, c:FT_VERDE});
+    o += hisCaja(20, 304, 270, 80, HIS_CLARO.verde, FT_VERDE, ["Con tratamiento", "se concentra o va a piletas;", "sirve para fertirriego o biogás"], {fs:14, b1:1});
+    o += hisCaja(320, 304, 460, 80, HIS_CLARO.azul, FT_AZUL, ["Para medir: oxígeno disuelto (mg/L), pH y", "demanda de oxígeno de la materia orgánica (DBO)."], {fs:15});
+    o += ftT(400, 440, "Un mismo residuo puede contaminar o volver al campo: depende de qué se haga con él.", {a:"middle", fs:16, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"q142-dispersos", mat:"quimica", t:"Solución, coloide y suspensión: el tamaño de las partículas", k:/sistemas dispersos|coloides?|coloidales?|suspensiones|dispersiones/, svg:() => {
+    let o = ftT(400, 36, "Tres sistemas dispersos: ¿qué tan grandes son las partículas?", {a:"middle", fs:21, b:true});
+    const pts = (x0, y0, n, r, c, sed) => { let s = ""; for (let i = 0; i < n; i++){ const px = x0 + 14 + ((i * 37) % 120) + (sed ? (i % 3) * 4 : 0), py = sed ? y0 + 156 - Math.floor(i / 7) * 12 : y0 + 52 + ((i * 53) % 110); s += `<circle cx="${px}" cy="${py}" r="${r}" fill="${c}"/>`; } return s; };
+    const col = [[60, "Solución", "agua con sal", "menos de 1 nm", "no se separa; la luz pasa sin verse", pts(60, 90, 40, 1.6, FT_AZUL, false), "#e6f0f8"],
+                 [310, "Coloide", "agua con leche, gelatina", "entre 1 y 1000 nm", "no se separa; se ve el haz de luz", pts(310, 90, 26, 4, "#9aa3a0", false), "#f4f4ef"],
+                 [560, "Suspensión", "agua con tierra", "más de 1000 nm", "las partículas se van al fondo", pts(560, 90, 22, 7, "#8a6a4a", true), "#efe6da"]];
+    col.forEach(([x, t, ej, tam, txt, P, liq]) => {
+      o += q142Vaso(x, 90, 150, 160, liq, P);
+      o += ftT(x + 75, 300, t, {a:"middle", fs:18, b:true}) + ftT(x + 75, 322, ej, {a:"middle", fs:14, c:FT_SUAVE});
+      o += ftT(x + 75, 350, tam, {a:"middle", fs:15, b:true, c:FT_AZUL}) + ftT(x + 75, 372, txt, {a:"middle", fs:13});
+    });
+    o += `<path d="M330 190 L460 176 L460 204 Z" fill="#f6d36b" opacity="0.75"/>` + ftT(385, 78, "efecto Tyndall: se ve el haz", {a:"middle", fs:13, c:FT_NARANJA, b:true});
+    o += ftT(400, 430, "1 nm (nanómetro) es la millonésima parte de un milímetro.", {a:"middle", fs:16, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"q142-periodicas", mat:"quimica", t:"Propiedades periódicas: cómo cambian el radio atómico y la electronegatividad", k:/propiedades periodicas|electronegatividad|radio atomico|energia de ionizacion/, svg:() => {
+    let o = ftT(400, 36, "Propiedades periódicas", {a:"middle", fs:22, b:true});
+    const X = 150, Y = 120, w = 26, h = 30, celda = (c, f) => `<rect x="${X + (c - 1) * w}" y="${Y + (f - 1) * h}" width="${w}" height="${h}" fill="${c <= 2 ? "#fbefdc" : c >= 13 ? "#e6eef8" : "#f0f2f1"}" stroke="#9aa3a0" stroke-width="1"/>`;
+    for (let f = 1; f <= 7; f++) for (let c = 1; c <= 18; c++){ if (f === 1 && c > 1 && c < 18) continue; if ((f === 2 || f === 3) && c > 2 && c < 13) continue; o += celda(c, f); }
+    const sim = (c, f, s, col) => ftT(X + (c - 1) * w + w / 2, Y + (f - 1) * h + 20, s, {a:"middle", fs:12, b:true, c:col || FT_TINTA});
+    o += sim(1, 2, "Li", FT_ROJO) + sim(1, 3, "Na", FT_ROJO) + sim(1, 4, "K", FT_ROJO) + sim(17, 2, "F", FT_AZUL) + sim(17, 3, "Cl", FT_AZUL) + sim(18, 1, "He") + sim(1, 1, "H");
+    o += ftFlecha(X - 26, Y + 10, X - 26, Y + 200, FT_ROJO, 3) + ftT(X - 40, Y + 110, "radio", {a:"end", fs:14, b:true, c:FT_ROJO}) + ftT(X - 40, Y + 128, "aumenta", {a:"end", fs:14, c:FT_ROJO});
+    o += ftFlecha(X + 18 * w - 10, Y + 236, X + 10, Y + 236, FT_ROJO, 3) + ftT(X + 9 * w, Y + 260, "el radio atómico aumenta hacia la izquierda y hacia abajo", {a:"middle", fs:14, c:FT_ROJO});
+    o += ftFlecha(X + 18 * w + 30, Y + 200, X + 18 * w + 30, Y + 10, FT_AZUL, 3) + ftT(X + 18 * w + 44, Y + 100, "electronegatividad", {fs:14, b:true, c:FT_AZUL}) + ftT(X + 18 * w + 44, Y + 118, "aumenta hacia", {fs:14, c:FT_AZUL}) + ftT(X + 18 * w + 44, Y + 136, "arriba y a la derecha", {fs:14, c:FT_AZUL});
+    o += ftT(400, 430, "El litio, el sodio y el potasio pierden su único electrón externo con facilidad:", {a:"middle", fs:15, c:FT_SUAVE}) + ftT(400, 452, "por eso el litio sirve para las baterías.", {a:"middle", fs:15, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }}
+];
+/* Fórmulas ligadas a una figura nueva */
+const FX142 = [
+  ["q142-bioetanol", "Fermentación alcohólica", "C_{6}H_{12}O_{6} → 2 C_{2}H_{5}OH + 2 CO_{2}", "la levadura transforma la glucosa en etanol y dióxido de carbono"],
+  ["q142-ambiental", "Concentración en partes por millón", "ppm = \\frac{mg de soluto}{L de solución}", "1 ppm es 1 mg de una sustancia en 1 litro de agua"]
+];
+/* Fórmulas ligadas al tema y al año (no dependen de una figura) */
+const FXT142 = [
+  [null, /propiedades de la materia/, "Densidad", "\\delta = \\frac{m}{V}", "m: masa (g) · V: volumen (cm³); el agua tiene 1 g/cm³"],
+  [null, /estructura atomica/, "Número másico", "A = Z + N", "Z: número atómico (protones) · N: neutrones"],
+  [["9"], /^reacciones/, "Conservación de la masa", "m_{reactivos} = m_{productos}", "en un sistema cerrado la masa no cambia (Lavoisier)"],
+  [["9", "10"], /^reacciones/, "Combustión del metano", "CH_{4} + 2 O_{2} → CO_{2} + 2 H_{2}O", "ecuación balanceada: la misma cantidad de cada átomo a los dos lados"],
+  [["10"], /^soluciones/, "Molaridad", "M = \\frac{n_{soluto}}{V_{solución}}", "n: moles de soluto · V: volumen de la solución (L)"],
+  [["10"], /^soluciones/, "Dilución", "C_{1} · V_{1} = C_{2} · V_{2}", "al agregar agua la cantidad de soluto no cambia"],
+  [["11"], /acidos y bases/, "Neutralización", "HCl + NaOH → NaCl + H_{2}O", "ácido + base → sal + agua"],
+  [["11"], /acidos y bases/, "pH y pOH", "pH + pOH = 14", "en agua a 25 °C"],
+  [null, /biomoleculas/, "Respiración celular", "C_{6}H_{12}O_{6} + 6 O_{2} → 6 CO_{2} + 6 H_{2}O", "la glucosa se oxida y libera la energía que usa la célula"]
+];
+/* Las ecuaciones químicas van con letra derecha: son símbolos de elementos, no variables */
+const FX_RECTO142 = new Set(["C_{6}H_{12}O_{6} → 2 C_{2}H_{5}OH + 2 CO_{2}", "CH_{4} + 2 O_{2} → CO_{2} + 2 H_{2}O", "HCl + NaOH → NaCl + H_{2}O", "C_{6}H_{12}O_{6} + 6 O_{2} → 6 CO_{2} + 6 H_{2}O", "ppm = \\frac{mg de soluto}{L de solución}"]);
+function fxSvg(src, fs){
+  const R = fxSvgV142(src, fs);
+  try { if (FX_RECTO142.has(String(src).trim()) && R && R.svg) R.svg = R.svg.replace(/ font-style="italic"/g, ""); } catch (e) { logSilencioso(e); }
+  return R;
+}
+function fxDelTema(){
+  const L = fxDelTemaV142();
+  try {
+    if (!qui142()) return L.filter(x => x.fig !== "q142-tema");
+    const tn = ftNorm(val("tema")), a = anio142();
+    const extra = FX_TEMA.filter(x => x.fig === "q142-tema" && x.k142 && x.k142.test(tn) && (!x.anios142 || x.anios142.includes(a)));
+    const vistos = new Set(extra.map(x => x.f));
+    return [...extra, ...L.filter(x => !vistos.has(x.f))];
+  } catch (e) { logSilencioso(e); return L; }
+}
+/* Las figuras nuevas de Química, solo en Química */
+function figurasTema(){
+  const L = figurasTemaV142();
+  try { return qui142() ? L : L.filter(f => !/^q142-/.test(f.id)); }
+  catch (e) { logSilencioso(e); return L; }
+}
+function initV142(){
+  try {
+    CTX142.forEach(c => { if (!CONTEXTOS.some(x => x.q === c.q)) CONTEXTOS.push({...c, k136:c.k}); });
+    NO142.forEach(([q, fn]) => CONTEXTOS.filter(x => x.q === q).forEach(x => { x.no142 = fn; }));
+    FIG142.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    FX142.forEach(([fig, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === fig && x.t === t)) FX_TEMA.push({fig, t, f, vars}); });
+    FXT142.forEach(([anios, k, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === "q142-tema" && x.t === t)) FX_TEMA.push({fig:"q142-tema", t, f, vars, k142:k, anios142:anios}); });
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV142", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
