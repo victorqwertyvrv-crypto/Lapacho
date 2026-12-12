@@ -1793,6 +1793,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras133", fecha:"2026-12-12", items:[
+    "En el celular, la asistencia ocupa una fila por estudiante: el nombre y al lado P, A, T y R. La lista entra en la mitad de pantallas.",
+    "En Hoy, cada curso tiene un solo aviso cuando cierra un trimestre: primero las notas que faltan y, cuando están, la planilla para preceptoría.",
+    "«Tu carrera» y «Más» tienen el mismo encabezado con ícono que Mi curso."
+  ]},
   {id:"2026-12-10-mejoras132", fecha:"2026-12-10", items:[
     "Saberes del diseño: Lapacho compara palabras enteras, así «Sistema digestivo» ya no marca «Ecosistemas» ni «Ríos de Tucumán» marca «territorios». El nombre del espacio («químicos» en Química) no cuenta para elegir.",
     "En la primera visita ya no dice «Guardado» antes de que escribas algo.",
@@ -13918,7 +13923,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "132 (10/12/2026)";
+const LAPACHO_VERSION = "133 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -23215,7 +23220,7 @@ function avisosCriterios(){
   }));
   return av.slice(0, 2);
 }
-function avisosDelDia(){
+function avisosDelDiaV133(){
   const av = avisosDelDiaV60();
   try { const m = [...avisosCriterios(), ...avisosPPI311()]; if (m.length) return [...m, ...av].slice(0, 7); } catch (e) { logSilencioso(e); }
   return av;
@@ -35673,5 +35678,15 @@ document.addEventListener("input", ev => { if (ev.isTrusted !== false && ev.targ
 function textoGuardado131(){
   try { if (!libLeer().length && !EDITO132.v && (state.example || (!val("materia") && !val("tema")))) return ""; } catch (e) { logSilencioso(e); }
   return textoGuardadoV132();
+}
+/* === Versión 133: un solo aviso por cierre de trimestre en Hoy === */
+/* Si faltan notas de un período que cierra pronto, ese aviso ya lleva a Notas: el de «prepará la planilla»
+   del mismo curso y la misma fecha vuelve a aparecer cuando las notas están completas */
+function avisosDelDia(){
+  const av = avisosDelDiaV133();
+  try {
+    const cri = new Set(av.filter(a => a.act === "notas" && a.cid).map(a => a.cid + "|" + a.f));
+    return av.filter(a => !(a.act === "entregar" && cri.has(a.cid + "|" + a.f)));
+  } catch (e) { logSilencioso(e); return av; }
 }
 try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
