@@ -1793,6 +1793,22 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras135", fecha:"2026-12-12", items:[
+    "En el celular, la barra de arriba y la de abajo pasan a verde pizarrón, para que Lapacho se reconozca de un vistazo.",
+    "En Hoy, los avisos se leen como una lista: una línea por aviso, sin subrayados, con una flecha para abrir cada uno.",
+    "La cuenta de días de clase usa el verde de Lapacho, y en la compu queda alineada con la fecha.",
+    "En Pendientes, el estado del guardado se explica en palabras simples."
+  ]},
+  {id:"2026-12-12-mejoras134", fecha:"2026-12-12", items:[
+    "Mi curso › Gráficos vuelve a abrirse al tocarla.",
+    "En Notas, «estudiantes con evaluaciones sin nota» se actualiza apenas cargás cada nota.",
+    "Si recuperás una copia en otro celular, Planificar abre tu última planificación en lugar del ejemplo."
+  ]},
+  {id:"2026-12-12-mejoras133", fecha:"2026-12-12", items:[
+    "En el celular, la asistencia ocupa una fila por estudiante: el nombre y al lado P, A, T y R. La lista entra en la mitad de pantallas.",
+    "En Hoy, cada curso tiene un solo aviso cuando cierra un trimestre: primero las notas que faltan y, cuando están, la planilla para preceptoría.",
+    "«Tu carrera» y «Más» tienen el mismo encabezado con ícono que Mi curso."
+  ]},
   {id:"2026-12-10-mejoras132", fecha:"2026-12-10", items:[
     "Saberes del diseño: Lapacho compara palabras enteras, así «Sistema digestivo» ya no marca «Ecosistemas» ni «Ríos de Tucumán» marca «territorios». El nombre del espacio («químicos» en Química) no cuenta para elegir.",
     "En la primera visita ya no dice «Guardado» antes de que escribas algo.",
@@ -13918,7 +13934,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "132 (10/12/2026)";
+const LAPACHO_VERSION = "135 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -19320,7 +19336,7 @@ async function ldbIniciar(){
   } catch (e) { LDB.error = String((e && e.message) || e); registrarError("ldb.iniciar", e, "aviso"); }
   try { renderPanel(); } catch (e) { logSilencioso(e); }
 }
-function ldbResumenTexto(){
+function ldbResumenTextoV135(){
   if (LDB.error && !LDB.ok) return `Base interna: no disponible (${LDB.error}). Los datos siguen en el navegador.`;
   if (!LDB.ok) return "Base interna: preparando…";
   const m = LDB.migracion;
@@ -23215,7 +23231,7 @@ function avisosCriterios(){
   }));
   return av.slice(0, 2);
 }
-function avisosDelDia(){
+function avisosDelDiaV133(){
   const av = avisosDelDiaV60();
   try { const m = [...avisosCriterios(), ...avisosPPI311()]; if (m.length) return [...m, ...av].slice(0, 7); } catch (e) { logSilencioso(e); }
   return av;
@@ -23607,7 +23623,7 @@ function htmlInicioDesk(){
     ["btn-biblio", "biblio", "Biblioteca", "Fichas de libros e ideas previas por tema"],
     ["btn-entregas", "ent", "Documentos y entregas", "Notas, constancias y lo que pide la escuela"]
   ].filter(a => $(a[0]));
-  return `<section class="pn-hero" aria-labelledby="pn-hero-t">${LP_FLOR}<h2 id="pn-hero-t">¿Qué querés hacer hoy?</h2><p>Lo principal de Lapacho, a un toque.${n ? "" : " Si querés que te salude por tu nombre, cargalo en «Tu día»."}</p></section>
+  return `<section class="pn-hero" aria-labelledby="pn-hero-t">${LP_FLOR}<h2 id="pn-hero-t">¿Qué querés hacer hoy?</h2><p>Lo principal de Lapacho, a un toque.</p></section>
     <nav class="pn-acc" aria-label="Accesos principales">${acc.map(([id, ic, t, s, p]) => `<button type="button" data-proxy="${id}"${p ? ' class="pn-acc-p"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${LP_IC[ic]}</svg><span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`).join("")}</nav>`;
 }
 function renderPanelV63(){
@@ -35674,4 +35690,59 @@ function textoGuardado131(){
   try { if (!libLeer().length && !EDITO132.v && (state.example || (!val("materia") && !val("tema")))) return ""; } catch (e) { logSilencioso(e); }
   return textoGuardadoV132();
 }
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* === Versión 133: un solo aviso por cierre de trimestre en Hoy === */
+/* Si faltan notas de un período que cierra pronto, ese aviso ya lleva a Notas: el de «prepará la planilla»
+   del mismo curso y la misma fecha vuelve a aparecer cuando las notas están completas */
+function avisosDelDia(){
+  const av = avisosDelDiaV133();
+  try {
+    const cri = new Set(av.filter(a => a.act === "notas" && a.cid).map(a => a.cid + "|" + a.f));
+    return av.filter(a => !(a.act === "entregar" && cri.has(a.cid + "|" + a.f)));
+  } catch (e) { logSilencioso(e); return av; }
+}
+/* === Versión 134: Gráficos de Mi curso, resumen de notas al día y tu última planificación al restaurar === */
+/* La pestaña «Gráficos» se agrega después de conectar las pestañas, así que nunca respondía al toque */
+function tabGraf134(){
+  const b = document.querySelector('#cur-tabs [data-tab="graf"]');
+  if (b && !b.dataset.v134){ b.dataset.v134 = "1"; b.addEventListener("click", () => setTab("cur", "graf")); }
+}
+/* «Cómo se calcula la nota · N estudiantes tienen evaluaciones sin nota» se recalcula al cargar cada nota */
+let NOTAS134 = 0;
+function notasResumen134(){
+  const d = $("nota-explica"); if (!d) return;
+  const abierto = d.open; d.remove();
+  try { explicarNota(); } catch (e) { logSilencioso(e); }
+  const n = $("nota-explica"); if (n && abierto) n.open = true;
+}
+/* Sin planificación abierta (por ejemplo, al restaurar una copia en otro celular), Planificar muestra la última
+   guardada en lugar del ejemplo de Física */
+function ultimaPlan134(){
+  const s = load(), lib = libLeer();
+  if (!state.example || !lib.length || (s && s.v && !s.example)) return;
+  const e = [...lib].sort((a, b) => (b.upd || 0) - (a.upd || 0))[0]; if (!e || !e.data || !e.data.v) return;
+  const app = document.querySelector(".app"), sec = app ? app.dataset.sec : "";
+  cargarPlanBase(e, e.id);
+  if (sec && sec !== "plan" && typeof irSeccion === "function") irSeccion(sec, true);
+}
+function initV134(){
+  try { tabGraf134(); } catch (e) { registrarError("initV134.graf", e, "aviso"); }
+  try { ultimaPlan134(); } catch (e) { registrarError("initV134.plan", e, "aviso"); }
+  try {
+    const P = $("cur-panel");
+    if (P) P.addEventListener("change", ev => {
+      if (!(ev.target instanceof HTMLInputElement) || !ev.target.closest(".notas-t")) return;
+      clearTimeout(NOTAS134); NOTAS134 = setTimeout(notasResumen134, 60);
+    });
+  } catch (e) { registrarError("initV134.notas", e, "aviso"); }
+}
+/* === Versión 135: el estado del guardado en palabras simples === */
+function ldbResumenTexto(){
+  try {
+    if (LDB.error && !LDB.ok) return "Este navegador no deja usar su guardado interno. Tus datos siguen guardados, pero conviene descargar una copia de seguridad.";
+    if (!LDB.ok) return "Preparando el guardado…";
+    const m = LDB.migracion, u = LDB.ult ? new Date(LDB.ult) : null;
+    const hora = u ? `${String(u.getHours()).padStart(2, "0")}:${String(u.getMinutes()).padStart(2, "0")}` : "";
+    return `Tus datos se guardan en ${donde131()}${hora ? `. Último guardado: ${hora}` : ""}.${m && m.estado !== "completa" ? " Algunas partes no se pudieron verificar: descargá una copia de seguridad." : ""}`;
+  } catch (e) { logSilencioso(e); return ldbResumenTextoV135(); }
+}
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
