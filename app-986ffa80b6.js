@@ -1793,6 +1793,13 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras141", fecha:"2026-12-12", items:[
+    "En Matemática, el problema de entrada, la figura, las fórmulas y los NAP ahora coinciden con el tema. «Trigonometría» ya no empieza con las empanadas sino con la altura del mástil, y «Teorema de Pitágoras» sugiere el NAP de la relación pitagórica y no el de Tales.",
+    "Problemas de entrada nuevos: el mástil del patio, la vuelta al mundo, la diagonal del cuadrado, la pileta del club, los abanderados del acto, el colectivo que sale de la terminal, el plazo fijo, las notas con el mismo promedio y las horas de sueño.",
+    "Figuras nuevas de Matemática: recta numérica, √2 en la recta, perímetro y área, la ecuación como balanza, inecuación, proporcionalidad directa e inversa, sistema de ecuaciones, suma de dos dados, dispersión, correlación, exponencial y logaritmo, polinomio, función seno, sucesiones, derivada e interés simple y compuesto. Todos los temas de Matemática tienen ahora figura.",
+    "Fórmulas nuevas, como imagen: áreas, ecuación de primer grado, proporcionalidad, Laplace, permutaciones, desvío estándar, exponencial y logaritmo, sucesiones, pendiente de la secante, interés simple y compuesto, vértice de la parábola, coseno y tangente.",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
   {id:"2026-12-12-mejoras140", fecha:"2026-12-12", items:[
     "En el celular, las etiquetas, las ayudas y las opciones tienen letra de 16 px, y los botones y enlaces miden al menos 44 px para tocarlos bien con el dedo.",
     "El campo que estás completando ahora se marca con un contorno bien visible.",
@@ -4893,7 +4900,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13499,7 +13506,7 @@ const MAT_PROB = [
   {k:"probabilidad azar dados", q:"Al tirar dos dados y sumar los puntos, ¿es más fácil sacar 7 o sacar 12? ¿Por qué?"},
   {k:"sistemas ecuaciones", q:"En un corral hay gallinas y chanchos: en total hay 20 cabezas y 56 patas. ¿Cuántos animales de cada tipo hay?"}
 ];
-function matProbDe(terms){
+function matProbDeV141(terms){
   const a = MAT_PROB.map(x => ({x, s:puntajePalabras(terms, x.k)})).filter(x => x.s > 0).sort((a, b) => b.s - a.s)[0];
   return a ? a.x.q : "";
 }
@@ -13964,7 +13971,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "140 (12/12/2026)";
+const LAPACHO_VERSION = "141 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -35910,14 +35917,14 @@ function napClaves136(){
   } catch (e) { logSilencioso(e); }
 }
 function napSugeridos(materia, anio, pesos, max, anual){
-  const nueva137 = (materia === "fisica" && !legado136(val("tema"))) || (materia === "quimica" && !legado137(val("tema"))) || (materia === "biologia" && !legado139(val("tema")));
+  const nueva137 = (materia === "fisica" && !legado136(val("tema"))) || (materia === "quimica" && !legado137(val("tema"))) || (materia === "biologia" && !legado139(val("tema"))) || (materia === "matematica" && !legado141(val("tema")));
   if (!nueva137 || !pesos || !pesos.pal136) return napSugeridosV136(materia, anio, pesos, max, anual);
   try {
     if (!NAPKK136.size) napClaves136();
     const D = napDe(materia, anio);
     if (!D || !D.grupos.length) return [];
     const todos = [];
-    D.grupos.forEach(g => g.items.forEach(it => { const kk = napKk139(materia, it.t), r = pal136(pesos, kk != null && kk !== "" ? kk : it.t, NAP_GEN136); todos.push({eje:g.eje, t:it.t, s:r.s, c:r.c, gen:g.eje === "Para toda el área"}); }));
+    D.grupos.forEach(g => g.items.forEach(it => { const kk = napKk141(materia, it.t), r = pal136(pesos, kk != null && kk !== "" ? kk : it.t, NAP_GEN136); todos.push({eje:g.eje, t:it.t, s:r.s, c:r.c, gen:g.eje === "Para toda el área"}); }));
     if (anual){
       const out = [];
       D.grupos.filter(g => g.eje !== "Para toda el área").forEach(g => {
@@ -36475,8 +36482,8 @@ function legado139(tema){
   try { return legado137(tema) || (!!state.leg139 && state.leg139 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV139(); f.r139 = 1; f.leg139 = state.leg139 || ""; return f; }
-function aplicar(saved){
+function fotoV141(){ const f = fotoV139(); f.r139 = 1; f.leg139 = state.leg139 || ""; return f; }
+function aplicarV141(saved){
   state.leg139 = saved && saved.v ? (saved.r139 ? (saved.leg139 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV139(saved);
 }
@@ -36668,7 +36675,7 @@ const FX139 = [
   ["bio139-punnett", "Probabilidad de un genotipo en Aa × Aa", "P(aa) = \\frac{1}{2} · \\frac{1}{2} = \\frac{1}{4}", "cada progenitor Aa forma gametas a con probabilidad 1/2, y se combinan al azar"]
 ];
 /* En Biología no se proponen las figuras de Física y Química; las nuevas de Biología, solo en ciencias */
-function figurasTema(){
+function figurasTemaV141(){
   const L = figurasTemaV139();
   try {
     const m = val("materia");
@@ -36709,4 +36716,286 @@ function vista139Barra(){
   b.hidden = vistaEfectiva() === "plan";
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* ============================================================
+   Versión 141: Matemática con la misma revisión de coherencia que las Ciencias Naturales.
+   Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado141(tema){
+  try { return legado139(tema) || (!!state.leg141 && state.leg141 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV141(); f.r141 = 1; f.leg141 = state.leg141 || ""; return f; }
+function aplicar(saved){
+  state.leg141 = saved && saved.v ? (saved.r141 ? (saved.leg141 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV141(saved);
+}
+function mat141(m){ return mat136(m) === "matematica" && !legado141(val("tema")); }
+/* Problemas de entrada para temas que no tenían uno propio */
+const MAT141 = [
+  {k:"funciones proporcionalidad directa inversa", q:"Para llenar la pileta del club con una manguera se tardan 12 horas. ¿Cuánto se tarda con 2 mangueras iguales? ¿Y con 3? ¿Pasa lo mismo que con el precio de 2 o 3 kilos de pan?"},
+  {k:"probabilidad combinatoria conteo", q:"Para el acto, 4 abanderados tienen que salir en fila. ¿De cuántas maneras distintas se pueden ordenar? Si el orden se sortea, ¿qué probabilidad hay de que queden de menor a mayor altura?"},
+  {k:"trigonometria razones trigonometricas triangulos resolucion seno coseno tangente elevacion", q:"Desde el patio, a 20 m de la base del mástil, vemos la punta con un ángulo de 35° respecto del suelo. ¿Cómo podemos calcular la altura del mástil sin subirnos?"},
+  {k:"funciones trigonometricas periodicas periodo onda circunferencia", q:"La altura de un asiento de la vuelta al mundo cambia mientras gira: sube, baja y vuelve a empezar. ¿Cómo sería el gráfico de la altura del asiento en función del tiempo?"},
+  {k:"reales irracionales irracional raiz completitud", q:"Un cuadrado tiene 1 m de lado. ¿Cuánto mide su diagonal? ¿Se puede escribir ese número como una fracción o con una cantidad exacta de decimales?"},
+  {k:"funciones lineales cuadraticas variacion", q:"En una tabla anotamos el lado de distintos cuadrados y su perímetro; en otra, el lado y su área. ¿En cuál de las dos tablas los valores aumentan siempre lo mismo? ¿Cómo quedarían los dos gráficos?"},
+  {k:"polinomios polinomio polinomicas polinomica grado raices", q:"Una caja sin tapa se arma con una cartulina de 30 cm por 20 cm cortando un cuadrado igual en cada esquina. ¿Cómo depende el volumen de la caja del lado del cuadrado que se corta?"},
+  {k:"calculo derivada derivadas tangente instantanea", q:"Un colectivo sale de la terminal de San Miguel de Tucumán: a los 10 minutos lleva recorridos 4 km y a los 20 minutos, 11 km. ¿A qué velocidad iba justo a los 15 minutos? ¿Alcanza con esos datos para saberlo?"},
+  {k:"estadistica medidas posicion dispersion desvio varianza cuartiles", q:"Dos estudiantes tienen promedio 7: uno sacó 7, 7, 7 y 7; el otro, 4, 10, 4 y 10. ¿Les fue igual? ¿Cómo se puede mostrar esa diferencia con un número?"},
+  {k:"estadistica probabilidad frecuencia frecuencias", q:"Si entra al aula un estudiante de otro curso, ¿qué es más probable: que haya nacido en invierno o que tenga hermanos? ¿Cómo podemos averiguarlo con datos del curso?"},
+  {k:"estadistica analisis datos correlacion regresion variables", q:"¿Los que duermen más horas sacan mejores notas? Con los datos del curso, ¿cómo podríamos ver si hay alguna relación entre las dos cosas?"},
+  {k:"naturales enteros conjuntos", q:"En Tafí del Valle, una mañana de invierno hay -4 °C y a la tarde 15 °C; una receta pide 3/4 kg de harina; un colectivo lleva 48 pasajeros. ¿Qué números sirven para cada caso y por qué no alcanza con uno solo?"},
+  {k:"lenguaje algebraico inicial expresiones", q:"Con fósforos se arman triángulos en fila, compartiendo un lado. ¿Cuántos fósforos hacen falta para 10 triángulos? ¿Cómo se puede escribir una cuenta que sirva para cualquier cantidad?"},
+  {k:"interes simple compuesto financiera ahorro plazo", q:"Si se dejan $100.000 en un plazo fijo que paga el 3 % por mes, ¿cuánto hay al cabo de un año si cada mes se retira el interés? ¿Y si se lo deja para que también genere interés?"}
+];
+/* NAP de Matemática: palabras clave que faltaban */
+const NAPMAS141 = [
+  [/^Orden, discretitud y densidad en los conjuntos/, "enteros naturales"],
+  [/^Propiedades de la divisibilidad en los números naturales/, "naturales"],
+  [/^Relaciones entre variables en tablas/, "funciones"],
+  [/^Construcción de triángulos/, "figuras geometricas"],
+  [/^Transformación de expresiones algebraicas para resolver/, "lenguaje algebraico"],
+  [/^Propiedades de los conjuntos numéricos/, "reales"],
+  [/^Gráficos y fórmulas de variaciones lineales/, "lineales cuadraticas cuadratica"],
+  [/^Medidas de posición/, "posicion dispersion estadistica"],
+  [/^Aproximación a la noción de número real mediante sucesiones/, "sucesiones nociones"],
+  [/^Distancia y pendiente a partir de las coordenadas/, "derivada calculo tangente"],
+  [/^Correlación lineal entre dos variables/, "estadistica datos analisis"],
+  [/^Relaciones trigonométricas de ángulos de cualquier medida/, "funciones trigonometricas"],
+  [/^Función logarítmica a partir de la exponencial/, "funciones exponenciales logaritmicas"]
+];
+function napKk141(materia, t){
+  const kk = napKk139(materia, t);
+  if (materia !== "matematica") return kk;
+  try { const x = NAPMAS141.find(([re]) => re.test(t)); return x ? ((kk || "") + " " + x[1]).trim() : kk; }
+  catch (e) { logSilencioso(e); return kk; }
+}
+/* ---------- Figuras de Matemática ---------- */
+function m141Ejes(x0, y0, u, xa, xb, ya, yb, o){
+  let s = "";
+  for (let i = xa; i <= xb; i++) s += NF.l(x0 + i * u, y0 - yb * u - 8, x0 + i * u, y0 - ya * u + 8, "#e6ebe8", 1);
+  for (let j = ya; j <= yb; j++) s += NF.l(x0 + xa * u - 8, y0 - j * u, x0 + xb * u + 8, y0 - j * u, "#e6ebe8", 1);
+  s += ftFlecha(x0 + xa * u - 8, y0, x0 + xb * u + 18, y0, FT_TINTA, 2) + ftFlecha(x0, y0 - ya * u + 8, x0, y0 - yb * u - 18, FT_TINTA, 2);
+  s += ftT(x0 + xb * u + 14, y0 + 22, (o && o.x) || "x", {fs:15, it:true}) + ftT(x0 + 10, y0 - yb * u - 10, (o && o.y) || "y", {fs:15, it:true});
+  return s;
+}
+function m141Curva(f, a, b, P, c, w, da){
+  let d = ""; for (let i = 0; i <= 120; i++){ const x = a + (b - a) * i / 120, y = f(x); if (!isFinite(y)) continue; const [px, py] = P(x, y); d += (d ? " L" : "M") + px.toFixed(1) + " " + py.toFixed(1); }
+  return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w || 3.5}"${da ? ` stroke-dasharray="${da}"` : ""}/>`;
+}
+const FIG141 = [
+  {id:"m141-recta", mat:"matematica", t:"Naturales, enteros y racionales en la recta numérica", k:/numeros (naturales|enteros)|naturales,? enteros|recta numerica|numeros enteros|\benteros\b/, svg:() => {
+    let o = ftT(400, 36, "Los números en la recta numérica", {a:"middle", fs:23, b:true});
+    const x = v => 400 + v * 95, y = 250;
+    o += ftFlecha(60, y, 750, y, FT_TINTA, 2.5) + ftFlecha(740, y, 60, y, FT_TINTA, 2.5);
+    for (let v = -3; v <= 3; v++) o += NF.l(x(v), y - 10, x(v), y + 10, FT_TINTA, 2) + ftT(x(v), y + 34, String(v).replace("-", "−"), {a:"middle", fs:18, b:true, c:v < 0 ? FT_ROJO : v > 0 ? FT_AZUL : FT_TINTA});
+    [[-1.5, "−3/2"], [0.75, "0,75 = 3/4"], [2.5, "5/2"]].forEach(([v, s]) => { o += NF.c(x(v), y, 6, FT_VIOLETA, FT_VIOLETA) + ftT(x(v), y - 22, s, {a:"middle", fs:15, b:true, c:FT_VIOLETA}); });
+    o += `<path d="M${x(0)} ${y + 56} H${x(3) + 40}" stroke="${FT_AZUL}" stroke-width="5" stroke-linecap="round"/>` + ftT(x(1.6), y + 80, "naturales: 1, 2, 3, …", {a:"middle", fs:15, c:FT_AZUL});
+    o += `<path d="M${x(-3) - 40} ${y + 104} H${x(3) + 40}" stroke="${FT_ROJO}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 18"/>` + ftT(400, y + 130, "enteros: …, −2, −1, 0, 1, 2, … (solo los puntos marcados)", {a:"middle", fs:15, c:FT_ROJO});
+    o += ftT(400, y - 110, "racionales: todos los números que se pueden escribir como fracción", {a:"middle", fs:15, c:FT_VIOLETA}) + ftT(400, y - 88, "entre dos racionales siempre hay otro", {a:"middle", fs:15, c:FT_VIOLETA});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-reales", mat:"matematica", t:"Un número irracional en la recta: la diagonal del cuadrado de lado 1 mide √2", k:/numeros reales|\breales\b|irracional(es)?\b|completitud/, svg:() => {
+    let o = ftT(400, 36, "√2 en la recta numérica", {a:"middle", fs:23, b:true});
+    const x = v => 200 + v * 200, y = 360;
+    o += ftFlecha(80, y, 760, y, FT_TINTA, 2.5);
+    for (let v = 0; v <= 2.5; v += 0.5) o += NF.l(x(v), y - 8, x(v), y + 8, FT_TINTA, 2) + (v % 1 === 0 ? ftT(x(v), y + 30, String(v), {a:"middle", fs:18, b:true}) : "");
+    o += `<rect x="${x(0)}" y="${y - 200}" width="200" height="200" fill="#eef6f0" stroke="${FT_VERDE}" stroke-width="2.5"/>` + NF.l(x(0), y, x(1), y - 200, FT_ROJO, 3.5) + ftT(x(0.5) - 14, y - 110, "√2", {a:"end", fs:20, b:true, c:FT_ROJO}) + ftT(x(1) + 8, y - 100, "1", {fs:16, b:true}) + ftT(x(0.5), y - 210, "1", {a:"middle", fs:16, b:true});
+    const r = 200 * Math.SQRT2; o += `<path d="M${x(1)} ${y - 200} A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${(x(0) + r).toFixed(1)} ${y}" fill="none" stroke="${FT_ROJO}" stroke-width="2" stroke-dasharray="7 5"/>` + NF.c(x(0) + r, y, 7, FT_ROJO, FT_ROJO) + ftT(x(0) + r, y + 30, "√2", {a:"middle", fs:18, b:true, c:FT_ROJO});
+    o += hisCaja(520, 80, 250, 120, HIS_CLARO.gris, FT_SUAVE, ["√2 = 1,41421356…", "infinitas cifras decimales", "que no se repiten:", "no es una fracción"], {fs:14, b1:1});
+    o += ftT(400, 452, "Con el compás se traslada la diagonal a la recta: los reales completan la recta.", {a:"middle", fs:14, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-areas", mat:"matematica", t:"Perímetro y área de las figuras más usadas", k:/perimetros?|\bareas?\b|superficies?\b|figuras geometricas/, svg:() => {
+    let o = ftT(400, 36, "Perímetro y área", {a:"middle", fs:23, b:true});
+    o += `<rect x="50" y="90" width="200" height="120" fill="#e6eef8" stroke="${FT_AZUL}" stroke-width="3"/>` + ftT(150, 232, "b", {a:"middle", fs:17, it:true, b:true}) + ftT(262, 156, "h", {fs:17, it:true, b:true}) + ftT(150, 262, "Rectángulo", {a:"middle", fs:17, b:true}) + ftT(150, 284, "P = 2·b + 2·h", {a:"middle", fs:15}) + ftT(150, 304, "A = b · h", {a:"middle", fs:15});
+    o += `<polygon points="320,210 520,210 440,90" fill="#fbefdc" stroke="${FT_NARANJA}" stroke-width="3"/>` + NF.l(440, 90, 440, 210, FT_NARANJA, 2, "6 4") + ftT(420, 232, "b", {a:"middle", fs:17, it:true, b:true}) + ftT(448, 160, "h", {fs:17, it:true, b:true}) + ftT(420, 262, "Triángulo", {a:"middle", fs:17, b:true}) + ftT(420, 284, "P = suma de los lados", {a:"middle", fs:15}) + ftT(420, 304, "A = b · h / 2", {a:"middle", fs:15});
+    o += NF.c(670, 150, 64, "#e5f2ec", FT_VERDE, 3) + NF.l(670, 150, 734, 150, FT_VERDE, 2.5) + `<circle cx="670" cy="150" r="4" fill="${FT_TINTA}"/>` + ftT(702, 142, "r", {a:"middle", fs:17, it:true, b:true}) + ftT(670, 262, "Círculo", {a:"middle", fs:17, b:true}) + ftT(670, 284, "P = 2 · π · r", {a:"middle", fs:15}) + ftT(670, 304, "A = π · r²", {a:"middle", fs:15});
+    for (let i = 0; i <= 6; i++) o += NF.l(90 + i * 40, 350, 90 + i * 40, 430, FT_GRIS, 1); for (let j = 0; j <= 2; j++) o += NF.l(90, 350 + j * 40, 330, 350 + j * 40, FT_GRIS, 1);
+    o += `<rect x="90" y="350" width="240" height="80" fill="none" stroke="${FT_AZUL}" stroke-width="3"/>` + ftT(360, 384, "6 × 2 = 12 baldosas:", {fs:16, b:true}) + ftT(360, 406, "el área cuenta cuántos cuadrados entran;", {fs:15, c:FT_SUAVE}) + ftT(360, 426, "el perímetro mide el borde (16 lados).", {fs:15, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-balanza", mat:"matematica", t:"Una ecuación como una balanza en equilibrio: 3x + 7 = 25", k:/lenguaje algebraico|\becuacion(es)? (de primer grado|lineal(es)?)|ecuaciones e inecuaciones|\becuaciones\b/, svg:() => {
+    let o = ftT(400, 36, "Resolver una ecuación es mantener el equilibrio", {a:"middle", fs:22, b:true});
+    const bal = (cx, cy, izq, der) => `<polygon points="${cx - 24},${cy + 90} ${cx + 24},${cy + 90} ${cx},${cy}" fill="#9aa3a0"/>` + NF.l(cx - 150, cy, cx + 150, cy, FT_TINTA, 4) + NF.l(cx - 130, cy, cx - 130, cy + 30, FT_SUAVE, 1.5) + NF.l(cx + 130, cy, cx + 130, cy + 30, FT_SUAVE, 1.5) + `<path d="M${cx - 185} ${cy + 30} h110 l-12 18 h-86 z M${cx + 75} ${cy + 30} h110 l-12 18 h-86 z" fill="#dfe6e2" stroke="${FT_TINTA}" stroke-width="1.5"/>` + ftT(cx - 130, cy + 70, izq, {a:"middle", fs:17, b:true, c:FT_AZUL}) + ftT(cx + 130, cy + 70, der, {a:"middle", fs:17, b:true, c:FT_AZUL});
+    o += bal(400, 80, "x + x + x + 7", "25") + ftT(400, 222, "3x + 7 = 25", {a:"middle", fs:20, b:true});
+    o += ftT(400, 262, "se saca 7 de los dos platos", {a:"middle", fs:15, c:FT_NARANJA});
+    o += hisCaja(70, 290, 200, 70, HIS_CLARO.gris, FT_SUAVE, ["3x + 7 − 7 = 25 − 7", "3x = 18"], {fs:16});
+    o += ftFlecha(274, 325, 316, 325, FT_TINTA, 2.5) + ftT(296, 312, "÷ 3", {a:"middle", fs:14, b:true, c:FT_NARANJA});
+    o += hisCaja(320, 290, 170, 70, HIS_CLARO.gris, FT_SUAVE, ["3x : 3 = 18 : 3", "x = 6"], {fs:16});
+    o += ftFlecha(494, 325, 536, 325, FT_TINTA, 2.5);
+    o += hisCaja(540, 290, 200, 70, HIS_CLARO.verde, FT_VERDE, ["Verificación:", "3 · 6 + 7 = 25 ✓"], {fs:16, b1:1});
+    o += ftT(400, 410, "Lo que se hace en un miembro se hace también en el otro.", {a:"middle", fs:16, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-inecuacion", mat:"matematica", t:"Una inecuación y su conjunto solución en la recta: 1800 + 600x ≤ 9000", k:/inecuacion(es)?|desigualdad(es)?/, svg:() => {
+    let o = ftT(400, 36, "¿Hasta cuántos kilómetros alcanza con $9.000?", {a:"middle", fs:22, b:true});
+    o += ftT(400, 96, "1800 + 600 · x ≤ 9000", {a:"middle", fs:22, b:true, c:FT_AZUL}) + ftT(400, 130, "600 · x ≤ 7200", {a:"middle", fs:19}) + ftT(400, 162, "x ≤ 12", {a:"middle", fs:22, b:true, c:FT_VERDE});
+    const x = v => 100 + v * 40, y = 290;
+    o += `<path d="M${x(0)} ${y} H${x(12)}" stroke="${FT_VERDE}" stroke-width="8" stroke-linecap="round" opacity="0.7"/>`;
+    o += ftFlecha(70, y, 740, y, FT_TINTA, 2.5);
+    for (let v = 0; v <= 15; v++) o += NF.l(x(v), y - 7, x(v), y + 7, FT_TINTA, 1.5) + (v % 3 === 0 ? ftT(x(v), y + 30, String(v), {a:"middle", fs:15}) : "");
+    o += NF.c(x(12), y, 8, FT_VERDE, FT_TINTA, 2) + NF.c(x(0), y, 8, FT_VERDE, FT_TINTA, 2) + ftT(x(12), y - 22, "12 entra (≤)", {a:"middle", fs:14, b:true, c:FT_VERDE}) + ftT(x(14), y - 22, "no alcanza", {a:"middle", fs:14, c:FT_ROJO});
+    o += ftT(400, y + 80, "km", {a:"middle", fs:15, c:FT_SUAVE}) + ftT(400, 420, "Solución: todos los valores de x entre 0 y 12, incluidos el 0 y el 12.", {a:"middle", fs:16, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-proporcion", mat:"matematica", t:"Proporcionalidad directa e inversa: tablas y gráficos", k:/proporcionalidad|magnitudes? (directa|inversa)mente|proporcional(es)?\b/, svg:() => {
+    let o = ftT(400, 34, "Proporcionalidad directa e inversa", {a:"middle", fs:23, b:true});
+    const P1 = (x, y) => [70 + x * 52, 380 - y * 2.6], P2 = (x, y) => [470 + x * 46, 380 - y * 2.2];
+    o += ftFlecha(70, 380, 360, 380, FT_TINTA, 2) + ftFlecha(70, 380, 70, 90, FT_TINTA, 2) + ftT(360, 404, "kg de harina", {a:"end", fs:13}) + ftT(78, 78, "empanadas", {fs:13});
+    o += m141Curva(x => 20 * x, 0, 5, P1, FT_VERDE) + [1, 3, 5].map(v => { const [a, b] = P1(v, 20 * v); return NF.c(a, b, 5, FT_VERDE, FT_VERDE) + ftT(a + 8, b + 18, `(${v}; ${20 * v})`, {fs:13, c:FT_VERDE}); }).join("");
+    o += ftT(215, 430, "Directa: y = 20 · x", {a:"middle", fs:16, b:true, c:FT_VERDE}) + ftT(215, 452, "doble de harina → doble de empanadas", {a:"middle", fs:13, c:FT_SUAVE});
+    o += ftFlecha(470, 380, 760, 380, FT_TINTA, 2) + ftFlecha(470, 380, 470, 90, FT_TINTA, 2) + ftT(760, 404, "personas", {a:"end", fs:13}) + ftT(478, 78, "días de trabajo", {fs:13});
+    o += m141Curva(x => 120 / x, 1, 6, P2, FT_AZUL) + [1, 2, 4].map(v => { const [a, b] = P2(v, 120 / v); return NF.c(a, b, 5, FT_AZUL, FT_AZUL) + ftT(a + 8, b - 6, `(${v}; ${120 / v})`, {fs:13, c:FT_AZUL}); }).join("");
+    o += ftT(615, 430, "Inversa: y = 120 / x", {a:"middle", fs:16, b:true, c:FT_AZUL}) + ftT(615, 452, "doble de personas → mitad de días", {a:"middle", fs:13, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-sistema", mat:"matematica", t:"Sistema de dos ecuaciones: las rectas se cortan en la solución", k:/sistemas? de ecuaciones|ecuaciones simultaneas/, svg:() => {
+    let o = ftT(400, 34, "Gallinas y chanchos: 20 cabezas y 56 patas", {a:"middle", fs:22, b:true});
+    const x0 = 90, y0 = 440, u = 16, P = (x, y) => [x0 + x * u, y0 - y * u];
+    o += m141Ejes(x0, y0, u, 0, 28, 0, 22, {x:"gallinas (x)", y:"chanchos (y)"});
+    for (let v = 4; v <= 28; v += 4) o += ftT(x0 + v * u, y0 + 20, String(v), {a:"middle", fs:12, c:FT_SUAVE}); for (let v = 4; v <= 20; v += 4) o += ftT(x0 - 10, y0 - v * u + 4, String(v), {a:"end", fs:12, c:FT_SUAVE});
+    o += m141Curva(x => 20 - x, 0, 20, P, FT_AZUL) + m141Curva(x => (56 - 2 * x) / 4, 0, 28, P, FT_NARANJA);
+    const [sx, sy] = P(12, 8); o += NF.c(sx, sy, 8, FT_ROJO, FT_ROJO) + ftT(sx + 14, sy - 12, "(12; 8)", {fs:17, b:true, c:FT_ROJO});
+    o += hisCaja(540, 70, 230, 150, HIS_CLARO.gris, FT_SUAVE, ["x + y = 20 (cabezas)", "2x + 4y = 56 (patas)", "", "Solución: 12 gallinas", "y 8 chanchos"], {fs:15});
+    o += ftT(P(2, 18)[0] + 6, P(2, 18)[1] - 6, "x + y = 20", {fs:14, b:true, c:FT_AZUL}) + ftT(P(22, 3)[0], P(22, 3)[1] - 12, "2x + 4y = 56", {fs:14, b:true, c:FT_NARANJA});
+    return ftSvg(o); }},
+  {id:"m141-probabilidad", mat:"matematica", t:"Suma de dos dados: 7 es la suma más probable", k:/probabilidad(es)?|combinatoria|\bazar\b|\bdados\b|laplace/, svg:() => {
+    let o = ftT(400, 34, "Sumas al tirar dos dados", {a:"middle", fs:23, b:true});
+    const x0 = 120, y0 = 90, c = 50;
+    for (let i = 1; i <= 6; i++){ o += ftT(x0 + (i - 0.5) * c, y0 - 10, String(i), {a:"middle", fs:16, b:true, c:FT_AZUL}) + ftT(x0 - 16, y0 + (i - 0.5) * c + 6, String(i), {a:"middle", fs:16, b:true, c:FT_ROJO}); }
+    for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++){ const s = i + j, f = s === 7 ? "#d9ecdf" : s === 12 ? "#f8e3e1" : "#ffffff"; o += NF.r(x0 + (i - 1) * c, y0 + (j - 1) * c, c, c, f, FT_GRIS) + ftT(x0 + (i - 0.5) * c, y0 + (j - 0.5) * c + 6, String(s), {a:"middle", fs:17, b:s === 7 || s === 12}); }
+    o += ftT(x0 + 3 * c, y0 + 6 * c + 30, "dado azul", {a:"middle", fs:14, c:FT_AZUL}) + `<text x="${x0 - 44}" y="${y0 + 3 * c}" font-size="14" fill="${FT_ROJO}" text-anchor="middle" transform="rotate(-90 ${x0 - 44} ${y0 + 3 * c})">dado rojo</text>`;
+    o += hisCaja(500, 110, 270, 110, HIS_CLARO.verde, FT_VERDE, ["Sacar 7: 6 casos de 36", "P(7) = 6/36 = 1/6"], {fs:17, b1:1});
+    o += hisCaja(500, 250, 270, 110, HIS_CLARO.rojo, FT_ROJO, ["Sacar 12: 1 caso de 36", "P(12) = 1/36"], {fs:17, b1:1});
+    o += ftT(635, 400, "Los 36 resultados son", {a:"middle", fs:14, c:FT_SUAVE}) + ftT(635, 418, "igualmente probables.", {a:"middle", fs:14, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-dispersion", mat:"matematica", t:"Mismo promedio, distinta dispersión", k:/dispersion|desvio|varianza|medidas de posicion|cuartiles|^estadistica$/, svg:() => {
+    let o = ftT(400, 34, "Mismo promedio, distinta dispersión", {a:"middle", fs:23, b:true});
+    const x = v => 110 + (v - 2) * 66;
+    const fila = (y, D, c, t1, t2) => { let s = NF.l(80, y, 720, y, FT_TINTA, 2); for (let v = 2; v <= 11; v++) s += NF.l(x(v), y, x(v), y + 7) + ftT(x(v), y + 26, String(v), {a:"middle", fs:13, c:FT_SUAVE}); const n = {}; D.forEach(v => { n[v] = (n[v] || 0) + 1; s += NF.c(x(v), y - 16 - (n[v] - 1) * 28, 12, c, FT_TINTA, 1.5); }); s += NF.l(x(7), y - 130, x(7), y, FT_ROJO, 2, "6 4") + ftT(740, y - 60, t1, {a:"end", fs:16, b:true}) + ftT(740, y - 38, t2, {a:"end", fs:14, c:FT_SUAVE}); return s; };
+    o += fila(200, [7, 7, 7, 7], "#9fd0b4", "Ana: 7, 7, 7, 7", "desvío: 0") + fila(400, [4, 10, 4, 10], "#a9c6ea", "Beto: 4, 10, 4, 10", "desvío: 3");
+    o += ftT(x(7), 66, "promedio 7", {a:"middle", fs:15, b:true, c:FT_ROJO});
+    o += ftT(400, 470, "El desvío estándar mide cuánto se alejan los datos del promedio.", {a:"middle", fs:15, c:FT_SUAVE});
+    return ftSvg(o); }},
+  {id:"m141-correlacion", mat:"matematica", t:"Nube de puntos y recta de regresión: horas de sueño y nota", k:/correlacion|regresion|nube de puntos|analisis de datos|dos variables estadisticas/, svg:() => {
+    let o = ftT(400, 34, "¿Dormir más se relaciona con sacar mejor nota?", {a:"middle", fs:22, b:true});
+    const P = (x, y) => [110 + (x - 4) * 110, 430 - (y - 2) * 40];
+    o += ftFlecha(110, 430, 720, 430, FT_TINTA, 2) + ftFlecha(110, 430, 110, 60, FT_TINTA, 2) + ftT(720, 476, "horas de sueño", {a:"end", fs:14}) + ftT(118, 66, "nota", {fs:14});
+    for (let h = 5; h <= 9; h++) o += ftT(P(h, 2)[0], 452, String(h), {a:"middle", fs:12, c:FT_SUAVE}); for (let n = 4; n <= 10; n += 2) o += ftT(100, P(4, n)[1] + 4, String(n), {a:"end", fs:12, c:FT_SUAVE});
+    [[5, 4], [5.5, 6], [6, 5], [6, 7], [6.5, 6], [7, 7], [7, 8], [7.5, 6], [8, 8], [8, 9], [8.5, 7], [9, 9]].forEach(([h, n]) => { const [a, b] = P(h, n); o += NF.c(a, b, 7, "#a9c6ea", FT_AZUL, 1.5); });
+    const [a1, b1] = P(4.6, 4.2), [a2, b2] = P(9.4, 9.3); o += NF.l(a1, b1, a2, b2, FT_ROJO, 3) + ftT(a2 - 4, b2 - 12, "recta de regresión", {a:"end", fs:14, b:true, c:FT_ROJO});
+    o += hisCaja(470, 300, 250, 74, HIS_CLARO.gris, FT_SUAVE, ["correlación positiva:", "una crece cuando crece la otra,", "pero no prueba que una cause la otra"], {fs:13, b1:1});
+    return ftSvg(o + NF.pie("Figura de Lapacho. Datos inventados para el ejemplo.")); }},
+  {id:"m141-exponencial", mat:"matematica", t:"Función exponencial y logarítmica: una es la inversa de la otra", k:/exponencial(es)?|logaritm/, svg:() => {
+    let o = ftT(400, 34, "y = 2ˣ  y  y = log₂ x", {a:"middle", fs:23, b:true});
+    const x0 = 330, y0 = 290, u = 40, P = (x, y) => [x0 + x * u, y0 - y * u];
+    o += m141Ejes(x0, y0, u, -5, 6, -4, 5);
+    for (let v = -4; v <= 5; v++) if (v) o += ftT(x0 + v * u, y0 + 18, String(v).replace("-", "−"), {a:"middle", fs:11, c:FT_SUAVE});
+    o += m141Curva(x => x, -4, 5, P, FT_GRIS, 2, "6 6") + m141Curva(x => Math.pow(2, x), -5, 2.3, P, FT_AZUL) + m141Curva(x => Math.log2(x), 0.035, 6, P, FT_VERDE);
+    o += ftT(P(2.3, 5)[0] + 8, P(2.3, 5)[1] + 16, "y = 2ˣ", {fs:16, b:true, c:FT_AZUL}) + ftT(P(5.6, 2.5)[0], P(5.6, 2.5)[1] - 4, "y = log₂ x", {a:"end", fs:16, b:true, c:FT_VERDE}) + ftT(P(4.4, 4.4)[0] + 8, P(4.4, 4.4)[1], "y = x", {fs:14, c:FT_SUAVE});
+    o += NF.c(...P(0, 1), 5, FT_AZUL, FT_AZUL) + NF.c(...P(1, 0), 5, FT_VERDE, FT_VERDE);
+    o += hisCaja(560, 330, 220, 110, HIS_CLARO.gris, FT_SUAVE, ["2³ = 8  ⟺  log₂ 8 = 3", "", "Son simétricas", "respecto de y = x"], {fs:14});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-polinomio", mat:"matematica", t:"Función polinómica de grado 3 y sus raíces", k:/polinomi|funciones? polinomicas?/, svg:() => {
+    let o = ftT(400, 34, "P(x) = (x + 2) · (x − 1) · (x − 3)", {a:"middle", fs:22, b:true});
+    const x0 = 330, y0 = 270, u = 44, uy = 14, P = (x, y) => [x0 + x * u, y0 - y * uy];
+    for (let i = -4; i <= 5; i++) o += NF.l(x0 + i * u, 60, x0 + i * u, 470, "#e6ebe8", 1);
+    o += ftFlecha(x0 - 4 * u, y0, x0 + 5 * u + 14, y0, FT_TINTA, 2) + ftFlecha(x0, 470, x0, 56, FT_TINTA, 2) + ftT(x0 + 5 * u + 10, y0 + 22, "x", {fs:15, it:true}) + ftT(x0 + 10, 66, "y", {fs:15, it:true});
+    for (let v = -3; v <= 4; v++) if (v) o += ftT(x0 + v * u, y0 + 18, String(v).replace("-", "−"), {a:"middle", fs:12, c:FT_SUAVE});
+    o += m141Curva(x => (x + 2) * (x - 1) * (x - 3), -2.6, 3.9, P, FT_AZUL);
+    [-2, 1, 3].forEach(r => { const [a, b] = P(r, 0); o += NF.c(a, b, 7, FT_ROJO, FT_ROJO); });
+    const [ca, cb] = P(0, 6); o += NF.c(ca, cb, 5, FT_NARANJA, FT_NARANJA) + ftT(ca + 10, cb - 6, "(0; 6)", {fs:14, b:true, c:FT_NARANJA});
+    o += hisCaja(580, 90, 200, 120, HIS_CLARO.gris, FT_SUAVE, ["Raíces: −2, 1 y 3", "(donde corta al eje x)", "", "Grado 3: a lo sumo", "3 raíces reales"], {fs:13});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-circtrig", mat:"matematica", t:"De la circunferencia trigonométrica al gráfico de y = sen x", k:/funciones trigonometricas|circunferencia trigonometrica|funcion seno|funciones? periodicas?/, svg:() => {
+    let o = ftT(400, 34, "La circunferencia trigonométrica y la función seno", {a:"middle", fs:21, b:true});
+    const cx = 150, cy = 250, R = 90, a = 50 * Math.PI / 180, px = cx + R * Math.cos(a), py = cy - R * Math.sin(a);
+    o += NF.l(40, cy, 260, cy, FT_TINTA, 1.5) + NF.l(cx, 140, cx, 360, FT_TINTA, 1.5) + NF.c(cx, cy, R, "none", FT_TINTA, 2.5);
+    o += NF.l(cx, cy, px, py, FT_TINTA, 2.5) + NF.l(px, py, px, cy, FT_ROJO, 3.5) + NF.c(px, py, 5, FT_ROJO, FT_ROJO) + `<path d="M${cx + 28} ${cy} A28 28 0 0 0 ${(cx + 28 * Math.cos(a)).toFixed(1)} ${(cy - 28 * Math.sin(a)).toFixed(1)}" fill="none" stroke="${FT_AZUL}" stroke-width="2"/>` + ftT(cx + 34, cy - 10, "x", {fs:15, it:true, c:FT_AZUL}) + ftT(px + 8, (py + cy) / 2 + 4, "sen x", {fs:14, b:true, c:FT_ROJO}) + ftT(cx + 4, cy + R + 22, "radio 1", {fs:13, c:FT_SUAVE});
+    const g0 = 320, gy = cy, gu = 64, G = t => g0 + t / (Math.PI / 2) * gu;
+    o += ftFlecha(g0, gy, 780, gy, FT_TINTA, 2) + ftFlecha(g0, 360, g0, 140, FT_TINTA, 2) + ftT(g0 - 8, gy - R + 4, "1", {a:"end", fs:13}) + ftT(g0 - 8, gy + R + 4, "−1", {a:"end", fs:13});
+    [["π/2", 1], ["π", 2], ["3π/2", 3], ["2π", 4], ["5π/2", 5], ["3π", 6]].forEach(([s, k]) => { o += NF.l(g0 + k * gu, gy - 5, g0 + k * gu, gy + 5) + ftT(g0 + k * gu, gy + R + 22, s, {a:"middle", fs:12, c:FT_SUAVE}); });
+    o += m141Curva(t => Math.sin(t), 0, 3 * Math.PI, (t, y) => [G(t), gy - y * R], FT_ROJO);
+    o += NF.l(px, py, G(a), py, FT_GRIS, 1.5, "5 5") + NF.c(G(a), py, 5, FT_ROJO, FT_ROJO);
+    o += NF.l(g0, gy - R - 30, g0 + 4 * gu, gy - R - 30, FT_VIOLETA, 2) + ftT(g0 + 2 * gu, gy - R - 38, "período: 2π", {a:"middle", fs:14, b:true, c:FT_VIOLETA});
+    o += ftT(400, 440, "Cada vuelta completa (2π) el gráfico se repite: la función seno es periódica.", {a:"middle", fs:15, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-sucesion", mat:"matematica", t:"Sucesiones: una que crece de a 3 y otra que se acerca a 0", k:/sucesion(es)?|regularidad(es)?|nociones de limite|\blimites?\b|\bpatron(es)?\b/, svg:() => {
+    let o = ftT(400, 34, "Dos sucesiones", {a:"middle", fs:23, b:true});
+    const fos = (x, y, n) => { let s = ""; for (let i = 0; i < n; i++){ const a = x + i * 34; s += NF.l(a, y, a + 34, y, "#b36b00", 4) + NF.l(a, y + 34, a + 34, y + 34, "#b36b00", 4) + NF.l(a + 34, y, a + 34, y + 34, "#b36b00", 4); } return s + NF.l(x, y, x, y + 34, "#b36b00", 4); };
+    [[1, 40], [2, 170], [3, 320]].forEach(([n, x]) => { o += fos(x, 80, n) + ftT(x + n * 17, 142, `${n} cuadrado${n > 1 ? "s" : ""}`, {a:"middle", fs:13}) + ftT(x + n * 17, 160, `${3 * n + 1} fósforos`, {a:"middle", fs:13, b:true}); });
+    o += ftT(225, 210, "aₙ = 3 · n + 1: cada término suma 3 (aritmética)", {a:"middle", fs:15, b:true, c:FT_NARANJA});
+    const P = (n, y) => [470 + n * 30, 440 - y * 300];
+    o += ftFlecha(470, 440, 780, 440, FT_TINTA, 2) + ftFlecha(470, 440, 470, 80, FT_TINTA, 2) + ftT(780, 462, "n", {a:"end", fs:15, it:true}) + ftT(478, 90, "aₙ", {fs:15, it:true});
+    for (let n = 1; n <= 9; n++){ const [a, b] = P(n, 1 / n); o += NF.c(a, b, 5, FT_AZUL, FT_AZUL); if (n <= 4) o += ftT(a + 8, b - 6, `1/${n}`, {fs:12, c:FT_AZUL}); }
+    o += NF.l(470, 440, 770, 440, FT_ROJO, 2, "6 4") + ftT(620, 470, "aₙ = 1/n se acerca a 0: su límite es 0", {a:"middle", fs:14, b:true, c:FT_AZUL});
+    o += ftT(60, 280, "n", {fs:15, b:true, it:true}) + ftT(60, 310, "aₙ", {fs:15, b:true, it:true}) + [[1, 4], [2, 7], [3, 10], [4, 13], ["…", "…"], [50, 151]].map(([n, a], i) => NF.r(100 + i * 52, 260, 52, 30, "#ffffff", FT_GRIS) + NF.r(100 + i * 52, 290, 52, 30, "#fbefdc", FT_GRIS) + ftT(126 + i * 52, 281, String(n), {a:"middle", fs:15}) + ftT(126 + i * 52, 311, String(a), {a:"middle", fs:15})).join("");
+    return ftSvg(o); }},
+  {id:"m141-derivada", mat:"matematica", t:"Derivada: de la recta secante a la recta tangente", k:/derivadas?\b|introduccion al calculo|recta tangente|razon de cambio|calculo diferencial/, svg:() => {
+    let o = ftT(400, 34, "La derivada es la pendiente de la recta tangente", {a:"middle", fs:21, b:true});
+    const P = (x, y) => [100 + x * 110, 440 - y * 25], f = x => 0.5 * x * x + 1;
+    o += ftFlecha(100, 440, 760, 440, FT_TINTA, 2) + ftFlecha(100, 440, 100, 60, FT_TINTA, 2) + ftT(760, 462, "x", {fs:15, it:true}) + ftT(108, 68, "y", {fs:15, it:true});
+    o += m141Curva(f, 0, 5.1, P, FT_AZUL);
+    const a = 2, m = a; o += m141Curva(x => f(a) + m * (x - a), 0.6, 4.6, P, FT_ROJO, 3);
+    [4, 3].forEach((b, i) => { const mb = (f(b) - f(a)) / (b - a); o += m141Curva(x => f(a) + mb * (x - a), 1.3, b + 0.6, P, FT_GRIS, 2, "6 5") + NF.c(...P(b, f(b)), 5, FT_GRIS, FT_GRIS); });
+    const [ax, ay] = P(a, f(a)); o += NF.c(ax, ay, 7, FT_ROJO, FT_ROJO) + ftT(ax + 12, ay + 26, "x₀ = 2", {fs:15, b:true, c:FT_ROJO});
+    o += ftT(P(4.6, f(a) + m * 2.6)[0] - 6, P(4.6, f(a) + m * 2.6)[1] + 26, "tangente", {a:"end", fs:15, b:true, c:FT_ROJO}) + ftT(P(4.7, 11.6)[0] + 6, P(4.7, 11.6)[1], "secantes", {fs:14, c:FT_SUAVE});
+    o += hisCaja(500, 300, 250, 100, HIS_CLARO.gris, FT_SUAVE, ["Al acercar el segundo punto,", "las secantes se parecen cada", "vez más a la tangente."], {fs:14});
+    return ftSvg(o + NF.pie()); }},
+  {id:"m141-interes", mat:"matematica", t:"Interés simple e interés compuesto en el tiempo", k:/interes(es)? (simple|compuesto)|matematica financiera|financier[ao]s?/, svg:() => {
+    let o = ftT(400, 34, "$100.000 al 3 % mensual durante 24 meses", {a:"middle", fs:22, b:true});
+    const P = (n, c) => [110 + n * 24, 440 - (c - 100) * 3.1];
+    o += ftFlecha(110, 440, 720, 440, FT_TINTA, 2) + ftFlecha(110, 440, 110, 60, FT_TINTA, 2) + ftT(730, 444, "meses", {fs:14}) + ftT(118, 68, "miles de $", {fs:14});
+    for (let n = 0; n <= 24; n += 6) o += ftT(P(n, 100)[0], 460, String(n), {a:"middle", fs:12, c:FT_SUAVE}); for (let c = 100; c <= 200; c += 25) o += ftT(102, P(0, c)[1] + 4, String(c), {a:"end", fs:12, c:FT_SUAVE});
+    o += m141Curva(n => 100 * (1 + 0.03 * n), 0, 24, P, FT_VERDE) + m141Curva(n => 100 * Math.pow(1.03, n), 0, 24, P, FT_ROJO);
+    const [sx, sy] = P(24, 172), [cx, cy] = P(24, 100 * Math.pow(1.03, 24));
+    o += NF.c(sx, sy, 6, FT_VERDE, FT_VERDE) + ftT(sx + 10, sy + 20, "simple: 172", {fs:14, b:true, c:FT_VERDE}) + NF.c(cx, cy, 6, FT_ROJO, FT_ROJO) + ftT(cx - 12, cy - 8, "compuesto: 203", {a:"end", fs:14, b:true, c:FT_ROJO});
+    o += hisCaja(140, 90, 300, 88, HIS_CLARO.gris, FT_SUAVE, ["Simple: el interés se calcula siempre", "sobre los $100.000 (crece en recta).", "Compuesto: el interés también genera interés."], {fs:13});
+    return ftSvg(o + NF.pie()); }}
+];
+const FX141 = [
+  ["m141-areas", "Área del rectángulo", "A = b · h", "b: base; h: altura"],
+  ["m141-areas", "Área del triángulo", "A = \\frac{b · h}{2}", "b: base; h: altura correspondiente a esa base"],
+  ["m141-areas", "Área del círculo", "A = \\pi · r^2", "r: radio; π ≈ 3,14"],
+  ["m141-areas", "Longitud de la circunferencia", "P = 2 · \\pi · r", "r: radio"],
+  ["m141-balanza", "Ecuación de primer grado", "a · x + b = c  →  x = \\frac{c - b}{a}", "con a distinto de 0"],
+  ["m141-proporcion", "Proporcionalidad directa", "y = k · x", "k: constante de proporcionalidad (el cociente y / x es siempre el mismo)"],
+  ["m141-proporcion", "Proporcionalidad inversa", "y = \\frac{k}{x}", "k: constante (el producto x · y es siempre el mismo)"],
+  ["m141-probabilidad", "Regla de Laplace", "P(A) = \\frac{casos favorables}{casos posibles}", "si todos los resultados son igualmente probables"],
+  ["m141-probabilidad", "Permutaciones de n elementos", "P_{n} = n! = n · (n - 1) · … · 2 · 1", "por ejemplo, 3! = 6 maneras de ordenar 3 personas"],
+  ["m141-dispersion", "Desvío estándar", "\\sigma = \\sqrt{\\frac{\\Sigma (x_{i} - media)^2}{n}}", "n: cantidad de datos; mide cuánto se alejan del promedio"],
+  ["m141-exponencial", "Función exponencial", "y = a · b^x", "b > 0 y distinto de 1: si b > 1 crece, si 0 < b < 1 decrece"],
+  ["m141-exponencial", "Logaritmo", "log_{b}(y) = x  ⟺  b^x = y", "el logaritmo es el exponente al que hay que elevar la base"],
+  ["m141-polinomio", "Forma factorizada de un polinomio de grado 3", "P(x) = a · (x - x_{1}) · (x - x_{2}) · (x - x_{3})", "x₁, x₂, x₃: raíces"],
+  ["m141-circtrig", "Función seno", "y = A · sen(B · x)", "A: amplitud; período T = 2π / B"],
+  ["m141-sucesion", "Sucesión aritmética", "a_{n} = a_{1} + (n - 1) · d", "d: diferencia entre dos términos consecutivos"],
+  ["m141-sucesion", "Sucesión geométrica", "a_{n} = a_{1} · r^{n - 1}", "r: razón entre dos términos consecutivos"],
+  ["m141-derivada", "Pendiente de la recta secante", "m = \\frac{f(x_{0} + h) - f(x_{0})}{h}", "cuando h se acerca a 0, se acerca a la derivada f'(x₀)"],
+  ["m141-interes", "Interés simple", "C_{n} = C_{0} · (1 + i · n)", "C₀: capital inicial; i: tasa por período; n: cantidad de períodos"],
+  ["m141-interes", "Interés compuesto", "C_{n} = C_{0} · (1 + i)^n", "C₀: capital inicial; i: tasa por período; n: cantidad de períodos"],
+  ["m-cuadratica", "Vértice de la parábola", "x_{v} = \\frac{-b}{2 · a}", "para y = a·x² + b·x + c"],
+  ["m-trigo", "Coseno de un ángulo", "\\cos \\alpha = \\frac{cateto adyacente}{hipotenusa}", ""],
+  ["m-trigo", "Tangente de un ángulo", "tg \\alpha = \\frac{cateto opuesto}{cateto adyacente}", ""]
+];
+/* Las figuras nuevas de Matemática, solo en Matemática */
+function figurasTema(){
+  const L = figurasTemaV141();
+  try { const m = val("materia"); return L.filter(f => !/^m141-/.test(f.id) || !m || m === "matematica"); }
+  catch (e) { logSilencioso(e); return L; }
+}
+function initV141(){
+  try {
+    FIG141.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    FX141.forEach(([fig, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === fig && x.t === t)) FX_TEMA.push({fig, t, f, vars}); });
+    const kf = (id, fn) => { const f = FIG_TEMA.find(x => x.id === id); if (f) f.k = fn(f.k.source); };
+    kf("m-cuadratica", s => new RegExp(s + "|\\bcuadraticas?\\b"));
+    kf("m-tendencia", s => new RegExp(s + "|\\bestadisticas?\\b(?! de (la )?poblacion)|medidas de posicion"));
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV141", e, "aviso"); }
+}
+function matProbDe(terms){
+  if (!mat141()) return matProbDeV141(terms);
+  try {
+    const T = (terms || []).filter(Boolean), B = [...MAT141, ...MAT_PROB];
+    const mejor = W => B.map(x => ({x, s:puntajePalabras(W, x.k)})).filter(o => o.s > 0).sort((a, b) => b.s - a.s)[0];
+    /* primero lo que coincide con el tema; ante un empate, el problema escrito para ese tema */
+    const r = (T[0] && mejor([T[0]])) || mejor(T);
+    return r ? r.x.q : "";
+  } catch (e) { logSilencioso(e); return matProbDeV141(terms); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
