@@ -1793,6 +1793,12 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras139", fecha:"2026-12-12", items:[
+    "En Biología, la situación de inicio, la pregunta para anticipar, la figura y los NAP ahora coinciden con el tema. «La Tierra, su historia y dinámica» y «Ecosistemas y dinámica de poblaciones» ya no traen la figura de Newton, y «Salud y ambiente» ya no empieza con el río crecido sino con el dengue y los criaderos del mosquito.",
+    "Situaciones nuevas de Tucumán para empezar las clases de Biología: las capas de roca de la quebrada de los Sosa, la selva de yungas del cerro San Javier, la compostera de la huerta escolar, el vacunatorio y el centro de salud del barrio.",
+    "Figuras nuevas de Biología: la Tierra por dentro, funciones vitales, los cinco reinos, selección natural, ciclo del mosquito del dengue, crecimiento de una población, nutrición humana, cuadro de Punnett, respuesta a las vacunas, insulina hecha por bacterias y reproducción sexual. Fórmulas nuevas: densidad y variación de una población y probabilidad de un genotipo.",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
   {id:"2026-12-12-mejoras138", fecha:"2026-12-12", items:[
     "Nuevo botón «Buscar imágenes» junto al tema de la clase: busca fotos y esquemas de uso libre en Wikimedia Commons y Openverse, te deja elegir una o varias y las suma a la planificación.",
     "Cada imagen trae su autor, su licencia y su fuente en el epígrafe, y se ve, se imprime y se exporta con la planificación (PDF y Word) aunque después no tengas internet.",
@@ -4881,7 +4887,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13952,7 +13958,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "138 (12/12/2026)";
+const LAPACHO_VERSION = "139 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -28016,7 +28022,7 @@ FIG_MAS2.forEach(f => FIG_TEMA.push(f));
 /* «frecuencia» sola también es de Educación Física: la figura de ondas pide ondas */
 (() => { const f = FIG_TEMA.find(x => x.id === "onda"); if (f) f.k = /\bondas?\b|amplitud|longitud de onda|frecuencia de (una |la )?onda|periodo de una onda|transversal/; })();
 /* Si el tema coincide con figuras de varias materias, primero las de la materia de la planificación */
-function figurasTema(){
+function figurasTemaV139(){
   const L = figurasTemaV88(), m = val("materia"), tema = ftNorm(val("tema"));
   const prop = f => !m ? true : f.mat ? f.mat === m : f.his ? m === "historia" || m === "etica" : !f.bib && (m === "fisica" || m === "quimica");
   /* Si el tema nombra la figura con más palabras (p. ej. «fuentes de energía» frente a «energía»), va primero */
@@ -35806,7 +35812,7 @@ const CTX136 = [
   [/tanque de agua se pone arriba/, "presion fluidos tanque hidrostatica"]
 ];
 function contextoLocal(area, pesos, I, tema, caso){
-  if (!(fis136() || qui137()) || !pesos || !pesos.pal136) return contextoLocalV136(area, pesos, I, tema, caso);
+  if (!(fis136() || qui137() || bio139()) || !pesos || !pesos.pal136) return contextoLocalV136(area, pesos, I, tema, caso);
   try {
     const R = lugarRefs(I), tn = ftNorm(tema), T = palabrasDe(tema);
     /* la situación tiene que tocar alguna palabra del tema, no solo de los saberes elegidos */
@@ -35845,10 +35851,10 @@ const ANT136 = [
   {k:"electrostatica carga cargas electrizacion frotamiento", q:"¿Por qué después de peinarnos el peine atrae papelitos?", exp:"se frota un globo con el pelo o con lana y se lo acerca a papelitos, a un chorrito de agua y a otro globo frotado"}
 ];
 function anticipaDe(terms, mat){
-  const q137 = qui137(mat);
-  if (!fis136(mat) && !q137) return anticipaDeV136(terms, mat);
+  const q137 = qui137(mat), b139 = bio139(mat);
+  if (!fis136(mat) && !q137 && !b139) return anticipaDeV136(terms, mat);
   try {
-    const NUE = q137 ? ANT137 : ANT136, F = ANTICIPA.filter((x, i) => antDisc(x, i) === (q137 ? "qui" : "fis")), B = [...F, ...NUE];
+    const NUE = b139 ? ANT139 : q137 ? ANT137 : ANT136, F = ANTICIPA.filter((x, i) => antDisc(x, i) === (b139 ? "bio" : q137 ? "qui" : "fis")), B = [...F, ...NUE];
     const T = (terms || []).filter(Boolean).map(t => q137 ? sinQuimica137(t) : t);
     /* primero lo que coincide con el tema (ante un empate, la pregunta escrita para ese tema); si nada coincide, con el tema y los saberes */
     return (T[0] && bancoOrden([...NUE, ...F], [T[0]])[0]) || bancoOrden(B, T)[0] || null;
@@ -35897,14 +35903,14 @@ function napClaves136(){
   } catch (e) { logSilencioso(e); }
 }
 function napSugeridos(materia, anio, pesos, max, anual){
-  const nueva137 = (materia === "fisica" && !legado136(val("tema"))) || (materia === "quimica" && !legado137(val("tema")));
+  const nueva137 = (materia === "fisica" && !legado136(val("tema"))) || (materia === "quimica" && !legado137(val("tema"))) || (materia === "biologia" && !legado139(val("tema")));
   if (!nueva137 || !pesos || !pesos.pal136) return napSugeridosV136(materia, anio, pesos, max, anual);
   try {
     if (!NAPKK136.size) napClaves136();
     const D = napDe(materia, anio);
     if (!D || !D.grupos.length) return [];
     const todos = [];
-    D.grupos.forEach(g => g.items.forEach(it => { const kk = NAPKK136.get(it.t), r = pal136(pesos, kk != null && kk !== "" ? kk : it.t, NAP_GEN136); todos.push({eje:g.eje, t:it.t, s:r.s, c:r.c, gen:g.eje === "Para toda el área"}); }));
+    D.grupos.forEach(g => g.items.forEach(it => { const kk = napKk139(materia, it.t), r = pal136(pesos, kk != null && kk !== "" ? kk : it.t, NAP_GEN136); todos.push({eje:g.eje, t:it.t, s:r.s, c:r.c, gen:g.eje === "Para toda el área"}); }));
     if (anual){
       const out = [];
       D.grupos.filter(g => g.eje !== "Para toda el área").forEach(g => {
@@ -36174,8 +36180,8 @@ function legado137(tema){
   try { return legado136(tema) || (!!state.leg137 && state.leg137 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV137(); f.r137 = 1; f.leg137 = state.leg137 || ""; return f; }
-function aplicar(saved){
+function fotoV139(){ const f = fotoV137(); f.r137 = 1; f.leg137 = state.leg137 || ""; return f; }
+function aplicarV139(saved){
   state.leg137 = saved && saved.v ? (saved.r137 ? (saved.leg137 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV137(saved);
 }
@@ -36196,7 +36202,7 @@ const CTX137 = [
   {a:["cn"], solo137:"quimica", k:"acido acidos base bases citrico limon neutralizacion", ver:"una foto de una plantación o de una planta de empaque de limones de Tucumán", q:"¿Por qué el limón tiene gusto agrio? ¿Qué otras cosas de la cocina son ácidas como él?", cts:"la producción de limón en Tucumán, la primera del país, y los productos que se obtienen de la fruta"}
 ];
 function ctxDiscOk(c){
-  if (c && c.solo137) return mat136() === c.solo137 && !legado137(val("tema"));
+  if (c && c.solo137) return mat136() === c.solo137 && !(c.solo137 === "biologia" ? legado139 : legado137)(val("tema"));
   return ctxDiscOkV137(c);
 }
 /* Preguntas para anticipar de Química para temas que no tenían */
@@ -36454,4 +36460,228 @@ function abrirBuscarImagenes(){
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-imgbuscar]")) abrirBuscarImagenes(); });
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* ============================================================
+   Versión 139: Biología con la misma revisión de coherencia que Física y Química.
+   Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado139(tema){
+  try { return legado137(tema) || (!!state.leg139 && state.leg139 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV139(); f.r139 = 1; f.leg139 = state.leg139 || ""; return f; }
+function aplicar(saved){
+  state.leg139 = saved && saved.v ? (saved.r139 ? (saved.leg139 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV139(saved);
+}
+function bio139(m){ return mat136(m) === "biologia" && !legado139(val("tema")); }
+/* Situaciones de Tucumán propias de Biología */
+const CTX139 = [
+  {a:["cn"], solo137:"biologia", k:"tierra historia geosfera rocas roca fosiles capas suelo erosion relieve", ver:"una foto de las capas de roca que se ven en la quebrada de los Sosa, camino a Tafí del Valle", q:"¿Cómo se formaron estas capas de roca y cuánto tiempo habrá hecho falta para que se formen?", cts:"la historia geológica de los cerros de Tucumán y la formación del suelo"},
+  {a:["cn"], solo137:"biologia", k:"biodiversidad yungas selva especies conservacion diversidad", ver:"una foto de la selva de yungas en las laderas del cerro San Javier", q:"¿Por qué en las yungas hay tantas especies distintas de plantas y animales, y en un cañaveral casi no?", cts:"la selva de yungas de Tucumán, una de las regiones con más biodiversidad de la Argentina, y su cuidado"},
+  {a:["cn"], solo137:"biologia", k:"ecosistemas ecosistema cadenas cadena redes red troficas trofica interacciones poblaciones poblacion comunidades ecologia dinamica", ver:"una foto del monte o de la selva de la provincia donde se vean plantas, aves e insectos", q:"¿Quién se alimenta de quién en este lugar? ¿Qué pasaría si desapareciera uno de ellos?", cts:"las relaciones entre los seres vivos del monte y de la selva tucumana"},
+  {a:["cn"], solo137:"biologia", k:"ciclos ciclo nutrientes descomposicion descomponedores compost suelo carbono", ver:"una foto de la huerta de la escuela o de una compostera con restos de verdura y hojas secas", q:"¿Qué pasa con las hojas y los restos de comida que se dejan en la compostera? ¿Adónde va el material del que estaban hechos?", cts:"el compostaje en la huerta escolar y el regreso de los nutrientes al suelo"},
+  {a:["cn"], solo137:"biologia", k:"salud ambiente enfermedad enfermedades dengue mosquito prevencion contagio epidemiologia", ver:"una foto de un patio con cubiertas, baldes y botellas donde se junta el agua de lluvia", q:"¿Qué tiene que ver el agua que se junta en un patio con los casos de dengue que hay en Tucumán cada verano?", cts:"los brotes de dengue en Tucumán y las campañas de descacharrado en los barrios"},
+  {a:["cn"], solo137:"biologia", k:"inmunologico inmunidad defensas vacunas vacuna salud humana", no136:/organismo humano|cuerpo humano/, ver:"una foto del vacunatorio del centro de salud del barrio o del calendario nacional de vacunación", q:"¿Por qué el calendario de vacunación tiene tantas vacunas, y por qué algunas se vuelven a dar en la adolescencia?", cts:"el calendario nacional de vacunación y el vacunatorio del centro de salud del barrio"},
+  {a:["cn"], solo137:"biologia", k:"reproduccion sexual sexualidad derechos esi salud adolescencia adolescentes", ver:"una foto de la entrada del centro de salud del barrio, con sus horarios de atención", q:"¿Qué información y qué atención pueden pedir los y las adolescentes en un centro de salud?", cts:"los derechos de los y las adolescentes en el cuidado de su salud y la Educación Sexual Integral (Ley 26.150)"}
+];
+/* Preguntas para anticipar de Biología para temas que no tenían */
+const ANT139 = [
+  {k:"tierra historia dinamica geosfera hidrosfera atmosfera fosiles capas rocas", q:"En las montañas del noroeste argentino se encuentran fósiles de animales marinos. ¿Cómo puede ser, si el mar está tan lejos?", exp:"en un frasco se forman capas con arena, tierra y ripio de distintos colores, dejando entre capa y capa un caracol o una hoja; se discute cuál capa se depositó primero y qué edad relativa tiene cada «fósil»"},
+  {k:"organismos organismo vivos vivo seres funciones", q:"¿Cómo nos damos cuenta de si algo está vivo? Una semilla seca, ¿está viva? ¿Y el fuego, que crece y consume?", exp:"en grupos se arma una tabla con objetos y seres del aula y del patio (una semilla, una piedra, una hormiga, una vela encendida, un hongo) y se decide, con criterios escritos, cuáles están vivos"},
+  {k:"biodiversidad yungas especies diversidad", q:"En las yungas de Tucumán viven cientos de especies de aves, pero en un cañaveral casi ninguna. ¿Por qué hay tanta variedad de seres vivos en un lugar y tan poca en otro?", exp:"con hilo se marcan cuadrados de 1 m de lado en dos sectores del patio o de una plaza (pasto cortado y canteros variados); se cuentan los tipos de plantas e insectos de cada uno y se comparan"},
+  {k:"ciclos ciclo nutrientes carbono fotosintesis respiracion descomposicion compost", q:"Las hojas que caen en la vereda, si nadie las barre, un tiempo después desaparecen. ¿Adónde va el material del que estaban hechas?", exp:"en una botella cortada se arma una compostera con restos de verdura, hojas secas y tierra; durante varias semanas se registra cómo cambia y se relaciona con el ciclo del carbono"},
+  {k:"nutricion fotosintesis respiracion autotrofa autotrofos heterotrofa heterotrofos", q:"Una planta y una persona, ¿se alimentan de la misma manera? ¿Para qué necesitan las dos el oxígeno?", exp:"se ponen ramitas de una planta acuática (elodea) en agua con una pizca de bicarbonato, una al sol y otra a la sombra, y se cuentan las burbujas que salen por minuto"},
+  {k:"salud ambiente dengue mosquito aedes enfermedades enfermedad prevencion", q:"En Tucumán cada verano hay brotes de dengue. ¿Qué tiene que ver el patio de nuestras casas con que nos enfermemos?", exp:"con una lista de control se recorre la escuela buscando recipientes donde se junta agua (tapitas, cubiertas, botellas, macetas) y se arma un mapa de posibles criaderos del mosquito"},
+  {k:"salud enfermedad ambiente educacion sexual esi cuidado cuidados prevencion", q:"¿Qué significa estar sano? ¿Depende solo del cuerpo, o también del lugar donde vivimos, de cómo nos cuidamos y de cómo nos tratamos con los demás?", exp:"en grupos se clasifican tarjetas con situaciones cotidianas (agua segura, descacharrado, vacunas, consultas en el centro de salud, respeto en los vínculos) según cuiden la salud de cada persona, la del grupo o la del ambiente"},
+  {k:"organismo humano sistemas nutricion circulacion excrecion integracion", q:"Cuando comemos una empanada, ¿cómo llega lo que comimos hasta los músculos de las piernas? ¿Qué sistemas del cuerpo participan?", exp:"se miden el pulso y las respiraciones por minuto en reposo y después de un minuto de saltos, y se relaciona cómo trabajan juntos los sistemas respiratorio y circulatorio"},
+  {k:"poblaciones poblacion dinamica ecologia comunidades crecimiento densidad", q:"Si llega una pareja de conejos a un campo sin zorros, ¿qué pasará con la cantidad de conejos en los años siguientes? ¿Puede crecer para siempre?", exp:"con porotos sobre un tablero de lugar limitado se simula una población que se duplica en cada «generación»; cuando no hay más lugar, los que sobran no sobreviven. Se registra la cantidad en cada generación y se grafica"},
+  {k:"biodiversidad conservacion argentina areas protegidas parques extincion especies amenazadas", q:"El yaguareté vivía en las yungas de Tucumán y hoy ya no se lo encuentra. ¿Qué pasó? ¿Qué se puede hacer para cuidar a las especies que quedan?", exp:"cada grupo investiga una especie amenazada del noroeste (yaguareté, taruca, pava de monte) y arma una ficha con su ambiente, sus amenazas y las áreas protegidas donde vive, como el Parque Nacional Aconquija"},
+  {k:"salud humana inmunologico endocrino nervioso hormonas coordinacion regulacion", q:"Antes de una prueba importante a muchos les transpiran las manos y el corazón les late fuerte. ¿Qué está pasando en el cuerpo? ¿Quién da esas órdenes?", exp:"se mide el tiempo de reacción atrapando una regla que suelta un compañero, en reposo y después de un rato de ejercicio, y se discute qué sistemas coordinan la respuesta del cuerpo"},
+  {k:"biotecnologia biotecnologias transgenicos clonacion adn bioetica aplicaciones", q:"El pan, el yogur y la insulina que usan las personas con diabetes, ¿qué tienen en común? ¿Desde cuándo usamos seres vivos para fabricar cosas?", exp:"se extrae ADN de una banana o de frutillas con detergente, sal y alcohol bien frío, y se observa la madeja blanca que se forma"},
+  {k:"reproduccion salud sexual derechos esi sexualidad adolescencia", q:"¿Qué derechos tienen los y las adolescentes cuando consultan en un centro de salud? ¿Dónde se puede buscar información confiable sobre salud sexual?", exp:"en grupos se analizan folletos y páginas oficiales del Ministerio de Salud y se arma un cuadro con los servicios gratuitos de salud sexual y reproductiva que hay en la zona"}
+];
+/* NAP de Biología: palabras clave que faltaban o que sobraban (solo cuentan en Biología) */
+const NAPMAS139 = [
+  [/^Teorías sobre el origen de la vida/, "tierra historia organismos vivos seres fotosintesis respiracion nutrientes"],
+  [/^Clasificación de los seres vivos/, "diversidad biodiversidad"],
+  [/^Preservación de la biodiversidad/, "ecosistemas interacciones conservacion"],
+  [/^Estructuras y procesos de la reproducción humana/, "sexual educacion salud derechos"],
+  [/^Reproducción celular: mitosis/, "organizacion tejidos", ["celular"]],
+  [/^Historia de las teorías evolutivas/, "biodiversidad"],
+  [/^Relación entre cromosomas, genes/, "herencia genetica mendeliana celula division"],
+  [/^Interacción entre genes y ambiente/, "herencia"],
+  [/^Mutaciones génicas/, "", ["salud"]],
+  [/^Evolución de los homínidos/, "", ["humana"]],
+  [/^Modelos evolutivos en perspectiva/, "teorias evidencias mecanismos"],
+  [/^Biodiversidad actual y pasada/, "conservacion argentina"]
+];
+function napKk139(materia, t){
+  const kk = NAPKK136.get(t);
+  if (materia !== "biologia") return kk;
+  try {
+    const x = NAPMAS139.find(([re]) => re.test(t)); if (!x) return kk;
+    const quita = new Set(x[2] || []);
+    return ((kk || "").split(/\s+/).filter(w => w && !quita.has(w)).join(" ") + " " + x[1]).trim();
+  } catch (e) { logSilencioso(e); return kk; }
+}
+/* Figuras de Biología */
+const bio139Caja = (x, y, w, h, fondo, borde, lines, o) => hisCaja(x, y, w, h, fondo, borde, lines, o);
+const FIG139 = [
+  {id:"bio139-tierra", mat:"biologia", t:"Estructura interna de la Tierra y sus subsistemas", k:/tierra,? su historia|historia de la tierra|estructura (interna )?de la tierra|capas de la tierra|geosfera|subsistemas terrestres|tiempo geologico|eras geologicas/, svg:() => {
+    let o = ftT(400, 36, "La Tierra por dentro y por fuera", {a:"middle", fs:23, b:true});
+    const cx = 230, cy = 268;
+    o += NF.c(cx, cy, 196, "#dcecf8", FT_AZUL, 2) + NF.c(cx, cy, 184, "#b9895a", FT_TINTA, 2) + NF.c(cx, cy, 172, "#f0a35c", FT_TINTA, 1.5) + NF.c(cx, cy, 98, "#f4c95d", FT_TINTA, 1.5) + NF.c(cx, cy, 50, "#e2683c", FT_TINTA, 1.5);
+    const L = [["atmósfera", cx + 139, cy - 139, 80], ["corteza", cx + 128, cy - 128, 128], ["manto", cx + 100, cy - 60, 176], ["núcleo externo", cx + 60, cy - 30, 224], ["núcleo interno", cx + 18, cy + 8, 272]];
+    L.forEach(([s, x, y, ty]) => { o += NF.l(x, y, 452, ty, FT_SUAVE, 1.5) + `<circle cx="${x}" cy="${y}" r="3.5" fill="${FT_TINTA}"/>` + ftT(458, ty + 6, s, {fs:16}); });
+    const S = [["Geosfera", "rocas, suelo y el interior de la Tierra", "#f3e6d8", "#8a5a2b"], ["Hidrosfera", "océanos, ríos, hielo y agua subterránea", HIS_CLARO.azul, FT_AZUL], ["Atmósfera", "la capa de gases que rodea al planeta", "#eef3f7", FT_SUAVE], ["Biosfera", "todos los seres vivos y los lugares donde viven", HIS_CLARO.verde, FT_VERDE]];
+    S.forEach(([a, b, f, c], i) => { o += bio139Caja(590, 70 + i * 92, 196, 80, f, c, [a, ...hisWrap(b, 24)], {fs:13, b1:1}); });
+    o += ftT(688, 452, "Los cuatro subsistemas intercambian", {a:"middle", fs:13, c:FT_SUAVE}) + ftT(688, 469, "materia y energía todo el tiempo.", {a:"middle", fs:13, c:FT_SUAVE});
+    return ftSvg(o + NF.pie("Figura de Lapacho. Capas sin escala.")); }},
+  {id:"bio139-funciones", mat:"biologia", t:"Funciones vitales de los seres vivos", k:/organismos? vivos?|seres vivos|funciones vitales|procesos vitales|caracteristicas de los seres vivos/, svg:() => {
+    let o = ftT(400, 36, "Funciones vitales: lo que hace todo ser vivo", {a:"middle", fs:23, b:true});
+    o += NF.c(400, 270, 92, HIS_CLARO.verde, FT_VERDE, 3) + ftT(400, 262, "Ser vivo", {a:"middle", fs:21, b:true}) + ftT(400, 288, "formado por", {a:"middle", fs:15, c:FT_SUAVE}) + ftT(400, 306, "una o más células", {a:"middle", fs:15, c:FT_SUAVE});
+    const F = [["Nutrición", ["incorpora materia y", "energía, y elimina", "desechos"], 40, 80, HIS_CLARO.naranja, FT_NARANJA, [318, 232]], ["Relación", ["percibe estímulos del", "ambiente y responde", "a ellos"], 540, 80, HIS_CLARO.azul, FT_AZUL, [482, 232]], ["Reproducción", ["origina nuevos", "individuos parecidos", "a los progenitores"], 290, 392, HIS_CLARO.violeta, FT_VIOLETA, [400, 364]]];
+    F.forEach(([a, L, x, y, f, c, [tx, ty]]) => { o += bio139Caja(x, y, 220, 92, f, c, [a, ...L], {fs:14, b1:1}); const sx = x + 110, sy = y < 200 ? y + 92 : y; o += ftFlecha(tx, ty, sx + (sx < tx ? 40 : sx > tx ? -40 : 0), sy, c, 2.5); });
+    o += ftT(40, 300, "Ejemplos: una bacteria,", {fs:14, c:FT_SUAVE}) + ftT(40, 318, "un hongo, el lapacho,", {fs:14, c:FT_SUAVE}) + ftT(40, 336, "una hormiga, una persona.", {fs:14, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"bio139-reinos", mat:"biologia", t:"Clasificación de los seres vivos en cinco reinos", k:/biodiversidad|clasificacion de los seres vivos|cinco reinos|\breinos?\b|taxonomia|diversidad de los seres vivos/, svg:() => {
+    let o = ftT(400, 36, "Los cinco reinos de los seres vivos", {a:"middle", fs:23, b:true});
+    o += bio139Caja(300, 60, 200, 50, HIS_CLARO.gris, FT_SUAVE, ["Seres vivos"], {fs:18, b:true});
+    const R = [["Moneras", ["bacterias"], "procariotas", HIS_CLARO.gris, FT_SUAVE], ["Protistas", ["algas,", "protozoos"], "eucariotas", HIS_CLARO.azul, FT_AZUL], ["Hongos", ["levaduras, moho,", "hongos de sombrero"], "eucariotas", "#f3e6d8", "#8a5a2b"], ["Plantas", ["helechos, pastos,", "el lapacho"], "eucariotas", HIS_CLARO.verde, FT_VERDE], ["Animales", ["hormigas, ranas,", "el yaguareté"], "eucariotas", HIS_CLARO.naranja, FT_NARANJA]];
+    R.forEach(([a, ej, tipo, f, c], i) => {
+      const x = 14 + i * 156, w = 146;
+      o += `<path d="M400 110 V140 H${x + w / 2} V200" fill="none" stroke="${FT_GRIS}" stroke-width="2"/>`;
+      o += bio139Caja(x, 200, w, 120, f, c, [a, "", ...ej], {fs:14, b1:1});
+      o += ftT(x + w / 2, 346, tipo, {a:"middle", fs:13, c:FT_SUAVE, it:true});
+    });
+    o += NF.l(14, 372, 160, 372, FT_SUAVE, 1.5) + ftT(87, 392, "sin núcleo", {a:"middle", fs:13, c:FT_SUAVE}) + NF.l(170, 372, 786, 372, FT_SUAVE, 1.5) + ftT(478, 392, "con núcleo", {a:"middle", fs:13, c:FT_SUAVE});
+    o += ftT(400, 440, "Se agrupa según el tipo de célula, si son unicelulares o pluricelulares y cómo se nutren.", {a:"middle", fs:15, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"bio139-seleccion", mat:"biologia", t:"Selección natural: una población de insectos frente a un insecticida", k:/\bevolucion|seleccion natural|darwin|\badaptacion(es)?\b|resistencia a (los )?(insecticidas|antibioticos)/, svg:() => {
+    let o = ftT(400, 36, "Selección natural en tres generaciones", {a:"middle", fs:23, b:true}) + ftT(400, 62, "Entre una generación y la siguiente se fumiga con el mismo insecticida.", {a:"middle", fs:15, c:FT_SUAVE});
+    const pts = [[38, 30], [92, 52], [140, 26], [60, 96], [118, 108], [170, 80], [30, 150], [88, 160], [150, 150], [196, 130], [50, 200], [120, 206], [180, 196], [206, 40], [16, 90], [100, 250 - 120]];
+    const G = [[[2, 9], "Generación 1", "pocos insectos resistentes"], [[0, 2, 5, 9, 11, 13], "Generación 2", "sobreviven y se reproducen los resistentes"], [[0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14], "Generación 3", "la mayoría ya es resistente"]];
+    G.forEach(([res, a, b], g) => {
+      const x0 = 30 + g * 262;
+      o += NF.r(x0, 80, 220, 230, "#fbfcfb", FT_GRIS, 12);
+      pts.forEach(([x, y], i) => { const r = res.includes(i); o += `<ellipse cx="${x0 + 6 + x * 0.98}" cy="${92 + y * 0.96}" rx="10" ry="6.5" fill="${r ? FT_ROJO : FT_VERDE}" stroke="#ffffff" stroke-width="1.2"/>`; });
+      o += ftT(x0 + 110, 340, a, {a:"middle", fs:17, b:true}) + hisTxtLineas(x0 + 110, 362, hisWrap(b, 26), {a:"middle", fs:14, c:FT_SUAVE, lh:18});
+      if (g < 2) o += ftFlecha(x0 + 222, 190, x0 + 260, 190, FT_TINTA, 3);
+    });
+    o += `<ellipse cx="250" cy="440" rx="10" ry="6.5" fill="${FT_VERDE}"/>` + ftT(266, 446, "sensible al insecticida", {fs:15}) + `<ellipse cx="480" cy="440" rx="10" ry="6.5" fill="${FT_ROJO}"/>` + ftT(496, 446, "resistente", {fs:15});
+    return ftSvg(o + NF.pie("Figura de Lapacho. El insecticida no crea la resistencia: elige a los que ya la tenían.")); }},
+  {id:"bio139-dengue", mat:"biologia", t:"Ciclo de vida del mosquito Aedes aegypti y cómo cortarlo", k:/dengue|aedes|mosquitos?\b|salud,? enfermedad|salud y ambiente|enfermedades? (transmisibles|infecciosas)|epidemiologia/, svg:() => {
+    let o = ftT(400, 36, "Ciclo de vida del mosquito del dengue", {a:"middle", fs:23, b:true});
+    o += `<rect x="150" y="300" width="500" height="124" rx="14" fill="${HIS_CLARO.azul}" stroke="${FT_AZUL}" stroke-width="2"/>` + ftT(400, 414, "agua quieta acumulada en recipientes", {a:"middle", fs:14, c:FT_AZUL});
+    const E = [["Huevos", ["pegados a la pared", "del recipiente"], 150, 110], ["Larvas", ["viven en el agua", "unos días"], 190, 316], ["Pupas", ["en el agua,", "sin comer"], 470, 316], ["Adulto", ["la hembra pica", "y transmite el virus"], 510, 110]];
+    E.forEach(([a, L, x, y], i) => { o += bio139Caja(x, y, 140, 76, i === 3 ? HIS_CLARO.rojo : "#ffffff", i === 3 ? FT_ROJO : FT_TINTA, [a, ...L], {fs:13, b1:1}); });
+    o += ftFlecha(220, 188, 250, 312, FT_TINTA, 2.5) + ftFlecha(332, 354, 466, 354, FT_TINTA, 2.5) + ftFlecha(560, 312, 590, 190, FT_TINTA, 2.5) + ftFlecha(506, 140, 294, 140, FT_TINTA, 2.5);
+    o += ftT(400, 128, "pone huevos", {a:"middle", fs:14, c:FT_SUAVE}) + ftT(400, 210, "de huevo a adulto:", {a:"middle", fs:15, b:true}) + ftT(400, 230, "alrededor de 7 a 10 días", {a:"middle", fs:15, b:true}) + ftT(400, 250, "cuando hace calor", {a:"middle", fs:15, b:true});
+    o += ftT(400, 452, "Sin agua acumulada no hay criaderos: descacharrar, tapar, dar vuelta y cambiar el agua.", {a:"middle", fs:15, b:true, c:FT_VERDE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"bio139-poblacion", mat:"biologia", t:"Crecimiento de una población con recursos limitados", k:/poblacion(es)?\b|ecologia|capacidad de carga|crecimiento poblacional/, svg:() => {
+    let o = ftT(400, 36, "Crecimiento de una población", {a:"middle", fs:23, b:true});
+    const x0 = 110, y0 = 420, W = 560, H = 320;
+    o += ftFlecha(x0, y0, x0 + W + 20, y0, FT_TINTA, 2.5) + ftFlecha(x0, y0, x0, y0 - H - 20, FT_TINTA, 2.5);
+    o += ftT(x0 + W + 16, y0 + 28, "tiempo", {a:"end", fs:16}) + ftT(x0 - 12, y0 - H - 4, "cantidad de", {a:"end", fs:15}) + ftT(x0 - 12, y0 - H + 14, "individuos", {a:"end", fs:15});
+    const K = y0 - 250, P = [], J = [];
+    for (let i = 0; i <= 56; i++){ const t = i / 56, x = x0 + t * W; P.push(`${x.toFixed(1)} ${(y0 - 250 / (1 + 40 * Math.exp(-9 * t))).toFixed(1)}`); const yj = y0 - 6 * Math.exp(5.2 * t); if (yj > y0 - H) J.push(`${x.toFixed(1)} ${yj.toFixed(1)}`); }
+    o += `<path d="M${J.join(" L")}" fill="none" stroke="${FT_GRIS}" stroke-width="2.5" stroke-dasharray="7 6"/>` + ftT(x0 + 316, y0 - H + 8, "sin límites (en J)", {fs:14, c:FT_SUAVE});
+    o += NF.l(x0, K, x0 + W, K, FT_ROJO, 2, "8 6") + ftT(x0 + 8, K - 10, "capacidad de carga (K)", {fs:15, c:FT_ROJO});
+    o += `<path d="M${P.join(" L")}" fill="none" stroke="${FT_VERDE}" stroke-width="4"/>`;
+    o += ftT(x0 + 450, y0 - 170, "con recursos", {fs:15, b:true, c:FT_VERDE}) + ftT(x0 + 450, y0 - 151, "limitados (en S)", {fs:15, b:true, c:FT_VERDE});
+    o += ftT(x0 + 20, y0 - 30, "llegan pocos", {fs:14, c:FT_SUAVE}) + ftT(x0 + 140, y0 - 140, "crece rápido", {a:"end", fs:14, c:FT_SUAVE}) + ftT(x0 + 450, y0 - 260, "se estabiliza", {fs:14, c:FT_SUAVE});
+    o += ftT(400, 464, "El alimento, el espacio, los depredadores y las enfermedades frenan el crecimiento.", {a:"middle", fs:14, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"bio139-humano", mat:"biologia", t:"Sistemas que intervienen en la nutrición humana", k:/organismo humano|cuerpo humano|nutricion humana|sistemas? (digestivo|respiratorio|circulatorio|excretor)/, svg:() => {
+    let o = ftT(400, 36, "La nutrición en el organismo humano", {a:"middle", fs:23, b:true});
+    o += bio139Caja(300, 196, 200, 96, HIS_CLARO.rojo, FT_ROJO, ["Sistema circulatorio", "la sangre lleva", "y trae materiales"], {fs:14, b1:1});
+    const S = [["Sistema digestivo", ["transforma los alimentos", "e incorpora nutrientes"], 30, 70, HIS_CLARO.naranja, FT_NARANJA, "nutrientes", [230, 136, 310, 196]], ["Sistema respiratorio", ["incorpora oxígeno", "y elimina dióxido de carbono"], 540, 70, HIS_CLARO.azul, FT_AZUL, "oxígeno", [570, 136, 490, 196]], ["Sistema excretor", ["filtra la sangre y", "elimina desechos (orina)"], 30, 330, "#f3eee0", "#8a6d1f", "desechos", [310, 292, 230, 362]], ["Células del cuerpo", ["usan nutrientes y oxígeno", "para obtener energía"], 540, 330, HIS_CLARO.verde, FT_VERDE, "nutrientes y oxígeno", [490, 292, 570, 362]]];
+    S.forEach(([a, L, x, y, f, c, lab, [x1, y1, x2, y2]]) => { o += bio139Caja(x, y, 230, 96, f, c, [a, ...L], {fs:14, b1:1}) + ftFlecha(x1, y1, x2, y2, c, 3); const izq = (x1 + x2) / 2 < 400; o += ftT((x1 + x2) / 2 + (izq ? -10 : 10), (y1 + y2) / 2 + (y > 200 ? -18 : 26), lab, {a:izq ? "end" : "start", fs:13, c:FT_SUAVE}); });
+    o += ftT(400, 470, "Ningún sistema trabaja solo: todos juntos llevan materia y energía a cada célula.", {a:"middle", fs:15, c:FT_SUAVE});
+    return ftSvg(o); }},
+  {id:"bio139-punnett", mat:"biologia", t:"Cuadro de Punnett: cruzamiento de dos plantas Aa × Aa", k:/\bherencia|\bmendel|punnett|\bgenotipos?\b|\bfenotipos?\b|\balelos?\b/, svg:() => {
+    let o = ftT(400, 36, "Cruzamiento de dos plantas Aa × Aa", {a:"middle", fs:23, b:true});
+    const V = "#7d4fc4", B = "#ffffff";
+    const flor = (x, y, c) => [0, 72, 144, 216, 288].map(a => `<ellipse cx="${(x + 10 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(y + 10 * Math.sin(a * Math.PI / 180)).toFixed(1)}" rx="8" ry="8" fill="${c}" stroke="${FT_TINTA}" stroke-width="1.2"/>`).join("") + `<circle cx="${x}" cy="${y}" r="4.5" fill="#f4c95d"/>`;
+    const x0 = 170, y0 = 120, c = 110;
+    o += ftT(x0 + c, y0 - 22, "gametas de un progenitor (Aa)", {a:"middle", fs:14, c:FT_SUAVE});
+    o += `<text x="${x0 - 60}" y="${y0 + c}" font-size="14" fill="${FT_SUAVE}" text-anchor="middle" transform="rotate(-90 ${x0 - 60} ${y0 + c})">gametas del otro (Aa)</text>`;
+    ["A", "a"].forEach((g, i) => { o += ftT(x0 + c / 2 + i * c, y0 + 2, g, {a:"middle", fs:22, b:true, it:true}) + ftT(x0 - 22, y0 + 26 + c / 2 + i * c, g, {a:"middle", fs:22, b:true, it:true}); });
+    const C = [["AA", V], ["Aa", V], ["Aa", V], ["aa", B]];
+    C.forEach(([g, f], i) => { const x = x0 + (i % 2) * c, y = y0 + 10 + Math.floor(i / 2) * c; o += NF.r(x, y, c, c, f === V ? "#efe7fa" : "#ffffff", FT_TINTA) + ftT(x + c / 2, y + 44, g, {a:"middle", fs:24, b:true, it:true}) + flor(x + c / 2, y + 76, f); });
+    o += ftT(460, 150, "Genotipos", {fs:18, b:true}) + ftT(460, 176, "1 AA : 2 Aa : 1 aa", {fs:18, it:true});
+    o += ftT(460, 230, "Fenotipos", {fs:18, b:true}) + ftT(460, 256, "3 flores violetas : 1 blanca", {fs:18});
+    o += ftT(460, 316, "A: alelo dominante (violeta)", {fs:15, c:FT_SUAVE}) + ftT(460, 338, "a: alelo recesivo (blanco)", {fs:15, c:FT_SUAVE}) + ftT(460, 372, "La flor blanca aparece solo", {fs:15, c:FT_SUAVE}) + ftT(460, 392, "cuando recibe dos alelos a.", {fs:15, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"bio139-defensas", mat:"biologia", t:"Respuesta inmune: primera exposición (o vacuna) y segunda exposición", k:/inmunolog|inmunidad|vacunas?\b|defensas del organismo|anticuerpos|salud humana/, svg:() => {
+    let o = ftT(400, 36, "Por qué funcionan las vacunas", {a:"middle", fs:23, b:true});
+    const x0 = 100, y0 = 400, W = 620, H = 300;
+    o += ftFlecha(x0, y0, x0 + W + 20, y0, FT_TINTA, 2.5) + ftFlecha(x0, y0, x0, y0 - H - 20, FT_TINTA, 2.5);
+    o += ftT(x0 + W + 16, y0 + 28, "tiempo", {a:"end", fs:16}) + ftT(x0 - 10, y0 - H - 4, "anticuerpos", {a:"end", fs:15}) + ftT(x0 - 10, y0 - H + 14, "en sangre", {a:"end", fs:15});
+    const bump = (a, d, h, w, n) => { const P = []; for (let i = 0; i <= (n || 60); i++){ const x = a + i * 4.5, t = (x - a - d) / w; P.push(`${x.toFixed(1)} ${(y0 - (t > 0 ? h * t * Math.exp(1 - t) : 0)).toFixed(1)}`); } return P.join(" L"); };
+    o += `<path d="M${bump(x0 + 30, 30, 70, 50, 66)}" fill="none" stroke="${FT_AZUL}" stroke-width="4"/>` + `<path d="M${bump(x0 + 330, 12, 250, 44)}" fill="none" stroke="${FT_VERDE}" stroke-width="4"/>`;
+    o += NF.l(x0 + 30, y0, x0 + 30, y0 + 14, FT_TINTA, 2) + ftT(x0 + 30, y0 + 34, "1.ª exposición o vacuna", {a:"middle", fs:14, b:true});
+    o += NF.l(x0 + 330, y0, x0 + 330, y0 + 14, FT_TINTA, 2) + ftT(x0 + 330, y0 + 34, "2.ª exposición al mismo microbio", {a:"middle", fs:14, b:true});
+    o += ftT(x0 + 64, y0 - 110, "respuesta primaria:", {fs:14, b:true, c:FT_AZUL}) + ftT(x0 + 64, y0 - 92, "lenta y débil", {fs:14, c:FT_AZUL});
+    o += ftT(x0 + 420, y0 - 250, "respuesta secundaria:", {fs:14, b:true, c:FT_VERDE}) + ftT(x0 + 420, y0 - 232, "rápida e intensa", {fs:14, c:FT_VERDE}) + ftT(x0 + 420, y0 - 214, "(memoria inmunológica)", {fs:14, c:FT_VERDE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"bio139-adn", mat:"biologia", t:"Biotecnología: bacterias que fabrican insulina humana", k:/biotecnolog|transgenic|ingenieria genetica|adn recombinante|clonacion|geneticamente modificados?/, svg:() => {
+    let o = ftT(400, 36, "Del gen humano a la insulina hecha por bacterias", {a:"middle", fs:22, b:true});
+    const A = [], Bq = [], R = [];
+    for (let i = 0; i <= 48; i++){ const y = 80 + i * 7.5, d = 34 * Math.sin(i / 48 * 4 * Math.PI); A.push(`${(100 + d).toFixed(1)} ${y}`); Bq.push(`${(100 - d).toFixed(1)} ${y}`); if (i % 3 === 0 && Math.abs(d) > 6) R.push(NF.l(100 - d, y, 100 + d, y, ["#e2683c", "#f4c95d", "#5aa0d8", "#7cc49a"][i / 3 % 4], 3)); }
+    o += R.join("") + `<path d="M${A.join(" L")}" fill="none" stroke="${FT_AZUL}" stroke-width="4"/><path d="M${Bq.join(" L")}" fill="none" stroke="${FT_VIOLETA}" stroke-width="4"/>`;
+    o += ftT(100, 460, "ADN humano", {a:"middle", fs:15, b:true});
+    o += `<rect x="134" y="210" width="16" height="70" fill="none" stroke="${FT_ROJO}" stroke-width="3" rx="4"/>` + ftT(158, 206, "gen de la insulina", {fs:13, c:FT_ROJO});
+    const P = [["1. Se corta el gen", ["con enzimas que"], ["cortan el ADN"], 250], ["2. Se inserta", ["en un plásmido de"], ["una bacteria"], 400], ["3. La bacteria", ["se multiplica y"], ["fabrica insulina"], 550]];
+    P.forEach(([a, b, c, x], i) => { o += bio139Caja(x - 66, 300, 132, 86, i === 2 ? HIS_CLARO.verde : HIS_CLARO.gris, i === 2 ? FT_VERDE : FT_SUAVE, [a, ...b, ...c], {fs:13, b1:1}); if (i < 2) o += ftFlecha(x + 68, 343, x + 82, 343, FT_TINTA, 2.5); });
+    o += ftFlecha(160, 250, 184, 330, FT_TINTA, 2.5);
+    o += NF.c(400, 190, 46, "#ffffff", FT_SUAVE, 3) + `<rect x="392" y="140" width="16" height="16" fill="${FT_ROJO}"/>` + ftT(400, 196, "plásmido", {a:"middle", fs:13, c:FT_SUAVE});
+    o += `<rect x="500" y="150" width="140" height="80" rx="40" fill="${HIS_CLARO.verde}" stroke="${FT_VERDE}" stroke-width="2.5"/>` + NF.c(570, 190, 20, "none", FT_SUAVE, 2) + `<rect x="566" y="166" width="8" height="8" fill="${FT_ROJO}"/>` + ftT(570, 248, "bacteria transgénica", {a:"middle", fs:13, c:FT_VERDE});
+    o += bio139Caja(650, 300, 130, 86, HIS_CLARO.naranja, FT_NARANJA, ["Insulina", "para personas", "con diabetes"], {fs:13, b1:1}) + ftFlecha(618, 343, 646, 343, FT_TINTA, 2.5);
+    o += ftT(470, 430, "Se produce así desde 1982; antes se extraía del páncreas de vacas y cerdos.", {a:"middle", fs:14, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"bio139-fecundacion", mat:"biologia", t:"Reproducción sexual: meiosis, fecundación y mitosis", k:/\breproduccion|fecundacion|meiosis|\bgametas?\b/, svg:() => {
+    let o = ftT(400, 36, "Reproducción sexual en el ser humano", {a:"middle", fs:23, b:true});
+    const cel = (x, y, r, f, c, t1, t2) => NF.c(x, y, r, f, c, 2.5) + ftT(x, y + 2, t1, {a:"middle", fs:15, b:true}) + (t2 ? ftT(x, y + 20, t2, {a:"middle", fs:13, c:FT_SUAVE}) : "");
+    o += cel(110, 140, 52, HIS_CLARO.rojo, FT_ROJO, "célula", "46 crom. (2n)") + cel(110, 340, 52, HIS_CLARO.azul, FT_AZUL, "célula", "46 crom. (2n)");
+    o += ftFlecha(166, 140, 246, 160, FT_TINTA, 2.5) + ftFlecha(166, 340, 246, 320, FT_TINTA, 2.5) + ftT(206, 128, "meiosis", {a:"middle", fs:14, b:true}) + ftT(206, 370, "meiosis", {a:"middle", fs:14, b:true});
+    o += cel(300, 170, 44, "#fff6f5", FT_ROJO, "óvulo", "23 (n)") + `<circle cx="300" cy="300" r="16" fill="#f1f6fc" stroke="${FT_AZUL}" stroke-width="2.5"/><path d="M316 300 q20 -14 34 0 t34 0" fill="none" stroke="${FT_AZUL}" stroke-width="2.5"/>` + ftT(312, 340, "espermatozoide", {a:"middle", fs:14, b:true}) + ftT(312, 358, "23 (n)", {a:"middle", fs:13, c:FT_SUAVE});
+    o += ftFlecha(348, 186, 440, 232, FT_TINTA, 2.5) + ftFlecha(388, 296, 440, 262, FT_TINTA, 2.5) + ftT(396, 256, "fecundación", {a:"middle", fs:14, b:true});
+    o += cel(500, 250, 54, HIS_CLARO.violeta, FT_VIOLETA, "cigoto", "46 crom. (2n)");
+    o += ftFlecha(556, 250, 620, 250, FT_TINTA, 2.5) + ftT(588, 236, "mitosis", {a:"middle", fs:14, b:true});
+    [[650, 232], [676, 232], [650, 258], [676, 258], [663, 245]].forEach(([x, y]) => { o += NF.c(x + 22, y, 16, HIS_CLARO.violeta, FT_VIOLETA, 2); });
+    o += ftT(686, 306, "embrión", {a:"middle", fs:15, b:true});
+    o += ftT(400, 430, "La meiosis reduce a la mitad los cromosomas; la fecundación los vuelve a reunir.", {a:"middle", fs:15, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }}
+];
+const FX139 = [
+  ["bio139-poblacion", "Densidad de una población", "D = \\frac{N}{S}", "N: cantidad de individuos; S: superficie que ocupan (m², ha o km²)"],
+  ["bio139-poblacion", "Variación del tamaño de una población", "\\Delta N = (B + I) - (M + E)", "B: nacimientos; I: inmigrantes; M: muertes; E: emigrantes"],
+  ["bio139-punnett", "Probabilidad de un genotipo en Aa × Aa", "P(aa) = \\frac{1}{2} · \\frac{1}{2} = \\frac{1}{4}", "cada progenitor Aa forma gametas a con probabilidad 1/2, y se combinan al azar"]
+];
+/* En Biología no se proponen las figuras de Física y Química; las nuevas de Biología, solo en ciencias */
+function figurasTema(){
+  const L = figurasTemaV139();
+  try {
+    const m = val("materia");
+    let R = L.filter(f => !/^bio139-/.test(f.id) || !m || LB_AREA(m) === "cn");
+    if (m === "biologia" && !legado139(val("tema"))) R = R.filter(f => f.mat || f.his || f.bib || /^b-/.test(f.id));
+    return R;
+  } catch (e) { logSilencioso(e); return L; }
+}
+function initV139(){
+  try {
+    CTX139.forEach(c => { if (!CONTEXTOS.some(x => x.q === c.q)) CONTEXTOS.push({...c, k136:c.k}); });
+    FIG139.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    FX139.forEach(([fig, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === fig && x.t === t)) FX_TEMA.push({fig, t, f, vars}); });
+    const kf = (id, fn) => { const f = FIG_TEMA.find(x => x.id === id); if (f) f.k = fn(f.k.source); };
+    /* «La Tierra, su historia y dinámica» y «dinámica de poblaciones» no son temas de Newton */
+    kf("dcl", s => new RegExp(s.replace("dinamica|", "(?<!historia y )dinamica(?! (de (las |la )?poblacion|poblacional))|")));
+    kf("bio-fotosintesis", s => new RegExp(s + "|metabolismo celular|respiracion celular"));
+    kf("bio-cadena", s => new RegExp(s + "|ecologia"));
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV139", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
