@@ -1793,6 +1793,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras138", fecha:"2026-12-12", items:[
+    "Nuevo botón «Buscar imágenes» junto al tema de la clase: busca fotos y esquemas de uso libre en Wikimedia Commons y Openverse, te deja elegir una o varias y las suma a la planificación.",
+    "Cada imagen trae su autor, su licencia y su fuente en el epígrafe, y se ve, se imprime y se exporta con la planificación (PDF y Word) aunque después no tengas internet.",
+    "La búsqueda necesita conexión; si no hay, Lapacho te avisa y todo lo demás sigue funcionando igual."
+  ]},
   {id:"2026-12-12-mejoras137", fecha:"2026-12-12", items:[
     "En Física, los temas que no tenían figura ahora la tienen: gases, máquinas térmicas, relatividad (reloj de luz) y mediciones (lectura, apreciación e incerteza). Fórmulas nuevas: leyes de los gases, rendimiento, dilatación del tiempo, error relativo y las componentes del peso en un plano inclinado.",
     "En Química, la situación de inicio, la pregunta para anticipar, la figura y los NAP coinciden con el tema: «Soluciones» ya no empieza con las chimeneas del ingenio y «Uniones químicas y fuerzas intermoleculares» ya no trae la figura de Newton.",
@@ -3433,7 +3438,7 @@ function fieldHTML(f){
       <div class="gallery" id="gallery"></div>
     </div>`;
   }
-  const tag = (f.auto ? `<span class="tag" id="tag-${f.id}"></span>` : "") + (f.banco ? `<button type="button" class="linkbtn banco-btn" data-banco="${f.id}">Guardar en el banco</button>` : "");
+  const tag = (f.auto ? `<span class="tag" id="tag-${f.id}"></span>` : "") + (f.banco ? `<button type="button" class="linkbtn banco-btn" data-banco="${f.id}">Guardar en el banco</button>` : "") + (f.id === "tema" ? `<button type="button" class="linkbtn banco-btn" data-imgbuscar>Buscar imágenes</button>` : "");
   let control;
   if (f.type === "select"){
     control = `<select id="${f.id}">${f.empty ? `<option value="">${esc(f.empty)}</option>` : ""}${f.opts.map(([v, l]) => `<option value="${v}"${f.def === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
@@ -13947,7 +13952,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "137 (12/12/2026)";
+const LAPACHO_VERSION = "138 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -29402,7 +29407,7 @@ function ixGuardarV92(){
 }
 
 /* ---------- Enganches con la sección «Imágenes» ---------- */
-function kindLabel(img){ return img && img.kind === "dibujo" && img.spec ? `${ixTipoNombre(img.spec.tipo)} · armada en Lapacho` : kindLabelV91(img); }
+function kindLabel(img){ if (img && img.web) return "Imagen de internet · " + img.web.licencia; return img && img.kind === "dibujo" && img.spec ? `${ixTipoNombre(img.spec.tipo)} · armada en Lapacho` : kindLabelV91(img); }
 function renderGalleryV94(){
   renderGalleryV91();
   try {
@@ -36292,4 +36297,161 @@ function initV137Q(){
     if (typeof ftRender === "function") ftRender();
   } catch (e) { registrarError("initV137Q", e, "aviso"); }
 }
+/* === Versión 138: «Buscar imágenes» junto al tema (traída del pull request #17 a la página fuente) ===
+   Busca fotos y esquemas de uso libre en Wikimedia Commons y Openverse (APIs públicas, sin clave), deja elegir
+   varias y las suma a la planificación como cualquier imagen subida, con autor y licencia en el epígrafe.
+   Cada imagen se descarga, se achica y se guarda dentro de la planificación: se ve, se imprime y se exporta sin internet.
+   Solo la búsqueda y la descarga necesitan conexión; el resto de Lapacho no cambia. El service worker no interviene
+   (solo atiende pedidos al propio sitio). A esos dos sitios solo llega el texto que se busca. */
+const IB = {res:[], sel:new Set(), tok:0, q:""};
+const IB_POR_FUENTE = 10;
+function ibTexto(html){
+  if (!html) return "";
+  try { return (new DOMParser().parseFromString(String(html), "text/html").body.textContent || "").replace(/\s+/g, " ").trim(); }
+  catch (e) { return ""; }
+}
+function ibRecorta(s, n){ s = String(s || "").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; }
+function ibHttps(u){ return /^https:\/\//i.test(u || "") ? u : ""; }
+async function ibJson(url){
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000);
+  try { const r = await fetch(url, {signal:ac.signal}); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function ibCommons(q){
+  const u = "https://commons.wikimedia.org/w/api.php?" + new URLSearchParams({action:"query", format:"json", origin:"*", generator:"search",
+    gsrnamespace:"6", gsrlimit:String(IB_POR_FUENTE), gsrsearch:q + " filetype:bitmap|drawing", prop:"imageinfo", iiprop:"url|mime|extmetadata",
+    iiurlwidth:"800", iiextmetadatafilter:"ObjectName|Artist|LicenseShortName|LicenseUrl"});
+  const j = await ibJson(u);
+  return Object.values((j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).map(p => {
+    const ii = (p.imageinfo || [])[0];
+    if (!ii || !/^image\/(jpeg|png|gif|webp|svg\+xml)$/.test(ii.mime || "")) return null;
+    const m = ii.extmetadata || {}, g = k => ibTexto(m[k] && m[k].value), lic = g("LicenseShortName").replace(/^public domain$/i, "Dominio público"), img = ibHttps(ii.thumburl || ii.url);
+    if (!lic || !img) return null;
+    const titulo = g("ObjectName") || String(p.title || "").replace(/^(Archivo|File):/i, "").replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " ");
+    return {fuente:"Wikimedia Commons", titulo:ibRecorta(titulo, 90), autor:ibRecorta(g("Artist"), 70) || "autor sin indicar", licencia:lic,
+      licUrl:ibHttps(g("LicenseUrl") || (m.LicenseUrl && m.LicenseUrl.value)), pagina:ibHttps(ii.descriptionshorturl || ii.descriptionurl), img};
+  }).filter(Boolean);
+}
+function ibLicenciaOv(r){
+  const l = String(r.license || "").toLowerCase(), v = r.license_version || "";
+  if (l === "cc0") return "CC0 1.0";
+  if (l === "pdm") return "Dominio público";
+  return l ? `CC ${l.toUpperCase()}${v ? " " + v : ""}` : "";
+}
+async function ibOpenverse(q){
+  const j = await ibJson("https://api.openverse.org/v1/images/?" + new URLSearchParams({q, page_size:String(IB_POR_FUENTE), mature:"false"}));
+  return (j.results || []).map(r => {
+    const img = ibHttps(r.thumbnail || r.url), lic = ibLicenciaOv(r);
+    if (!img || !lic) return null;
+    return {fuente:"Openverse" + (r.provider ? " · " + r.provider : ""), titulo:ibRecorta(ibTexto(r.title) || q, 90), autor:ibRecorta(ibTexto(r.creator), 70) || "autor sin indicar",
+      licencia:lic, licUrl:ibHttps(r.license_url), pagina:ibHttps(r.foreign_landing_url), img};
+  }).filter(Boolean);
+}
+function ibEstado(msg, tipo){
+  const e = $("ib-est"); if (!e) return;
+  e.textContent = msg || ""; e.className = "hint ib-est" + (tipo ? " ib-" + tipo : ""); e.hidden = !msg;
+}
+function ibRender(){
+  const z = $("ib-res"); if (!z) return;
+  z.innerHTML = IB.res.length ? `<ul class="ib-grid">${IB.res.map((r, i) => `<li class="ib-card">
+    <label class="ib-sel"><input type="checkbox" data-ibsel="${i}"${IB.sel.has(i) ? " checked" : ""}><span class="sr-only">Elegir: ${esc(r.titulo)}</span>
+      <img src="${esc(r.img)}" alt="${esc(r.titulo)}" loading="lazy" referrerpolicy="no-referrer"></label>
+    <div class="ib-meta"><b>${esc(r.titulo)}</b><span>${esc(r.autor)}</span>
+      <span>${r.licUrl ? `<a href="${esc(r.licUrl)}" target="_blank" rel="noopener">${esc(r.licencia)}</a>` : esc(r.licencia)}${r.pagina ? ` · <a href="${esc(r.pagina)}" target="_blank" rel="noopener">${esc(r.fuente)}</a>` : " · " + esc(r.fuente)}</span></div>
+  </li>`).join("")}</ul>` : "";
+  ibBoton();
+}
+function ibBoton(){
+  const b = $("ib-add"); if (!b) return;
+  const n = IB.sel.size;
+  b.disabled = !n;
+  b.textContent = n > 1 ? `Agregar ${n} imágenes a la planificación` : n === 1 ? "Agregar 1 imagen a la planificación" : "Agregar a la planificación";
+}
+async function ibBuscar(){
+  const q = ($("ib-q").value || "").trim().slice(0, 100);
+  if (q.length < 2){ ibEstado("Escribí qué imagen necesitás, por ejemplo el tema de la clase.", "aviso"); return; }
+  const tok = ++IB.tok; IB.q = q; IB.res = []; IB.sel.clear(); ibRender();
+  if (navigator.onLine === false){
+    ibEstado("Sin conexión: para buscar imágenes hace falta internet. Tu planificación y el resto de Lapacho siguen funcionando; volvé a intentarlo cuando tengas señal.", "aviso"); return;
+  }
+  ibEstado("Buscando imágenes…", "carga");
+  const [a, b] = await Promise.allSettled([ibCommons(q), ibOpenverse(q)]);
+  if (tok !== IB.tok) return;
+  const A = a.status === "fulfilled" ? a.value : [], B = b.status === "fulfilled" ? b.value : [];
+  if (a.status === "rejected" && b.status === "rejected"){
+    ibEstado(navigator.onLine === false || (a.reason instanceof TypeError && b.reason instanceof TypeError)
+      ? "No se pudo conectar. Revisá tu conexión a internet y probá de nuevo; tu planificación no se tocó."
+      : "Los sitios de imágenes no respondieron. Probá de nuevo en unos minutos.", "aviso"); return;
+  }
+  for (let i = 0; i < Math.max(A.length, B.length); i++){ if (A[i]) IB.res.push(A[i]); if (B[i]) IB.res.push(B[i]); }
+  ibRender();
+  if (!IB.res.length) ibEstado("No encontré imágenes de uso libre para «" + q + "». Probá con una palabra más simple o más general.", "aviso");
+  else ibEstado(`${IB.res.length} imágenes de uso libre. Tocá las que quieras usar.` + (a.status === "rejected" || b.status === "rejected" ? ` Una de las dos fuentes (${a.status === "rejected" ? "Wikimedia Commons" : "Openverse"}) no respondió.` : ""));
+}
+function ibEpigrafe(r){ return `${r.titulo}. ${r.autor}, ${r.licencia}. Fuente: ${r.fuente}.`; }
+async function ibImagen(r, momento){
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+  let blob;
+  try { const res = await fetch(r.img, {signal:ac.signal}); if (!res.ok) throw new Error("HTTP " + res.status); blob = await res.blob(); }
+  finally { clearTimeout(t); }
+  if (!/^image\//.test(blob.type)) throw new Error("no es una imagen");
+  const url = URL.createObjectURL(blob);
+  try {
+    const im = await loadImg(url);
+    const max = 1200, k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(im, 0, 0, w, h);
+    const src = c.toDataURL("image/jpeg", 0.85);
+    return {id:newId(), kind:"upload", web:{fuente:r.fuente, autor:r.autor, licencia:r.licencia, licUrl:r.licUrl, pagina:r.pagina}, src, png:src, w, h, caption:ibEpigrafe(r), alt:r.titulo, momento};
+  } finally { URL.revokeObjectURL(url); }
+}
+async function ibAgregar(){
+  const lista = [...IB.sel].sort((x, y) => x - y).map(i => IB.res[i]).filter(Boolean);
+  if (!lista.length) return;
+  const b = $("ib-add"), mom = $("ib-mom").value || "desarrollo", fallan = [];
+  b.disabled = true; ibEstado(`Descargando ${lista.length === 1 ? "la imagen" : lista.length + " imágenes"}…`, "carga");
+  let ok = 0;
+  for (const r of lista){
+    try { addImage(await ibImagen(r, mom)); ok++; } catch (e) { logSilencioso(e); fallan.push(r.titulo); }
+  }
+  if (ok){
+    cerrarDialogo("imgbus");
+    toast(ok === 1 ? "Imagen agregada, con su autor y licencia en el epígrafe." : `${ok} imágenes agregadas, con su autor y licencia en el epígrafe.`);
+    if (fallan.length) setTimeout(() => toast(`No se pudo descargar: ${fallan.slice(0, 2).join(", ")}${fallan.length > 2 ? "…" : ""}.`), 3200);
+  } else {
+    ibEstado(navigator.onLine === false ? "Se cortó la conexión y no se pudo descargar. Probá de nuevo cuando tengas señal." : "No se pudo descargar la imagen elegida. Probá con otra.", "aviso");
+    ibBoton();
+  }
+}
+function ibDialogo(){
+  if ($("imgbus")) return;
+  document.body.insertAdjacentHTML("beforeend", `<dialog class="lib bancodlg" id="imgbus" aria-labelledby="ib-t"><div class="lib-in">
+    <div class="lib-head"><h2 id="ib-t">Buscar imágenes</h2><button type="button" class="linkbtn" data-ibcerrar>Cerrar</button></div>
+    <p class="hint">Fotos y esquemas de uso libre de Wikimedia Commons y Openverse. Cada imagen queda con su autor y su licencia en el epígrafe. A esos sitios solo les llega el texto que buscás.</p>
+    <form class="ib-form" id="ib-form"><div class="f"><label for="ib-q">Qué buscar</label><input id="ib-q" type="search" autocomplete="off" maxlength="100"></div><button type="submit" class="btn btn-primary">Buscar</button></form>
+    <p class="hint ib-est" id="ib-est" role="status" aria-live="polite" hidden></p>
+    <div class="ib-res" id="ib-res"></div>
+    <div class="lib-foot ib-foot"><div class="f"><label for="ib-mom">Dónde va en la clase</label><select id="ib-mom">${MOMENTOS.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("")}</select></div>
+      <button type="button" class="btn btn-primary" id="ib-add" disabled>Agregar a la planificación</button></div>
+  </div></dialog>`);
+  $("ib-form").addEventListener("submit", e => { e.preventDefault(); ibBuscar(); });
+  $("ib-add").addEventListener("click", ibAgregar);
+  document.querySelector("[data-ibcerrar]").addEventListener("click", () => cerrarDialogo("imgbus"));
+  $("ib-res").addEventListener("change", e => {
+    const c = e.target.closest("[data-ibsel]"); if (!c) return;
+    if (c.checked) IB.sel.add(+c.dataset.ibsel); else IB.sel.delete(+c.dataset.ibsel);
+    ibBoton();
+  });
+}
+function abrirBuscarImagenes(){
+  ibDialogo();
+  const q = ((typeof temaVisible === "function" ? temaVisible() : val("tema")) || "").trim().slice(0, 100);
+  $("ib-mom").value = val("img-momento") || "desarrollo";
+  abrirDialogo("imgbus");
+  if (q && q !== IB.q){ $("ib-q").value = q; ibBuscar(); }
+  else if (!$("ib-q").value) $("ib-q").focus();
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-imgbuscar]")) abrirBuscarImagenes(); });
+
 try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
