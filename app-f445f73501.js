@@ -1793,6 +1793,13 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras136", fecha:"2026-12-12", items:[
+    "En Física, la figura que se suma sola, las fórmulas, la situación de inicio, la simulación y los NAP coinciden con el tema: «Electromagnetismo» ya no trae el péndulo, «Fisión y fusión nuclear» ya no trae la helada y «Refracción de la luz» ya no sugiere fracciones.",
+    "Once figuras nuevas de Física: presión hidrostática, prensa hidráulica, movimiento circular, dilatación, gravitación, choques, fisión y fusión, radiactividad, efecto invernadero, efecto fotoeléctrico e inducción.",
+    "Fórmulas nuevas o corregidas: alcance y altura del tiro oblicuo, ley de la reflexión, distancia que recorre el sonido, Pascal, movimiento circular, dilatación, gravitación, cantidad de movimiento, E = m · c², energía del fotón y transformador.",
+    "Preguntas para empezar la clase en temas que no tenían: palancas, mediciones, tiro oblicuo, plano inclinado, gases, escalas de temperatura, radiactividad, relatividad, efecto invernadero y otros.",
+    "Las planificaciones que ya tenías guardadas no cambian mientras no les cambies el tema, el espacio o el año."
+  ]},
   {id:"2026-12-12-mejoras135", fecha:"2026-12-12", items:[
     "En el celular, la barra de arriba y la de abajo pasan a verde pizarrón, para que Lapacho se reconozca de un vistazo.",
     "En Hoy, los avisos se leen como una lista: una línea por aviso, sin subrayados, con una flecha para abrir cada uno.",
@@ -4863,7 +4870,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -11623,14 +11630,14 @@ function napDe(materia, anio){
 }
 function napPuntaje(it, pesos){ let s = 0; it.r.forEach(r => { s += pesos.get(r) || 0; }); return s; }
 function napCoinciden(it, pesos){ return it.r.filter(r => pesos.has(r)).length; }
-function pesosDe(textos){
+function pesosDeV136(textos){
   const m = new Map();
   textos.forEach(([txt, w]) => raices(txt).forEach(r => m.set(r, (m.get(r) || 0) + w)));
   return m;
 }
 const napLinea = (eje, t) => `${eje}: ${t}`;
 /* Sugerencia automática: los enunciados que más se relacionan con el tema y los saberes elegidos */
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV136(materia, anio, pesos, max, anual){
   const D = napDe(materia, anio);
   if (!D || !D.grupos.length) return [];
   const todos = [];
@@ -12479,7 +12486,7 @@ const CONTEXTOS = [
   {a:["mat"], k:"geometria plano medida escala area perimetro coordenadas distancia", ver:"un plano o una imagen satelital de {lugar}", q:"¿Cuántas cuadras hay de la escuela a la plaza? ¿Cómo lo calcularíamos con el plano?", cts:""},
   {a:["cs"], z:["sur", "gran"], k:"historia azucar ingenio inmigracion trabajo agroexportador ferrocarril industria economia", ver:"una foto antigua de {ingenio} o de la estación de tren", q:"¿Por qué en el sur tucumano hay tantos pueblos que nacieron alrededor de un ingenio o de una estación de tren?", cts:""}
 ];
-function contextoLocal(area, pesos, I, tema, caso){
+function contextoLocalV136(area, pesos, I, tema, caso){
   const R = lugarRefs(I);
   const rc = new Set(raices(caso || "").filter(r => !LB_GEN.has(r)));
   const adelanta = c => rc.size && raices(ctxRellenar(c.ver + " " + c.q, R)).filter(r => rc.has(r)).length >= 2;
@@ -12605,7 +12612,7 @@ function anticipaDeBase(terms){
   const a = ANTICIPA.map(x => ({x, s:puntajePalabras(terms, x.k)})).filter(x => x.s > 0).sort((a, b) => b.s - a.s)[0];
   return a ? a.x : null;
 }
-function simsDe(materia, terms){
+function simsDeV136(materia, terms){
   return CATALOGO.filter(c => c.m.includes(materia) && !c.g && /simula|phet|interactiv|laboratorio virtual/i.test(c.t + " " + c.k))
     .map(c => ({c, s:puntajePalabras(terms, c.t + " " + c.k)})).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.c);
 }
@@ -13934,7 +13941,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "135 (12/12/2026)";
+const LAPACHO_VERSION = "136 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -27832,7 +27839,7 @@ const FX_TEMA = [
   ["m-trigo", "Seno de un ángulo", "sen \\alpha = \\frac{cateto opuesto}{hipotenusa}", ""],
   ["m-tendencia", "Media aritmética", "media = \\frac{x_1 + x_2 + … + x_n}{n}", "n: cantidad de datos"]
 ].map(([fig, t, f, vars]) => ({fig, t, f, vars}));
-function fxDelTema(){
+function fxDelTemaV136(){
   const ids = figurasTema().map(f => f.id);
   return FX_TEMA.filter(x => ids.includes(x.fig)).sort((a, b) => ids.indexOf(a.fig) - ids.indexOf(b.fig));
 }
@@ -34873,7 +34880,7 @@ function init(){
 var ANT_BIO_RE = /celula|fotosintesis|respiracion|levadura|ecosistema|digestion|nutricion|herencia|organismo|evolucion|microorganismo|tejido|reproduccion|planta/;
 function antDisc(x, i){ if (i < ANT_FIS_N) return "fis"; return ANT_BIO_RE.test(x.k) ? "bio" : "qui"; }
 var DISC_DE_MAT = {fisica:"fis", quimica:"qui", biologia:"bio"};
-function anticipaDe(terms, mat){
+function anticipaDeV136(terms, mat){
   let m = mat; if (m == null){ try { m = val("materia"); } catch (e) { logSilencioso(e); m = ""; } }
   const d = DISC_DE_MAT[m || ""] || "";
   const B = ANTICIPA.filter((x, i) => !d || antDisc(x, i) === d);
@@ -35678,8 +35685,8 @@ function autoSaberes(lista, tema){
   catch (e) { logSilencioso(e); return []; }
   finally { score = sc; }
 }
-function foto(){ const f = fotoV132(); f.r132 = 1; f.leg132 = state.leg132 || ""; return f; }
-function aplicar(saved){
+function fotoV136(){ const f = fotoV132(); f.r132 = 1; f.leg132 = state.leg132 || ""; return f; }
+function aplicarV136(saved){
   state.leg132 = saved && saved.v ? (saved.r132 ? (saved.leg132 || "") : saved.r131 ? claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema) : "") : "";
   return aplicarV132(saved);
 }
@@ -35745,4 +35752,344 @@ function ldbResumenTexto(){
     return `Tus datos se guardan en ${donde131()}${hora ? `. Último guardado: ${hora}` : ""}.${m && m.estado !== "completa" ? " Algunas partes no se pudieron verificar: descargá una copia de seguridad." : ""}`;
   } catch (e) { logSilencioso(e); return ldbResumenTextoV135(); }
 }
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* === Versión 136: en Física, la figura, las fórmulas, la situación de inicio, la simulación y los NAP coinciden con el tema ===
+   Antes se comparaban las primeras cinco letras de cada palabra («fusión nuclear» traía la helada, «relatividad especial»
+   la antena de radio, «potencia» la energía potencial) y varias situaciones tenían palabras muy generales («energía»,
+   «movimiento», «velocidad»). Ahora, en Física, cuenta la palabra entera y cada situación tiene sus palabras propias.
+   Las planificaciones guardadas antes conservan lo que tenían mientras no cambien el tema, el espacio o el año. */
+function legado136(tema){
+  try { return legado132(tema) || (!!state.leg136 && state.leg136 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV136(); f.r136 = 1; f.leg136 = state.leg136 || ""; return f; }
+function aplicar(saved){
+  state.leg136 = saved && saved.v ? (saved.r136 ? (saved.leg136 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV136(saved);
+}
+function mat136(m){ if (m != null) return m; try { return (CTX_MAT && CTX_MAT.m != null) ? CTX_MAT.m : val("materia"); } catch (e) { return ""; } }
+function fis136(m){ return mat136(m) === "fisica" && !legado136(val("tema")); }
+/* Palabras enteras con su peso (tema × 3, saberes × 1), además de las raíces de siempre */
+function pesosDe(textos){
+  const m = pesosDeV136(textos);
+  try { const w = new Map(); (textos || []).forEach(([txt, p]) => palabrasDe(txt).forEach(x => w.set(x, (w.get(x) || 0) + p))); m.pal136 = w; }
+  catch (e) { logSilencioso(e); }
+  return m;
+}
+function pal136(pesos, k, gen){
+  const B = palabrasDe(k); let s = 0, c = 0;
+  if (!pesos || !pesos.pal136) return {s, c};
+  pesos.pal136.forEach((w, a) => { if (gen && gen.has(a)) return; if (B.some(b => mismaPalabra(a, b))) { s += w; c++; } });
+  return {s, c};
+}
+/* ---------- Situación de inicio (contexto de Tucumán) ---------- */
+const CTX136 = [
+  [/frena de golpe|camión cargado de caña/, "fuerza fuerzas inercia newton dinamica frenado frenar frena"],
+  [/central de \{dique\}/, "hidroelectrica hidroelectricas generador generadores generacion turbina turbinas represa represas dique diques electromagnetismo induccion matriz renovable renovables"],
+  [/tanto vapor/, "vapor caldera calderas maquina maquinas termodinamica rendimiento combustion bagazo"],
+  [/rayo antes de escuchar el trueno/, "rayo rayos trueno truenos sonido sonidos ondas onda acustica propagacion tormenta tormentas"],
+  [/muchas más estrellas/, "estrellas estrella planetas planeta universo galaxia galaxias astronomia cielo solar", /energia|panel/],
+  [/voz de la radio local/, "electromagneticas electromagnetica electromagnetico electromagneticos comunicacion comunicaciones senal radio antena antenas celular espectro"],
+  [/mango de metal de la olla/, "calor conduccion conveccion radiacion temperatura transferencia propagacion"],
+  [/pasto amanece blanco/, "cambios cambio estado estados solidificacion helada evaporacion condensacion fusion", /nuclear/],
+  [/se corta la luz en el barrio/, "circuito circuitos corriente tension resistencia resistencias consumo electricidad electrica electricos ohm"],
+  [/tanque de agua se pone arriba/, "presion fluidos tanque hidrostatica"]
+];
+function contextoLocal(area, pesos, I, tema, caso){
+  if (!fis136() || !pesos || !pesos.pal136) return contextoLocalV136(area, pesos, I, tema, caso);
+  try {
+    const R = lugarRefs(I), tn = ftNorm(tema), T = palabrasDe(tema);
+    /* la situación tiene que tocar alguna palabra del tema, no solo de los saberes elegidos */
+    const delTema = c => palabrasDe(c.k136 || c.k).some(b => T.some(a => mismaPalabra(a, b)));
+    const rc = new Set(raices(caso || "").filter(r => !LB_GEN.has(r)));
+    const adelanta = c => rc.size && raices(ctxRellenar(c.ver + " " + c.q, R)).filter(r => rc.has(r)).length >= 2;
+    const cand = CONTEXTOS.filter(c => c.a.includes(area) && ctxDiscOk(c) && (!c.z || c.z.includes(I.zona)) && (!c.sinZ || !c.sinZ.includes(I.zona)) && !adelanta(c) && !(c.no136 && c.no136.test(tn)))
+      .filter(delTema).map(c => ({c, s:pal136(pesos, c.k136 || c.k).s})).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+    if (cand.length){ const c = cand[0].c; return {ver:contraer(ctxRellenar(c.ver, R)), q:contraer(ctxRellenar(c.q, R)), cts:contraer(ctxRellenar(c.cts, R))}; }
+    return {ver:contraer(`una foto o un video corto de un lugar conocido de ${R.lugar} donde ${taVerbo(tema, "aparezca", "aparezcan")} ${temaArt(tema)}`), q:contraer(`¿Qué ven en esta imagen que tenga que ver con ${temaArt(tema)}?`), cts:""};
+  } catch (e) { logSilencioso(e); return contextoLocalV136(area, pesos, I, tema, caso); }
+}
+/* ---------- Preguntas para anticipar propias de temas que no tenían ---------- */
+const ANT136 = [
+  {k:"aceleracion mruv acelera acelerado variado", q:"Un auto pasa de 0 a 100 km/h en 10 segundos y otro en 6. ¿Cuál tiene más aceleración? ¿Qué significa eso?", exp:"se suelta un autito por una tabla inclinada y se marca con tiza dónde está cada segundo, con el cronómetro del celular"},
+  {k:"graficos grafico posicion mru rectilineo uniforme", q:"Dos compañeros caminan por el pasillo, uno más rápido que el otro. Si anotamos dónde está cada uno segundo a segundo, ¿cómo quedaría el gráfico de cada uno?", exp:"se marcan en el patio posiciones cada un metro y se cronometra a un compañero que camina a ritmo parejo; con los datos se arma el gráfico de posición en función del tiempo"},
+  {k:"peso masa balanza", q:"Si un astronauta se lleva a la Luna una bolsa de 1 kg de azúcar, ¿sigue teniendo 1 kg? ¿Pesa lo mismo?", exp:"se cuelgan distintos objetos de un dinamómetro y se compara el peso con la masa medida en una balanza"},
+  {k:"palanca palancas polea poleas maquinas simples", q:"¿Por qué con una barreta larga podemos levantar una piedra que con las manos no podemos mover?", exp:"con una regla, una goma de borrar como punto de apoyo y monedas, se busca dónde poner las monedas para equilibrar la regla"},
+  {k:"medicion mediciones medir unidades magnitudes", q:"Si cinco compañeros miden con una regla el largo del mismo banco, ¿van a obtener todos el mismo número? ¿Por qué?", exp:"en grupos miden el largo del aula con pasos, con una cinta métrica y con una regla, y comparan los resultados y las unidades"},
+  {k:"tiro oblicuo proyectil proyectiles parabolico lanzamiento alcance", q:"¿Con qué ángulo conviene patear una pelota para que llegue lo más lejos posible?", exp:"se lanza una bolita desde una rampa con distintas inclinaciones y se marca dónde cae cada vez"},
+  {k:"plano inclinado rampa rampas", q:"¿Por qué cuesta menos subir una carretilla cargada por una rampa larga que por una corta y empinada?", exp:"con un dinamómetro se sube un autito de juguete por una tabla con distintas inclinaciones y se registra la fuerza"},
+  {k:"circular mcu centripeta angular uniforme", q:"Si se suelta la piedra de una honda que gira, ¿sale hacia afuera, hacia adelante o sigue girando? ¿Por qué?", exp:"se hace girar una goma de borrar atada a un hilo y se suelta el hilo en distintos puntos para ver hacia dónde sale"},
+  {k:"dilatacion dilata juntas", q:"¿Por qué las vías del tren y los puentes tienen pequeñas separaciones entre tramo y tramo?", exp:"se tensa un alambre entre dos sillas con una pesita colgada en el medio, se lo calienta con un secador de pelo y se observa cuánto baja la pesita"},
+  {k:"gravitacion gravitatoria universal atraccion", q:"Si la Tierra atrae a la Luna, ¿por qué la Luna no se cae sobre la Tierra?", exp:"se hace girar una pelotita atada a un hilo y se discute qué pasaría si se corta el hilo, comparándolo con una órbita"},
+  {k:"cantidad choque choques impulso colision", q:"¿Por qué es más peligroso que te choque un camión que una bicicleta, si van a la misma velocidad?", exp:"se hacen chocar dos autitos de juguete, uno quieto y otro en movimiento, sobre una mesa lisa y se registra cómo se mueven después"},
+  {k:"pascal prensa hidraulica hidraulico hidraulicos frenos", q:"¿Cómo puede un gato hidráulico levantar un auto con la fuerza de una sola persona?", exp:"se unen dos jeringas de distinto tamaño con una manguerita llena de agua y se compara la fuerza que hay que hacer en cada una"},
+  {k:"escalas escala termometricas termometro celsius kelvin fahrenheit", q:"En una película de Estados Unidos dicen que afuera hay 90 grados. ¿Es un día de calor insoportable o pasa algo con los números?", exp:"se mide con un termómetro el agua con hielo y el agua caliente, y se pasan los valores a kelvin y a grados Fahrenheit"},
+  {k:"gases gas boyle", q:"¿Por qué una pelota inflada a la sombra queda más dura después de estar un rato al sol?", exp:"se pone un globo en el pico de una botella vacía y se la sumerge primero en agua caliente y después en agua fría"},
+  {k:"nuclear nucleares fision fusion reactor reactores atucha", q:"¿De dónde saca su energía el Sol, y en qué se parece y en qué se diferencia de lo que pasa en la central nuclear de Atucha?", exp:"se arman fichas de dominó en forma de árbol para representar una reacción en cadena y se compara con una fila simple"},
+  {k:"radiactividad radiactivo radiactivos radiactiva alfa beta gamma desintegracion", q:"¿Por qué en las radiografías el técnico sale de la sala o se protege con un delantal de plomo?", exp:"se tiran 100 monedas, se sacan las que salen cara y se repite, registrando cuántas quedan en cada tirada, como la desintegración de los núcleos"},
+  {k:"fotoelectrico foton fotones cuantica dualidad moderna", q:"¿Cómo hace una calculadora solar para funcionar solo con la luz?", exp:"se tapa de a poco la celda de una calculadora solar y se prueba con luces de distinto color para ver cuándo deja de funcionar"},
+  {k:"relatividad einstein gps", q:"¿Por qué los satélites del GPS tienen que corregir sus relojes para que el celular nos ubique bien?", exp:""},
+  {k:"invernadero calentamiento global climatico", q:"¿Por qué un auto estacionado al sol con las ventanillas cerradas se calienta mucho más que el aire de afuera?", exp:"se ponen dos termómetros al sol, uno dentro de un frasco tapado y otro afuera, y se registra la temperatura cada cinco minutos"},
+  {k:"modelos modelo atomicos atomico atomo bohr rutherford thomson", q:"Si nadie puede ver un átomo, ¿cómo saben los científicos cómo es por dentro?", exp:"se esconde un objeto dentro de una caja cerrada; los grupos tiran bolitas por un agujero y deducen su forma por cómo salen"},
+  {k:"potencia watt watts", q:"Dos estudiantes suben la misma escalera, uno corriendo y otro caminando. ¿Quién hace más trabajo? ¿Quién desarrolla más potencia?", exp:"un voluntario sube la escalera de la escuela; se mide la altura, se cronometra el tiempo y se calcula la potencia con P = m · g · h / t"},
+  {k:"electrostatica carga cargas electrizacion frotamiento", q:"¿Por qué después de peinarnos el peine atrae papelitos?", exp:"se frota un globo con el pelo o con lana y se lo acerca a papelitos, a un chorrito de agua y a otro globo frotado"}
+];
+function anticipaDe(terms, mat){
+  if (!fis136(mat)) return anticipaDeV136(terms, mat);
+  try {
+    const F = ANTICIPA.filter((x, i) => antDisc(x, i) === "fis"), B = [...F, ...ANT136];
+    const T = (terms || []).filter(Boolean);
+    /* primero lo que coincide con el tema (ante un empate, la pregunta escrita para ese tema); si nada coincide, con el tema y los saberes */
+    return (T[0] && bancoOrden([...ANT136, ...F], [T[0]])[0]) || bancoOrden(B, T)[0] || null;
+  } catch (e) { logSilencioso(e); return anticipaDeV136(terms, mat); }
+}
+/* ---------- Simulaciones ---------- */
+const SIM_GEN136 = new Set(["ley", "leyes", "simulacion", "simulador", "medicion", "mediciones", "unidades", "fisica", "fenomenos", "nociones", "basica", "basicas", "aplicaciones"]);
+const SIM136 = [
+  [/^Kit de construcción de circuitos/, " electricidad electrica electricos consumo potencia"],
+  [/^Generador$/, "simulacion phet generador generadores induccion turbina iman energia electromagnetismo"],
+  [/^Ley de Faraday/, " electromagnetismo imanes"],
+  [/^Formas y cambios de energía/, " renovables renovable matriz sociedad"],
+  [/^Energía en la pista de patinaje$/, " potencia"]
+];
+function simsDe(materia, terms){
+  if (materia !== "fisica" || legado136(val("tema"))) return simsDeV136(materia, terms);
+  try {
+    const T = (terms || []).filter(Boolean).join(" "), nuc = /nuclear/.test(norm(T));
+    const A = [...new Set(palabrasDe(T))].filter(w => !SIM_GEN136.has(w) && !(nuc && /^(fusion|fision)/.test(w)));
+    return CATALOGO.filter(c => c.m.includes(materia) && !c.g && /simula|phet|interactiv|laboratorio virtual/i.test(c.t + " " + c.k))
+      .map(c => {
+        const tw = palabrasDe(c.t), kw = palabrasDe(c.t + " " + (c.k136 != null ? c.k136 : c.k));
+        let s = 0;
+        A.forEach(a => { if (kw.some(b => mismaPalabra(a, b))) s += /^energias?$/.test(a) ? 0.5 : 1; if (tw.some(b => mismaPalabra(a, b))) s += 0.5; });
+        return {c, s};
+      }).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.c);
+  } catch (e) { logSilencioso(e); return simsDeV136(materia, terms); }
+}
+/* ---------- NAP: en Física cuentan las palabras clave de cada enunciado, enteras ---------- */
+const NAPKK136 = new Map(), NAP_GEN136 = new Set(["fisica", "fisicas", "fisico", "fisicos", "fenomeno", "fenomenos", "sistema", "sistemas"]);
+/* palabras que faltaban en enunciados amplios (sobre todo en el ciclo orientado) */
+const NAPMAS136 = [
+  [/^Modelos físicos para comprender/, "presion fluidos hidrostatica pascal arquimedes empuje gases tiro oblicuo circular inclinado gravitacion choques cantidad lentes luz sonido dilatacion calor temperatura induccion electromagnetismo"],
+  [/^Nociones básicas de mecánica cuántica/, "fotoelectrico radiactividad radiactivo fision fusion atomicos modelos"],
+  [/^Obtención, transporte, transformación/, "maquinas termicas consumo invernadero combustibles"],
+  [/^Circulación de materiales entre atmósfera/, "invernadero"],
+  [/^Efectos de las interacciones gravitatorias/, "astronomia cielo"],
+  [/^Caracterización cualitativa del espectro/, "antena antenas radio microondas"]
+];
+function napClaves136(){
+  try {
+    Object.values(NAP_AREAS).forEach(A => Object.values(A || {}).forEach(v => {
+      if (!Array.isArray(v)) return;
+      v.forEach(g => { if (Array.isArray(g) && Array.isArray(g[1])) g[1].forEach(s => { if (typeof s === "string"){ const [t, kk] = s.split(" | "); const tt = t.trim(), mas = NAPMAS136.find(([re]) => re.test(tt)); NAPKK136.set(tt, (kk || "") + (mas ? " " + mas[1] : "")); } }); });
+    }));
+  } catch (e) { logSilencioso(e); }
+}
+function napSugeridos(materia, anio, pesos, max, anual){
+  if (materia !== "fisica" || !pesos || !pesos.pal136 || legado136(val("tema"))) return napSugeridosV136(materia, anio, pesos, max, anual);
+  try {
+    if (!NAPKK136.size) napClaves136();
+    const D = napDe(materia, anio);
+    if (!D || !D.grupos.length) return [];
+    const todos = [];
+    D.grupos.forEach(g => g.items.forEach(it => { const kk = NAPKK136.get(it.t), r = pal136(pesos, kk != null && kk !== "" ? kk : it.t, NAP_GEN136); todos.push({eje:g.eje, t:it.t, s:r.s, c:r.c, gen:g.eje === "Para toda el área"}); }));
+    if (anual){
+      const out = [];
+      D.grupos.filter(g => g.eje !== "Para toda el área").forEach(g => {
+        const L = todos.filter(x => x.eje === g.eje).sort((a, b) => b.s - a.s);
+        L.filter(x => x.s > 0).slice(0, 2).forEach(x => out.push(x));
+        if (!L.some(x => x.s > 0) && L[0]) out.push(L[0]);
+      });
+      return out.slice(0, max || 6);
+    }
+    const esp = todos.filter(x => !x.gen && x.s > 0).sort((a, b) => b.s - a.s);
+    if (!esp.length) return [];
+    const tope = esp[0].s * 0.25;
+    const elegidos = esp.filter((x, i) => x.s >= tope && (i === 0 || x.c >= 2)).slice(0, max || 3);
+    const gen = todos.filter(x => x.gen && x.c >= 2).sort((a, b) => b.s - a.s)[0];
+    if (gen) elegidos.push(gen);
+    return elegidos;
+  } catch (e) { logSilencioso(e); return napSugeridosV136(materia, anio, pesos, max, anual); }
+}
+/* ---------- Fórmulas: sin repetidas y, si el tema nombra una figura, primero las de esa figura ---------- */
+function fxDelTema(){
+  const L = fxDelTemaV136();
+  try {
+    const tn = ftNorm(val("tema")), ids = new Set(figurasTema().filter(f => { try { return f.k.test(tn); } catch (e) { return false; } }).map(f => f.id));
+    const P = ids.size && L.some(x => ids.has(x.fig)) ? L.filter(x => ids.has(x.fig)) : L;
+    const vistos = new Set();
+    return P.filter(x => !vistos.has(x.f) && vistos.add(x.f));
+  } catch (e) { logSilencioso(e); return L; }
+}
+/* ---------- Figuras nuevas ---------- */
+function ft136Onda(x1, y1, x2, y2, c, amp, n){
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, px = -uy, py = ux, P = [];
+  const fin = 0.86;
+  for (let i = 0; i <= 60; i++){ const t = i / 60 * fin, o = (amp || 8) * Math.sin(2 * Math.PI * (n || 5) * t) * Math.sin(Math.PI * t / fin); P.push(`${(x1 + dx * t + px * o).toFixed(1)} ${(y1 + dy * t + py * o).toFixed(1)}`); }
+  return `<path d="M${P.join(" L")}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>${ftFlecha(x1 + dx * fin, y1 + dy * fin, x2, y2, c, 3)}`;
+}
+function ft136Nucleo(cx, cy, r, n){
+  let s = "";
+  for (let i = 0; i < n; i++){ const a = i * 2.39996, d = r * Math.sqrt((i + 0.5) / n) * 0.82; s += `<circle cx="${(cx + d * Math.cos(a)).toFixed(1)}" cy="${(cy + d * Math.sin(a)).toFixed(1)}" r="${Math.max(5, r / Math.sqrt(n) * 0.95).toFixed(1)}" fill="${i % 2 ? "#9aa3a0" : FT_ROJO}" stroke="#ffffff" stroke-width="1.2"/>`; }
+  return s;
+}
+const ft136Llama = (x, y) => `<path d="M${x} ${y} c-16 -14 -10 -30 0 -46 c4 14 16 18 14 30 c-1 9 -7 14 -14 16 z" fill="${FT_NARANJA}"/>`;
+const FIG136 = [
+  {id:"f136-presion", t:"Presión hidrostática: el agua sale con más fuerza por los agujeros de abajo", k:/\bpresion|hidrostatica|vasos comunicantes|profundidad/, svg:() => {
+    const H = [[190, 70, 70], [280, 160, 105], [370, 250, 135]];
+    return ftSvg(`<rect x="252" y="120" width="196" height="298" fill="#cfe2f3"/>
+    <path d="M250 80 V420 H450 V80" fill="none" stroke="${FT_TINTA}" stroke-width="3"/>
+    <line x1="252" y1="120" x2="448" y2="120" stroke="${FT_AZUL}" stroke-width="2"/>${ftT(262, 112, "superficie", {fs:15, c:FT_SUAVE})}
+    ${H.map(([y, h, dx], i) => `<line x1="${236 - i * 22}" y1="120" x2="${236 - i * 22}" y2="${y}" stroke="${FT_SUAVE}" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="${230 - i * 22}" y1="${y}" x2="250" y2="${y}" stroke="${FT_SUAVE}" stroke-width="1"/>${ftT(228 - i * 22, y - 8, `h${["₁", "₂", "₃"][i]}`, {a:"end", it:true, fs:17})}
+      <path d="M450 ${y} Q${450 + dx * 0.55} ${y} ${450 + dx} ${y + 62}" fill="none" stroke="${FT_AZUL}" stroke-width="${5 + i * 1.5}" stroke-linecap="round"/>`).join("")}
+    ${ftT(610, 200, "más profundidad", {a:"middle", b:true})}${ftT(610, 225, "→ más presión", {a:"middle", b:true, c:FT_AZUL})}${ftT(610, 250, "→ el agua sale más rápido", {a:"middle", c:FT_AZUL})}
+    ${ftT(400, 468, "p = ρ · g · h (ρ: densidad del líquido, h: profundidad)", {a:"middle", c:FT_SUAVE, fs:16})}`);
+  }},
+  {id:"f136-pascal", t:"Prensa hidráulica: la presión se transmite a todo el líquido (principio de Pascal)", k:/pascal|prensa hidraulica|gatos? hidraulicos?|frenos? hidraulicos?/, svg:() => ftSvg(`
+    <path d="M152 214 H208 V380 H482 V214 H678 V438 H152 Z" fill="#cfe2f3"/>
+    <path d="M150 150 V440 H680 V150 M210 150 V378 H480 V150" fill="none" stroke="${FT_TINTA}" stroke-width="3"/>
+    <rect x="152" y="200" width="56" height="14" fill="#9aa3a0" stroke="${FT_TINTA}" stroke-width="2"/><rect x="482" y="200" width="196" height="14" fill="#9aa3a0" stroke="${FT_TINTA}" stroke-width="2"/>
+    <rect x="520" y="140" width="120" height="60" rx="6" fill="#efe7d8" stroke="${FT_TINTA}" stroke-width="2"/>${ftT(580, 177, "carga", {a:"middle"})}
+    ${ftFlecha(180, 90, 180, 196, FT_ROJO, 4)}${ftT(196, 110, "F₁ (chica)", {c:FT_ROJO, b:true})}
+    ${ftFlecha(700, 260, 700, 150, FT_VERDE, 5)}${ftT(700, 128, "F₂ (grande)", {a:"middle", c:FT_VERDE, b:true})}
+    ${ftT(180, 240, "A₁", {a:"middle", it:true})}${ftT(580, 240, "A₂ (émbolo grande)", {a:"middle", it:true})}
+    ${ftT(415, 475, "F₁ / A₁ = F₂ / A₂: con poca fuerza en el émbolo chico se levanta mucho peso", {a:"middle", c:FT_SUAVE, fs:16})}`)},
+  {id:"f136-mcu", t:"Movimiento circular uniforme: velocidad tangencial y aceleración centrípeta", k:/circular|\bmcu\b|centripet|velocidad angular/, svg:() => ftSvg(`
+    <circle cx="330" cy="260" r="160" fill="none" stroke="${FT_GRIS}" stroke-width="2" stroke-dasharray="7 6"/>
+    <circle cx="330" cy="260" r="5" fill="${FT_TINTA}"/>
+    <line x1="330" y1="260" x2="443" y2="147" stroke="${FT_SUAVE}" stroke-width="2" stroke-dasharray="5 4"/>${ftT(372, 222, "r", {it:true, fs:20})}
+    ${ftFlecha(443, 147, 533, 237, FT_AZUL, 4)}${ftT(545, 250, "v (tangente a la circunferencia)", {c:FT_AZUL, b:true, fs:16})}
+    ${ftFlecha(443, 147, 381, 209, FT_ROJO, 4)}${ftT(470, 128, "ac (hacia el centro)", {c:FT_ROJO, b:true, fs:16})}
+    <circle cx="443" cy="147" r="14" fill="${FT_VERDE}"/>
+    <path d="M512 292 A185 185 0 0 1 449 402" fill="none" stroke="${FT_TINTA}" stroke-width="2"/>${ftFlecha(470, 389, 449, 402, FT_TINTA, 2)}${ftT(500, 380, "sentido de giro", {fs:15, c:FT_SUAVE})}
+    ${ftT(400, 470, "La rapidez no cambia, pero sí la dirección de la velocidad: por eso hay aceleración hacia el centro.", {a:"middle", c:FT_SUAVE, fs:15})}`)},
+  {id:"f136-dilatacion", t:"Dilatación térmica: una barra se alarga al calentarse", k:/dilatacion|dilata\b|juntas? de dilatacion/, svg:() => ftSvg(`
+    <rect x="96" y="90" width="18" height="300" fill="#d9cbb3" stroke="${FT_TINTA}" stroke-width="2"/>
+    ${ftT(120, 120, "A temperatura ambiente", {b:true})}
+    <rect x="114" y="140" width="406" height="34" fill="#c9cfcc" stroke="${FT_TINTA}" stroke-width="2"/>
+    <line x1="114" y1="196" x2="520" y2="196" stroke="${FT_SUAVE}" stroke-width="1.5"/>${ftT(317, 218, "L₀", {a:"middle", it:true})}
+    ${ftT(120, 270, "Calentada", {b:true, c:FT_ROJO})}
+    <rect x="114" y="290" width="466" height="34" fill="#e7b9a8" stroke="${FT_TINTA}" stroke-width="2"/>
+    ${ft136Llama(220, 384)}${ft136Llama(340, 384)}${ft136Llama(460, 384)}
+    <line x1="520" y1="140" x2="520" y2="420" stroke="${FT_SUAVE}" stroke-width="1.5" stroke-dasharray="5 4"/>
+    ${ftFlecha(522, 345, 578, 345, FT_ROJO, 2.5)}${ftT(550, 372, "ΔL", {a:"middle", c:FT_ROJO, b:true, it:true})}
+    ${ftT(400, 445, "ΔL = α · L₀ · ΔT", {a:"middle", b:true})}${ftT(400, 475, "Por eso las vías y los puentes tienen juntas de dilatación.", {a:"middle", c:FT_SUAVE, fs:16})}`)},
+  {id:"f136-gravitacion", t:"Ley de gravitación universal: dos masas se atraen", k:/gravitacion|atraccion gravitatoria|interacciones gravitatorias/, svg:() => ftSvg(`
+    <circle cx="220" cy="230" r="62" fill="#e9f2ed" stroke="${FT_TINTA}" stroke-width="2.5"/>${ftT(220, 237, "m₁", {a:"middle", it:true, fs:24})}
+    <circle cx="600" cy="230" r="36" fill="#efe7d8" stroke="${FT_TINTA}" stroke-width="2.5"/>${ftT(600, 237, "m₂", {a:"middle", it:true, fs:22})}
+    ${ftFlecha(284, 230, 380, 230, FT_ROJO, 4)}${ftT(330, 214, "F", {a:"middle", c:FT_ROJO, b:true})}
+    ${ftFlecha(562, 230, 466, 230, FT_ROJO, 4)}${ftT(514, 214, "F", {a:"middle", c:FT_ROJO, b:true})}
+    <line x1="220" y1="340" x2="600" y2="340" stroke="${FT_TINTA}" stroke-width="1.5"/><line x1="220" y1="330" x2="220" y2="350" stroke="${FT_TINTA}" stroke-width="1.5"/><line x1="600" y1="330" x2="600" y2="350" stroke="${FT_TINTA}" stroke-width="1.5"/>
+    ${ftT(410, 370, "d (distancia entre los centros)", {a:"middle", fs:16})}
+    ${ftT(400, 420, "Fuerzas iguales y opuestas: F = G · m₁ · m₂ / d²", {a:"middle", b:true})}
+    ${ftT(400, 452, "Si la distancia se duplica, la fuerza baja a la cuarta parte.", {a:"middle", c:FT_SUAVE, fs:16})}`)},
+  {id:"f136-choque", t:"Cantidad de movimiento en un choque: antes y después", k:/cantidad de movimiento|\bchoques?\b|\bimpulso\b|colision|momento lineal/, svg:() => {
+    const carro = (x, y, w, txt, c) => `<rect x="${x}" y="${y}" width="${w}" height="56" rx="6" fill="${c}" stroke="${FT_TINTA}" stroke-width="2"/><circle cx="${x + 24}" cy="${y + 64}" r="9" fill="${FT_TINTA}"/><circle cx="${x + w - 24}" cy="${y + 64}" r="9" fill="${FT_TINTA}"/>${ftT(x + w / 2, y + 35, txt, {a:"middle", it:true, fs:20})}`;
+    return ftSvg(`${ftT(60, 50, "Antes del choque", {b:true})}<line x1="60" y1="203" x2="740" y2="203" stroke="${FT_TINTA}" stroke-width="2"/>
+    ${carro(120, 130, 120, "m₁", "#e9f2ed")}${ftFlecha(250, 158, 350, 158, FT_AZUL, 4)}${ftT(300, 145, "v₁", {a:"middle", c:FT_AZUL, b:true, it:true})}
+    ${carro(480, 130, 120, "m₂", "#efe7d8")}${ftT(540, 110, "quieto (v₂ = 0)", {a:"middle", fs:16, c:FT_SUAVE})}
+    ${ftT(60, 270, "Después: quedan unidos", {b:true})}<line x1="60" y1="423" x2="740" y2="423" stroke="${FT_TINTA}" stroke-width="2"/>
+    ${carro(250, 350, 120, "m₁", "#e9f2ed")}${carro(370, 350, 120, "m₂", "#efe7d8")}${ftFlecha(500, 378, 570, 378, FT_AZUL, 4)}${ftT(535, 365, "v", {a:"middle", c:FT_AZUL, b:true, it:true})}
+    ${ftT(400, 475, "La cantidad de movimiento total (p = m · v) es la misma antes y después del choque.", {a:"middle", c:FT_SUAVE, fs:16})}`);
+  }},
+  {id:"f136-nuclear", t:"Fisión y fusión nuclear", k:/fision|fusion nuclear|nuclear|reactor|atucha/, svg:() => ftSvg(`
+    <line x1="400" y1="40" x2="400" y2="400" stroke="#d3dbd4" stroke-width="2"/>
+    ${ftT(200, 50, "Fisión: un núcleo pesado se parte", {a:"middle", b:true, fs:17})}
+    <circle cx="40" cy="230" r="8" fill="#9aa3a0"/>${ftFlecha(52, 230, 100, 230, FT_TINTA, 2.5)}${ftT(40, 262, "neutrón", {a:"middle", fs:14, c:FT_SUAVE})}
+    ${ft136Nucleo(150, 230, 46, 30)}${ftT(150, 300, "uranio", {a:"middle", fs:15})}
+    ${ftFlecha(200, 215, 248, 170, FT_TINTA, 2.5)}${ftFlecha(200, 245, 248, 290, FT_TINTA, 2.5)}
+    ${ft136Nucleo(285, 150, 30, 14)}${ft136Nucleo(285, 310, 28, 12)}${ftT(285, 365, "núcleos más livianos", {a:"middle", fs:14, c:FT_SUAVE})}
+    <circle cx="350" cy="215" r="7" fill="#9aa3a0"/><circle cx="362" cy="238" r="7" fill="#9aa3a0"/><circle cx="348" cy="260" r="7" fill="#9aa3a0"/>${ftT(360, 200, "+ energía", {fs:14, c:FT_NARANJA, b:true})}
+    ${ftT(600, 50, "Fusión: núcleos livianos se unen", {a:"middle", b:true, fs:17})}
+    ${ft136Nucleo(470, 170, 16, 2)}${ft136Nucleo(470, 290, 18, 3)}${ftT(470, 140, "hidrógeno", {a:"middle", fs:14, c:FT_SUAVE})}
+    ${ftFlecha(492, 182, 572, 222, FT_TINTA, 2.5)}${ftFlecha(492, 278, 572, 240, FT_TINTA, 2.5)}
+    ${ft136Nucleo(612, 230, 26, 4)}${ftT(612, 285, "helio", {a:"middle", fs:15})}${ftT(690, 225, "+ energía", {fs:14, c:FT_NARANJA, b:true})}
+    ${ftT(600, 340, "Así brilla el Sol", {a:"middle", fs:15, c:FT_SUAVE})}
+    ${ftT(400, 440, "En las dos se libera energía porque una parte de la masa se transforma: E = m · c²", {a:"middle", fs:16})}
+    ${ftT(400, 470, "La fisión es la que se usa en las centrales nucleares, como Atucha y Embalse.", {a:"middle", fs:15, c:FT_SUAVE})}`)},
+  {id:"f136-radiactividad", t:"Radiactividad: radiaciones alfa, beta y gamma y qué las frena", k:/radiactiv|desintegracion|radiacion(es)? (alfa|beta|gamma)|semidesintegracion/, svg:() => ftSvg(`
+    ${ft136Nucleo(110, 250, 44, 26)}${ftT(110, 320, "núcleo inestable", {a:"middle", fs:14, c:FT_SUAVE})}
+    <path d="M150 230 L185 150 M155 250 L185 250 M150 270 L185 350" stroke="${FT_GRIS}" stroke-width="2" fill="none"/>
+    ${ftFlecha(185, 150, 394, 150, FT_ROJO, 4)}${ftT(195, 135, "α: 2 protones y 2 neutrones", {c:FT_ROJO, b:true, fs:14})}
+    ${ftFlecha(185, 250, 540, 250, FT_AZUL, 3)}${ftT(195, 235, "β: un electrón", {c:FT_AZUL, b:true, fs:15})}
+    ${ft136Onda(185, 350, 690, 350, FT_VIOLETA, 7, 10)}${ftT(195, 390, "γ: onda electromagnética", {c:FT_VIOLETA, b:true, fs:15})}
+    <rect x="400" y="100" width="6" height="290" fill="#f4eed8" stroke="${FT_TINTA}" stroke-width="1"/>${ftT(403, 420, "papel", {a:"middle", fs:15})}
+    <rect x="546" y="100" width="14" height="290" fill="#c9cfcc" stroke="${FT_TINTA}" stroke-width="1"/>${ftT(553, 420, "aluminio", {a:"middle", fs:15})}
+    <rect x="696" y="100" width="36" height="290" fill="#5b6762" stroke="${FT_TINTA}" stroke-width="1"/>${ftT(714, 420, "plomo", {a:"middle", fs:15})}
+    ${ftT(400, 470, "Cuanto más penetrante es la radiación, más material hace falta para frenarla.", {a:"middle", c:FT_SUAVE, fs:16})}`)},
+  {id:"f136-invernadero", t:"Efecto invernadero: la atmósfera retiene parte del calor que emite la Tierra", k:/invernadero|calentamiento global|cambio climatico/, svg:() => ftSvg(`
+    <circle cx="90" cy="80" r="46" fill="#f2b84b"/>${ftT(90, 150, "Sol", {a:"middle", b:true})}
+    <rect x="0" y="180" width="800" height="56" fill="#dfe9f5"/>${ftT(250, 214, "gases de efecto invernadero (CO₂, metano, vapor de agua)", {fs:15, c:FT_AZUL})}
+    <rect x="0" y="410" width="800" height="90" fill="#cfe3c4"/>${ftT(30, 470, "superficie de la Tierra", {fs:15, c:FT_VERDE, b:true})}
+    ${ftFlecha(140, 120, 230, 405, FT_NARANJA, 4)}${ftT(178, 300, "luz del Sol", {a:"end", c:FT_NARANJA, b:true, fs:15})}${ftT(182, 320, "(atraviesa la atmósfera)", {a:"end", c:FT_NARANJA, fs:14})}
+    ${ft136Onda(380, 405, 440, 240, FT_ROJO, 6, 4)}${ft136Onda(450, 240, 520, 405, FT_ROJO, 6, 4)}
+    ${ftT(520, 300, "parte del calor", {c:FT_ROJO, fs:14})}${ftT(520, 318, "vuelve a la superficie", {c:FT_ROJO, fs:14})}
+    ${ft136Onda(700, 405, 740, 60, FT_ROJO, 6, 6)}${ftT(722, 90, "otra parte se va al espacio", {a:"end", c:FT_ROJO, fs:14})}
+    ${ftT(470, 445, "calor que emite la Tierra (infrarrojo)", {a:"middle", c:FT_ROJO, b:true, fs:14})}`)},
+  {id:"f136-fotoelectrico", t:"Efecto fotoeléctrico: la luz arranca electrones de un metal", k:/fotoelectric|\bfoton|dualidad|cuantica|fisica moderna|planck/, svg:() => ftSvg(`
+    <rect x="200" y="360" width="420" height="40" fill="#c9cfcc" stroke="${FT_TINTA}" stroke-width="2"/>${ftT(410, 430, "metal (por ejemplo, zinc)", {a:"middle", fs:16})}
+    ${ft136Onda(110, 80, 300, 355, FT_VIOLETA, 7, 7)}${ft136Onda(180, 60, 390, 355, FT_VIOLETA, 7, 7)}${ft136Onda(250, 40, 480, 355, FT_VIOLETA, 7, 7)}
+    ${ftT(20, 250, "luz ultravioleta", {c:FT_VIOLETA, b:true, fs:16})}${ftT(20, 272, "(fotones, E = h · f)", {c:FT_VIOLETA, fs:15})}
+    ${[[330, 230], [430, 210], [520, 250]].map(([x, y], i) => `${ftFlecha([340, 440, 530][i], 352, x + 40, y + 12, FT_AZUL, 2.5)}<circle cx="${x + 52}" cy="${y}" r="12" fill="${FT_AZUL}"/>${ftT(x + 52, y + 6, "−", {a:"middle", c:"#ffffff", b:true})}`).join("")}
+    ${ftT(600, 200, "electrones arrancados", {c:FT_AZUL, b:true, fs:16})}
+    ${ftT(400, 470, "Solo ocurre si la frecuencia de la luz supera un mínimo: con luz roja, aunque sea intensa, no pasa.", {a:"middle", c:FT_SUAVE, fs:15})}`)},
+  {id:"f136-induccion", t:"Inducción electromagnética: un imán en movimiento genera corriente en una bobina", k:/induccion|faraday|generador|electromagnetismo|transformador|ley de lenz|corriente inducida/, svg:() => {
+    let b = ""; for (let i = 0; i < 9; i++) b += `<ellipse cx="${440 + i * 20}" cy="250" rx="12" ry="58" fill="none" stroke="${FT_NARANJA}" stroke-width="3"/>`;
+    return ftSvg(`<rect x="150" y="226" width="90" height="48" fill="${FT_AZUL}"/><rect x="240" y="226" width="90" height="48" fill="${FT_ROJO}"/>
+    ${ftT(195, 258, "S", {a:"middle", c:"#ffffff", b:true, fs:22})}${ftT(285, 258, "N", {a:"middle", c:"#ffffff", b:true, fs:22})}
+    ${ftFlecha(190, 196, 320, 196, FT_TINTA, 3)}${ftT(255, 182, "se acerca el imán", {a:"middle", fs:15})}
+    ${b}${ftT(530, 172, "bobina", {a:"middle", fs:15, c:FT_NARANJA, b:true})}
+    <path d="M440 308 V420 H486 M600 308 V420 H554" fill="none" stroke="${FT_TINTA}" stroke-width="2.5"/>
+    <circle cx="520" cy="420" r="34" fill="#ffffff" stroke="${FT_TINTA}" stroke-width="2.5"/><line x1="520" y1="436" x2="540" y2="398" stroke="${FT_ROJO}" stroke-width="3"/>${ftT(520, 476, "galvanómetro", {a:"middle", fs:14, c:FT_SUAVE})}
+    ${ftT(640, 300, "La aguja se mueve:", {fs:15})}${ftT(640, 320, "aparece una corriente", {fs:15})}${ftT(640, 340, "inducida.", {fs:15})}
+    ${ftT(40, 440, "Con el imán quieto no hay corriente.", {fs:15, c:FT_SUAVE})}${ftT(40, 462, "Así funcionan los generadores.", {fs:15, c:FT_SUAVE})}`);
+  }}
+];
+const FX136 = [
+  ["f136-presion", "Presión", "p = F/A", "p: presión (Pa) · F: fuerza (N) · A: área (m²)"],
+  ["f136-presion", "Presión hidrostática", "p = \\rho·g·h", "p: presión (Pa) · ρ: densidad (kg/m³) · g: 9,8 m/s² · h: profundidad (m)"],
+  ["f136-pascal", "Principio de Pascal (prensa hidráulica)", "\\frac{F_1}{A_1} = \\frac{F_2}{A_2}", "F: fuerzas (N) · A: áreas de los émbolos (m²)"],
+  ["f136-mcu", "Velocidad en el MCU", "v = \\frac{2·\\pi·r}{T}", "v: velocidad (m/s) · r: radio (m) · T: período (s)"],
+  ["f136-mcu", "Aceleración centrípeta", "a_c = \\frac{v^2}{r}", "ac: aceleración centrípeta (m/s²) · v: velocidad (m/s) · r: radio (m)"],
+  ["f136-dilatacion", "Dilatación lineal", "\\Delta L = \\alpha·L_0·\\Delta T", "ΔL: alargamiento (m) · α: coeficiente de dilatación (1/°C) · L₀: longitud inicial (m) · ΔT: cambio de temperatura (°C)"],
+  ["f136-gravitacion", "Ley de gravitación universal", "F = G·\\frac{m_1·m_2}{d^2}", "F: fuerza (N) · G: 6,67·10⁻¹¹ N·m²/kg² · m: masas (kg) · d: distancia entre los centros (m)"],
+  ["f136-choque", "Cantidad de movimiento", "p = m·v", "p: cantidad de movimiento (kg·m/s) · m: masa (kg) · v: velocidad (m/s)"],
+  ["f136-choque", "Choque en el que quedan unidos", "m_1·v_1 + m_2·v_2 = (m_1 + m_2)·v", "v: velocidad de los dos juntos después del choque (m/s)"],
+  ["f136-nuclear", "Equivalencia entre masa y energía", "E = m·c^2", "E: energía (J) · m: masa que se transforma (kg) · c: 3·10⁸ m/s"],
+  ["f136-fotoelectrico", "Energía de un fotón", "E = h·f", "E: energía (J) · h: 6,63·10⁻³⁴ J·s · f: frecuencia de la luz (Hz)"],
+  ["f136-induccion", "Transformador", "\\frac{V_1}{V_2} = \\frac{N_1}{N_2}", "V: tensiones (V) · N: cantidad de vueltas de cada bobina"]
+];
+function figuras136(){
+  const kf = (id, re) => { const f = FIG_TEMA.find(x => x.id === id); if (f) f.k = re; };
+  kf("energia", /energia (mecanica|cinetica|potencial)|\bcinetica|potencial gravitatoria|conservacion de la energia|pendulo|trabajo mecanico|trabajo y energia|\btrabajo,|^energia$|transformaciones? de (la )?energia|formas de energia|potencia mecanica/);
+  kf("espectro", /espectro|ondas electromagneticas|radiacion electromagnetica|rayos x|infrarroj|ultraviolet|microondas|ondas de radio/);
+  kf("estados", /estados de (la )?materia|cambios? de estado|fusion(?! nuclear)|evaporacion|vaporizacion|condensacion|solidificacion|sublimacion|modelo de particulas|particulas/);
+  kf("m-fracciones", /\bfracci(on|ones)\b|numeros racionales|fracciones equivalentes|equivalencia de fracciones/);
+  kf("mru", /\bmru\b|rectilineo uniforme|velocidad constante|cinematica|movimiento rectilineo|rapidez|velocidad media|graficos? de posicion|posicion en funcion del tiempo|^movimiento$|sistemas? de referencia|trayectoria/);
+  kf("dcl", /\bnewton|fuerza|dinamica|rozamiento|friccion|cuerpo libre|inercia|segunda ley|primera ley|peso y masa|\bpeso\b/);
+  const te = FIG_TEMA.find(x => x.id === "t-energias"); if (te) te.k = new RegExp(te.k.source + "|energia y sociedad");
+  const ci = FIG_TEMA.find(x => x.id === "circuito"); if (ci) ci.k = new RegExp(ci.k.source + "|consumo electrico|potencia electrica|consumo y potencia");
+  kf("arquimedes", /arquimedes|empuje|flotacion|\bflota|\bfluidos?\b|\bdensidad/);
+  FIG136.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+  /* fórmulas */
+  const tiro = FX_TEMA.find(x => x.fig === "tiro" && /alcance horizontal/.test(x.t));
+  if (tiro){
+    tiro.t = "Tiro oblicuo: posición horizontal";
+    const i = FX_TEMA.indexOf(tiro);
+    FX_TEMA.splice(i + 1, 0,
+      {fig:"tiro", t:"Tiro oblicuo: posición vertical", f:"y = v_0·sen \\alpha·t - \\frac{1}{2}·g·t^2", vars:"y: altura (m) · v₀: velocidad inicial (m/s) · α: ángulo de lanzamiento · g: 9,8 m/s² · t: tiempo (s)"},
+      {fig:"tiro", t:"Tiro oblicuo: alcance", f:"R = \\frac{v_0^2·sen(2\\alpha)}{g}", vars:"R: alcance (m) · v₀: velocidad inicial (m/s) · α: ángulo de lanzamiento · g: 9,8 m/s² (si sale y cae a la misma altura)"});
+  }
+  const son = FX_TEMA.find(x => x.fig === "sonido" && /velocidad del sonido/i.test(x.t));
+  if (son){ son.t = "Distancia que recorre el sonido"; son.f = "d = v·t"; son.vars = "d: distancia (m) · v: velocidad del sonido (en el aire, a 20 °C, unos 343 m/s) · t: tiempo (s)"; }
+  const snell = FX_TEMA.find(x => x.fig === "luz");
+  if (snell && !FX_TEMA.some(x => x.fig === "luz" && /reflexi/.test(x.t))) FX_TEMA.splice(FX_TEMA.indexOf(snell), 0, {fig:"luz", t:"Ley de la reflexión", f:"\\theta_i = \\theta_r", vars:"θi: ángulo de incidencia · θr: ángulo de reflexión (los dos medidos desde la normal)"});
+  FX136.forEach(([fig, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === fig && x.t === t)) FX_TEMA.push({fig, t, f, vars}); });
+}
+function initV136(){
+  try { CTX136.forEach(([re, k, no]) => CONTEXTOS.filter(x => re.test(x.q) || re.test(x.ver)).forEach(c => { c.k136 = k; if (no) c.no136 = no; })); } catch (e) { registrarError("initV136-ctx", e, "aviso"); }
+  try { SIM136.forEach(([re, k]) => CATALOGO.filter(c => c.m.includes("fisica") && re.test(c.t)).forEach(c => { c.k136 = k.startsWith(" ") ? c.k + k : k; })); } catch (e) { registrarError("initV136-sim", e, "aviso"); }
+  try { figuras136(); } catch (e) { registrarError("initV136-fig", e, "aviso"); }
+  try { napClaves136(); } catch (e) { registrarError("initV136-nap", e, "aviso"); }
+  try { ftRender(); } catch (e) { logSilencioso(e); }
+}
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
