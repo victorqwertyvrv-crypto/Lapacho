@@ -1793,6 +1793,11 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras134", fecha:"2026-12-12", items:[
+    "Mi curso › Gráficos vuelve a abrirse al tocarla.",
+    "En Notas, «estudiantes con evaluaciones sin nota» se actualiza apenas cargás cada nota.",
+    "Si recuperás una copia en otro celular, Planificar abre tu última planificación en lugar del ejemplo."
+  ]},
   {id:"2026-12-12-mejoras133", fecha:"2026-12-12", items:[
     "En el celular, la asistencia ocupa una fila por estudiante: el nombre y al lado P, A, T y R. La lista entra en la mitad de pantallas.",
     "En Hoy, cada curso tiene un solo aviso cuando cierra un trimestre: primero las notas que faltan y, cuando están, la planilla para preceptoría.",
@@ -13923,7 +13928,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "133 (12/12/2026)";
+const LAPACHO_VERSION = "134 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -35689,4 +35694,39 @@ function avisosDelDia(){
     return av.filter(a => !(a.act === "entregar" && cri.has(a.cid + "|" + a.f)));
   } catch (e) { logSilencioso(e); return av; }
 }
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* === Versión 134: Gráficos de Mi curso, resumen de notas al día y tu última planificación al restaurar === */
+/* La pestaña «Gráficos» se agrega después de conectar las pestañas, así que nunca respondía al toque */
+function tabGraf134(){
+  const b = document.querySelector('#cur-tabs [data-tab="graf"]');
+  if (b && !b.dataset.v134){ b.dataset.v134 = "1"; b.addEventListener("click", () => setTab("cur", "graf")); }
+}
+/* «Cómo se calcula la nota · N estudiantes tienen evaluaciones sin nota» se recalcula al cargar cada nota */
+let NOTAS134 = 0;
+function notasResumen134(){
+  const d = $("nota-explica"); if (!d) return;
+  const abierto = d.open; d.remove();
+  try { explicarNota(); } catch (e) { logSilencioso(e); }
+  const n = $("nota-explica"); if (n && abierto) n.open = true;
+}
+/* Sin planificación abierta (por ejemplo, al restaurar una copia en otro celular), Planificar muestra la última
+   guardada en lugar del ejemplo de Física */
+function ultimaPlan134(){
+  const s = load(), lib = libLeer();
+  if (!state.example || !lib.length || (s && s.v && !s.example)) return;
+  const e = [...lib].sort((a, b) => (b.upd || 0) - (a.upd || 0))[0]; if (!e || !e.data || !e.data.v) return;
+  const app = document.querySelector(".app"), sec = app ? app.dataset.sec : "";
+  cargarPlanBase(e, e.id);
+  if (sec && sec !== "plan" && typeof irSeccion === "function") irSeccion(sec, true);
+}
+function initV134(){
+  try { tabGraf134(); } catch (e) { registrarError("initV134.graf", e, "aviso"); }
+  try { ultimaPlan134(); } catch (e) { registrarError("initV134.plan", e, "aviso"); }
+  try {
+    const P = $("cur-panel");
+    if (P) P.addEventListener("change", ev => {
+      if (!(ev.target instanceof HTMLInputElement) || !ev.target.closest(".notas-t")) return;
+      clearTimeout(NOTAS134); NOTAS134 = setTimeout(notasResumen134, 60);
+    });
+  } catch (e) { registrarError("initV134.notas", e, "aviso"); }
+}
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
