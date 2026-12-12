@@ -1793,6 +1793,12 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras135", fecha:"2026-12-12", items:[
+    "En el celular, la barra de arriba y la de abajo pasan a verde pizarrón, para que Lapacho se reconozca de un vistazo.",
+    "En Hoy, los avisos se leen como una lista: una línea por aviso, sin subrayados, con una flecha para abrir cada uno.",
+    "La cuenta de días de clase usa el verde de Lapacho, y en la compu queda alineada con la fecha.",
+    "En Pendientes, el estado del guardado se explica en palabras simples."
+  ]},
   {id:"2026-12-12-mejoras134", fecha:"2026-12-12", items:[
     "Mi curso › Gráficos vuelve a abrirse al tocarla.",
     "En Notas, «estudiantes con evaluaciones sin nota» se actualiza apenas cargás cada nota.",
@@ -13928,7 +13934,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "134 (12/12/2026)";
+const LAPACHO_VERSION = "135 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -19330,7 +19336,7 @@ async function ldbIniciar(){
   } catch (e) { LDB.error = String((e && e.message) || e); registrarError("ldb.iniciar", e, "aviso"); }
   try { renderPanel(); } catch (e) { logSilencioso(e); }
 }
-function ldbResumenTexto(){
+function ldbResumenTextoV135(){
   if (LDB.error && !LDB.ok) return `Base interna: no disponible (${LDB.error}). Los datos siguen en el navegador.`;
   if (!LDB.ok) return "Base interna: preparando…";
   const m = LDB.migracion;
@@ -23617,7 +23623,7 @@ function htmlInicioDesk(){
     ["btn-biblio", "biblio", "Biblioteca", "Fichas de libros e ideas previas por tema"],
     ["btn-entregas", "ent", "Documentos y entregas", "Notas, constancias y lo que pide la escuela"]
   ].filter(a => $(a[0]));
-  return `<section class="pn-hero" aria-labelledby="pn-hero-t">${LP_FLOR}<h2 id="pn-hero-t">¿Qué querés hacer hoy?</h2><p>Lo principal de Lapacho, a un toque.${n ? "" : " Si querés que te salude por tu nombre, cargalo en «Tu día»."}</p></section>
+  return `<section class="pn-hero" aria-labelledby="pn-hero-t">${LP_FLOR}<h2 id="pn-hero-t">¿Qué querés hacer hoy?</h2><p>Lo principal de Lapacho, a un toque.</p></section>
     <nav class="pn-acc" aria-label="Accesos principales">${acc.map(([id, ic, t, s, p]) => `<button type="button" data-proxy="${id}"${p ? ' class="pn-acc-p"' : ""}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${LP_IC[ic]}</svg><span><b>${esc(t)}</b><small>${esc(s)}</small></span></button>`).join("")}</nav>`;
 }
 function renderPanelV63(){
@@ -35728,5 +35734,15 @@ function initV134(){
       clearTimeout(NOTAS134); NOTAS134 = setTimeout(notasResumen134, 60);
     });
   } catch (e) { registrarError("initV134.notas", e, "aviso"); }
+}
+/* === Versión 135: el estado del guardado en palabras simples === */
+function ldbResumenTexto(){
+  try {
+    if (LDB.error && !LDB.ok) return "Este navegador no deja usar su guardado interno. Tus datos siguen guardados, pero conviene descargar una copia de seguridad.";
+    if (!LDB.ok) return "Preparando el guardado…";
+    const m = LDB.migracion, u = LDB.ult ? new Date(LDB.ult) : null;
+    const hora = u ? `${String(u.getHours()).padStart(2, "0")}:${String(u.getMinutes()).padStart(2, "0")}` : "";
+    return `Tus datos se guardan en ${donde131()}${hora ? `. Último guardado: ${hora}` : ""}.${m && m.estado !== "completa" ? " Algunas partes no se pudieron verificar: descargá una copia de seguridad." : ""}`;
+  } catch (e) { logSilencioso(e); return ldbResumenTextoV135(); }
 }
 try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }

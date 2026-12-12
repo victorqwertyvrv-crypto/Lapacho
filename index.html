@@ -3501,6 +3501,31 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
   .lista-asis:not(.aula-lista) .la-nom{overflow-wrap:anywhere;line-height:1.25}
 }
 
+/* Versión 135: cuenta de días con el verde de la app y avisos de Hoy como lista */
+:root:not([data-estilo]) .td-head .td-cuenta{margin-left:0;width:100%;max-width:none}
+:root:not([data-estilo]) .td-head .td-cuenta .td-cn{color:var(--accent)}
+:root:not([data-estilo]) .td-head .td-cbar{width:100%;max-width:220px;background:var(--line)}
+:root:not([data-estilo]) .td-cuenta .td-cbar i{background:var(--accent)}
+:root:not([data-estilo]) .td-av{gap:0;padding-top:2px}
+:root:not([data-estilo]) .td-av>li{position:relative;padding:10px 0 10px 16px;border-top:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--ink)}
+:root:not([data-estilo]) .td-av>li:first-child{border-top:0}
+:root:not([data-estilo]) .td-av>li::before{content:"";position:absolute;left:2px;top:17px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+:root:not([data-estilo]) .td-av .linkbtn{display:block;width:100%;position:relative;padding:2px 26px 2px 0;min-height:24px;color:var(--ink);font-size:14px;line-height:1.4;text-decoration:none;border-radius:6px}
+:root:not([data-estilo]) .td-av .linkbtn::after{content:"";position:absolute;right:2px;top:50%;width:16px;height:16px;margin-top:-8px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (hover:hover){:root:not([data-estilo]) .td-av .linkbtn:hover{color:var(--accent)}:root:not([data-estilo]) .td-av .linkbtn:hover::after{background:var(--accent)}}
+:root:not([data-estilo]) .td-av .linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* Versión 135: barras de arriba y abajo en verde pizarrón (celular y tableta, estilo por defecto) */
+:root:not([data-estilo]) .app.nav-app .topbar{background:var(--nav-bg);box-shadow:0 0 0 100vmax var(--nav-bg);clip-path:inset(0 -100vmax);padding-top:10px;padding-bottom:12px;margin-bottom:12px}
+:root:not([data-estilo]) .app.nav-app .topbar h1,:root:not([data-estilo]) .app.nav-app .topbar .brand{color:#f2f7f3}
+:root:not([data-estilo]) .app.nav-app .topbar .status{color:#cfe3d7}
+:root:not([data-estilo]) .app.nav-app .tabbar{background:var(--nav-bg);border-color:transparent}
+:root:not([data-estilo]) .app.nav-app .tabbar button{color:#cfe3d7}
+:root:not([data-estilo]) .app.nav-app .tabbar button[aria-current="page"]{color:#fff}
+:root:not([data-estilo]) .app.nav-app .tabbar button[aria-current="page"] svg{background:#3c7a5f;stroke:#fff}
+:root:not([data-estilo]) .app.nav-app .tabbar button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+:root:not([data-estilo]) .app.nav-app .td-num{border-color:var(--nav-bg)}
+
 </style>
 </head>
 <body>
@@ -4243,7 +4268,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-3ad197a994.js"></script>
+<script src="app-c6a5a69319.js"></script>
 <script type="text/plain" id="jspdf-lib" data-src="lib/jspdf-2.5.1.umd.min.js"></script>
 <script type="text/plain" id="pdfjs-lib" data-src="lib/pdf-3.11.174.min.js"></script>
 <script type="text/plain" id="pdfjs-worker" data-src="lib/pdf.worker-3.11.174.min.js"></script>
