@@ -206,6 +206,19 @@ textarea.ta-sm{min-height:44px}
 .d-lineas{margin:0 0 14px}
 .d-corte{border:0;border-top:2px dashed var(--paper-line);margin:30px 0 8px}
 .banco-btn{font-size:13px}
+.ib-form{display:flex;gap:8px;align-items:flex-end}.ib-form .f{flex:1;min-width:0}
+.ib-res{overflow:auto;flex:1 1 auto;min-height:0}
+.ib-est{margin:0}.ib-aviso{color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-s);padding:8px 10px}
+.ib-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ib-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-m);background:var(--surface-2);overflow:hidden}
+.ib-card:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.ib-sel{position:relative;display:block;cursor:pointer;background:#fff}
+.ib-sel img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}
+.ib-sel input{position:absolute;top:8px;left:8px;width:24px;height:24px;accent-color:var(--accent)}
+.ib-meta{display:flex;flex-direction:column;gap:2px;padding:8px;font-size:12px;line-height:1.35;color:var(--muted)}
+.ib-meta a{color:var(--accent)}.ib-meta b{color:var(--ink);font-size:13px;overflow-wrap:anywhere}.ib-meta span{overflow-wrap:anywhere}
+.ib-foot{align-items:flex-end}.ib-foot .f{flex:1;min-width:160px}
+[data-imgbuscar]{min-height:32px}
 .fmt-list{display:flex;flex-direction:column;gap:4px}
 .fmt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface-2);font-size:14px}
 .fmt-row label{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
@@ -4268,7 +4281,7 @@ input:hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var
     </div>
   </dialog>
 </div>
-<script src="app-f445f73501.js"></script>
+<script src="app-714b5a6db5.js"></script>
 <script type="text/plain" id="jspdf-lib" data-src="lib/jspdf-2.5.1.umd.min.js"></script>
 <script type="text/plain" id="pdfjs-lib" data-src="lib/pdf-3.11.174.min.js"></script>
 <script type="text/plain" id="pdfjs-worker" data-src="lib/pdf.worker-3.11.174.min.js"></script>
