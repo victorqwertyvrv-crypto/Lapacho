@@ -1793,6 +1793,12 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-12-mejoras137", fecha:"2026-12-12", items:[
+    "En Física, los temas que no tenían figura ahora la tienen: gases, máquinas térmicas, relatividad (reloj de luz) y mediciones (lectura, apreciación e incerteza). Fórmulas nuevas: leyes de los gases, rendimiento, dilatación del tiempo, error relativo y las componentes del peso en un plano inclinado.",
+    "En Química, la situación de inicio, la pregunta para anticipar, la figura y los NAP coinciden con el tema: «Soluciones» ya no empieza con las chimeneas del ingenio y «Uniones químicas y fuerzas intermoleculares» ya no trae la figura de Newton.",
+    "Situaciones de Tucumán para Química: el trapiche y los tachos del ingenio, la vinaza en el río, el bioetanol de caña y el limón. Cinco figuras nuevas: compuestos del carbono, pila de zinc y cobre, reacciones exotérmicas y endotérmicas, equilibrio químico y biomoléculas.",
+    "Cuatro preguntas de Biología (circulación, biodiversidad, sistema nervioso y vacunas) aparecían en Química y no en Biología; ahora están donde corresponde."
+  ]},
   {id:"2026-12-12-mejoras136", fecha:"2026-12-12", items:[
     "En Física, la figura que se suma sola, las fórmulas, la situación de inicio, la simulación y los NAP coinciden con el tema: «Electromagnetismo» ya no trae el péndulo, «Fisión y fusión nuclear» ya no trae la helada y «Refracción de la luz» ya no sugiere fracciones.",
     "Once figuras nuevas de Física: presión hidrostática, prensa hidráulica, movimiento circular, dilatación, gravitación, choques, fisión y fusión, radiactividad, efecto invernadero, efecto fotoeléctrico e inducción.",
@@ -4870,7 +4876,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13941,7 +13947,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "136 (12/12/2026)";
+const LAPACHO_VERSION = "137 (12/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -34878,7 +34884,7 @@ function init(){
 
 /* ---------- 1. Bancos de la materia correcta ---------- */
 var ANT_BIO_RE = /celula|fotosintesis|respiracion|levadura|ecosistema|digestion|nutricion|herencia|organismo|evolucion|microorganismo|tejido|reproduccion|planta/;
-function antDisc(x, i){ if (i < ANT_FIS_N) return "fis"; return ANT_BIO_RE.test(x.k) ? "bio" : "qui"; }
+function antDiscV137(x, i){ if (i < ANT_FIS_N) return "fis"; return ANT_BIO_RE.test(x.k) ? "bio" : "qui"; }
 var DISC_DE_MAT = {fisica:"fis", quimica:"qui", biologia:"bio"};
 function anticipaDeV136(terms, mat){
   let m = mat; if (m == null){ try { m = val("materia"); } catch (e) { logSilencioso(e); m = ""; } }
@@ -34890,7 +34896,7 @@ function anticipaDeV136(terms, mat){
 var CTX_FIS_RE = /inercia|circuito|onda|planeta|rayo|hidroelectrica|arquimedes/;
 var CTX_BIO_RE = /fotosintesis/;
 var CTX_MAT = {m:null};
-function ctxDiscOk(c){
+function ctxDiscOkV137(c){
   let m = CTX_MAT ? CTX_MAT.m : null; if (m == null){ try { m = val("materia"); } catch (e) { logSilencioso(e); m = ""; } }
   const d = DISC_DE_MAT[m || ""]; if (!d) return true;
   if (CTX_FIS_RE.test(c.k)) return d === "fis";
@@ -35761,8 +35767,8 @@ function legado136(tema){
   try { return legado132(tema) || (!!state.leg136 && state.leg136 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV136(); f.r136 = 1; f.leg136 = state.leg136 || ""; return f; }
-function aplicar(saved){
+function fotoV137(){ const f = fotoV136(); f.r136 = 1; f.leg136 = state.leg136 || ""; return f; }
+function aplicarV137(saved){
   state.leg136 = saved && saved.v ? (saved.r136 ? (saved.leg136 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV136(saved);
 }
@@ -35795,7 +35801,7 @@ const CTX136 = [
   [/tanque de agua se pone arriba/, "presion fluidos tanque hidrostatica"]
 ];
 function contextoLocal(area, pesos, I, tema, caso){
-  if (!fis136() || !pesos || !pesos.pal136) return contextoLocalV136(area, pesos, I, tema, caso);
+  if (!(fis136() || qui137()) || !pesos || !pesos.pal136) return contextoLocalV136(area, pesos, I, tema, caso);
   try {
     const R = lugarRefs(I), tn = ftNorm(tema), T = palabrasDe(tema);
     /* la situación tiene que tocar alguna palabra del tema, no solo de los saberes elegidos */
@@ -35834,12 +35840,13 @@ const ANT136 = [
   {k:"electrostatica carga cargas electrizacion frotamiento", q:"¿Por qué después de peinarnos el peine atrae papelitos?", exp:"se frota un globo con el pelo o con lana y se lo acerca a papelitos, a un chorrito de agua y a otro globo frotado"}
 ];
 function anticipaDe(terms, mat){
-  if (!fis136(mat)) return anticipaDeV136(terms, mat);
+  const q137 = qui137(mat);
+  if (!fis136(mat) && !q137) return anticipaDeV136(terms, mat);
   try {
-    const F = ANTICIPA.filter((x, i) => antDisc(x, i) === "fis"), B = [...F, ...ANT136];
-    const T = (terms || []).filter(Boolean);
+    const NUE = q137 ? ANT137 : ANT136, F = ANTICIPA.filter((x, i) => antDisc(x, i) === (q137 ? "qui" : "fis")), B = [...F, ...NUE];
+    const T = (terms || []).filter(Boolean).map(t => q137 ? sinQuimica137(t) : t);
     /* primero lo que coincide con el tema (ante un empate, la pregunta escrita para ese tema); si nada coincide, con el tema y los saberes */
-    return (T[0] && bancoOrden([...ANT136, ...F], [T[0]])[0]) || bancoOrden(B, T)[0] || null;
+    return (T[0] && bancoOrden([...NUE, ...F], [T[0]])[0]) || bancoOrden(B, T)[0] || null;
   } catch (e) { logSilencioso(e); return anticipaDeV136(terms, mat); }
 }
 /* ---------- Simulaciones ---------- */
@@ -35866,7 +35873,7 @@ function simsDe(materia, terms){
   } catch (e) { logSilencioso(e); return simsDeV136(materia, terms); }
 }
 /* ---------- NAP: en Física cuentan las palabras clave de cada enunciado, enteras ---------- */
-const NAPKK136 = new Map(), NAP_GEN136 = new Set(["fisica", "fisicas", "fisico", "fisicos", "fenomeno", "fenomenos", "sistema", "sistemas"]);
+const NAPKK136 = new Map(), NAP_GEN136 = new Set(["fisica", "fisicas", "fisico", "fisicos", "fenomeno", "fenomenos", "sistema", "sistemas", "quimica", "quimicas", "quimico", "quimicos"]);
 /* palabras que faltaban en enunciados amplios (sobre todo en el ciclo orientado) */
 const NAPMAS136 = [
   [/^Modelos físicos para comprender/, "presion fluidos hidrostatica pascal arquimedes empuje gases tiro oblicuo circular inclinado gravitacion choques cantidad lentes luz sonido dilatacion calor temperatura induccion electromagnetismo"],
@@ -35885,7 +35892,8 @@ function napClaves136(){
   } catch (e) { logSilencioso(e); }
 }
 function napSugeridos(materia, anio, pesos, max, anual){
-  if (materia !== "fisica" || !pesos || !pesos.pal136 || legado136(val("tema"))) return napSugeridosV136(materia, anio, pesos, max, anual);
+  const nueva137 = (materia === "fisica" && !legado136(val("tema"))) || (materia === "quimica" && !legado137(val("tema")));
+  if (!nueva137 || !pesos || !pesos.pal136) return napSugeridosV136(materia, anio, pesos, max, anual);
   try {
     if (!NAPKK136.size) napClaves136();
     const D = napDe(materia, anio);
@@ -36092,4 +36100,196 @@ function initV136(){
   try { napClaves136(); } catch (e) { registrarError("initV136-nap", e, "aviso"); }
   try { ftRender(); } catch (e) { logSilencioso(e); }
 }
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* === Versión 137: figuras y fórmulas para los temas de Física que no tenían (gases, máquinas térmicas, relatividad y mediciones) === */
+const FIG137 = [
+  {id:"f137-gases", t:"Gas encerrado en un cilindro: presión, volumen y temperatura", k:/\bgases?\b(?! de efecto)|ley de boyle|boyle.?mariotte|ley de charles|gay.?lussac|gas ideal|gases ideales|teoria cinetica/, svg:() => {
+    const P = (x0, y0, w, h, n, s) => { let o = "", r = s; for (let i = 0; i < n; i++){ r = (r * 9301 + 49297) % 233280; const x = x0 + 14 + (r / 233280) * (w - 28); r = (r * 9301 + 49297) % 233280; const y = y0 + 14 + (r / 233280) * (h - 28); o += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="6" fill="${FT_AZUL}"/>`; } return o; };
+    const cil = (x, top, lbl, sub, n, s) => `<path d="M${x} 110 V420 H${x + 200} V110" fill="none" stroke="${FT_TINTA}" stroke-width="3"/>
+      <rect x="${x + 3}" y="${top}" width="194" height="16" fill="#9aa3a0" stroke="${FT_TINTA}" stroke-width="2"/><rect x="${x + 92}" y="${top - 70}" width="16" height="70" fill="#9aa3a0" stroke="${FT_TINTA}" stroke-width="1.5"/>
+      <rect x="${x + 3}" y="${top + 16}" width="194" height="${420 - top - 19}" fill="#dfe9f5"/>${P(x + 3, top + 16, 194, 420 - top - 19, n, s)}
+      ${ftT(x + 100, 455, lbl, {a:"middle", b:true, fs:17})}${ftT(x + 100, 478, sub, {a:"middle", fs:15, c:FT_SUAVE})}`;
+    return ftSvg(`${cil(110, 160, "Más volumen", "las partículas chocan menos: menos presión", 14, 7)}
+      ${cil(490, 300, "Menos volumen", "chocan más seguido: más presión", 14, 3)}
+      ${ftFlecha(590, 170, 590, 222, FT_ROJO, 4)}${ftT(590, 155, "se empuja el émbolo", {a:"middle", c:FT_ROJO, fs:15})}
+      ${ftT(400, 60, "A temperatura constante: p · V = constante (ley de Boyle-Mariotte)", {a:"middle", b:true, fs:17})}`);
+  }},
+  {id:"f137-maquina", t:"Máquina térmica: toma calor de una fuente caliente, hace trabajo y cede calor a una fuente fría", k:/maquinas? termicas?|motor(es)? (termicos?|de combustion|a vapor)|rendimiento termico|segundo principio|termodinamica|ciclo de carnot|maquina de vapor/, svg:() => ftSvg(`
+    <rect x="250" y="40" width="300" height="70" rx="10" fill="#f3d3c4" stroke="${FT_TINTA}" stroke-width="2.5"/>${ftT(400, 72, "Fuente caliente (T₁)", {a:"middle", b:true})}${ftT(400, 96, "la caldera del ingenio, el combustible", {a:"middle", fs:15, c:FT_SUAVE})}
+    ${ftFlecha(400, 112, 400, 196, FT_ROJO, 6)}${ftT(415, 160, "Q₁ (calor que recibe)", {c:FT_ROJO, b:true, fs:16})}
+    <circle cx="400" cy="250" r="52" fill="#e9f2ed" stroke="${FT_TINTA}" stroke-width="2.5"/>${ftT(400, 256, "máquina", {a:"middle", b:true, fs:17})}
+    ${ftFlecha(454, 250, 640, 250, FT_VERDE, 6)}${ftT(548, 236, "W (trabajo útil)", {a:"middle", c:FT_VERDE, b:true, fs:16})}
+    ${ftFlecha(400, 304, 400, 386, FT_NARANJA, 5)}${ftT(415, 350, "Q₂ (calor que cede)", {c:FT_NARANJA, b:true, fs:16})}
+    <rect x="250" y="390" width="300" height="60" rx="10" fill="#d6e4f0" stroke="${FT_TINTA}" stroke-width="2.5"/>${ftT(400, 427, "Fuente fría (T₂): el aire, el agua", {a:"middle", b:true, fs:16})}
+    ${ftT(400, 482, "Q₁ = W + Q₂ · rendimiento: η = W / Q₁, siempre menor que 1", {a:"middle", c:FT_SUAVE, fs:16})}`)},
+  {id:"f137-relatividad", t:"Reloj de luz: el tiempo se dilata para un reloj en movimiento", k:/relatividad|einstein|dilatacion del tiempo|contraccion de la longitud|espacio.?tiempo/, svg:() => {
+    const esp = (x, y) => `<rect x="${x - 40}" y="${y}" width="80" height="8" fill="#9aa3a0" stroke="${FT_TINTA}" stroke-width="1.5"/>`;
+    return ftSvg(`${ftT(160, 48, "Reloj quieto", {a:"middle", b:true})}
+      ${esp(160, 90)}${esp(160, 390)}${ftFlecha(160, 382, 160, 102, FT_NARANJA, 3)}${ftFlecha(172, 102, 172, 382, FT_NARANJA, 3)}
+      ${ftT(200, 250, "la luz sube y baja:", {fs:15})}${ftT(200, 270, "un «tic» dura Δt₀", {fs:15})}
+      ${ftT(560, 48, "El mismo reloj visto pasar en una nave rápida", {a:"middle", b:true})}
+      ${esp(400, 90)}${esp(400, 390)}${esp(560, 90)}${esp(560, 390)}${esp(720, 90)}${esp(720, 390)}
+      ${ftFlecha(400, 384, 556, 102, FT_NARANJA, 3)}${ftFlecha(564, 102, 716, 384, FT_NARANJA, 3)}
+      ${ftFlecha(420, 425, 700, 425, FT_AZUL, 3)}${ftT(560, 415, "v", {a:"middle", c:FT_AZUL, b:true, it:true})}
+      ${ftT(400, 470, "En la nave, la luz hace un camino más largo a la misma velocidad c,", {a:"middle", fs:15, c:FT_SUAVE})}${ftT(400, 492, "así que cada «tic» dura más: Δt = γ · Δt₀", {a:"middle", fs:15, c:FT_SUAVE})}`);
+  }},
+  {id:"f137-medicion", mat:"fisica", t:"Medir con una regla: lectura, apreciación e incerteza", k:/^mediciones?\b|mediciones? y unidades|unidades de medida|instrumentos de medicion|sistema internacional|sistema metrico|errores? de medicion|incerteza|apreciacion|magnitudes fisicas|^magnitudes/, svg:() => {
+    let marcas = ""; for (let i = 0; i <= 60; i++){ const x = 100 + i * 10, h = i % 10 === 0 ? 34 : i % 5 === 0 ? 24 : 14; marcas += `<line x1="${x}" y1="250" x2="${x}" y2="${250 - h}" stroke="${FT_TINTA}" stroke-width="${i % 10 === 0 ? 2 : 1}"/>`; if (i % 10 === 0) marcas += ftT(x, 202, String(10 + i / 10), {a:"middle", fs:15}); }
+    return ftSvg(`<rect x="90" y="150" width="620" height="100" fill="#f4eed8" stroke="${FT_TINTA}" stroke-width="2"/>${marcas}${ftT(700, 172, "cm", {a:"end", fs:15, c:FT_SUAVE})}
+      <rect x="100" y="104" width="231" height="44" rx="4" fill="#cfe2f3" stroke="${FT_TINTA}" stroke-width="2"/>${ftT(215, 132, "lápiz", {a:"middle", fs:16})}
+      <line x1="100" y1="90" x2="100" y2="260" stroke="${FT_ROJO}" stroke-width="1.5" stroke-dasharray="5 4"/><line x1="331" y1="90" x2="331" y2="260" stroke="${FT_ROJO}" stroke-width="1.5" stroke-dasharray="5 4"/>
+      ${ftT(100, 80, "empieza en 10,0 cm", {a:"middle", c:FT_ROJO, fs:15})}${ftT(331, 80, "termina en 12,3 cm", {a:"middle", c:FT_ROJO, fs:15})}
+      ${ftT(400, 310, "Largo del lápiz: L = (2,3 ± 0,1) cm", {a:"middle", b:true, fs:20})}
+      ${ftT(400, 345, "± 0,1 cm es la apreciación de la regla: su menor división, 1 mm", {a:"middle", fs:16, c:FT_SUAVE})}
+      ${ftT(400, 400, "Magnitud · unidad del Sistema Internacional · instrumento", {a:"middle", b:true, fs:16})}
+      ${ftT(400, 428, "longitud: metro (m), regla · masa: kilogramo (kg), balanza", {a:"middle", fs:15})}
+      ${ftT(400, 452, "tiempo: segundo (s), cronómetro · temperatura: kelvin (K), termómetro", {a:"middle", fs:15})}`);
+  }}
+];
+const FX137 = [
+  ["plano", "Peso en un plano inclinado: componente paralela", "P_x = P·sen \\alpha", "Px: parte del peso que lo hace bajar por el plano (N) · P: peso (N) · α: ángulo del plano"],
+  ["plano", "Peso en un plano inclinado: componente perpendicular", "P_y = P·\\cos\\alpha", "Py: parte del peso que empuja contra el plano; sin otras fuerzas, la normal vale lo mismo (N)"],
+  ["f137-gases", "Ley de Boyle-Mariotte (temperatura constante)", "p_1·V_1 = p_2·V_2", "p: presión (Pa o atm) · V: volumen (m³ o L)"],
+  ["f137-gases", "Ley general de los gases", "\\frac{p_1·V_1}{T_1} = \\frac{p_2·V_2}{T_2}", "T: temperatura absoluta, en kelvin (K = °C + 273)"],
+  ["f137-maquina", "Rendimiento de una máquina térmica", "\\eta = \\frac{W}{Q_1} = 1 - \\frac{Q_2}{Q_1}", "η: rendimiento (sin unidad) · W: trabajo (J) · Q₁: calor recibido (J) · Q₂: calor cedido (J)"],
+  ["f137-relatividad", "Dilatación del tiempo", "\\Delta t = \\gamma·\\Delta t_0", "Δt₀: tiempo medido junto al reloj (s) · Δt: tiempo medido por quien lo ve pasar (s)"],
+  ["f137-relatividad", "Factor de Lorentz", "\\gamma = \\frac{1}{\\sqrt{1 - v^2/c^2}}", "v: velocidad del reloj (m/s) · c: 3·10⁸ m/s"],
+  ["f137-medicion", "Resultado de una medición", "L = L_0 ± \\Delta L", "L₀: valor leído · ΔL: incerteza (la apreciación del instrumento)"],
+  ["f137-medicion", "Error relativo", "e_r = \\frac{\\Delta L}{L_0}", "sin unidad; multiplicado por 100 da el error porcentual"]
+];
+function initV137(){
+  initV137Q();
+  try {
+    FIG137.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    FX137.forEach(([fig, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === fig && x.t === t)) FX_TEMA.push({fig, t, f, vars}); });
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV137", e, "aviso"); }
+}
+/* ---------- Química: la misma revisión de coherencia que Física (las planificaciones guardadas antes conservan lo que tenían) ---------- */
+function legado137(tema){
+  try { return legado136(tema) || (!!state.leg137 && state.leg137 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV137(); f.r137 = 1; f.leg137 = state.leg137 || ""; return f; }
+function aplicar(saved){
+  state.leg137 = saved && saved.v ? (saved.r137 ? (saved.leg137 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV137(saved);
+}
+function qui137(m){ return mat136(m) === "quimica" && !legado137(val("tema")); }
+const sinQuimica137 = t => String(t || "").replace(/\bqu[ií]mic[ao]s?\b/gi, " ").replace(/\s+/g, " ").trim() || t;
+/* Preguntas de Biología que estaban anotadas como de Química */
+const ANT_BIO137 = /circulatorio|biodiversidad|nervioso|inmunologico/;
+function antDisc(x, i){
+  const d = antDiscV137(x, i);
+  try { if (d === "qui" && ANT_BIO137.test(x.k) && !legado137(val("tema"))) return "bio"; } catch (e) { logSilencioso(e); }
+  return d;
+}
+/* Situaciones de Tucumán propias de Química */
+const CTX137 = [
+  {a:["cn"], solo137:"quimica", k:"soluciones solucion concentracion cristalizacion evaporacion azucar mezcla mezclas separacion sistemas materiales sustancias", ver:"una foto del trapiche y de los tachos donde se cocina el jugo de caña en {ingenio}", q:"¿Cómo se pasa del jugo de la caña al azúcar que compramos en el almacén?", cts:"los pasos para obtener azúcar del jugo de caña en {ingenio}: separar, concentrar y cristalizar"},
+  {a:["cn"], solo137:"quimica", k:"ambiental ambiente contaminacion efluentes residuos agua rio vinaza", ver:"una foto de {rio} en plena zafra, aguas abajo de un ingenio", q:"¿Qué le pasa al agua del río cuando le llegan los residuos de la fabricación de azúcar y de alcohol?", cts:"la vinaza de los ingenios y las destilerías, y el cuidado de la cuenca Salí-Dulce"},
+  {a:["cn"], solo137:"quimica", k:"industrial industria materiales bioetanol alcohol fermentacion combustibles produccion", ver:"una foto de la destilería de alcohol de {ingenio}", q:"¿Cómo se hace, a partir de la caña, el alcohol que se mezcla con la nafta?", cts:"la producción de bioetanol en Tucumán y su uso como combustible"},
+  {a:["cn"], solo137:"quimica", k:"acido acidos base bases citrico limon neutralizacion", ver:"una foto de una plantación o de una planta de empaque de limones de Tucumán", q:"¿Por qué el limón tiene gusto agrio? ¿Qué otras cosas de la cocina son ácidas como él?", cts:"la producción de limón en Tucumán, la primera del país, y los productos que se obtienen de la fruta"}
+];
+function ctxDiscOk(c){
+  if (c && c.solo137) return mat136() === c.solo137 && !legado137(val("tema"));
+  return ctxDiscOkV137(c);
+}
+/* Preguntas para anticipar de Química para temas que no tenían */
+const ANT137 = [
+  {k:"lewis octeto valencia enlace enlaces", q:"¿Por qué el sodio y el cloro forman la sal de mesa, y el hidrógeno y el oxígeno forman el agua? ¿Cómo se unen los átomos?", exp:"con círculos de cartulina que representan los electrones de valencia se arman las estructuras de Lewis del agua, del metano y de la sal"},
+  {k:"tabla periodica elementos grupos periodos", q:"En la etiqueta del agua mineral aparecen el sodio, el calcio, el magnesio y el potasio. ¿Qué tienen en común y dónde están en la tabla periódica?", exp:"cada grupo recibe tarjetas con elementos que están en objetos de uso diario (el aluminio del papel, el cobre de los cables, el carbono de la mina del lápiz) y los ubica en una tabla periódica grande en el pizarrón buscando regularidades"},
+  {k:"organica carbono hidrocarburos hidrocarburo grupos funcionales", q:"¿Qué tienen en común el gas de la garrafa, la nafta, el alcohol y el azúcar?", exp:"con plastilina y escarbadientes se arman modelos de metano, etano y etanol y se comparan sus fórmulas"},
+  {k:"equilibrio reversible reversibles", q:"Cuando abrimos una gaseosa sale gas, pero si la cerramos enseguida deja de salir. ¿Por qué?", exp:"se comparan dos botellas de la misma gaseosa, una abierta y otra cerrada; con agua de repollo colorado se ve cómo cambia el color al soplar con un sorbete y al agregar bicarbonato"},
+  {k:"endotermicos exotermicos endotermico exotermico endotermicas exotermicas", q:"Cuando mezclamos bicarbonato con vinagre, ¿el vaso se calienta o se enfría? ¿Y si mezclamos agua oxigenada con levadura?", exp:"con un termómetro se mide la temperatura del vinagre antes y después de agregar bicarbonato (baja) y la del agua oxigenada antes y después de agregar levadura (sube)"},
+  {k:"biomoleculas hidratos lipidos proteinas nucleicos", q:"¿Qué tienen en común el azúcar de la caña, el aceite y la clara de huevo? ¿De qué está hecho lo que comemos?", exp:"se busca almidón con unas gotas de tintura de yodo (pan, papa, arroz) y grasas con la mancha que dejan en papel madera (aceite, manteca, galletitas)"},
+  {k:"ambiental contaminacion aire suelo efluentes residuos", q:"¿Adónde va lo que se tira en la calle o lo que se fumiga en el campo cuando llueve?", exp:"con una bandeja, tierra y colorante como contaminante se arma un modelo de cuenca; se riega y se sigue el camino del colorante hasta el «río»"},
+  {k:"industrial industria argentina", q:"¿Qué productos de la industria química se hacen en Tucumán a partir de la caña de azúcar?", exp:"se pone agua con azúcar y levadura en una botella con un globo en el pico y se observa el gas que se produce, como en la fermentación con la que se fabrica el bioetanol"}
+];
+/* Figuras de Química */
+const FIG137Q = [
+  {id:"q137-organica", mat:"quimica", t:"Compuestos del carbono: metano, etano y etanol", k:/organica|hidrocarburos?|compuestos? del carbono|\bcarbono\b|grupos? funcionales?|alcanos?|alcoholes/, svg:() => {
+    const at = (x, y, s, c) => `<circle cx="${x}" cy="${y}" r="${s === "H" ? 17 : 22}" fill="${c}" stroke="${FT_TINTA}" stroke-width="2"/>${ftT(x, y + 6, s, {a:"middle", b:true, fs:s === "H" ? 15 : 18, c:s === "H" ? FT_TINTA : "#ffffff"})}`;
+    const li = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${FT_TINTA}" stroke-width="3"/>`;
+    const C = "#3d4a45", O = FT_ROJO, H = "#f2f2ee";
+    const ch = (x, y, arriba, abajo) => (arriba ? li(x, y, x, y - 70) + at(x, y - 70, "H", H) : "") + (abajo ? li(x, y, x, y + 70) + at(x, y + 70, "H", H) : "");
+    return ftSvg(`${ftT(140, 70, "Metano: CH₄", {a:"middle", b:true})}
+      ${li(140, 250, 70, 250)}${li(140, 250, 210, 250)}${ch(140, 250, 1, 1)}${at(70, 250, "H", H)}${at(210, 250, "H", H)}${at(140, 250, "C", C)}
+      ${ftT(400, 70, "Etano: C₂H₆", {a:"middle", b:true})}
+      ${li(290, 250, 510, 250)}${ch(360, 250, 1, 1)}${ch(440, 250, 1, 1)}${at(290, 250, "H", H)}${at(510, 250, "H", H)}${at(360, 250, "C", C)}${at(440, 250, "C", C)}
+      ${ftT(670, 70, "Etanol: C₂H₅OH", {a:"middle", b:true})}
+      ${li(570, 250, 750, 250)}${li(750, 250, 750, 320)}${ch(610, 250, 1, 1)}${ch(680, 250, 1, 1)}${at(570, 250, "H", H)}${at(610, 250, "C", C)}${at(680, 250, "C", C)}${at(750, 250, "O", O)}${at(750, 320, "H", H)}
+      ${ftT(790, 370, "grupo OH: alcohol", {a:"end", fs:15, c:FT_ROJO})}
+      ${ftT(400, 440, "El carbono forma cuatro enlaces y se une con otros carbonos en cadenas.", {a:"middle", fs:16})}
+      ${ftT(400, 468, "El metano es el gas natural; el etanol es el alcohol que se hace con la caña.", {a:"middle", fs:15, c:FT_SUAVE})}`);
+  }},
+  {id:"q137-pila", mat:"quimica", t:"Pila de zinc y cobre: oxidación, reducción y corriente de electrones", k:/electroquimica|\bpilas?\b|oxido.?reduccion|redox|oxidacion|reduccion|corrosion|electrolisis|baterias?/, svg:() => ftSvg(`
+    <path d="M110 230 V420 H330 V230 M470 230 V420 H690 V230" fill="none" stroke="${FT_TINTA}" stroke-width="3"/>
+    <rect x="113" y="270" width="214" height="147" fill="#e4e8f0"/><rect x="473" y="270" width="214" height="147" fill="#d4e6f4"/>
+    <rect x="200" y="170" width="30" height="210" fill="#a9b0b8" stroke="${FT_TINTA}" stroke-width="2"/>${ftT(192, 215, "zinc (Zn)", {a:"end", b:true, fs:15})}
+    <rect x="570" y="170" width="30" height="210" fill="#c8794a" stroke="${FT_TINTA}" stroke-width="2"/>${ftT(608, 215, "cobre (Cu)", {b:true, fs:15})}
+    <path d="M290 300 V250 Q400 200 510 250 V300" fill="none" stroke="#b9ad8f" stroke-width="22"/>${ftT(400, 196, "puente salino", {a:"middle", fs:14, c:FT_SUAVE})}
+    <path d="M215 170 V90 H370 M430 90 H585 V170" fill="none" stroke="${FT_TINTA}" stroke-width="2.5"/>
+    <circle cx="400" cy="90" r="30" fill="#ffffff" stroke="${FT_TINTA}" stroke-width="2.5"/>${ftT(400, 97, "V", {a:"middle", b:true, fs:20})}
+    ${ftFlecha(250, 70, 350, 70, FT_AZUL, 3)}${ftFlecha(450, 70, 550, 70, FT_AZUL, 3)}${ftT(400, 40, "electrones (e⁻)", {a:"middle", c:FT_AZUL, b:true, fs:15})}
+    ${ftT(220, 450, "Ánodo: oxidación", {a:"middle", b:true, fs:15})}${ftT(220, 472, "Zn → Zn²⁺ + 2 e⁻", {a:"middle", fs:15})}
+    ${ftT(580, 450, "Cátodo: reducción", {a:"middle", b:true, fs:15})}${ftT(580, 472, "Cu²⁺ + 2 e⁻ → Cu", {a:"middle", fs:15})}`)},
+  {id:"q137-energia", mat:"quimica", t:"Energía en las reacciones: exotérmicas y endotérmicas", k:/endotermic|exotermic|entalpia|energia (de|en) (las|una) reacci|calor de reaccion|procesos? endo/, svg:() => {
+    const graf = (x0, ttl, yR, yP, col, lbl, sub) => `${ftT(x0 + 160, 50, ttl, {a:"middle", b:true})}
+      <line x1="${x0}" y1="90" x2="${x0}" y2="400" stroke="${FT_TINTA}" stroke-width="2"/><line x1="${x0}" y1="400" x2="${x0 + 320}" y2="400" stroke="${FT_TINTA}" stroke-width="2"/>
+      ${ftT(x0 - 8, 100, "energía", {a:"end", fs:14, c:FT_SUAVE})}${ftT(x0 + 320, 425, "avance de la reacción", {a:"end", fs:14, c:FT_SUAVE})}
+      <path d="M${x0 + 10} ${yR} H${x0 + 90} C${x0 + 140} ${yR} ${x0 + 140} 130 ${x0 + 165} 130 C${x0 + 190} 130 ${x0 + 190} ${yP} ${x0 + 240} ${yP} H${x0 + 310}" fill="none" stroke="${col}" stroke-width="4"/>
+      ${ftT(x0 + 50, yR - 12, "reactivos", {a:"middle", fs:14})}${ftT(x0 + 275, yP - 12, "productos", {a:"middle", fs:14})}
+      <line x1="${x0 + 290}" y1="${yR}" x2="${x0 + 290}" y2="${yP}" stroke="${col}" stroke-width="2" stroke-dasharray="5 4"/>
+      ${ftT(x0 + 160, 455, lbl, {a:"middle", b:true, fs:15, c:col})}${ftT(x0 + 160, 478, sub, {a:"middle", fs:14, c:FT_SUAVE})}`;
+    return ftSvg(`${graf(60, "Exotérmica", 240, 340, FT_ROJO, "ΔH < 0: libera calor", "la combustión, el agua oxigenada con levadura")}
+      ${graf(450, "Endotérmica", 340, 240, FT_AZUL, "ΔH > 0: absorbe calor", "el bicarbonato con vinagre, la fotosíntesis")}`);
+  }},
+  {id:"q137-equilibrio", mat:"quimica", t:"Equilibrio químico: las concentraciones dejan de cambiar", k:/equilibrio quimico|equilibrio dinamico|reacciones? reversibles?|le chatelier|constante de equilibrio|velocidad de (la )?reaccion|cinetica quimica/, svg:() => ftSvg(`
+    <line x1="100" y1="80" x2="100" y2="400" stroke="${FT_TINTA}" stroke-width="2"/><line x1="100" y1="400" x2="720" y2="400" stroke="${FT_TINTA}" stroke-width="2"/>
+    ${ftT(92, 90, "concentración", {a:"end", fs:14, c:FT_SUAVE})}${ftT(720, 425, "tiempo", {a:"end", fs:14, c:FT_SUAVE})}
+    <path d="M100 110 C200 230 280 270 400 280 H710" fill="none" stroke="${FT_AZUL}" stroke-width="4"/>${ftT(150, 130, "reactivos", {c:FT_AZUL, b:true, fs:15})}
+    <path d="M100 395 C200 270 280 230 400 220 H710" fill="none" stroke="${FT_ROJO}" stroke-width="4"/>${ftT(150, 375, "productos", {c:FT_ROJO, b:true, fs:15})}
+    <line x1="400" y1="90" x2="400" y2="400" stroke="${FT_SUAVE}" stroke-width="1.5" stroke-dasharray="6 5"/>${ftT(560, 160, "equilibrio", {a:"middle", b:true})}
+    ${ftT(560, 185, "las dos reacciones siguen,", {a:"middle", fs:14, c:FT_SUAVE})}${ftT(560, 205, "a la misma velocidad", {a:"middle", fs:14, c:FT_SUAVE})}
+    ${ftT(400, 470, "Al principio la reacción directa es más rápida; con el tiempo las dos velocidades se igualan.", {a:"middle", fs:15, c:FT_SUAVE})}`)},
+  {id:"q137-biomoleculas", mat:"quimica", t:"Biomoléculas: de qué está hecho lo que comemos", k:/biomoleculas?|hidratos de carbono|carbohidratos|lipidos|proteinas|acidos nucleicos|macromoleculas/, svg:() => {
+    const caja = (x, y, c, ttl, l1, l2) => `<rect x="${x}" y="${y}" width="330" height="160" rx="12" fill="${c}" stroke="${FT_TINTA}" stroke-width="2"/>${ftT(x + 165, y + 40, ttl, {a:"middle", b:true, fs:18})}${ftT(x + 165, y + 85, l1, {a:"middle", fs:15})}${ftT(x + 165, y + 115, l2, {a:"middle", fs:15, c:FT_SUAVE})}`;
+    return ftSvg(`${caja(50, 50, "#f7ecd0", "Hidratos de carbono", "dan energía rápida", "azúcar de caña, almidón de la papa y el pan")}
+      ${caja(420, 50, "#f6dccd", "Lípidos", "reserva de energía y membranas", "aceite, manteca, grasa de la carne")}
+      ${caja(50, 250, "#dce9de", "Proteínas", "forman y reparan los tejidos", "huevo, carne, legumbres, leche")}
+      ${caja(420, 250, "#dde4f1", "Ácidos nucleicos", "guardan la información genética", "ADN y ARN, en todas las células")}
+      ${ftT(400, 470, "Están formadas sobre todo por carbono, hidrógeno y oxígeno; las proteínas también tienen nitrógeno.", {a:"middle", fs:15, c:FT_SUAVE})}`);
+  }}
+];
+const FX137Q = [
+  ["q137-organica", "Fórmula general de los alcanos", "C_{n}H_{2n+2}", "n: cantidad de átomos de carbono (para el metano, n = 1: CH₄)"],
+  ["q137-pila", "Tensión de una pila", "E = E_{cátodo} - E_{ánodo}", "E: tensión de la pila (V); para la de zinc y cobre, unos 1,1 V"],
+  ["q137-energia", "Variación de entalpía", "\\Delta H = H_{productos} - H_{reactivos}", "ΔH < 0: exotérmica (libera calor) · ΔH > 0: endotérmica (absorbe calor)"],
+  ["q137-equilibrio", "Constante de equilibrio", "K_c = \\frac{[C]^c·[D]^d}{[A]^a·[B]^b}", "para a A + b B ⇄ c C + d D; [ ]: concentración molar en el equilibrio (mol/L)"]
+];
+/* palabras clave que faltaban en los NAP de Química */
+const NAPMAS137 = [
+  [/^Teoría atómico-molecular: moléculas/, "reaccion reacciones uniones enlace enlaces estructura"],
+  [/^Modelo cinético corpuscular para explicar los cambios de estado/, "soluciones solucion"],
+  [/^Teoría atómico-molecular para explicar la conservación/, "reacciones uniones enlace enlaces lewis"],
+  [/^Reacciones químicas de la vida cotidiana/, "electroquimica pila pilas organica combustion"],
+  [/^Aspectos materiales y energéticos/, "endotermicos exotermicos energia"],
+  [/^Ventajas y desventajas de materiales sintéticos/, "industrial industria organica polimeros materiales"],
+  [/^Posición crítica sobre temas controversiales/, "ambiental contaminacion"],
+  [/^Propiedades de sustancias y materiales explicadas con modelos de enlace/, "uniones fuerzas soluciones"]
+];
+function initV137Q(){
+  try { NAPMAS137.forEach(x => NAPMAS136.push(x)); NAPKK136.clear(); } catch (e) { logSilencioso(e); }
+  try {
+    CTX137.forEach(c => { if (!CONTEXTOS.some(x => x.q === c.q)) CONTEXTOS.push({...c, k136:c.k}); });
+    FIG137Q.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    FX137Q.forEach(([fig, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === fig && x.t === t)) FX_TEMA.push({fig, t, f, vars}); });
+    const kf = (id, fn) => { const f = FIG_TEMA.find(x => x.id === id); if (f) f.k = fn(f.k.source); };
+    kf("dcl", s => new RegExp(s.replace("fuerza|", "fuerza(?!s? intermolecular)|")));
+    kf("atomo", s => new RegExp(s + "|estructura atomica|atomic[ao]s?\\b"));
+    kf("estados", s => new RegExp(s + "|estados de agregacion|propiedades de la materia"));
+    kf("q-enlace", s => new RegExp(s + "|uniones? quimicas?|fuerzas intermoleculares"));
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV137Q", e, "aviso"); }
+}
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
