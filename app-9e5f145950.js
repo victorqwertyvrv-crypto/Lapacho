@@ -1793,6 +1793,14 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-13-mejoras143", fecha:"2026-12-13", items:[
+    "En Geografía, cada tema empieza con su propia situación: la plaza Independencia, los cardones y las yungas, el puente de La Quiaca, el dique El Cadillal, el ingenio en plena zafra, el embalse de Río Hondo, la avenida Mate de Luna en hora pico y el mapa del colectivo en el celular, entre otras. Antes seis temas empezaban con el río crecido y otros catorce con un texto genérico.",
+    "Después de la situación de inicio se mira un mapa o un esquema para ubicarla, en lugar de una fuente de época.",
+    "Figuras nuevas de Geografía: perfil de Tucumán de oeste a este, circuito productivo del azúcar, pirámides de población, transición demográfica, riesgo y vulnerabilidad, escalas geográficas, capas de un SIG, el Gran San Miguel de Tucumán y el recorrido del limón. «Circuitos productivos regionales» ya no trae el circuito eléctrico de Física.",
+    "Fórmulas de Geografía, como imagen: densidad de población, tasas de natalidad y de crecimiento natural, riesgo y escala numérica. Los NAP se eligen tema por tema; «Cartografía digital» ya no sugiere el de escritura de textos.",
+    "En todas las materias, los temas con una parte que ya trae artículo se escriben bien: «Tucumán y el NOA», y no «Tucumán y el el NOA».",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
   {id:"2026-12-12-mejoras142", fecha:"2026-12-12", items:[
     "En Química, cada tema tiene ahora su propia situación de inicio: el trapiche del ingenio quedó para «Métodos de separación de fases» y los otros temas ya no lo repiten. «Soluciones» empieza con el suero casero (2.º) o con la etiqueta de la lavandina (4.º), y «Sistemas dispersos» con la luz de una linterna en tres vasos.",
     "Preguntas nuevas para anticipar en Química: los colores de los fuegos artificiales, la pastilla efervescente en la balanza, el reactivo que se acaba primero, el alcohol que se seca antes que el agua y el antiácido; y el litio de los salares del Noroeste para las propiedades periódicas.",
@@ -4907,7 +4915,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13421,7 +13429,7 @@ function temaInfo(t){
   for (let i = 1; i < out.length; i++) txt += (seps[i - 1] || " y ").replace(/\s*,\s*/, ", ") + out[i];
   return {txt:txt + tail, pl, f};
 }
-function taParte(p){
+function taParteV143(p){
   const ws = p.split(" "), w0 = ws[0], n0 = norm(w0).replace(/[^a-z0-9ñ]/g, "");
   const acron = /^[A-ZÁÉÍÓÚÑ]{2,}/.test(w0);
   const capLuego = ws.slice(1).some(w => /^[A-ZÁÉÍÓÚÑ]/.test(w));
@@ -13541,7 +13549,7 @@ function bibliografiaBase(ctx, extra){
   L.push("Manual o textos de lectura del curso: [completar autor (año), título y editorial].");
   return toList([...new Set(L)]);
 }
-function mejorarClaseBase(o, ctx){
+function mejorarClaseBaseV143(o, ctx){
   if (!o) return o;
   const modo = state.modo;
   if (!o.bibliografia) o.bibliografia = bibliografiaBase(ctx, modo === "anual" ? [] : (() => { const C0 = ctxClase(ctx, itemsLista(o.contenidos || "")); return C0 ? [C0.sim, C0.cat] : []; })());
@@ -13978,7 +13986,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "142 (12/12/2026)";
+const LAPACHO_VERSION = "143 (13/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -35832,7 +35840,7 @@ const CTX136 = [
   [/se corta la luz en el barrio/, "circuito circuitos corriente tension resistencia resistencias consumo electricidad electrica electricos ohm"],
   [/tanque de agua se pone arriba/, "presion fluidos tanque hidrostatica"]
 ];
-function contextoLocal(area, pesos, I, tema, caso){
+function contextoLocalV143(area, pesos, I, tema, caso){
   if (!(fis136() || qui137() || bio139()) || !pesos || !pesos.pal136) return contextoLocalV136(area, pesos, I, tema, caso);
   try {
     const R = lugarRefs(I), tn = ftNorm(tema), T = palabrasDe(tema);
@@ -37014,8 +37022,8 @@ function legado142(tema){
   try { return legado141(tema) || (!!state.leg142 && state.leg142 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV142(); f.r142 = 1; f.leg142 = state.leg142 || ""; return f; }
-function aplicar(saved){
+function fotoV143(){ const f = fotoV142(); f.r142 = 1; f.leg142 = state.leg142 || ""; return f; }
+function aplicarV143(saved){
   state.leg142 = saved && saved.v ? (saved.r142 ? (saved.leg142 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV142(saved);
 }
@@ -37079,7 +37087,7 @@ const NAPQ142 = [
   [["12"], /ambiental/, ["Posición crítica sobre temas controversiales", "Ventajas y desventajas de materiales sintéticos"]],
   [["12"], /industrial/, ["Ventajas y desventajas de materiales sintéticos", "Reacciones químicas de la vida cotidiana", "Equilibrio químico y factores"]]
 ];
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV143(materia, anio, pesos, max, anual){
   const R = napSugeridosV142(materia, anio, pesos, max, anual);
   try {
     if (anual || materia !== "quimica" || legado142(val("tema"))) return R;
@@ -37180,7 +37188,7 @@ function fxSvg(src, fs){
   try { if (FX_RECTO142.has(String(src).trim()) && R && R.svg) R.svg = R.svg.replace(/ font-style="italic"/g, ""); } catch (e) { logSilencioso(e); }
   return R;
 }
-function fxDelTema(){
+function fxDelTemaV143(){
   const L = fxDelTemaV142();
   try {
     if (!qui142()) return L.filter(x => x.fig !== "q142-tema");
@@ -37191,7 +37199,7 @@ function fxDelTema(){
   } catch (e) { logSilencioso(e); return L; }
 }
 /* Las figuras nuevas de Química, solo en Química */
-function figurasTema(){
+function figurasTemaV143(){
   const L = figurasTemaV142();
   try { return qui142() ? L : L.filter(f => !/^q142-/.test(f.id)); }
   catch (e) { logSilencioso(e); return L; }
@@ -37207,4 +37215,249 @@ function initV142(){
   } catch (e) { registrarError("initV142", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* ============================================================
+   Versión 143: Geografía con la misma revisión de coherencia que las otras materias.
+   Situación de inicio propia de cada tema, NAP asignados tema por tema, figuras y fórmulas de Geografía,
+   y el artículo repetido en temas como «Tucumán y el NOA». Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado143(tema){
+  try { return legado142(tema) || (!!state.leg143 && state.leg143 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV143(); f.r143 = 1; f.leg143 = state.leg143 || ""; return f; }
+function aplicar(saved){
+  state.leg143 = saved && saved.v ? (saved.r143 ? (saved.leg143 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV143(saved);
+}
+function geo143(m){ return mat136(m) === "geografia" && !legado143(val("tema")); }
+const anio143 = () => { try { return String(val("anio") || ""); } catch (e) { return ""; } };
+const temaN143 = t => ftNorm(String(t || "").split(":")[0]);
+
+/* Una parte del tema que ya trae artículo («el NOA», «sus territorios») no lleva otro */
+const ART_PARTE143 = /^(el|la|los|las|un|una|unos|unas|lo|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras|este|esta|estos|estas|ese|esa|esos|esas)\s/i;
+function taParte(p){
+  try {
+    if (ART_PARTE143.test(p) && !legado143(val("tema"))){
+      const w = p.split(" ")[0].toLowerCase();
+      return {txt:p.charAt(0).toLowerCase() + p.slice(1), pl:/s$/.test(w), f:/^(la|las|una|unas|mi|tu|su|nuestra|nuestras|esta|estas|esa|esas)$/.test(w)};
+    }
+  } catch (e) { logSilencioso(e); }
+  return taParteV143(p);
+}
+
+/* Situación de inicio de cada tema: qué se muestra, qué se pregunta y qué se mira después */
+const GEO143 = [
+  [["7"], /^organizacion del espacio/, "una foto aérea de la plaza Independencia y sus alrededores, en San Miguel de Tucumán", "¿Por qué la Casa de Gobierno, la Catedral y los bancos están alrededor de la plaza? ¿Quién decidió cómo se organiza el centro?", "un plano del centro de la ciudad con su cuadrícula", "la organización del centro de San Miguel de Tucumán"],
+  [["7"], /^ambientes naturales/, "una foto de la selva de yungas del cerro San Javier junto a otra de los cardones de los valles Calchaquíes, cerca de Amaicha del Valle", "¿Cómo puede ser que en la misma provincia, a pocos kilómetros, haya paisajes tan distintos?", "un perfil de Tucumán desde los valles hasta la llanura", "los ambientes de Tucumán"],
+  [["7"], /^poblacion y trabajo/, "una foto de trabajadores de la cosecha de limón en una finca de Tucumán", "¿De dónde vienen estos trabajadores? ¿Qué hacen el resto del año, cuando termina la cosecha?", "un calendario de las cosechas de la provincia", "el trabajo rural de temporada en Tucumán"],
+  [["7"], /^actividades humanas/, "una foto de un mercado mayorista de frutas y verduras de Tucumán, a la madrugada", "¿De dónde llegan las frutas y las verduras, y quiénes trabajan para que estén en la verdulería del barrio?", "un esquema de un circuito productivo", "las actividades primarias, secundarias y terciarias en Tucumán"],
+  [["8"], /^america y sus territorios/, "una foto del puente internacional entre La Quiaca y Villazón, en la frontera con Bolivia", "¿Qué cambia al cruzar ese puente? ¿Quién decide dónde termina un país y empieza otro?", "un mapa político de América", "las fronteras y la integración en América"],
+  [["8"], /^ambientes y recursos de america/, "una foto de la selva amazónica en pie junto a otra de una zona desmontada para hacer potreros y sembrar", "¿Qué se gana y qué se pierde cuando se desmonta una selva? ¿Quiénes deciden?", "un mapa de los grandes ambientes de América", "el uso de los recursos en los ambientes de América"],
+  [["8"], /^poblacion americana/, "una foto de la feria de colectividades de San Miguel de Tucumán, con puestos de Bolivia, Perú, Siria y el Líbano, Italia y España", "¿De dónde llegaron las familias que viven en Tucumán? ¿Por qué la gente se va de un país a otro?", "un mapa de las migraciones en América", "las migraciones que formaron la población de Tucumán"],
+  [["8"], /^america en la economia globalizada/, "una foto del puerto de Rosario con barcos cargando granos", "¿Adónde van esos barcos y qué traen cuando vuelven?", "un mapa de los bloques de integración de América", "el comercio de América con el resto del mundo"],
+  [["9"], /^argentina y (la )?organizacion territorial/, "un mapa de la provincia de Tucumán dividida en sus 17 departamentos", "¿Para qué sirve dividir una provincia en departamentos y municipios? ¿Quién se ocupa de qué?", "un mapa político de la Argentina", "la organización política del territorio"],
+  [["9"], /^ambientes argentinos/, "una foto del dique El Cadillal", "¿Para qué se construyó este dique y qué cambió en el ambiente a su alrededor?", "un mapa de los ambientes de la Argentina", "el uso del agua en Tucumán"],
+  [["9"], /^poblacion argentina/, "una foto de un barrio nuevo en las afueras de San Miguel de Tucumán", "¿Por qué tanta gente vive en las ciudades y cada vez menos en el campo?", "una pirámide de población", "el crecimiento de las ciudades de la provincia"],
+  [["9"], /^argentina en la economia globalizada/, "una foto de una planta de empaque de limones de Tucumán, con cajas listas para exportar", "¿Por qué un limón tucumano termina en una góndola de Europa? ¿Quiénes ganan en ese camino?", "un esquema del recorrido del limón hasta otros países", "la exportación de limón tucumano"],
+  [["10"], /^espacio mundial/, "la etiqueta de un celular o de unas zapatillas que dice dónde se fabricaron", "¿Por qué algo que compramos en Tucumán se diseña en un país, se arma en otro y se vende en todo el mundo?", "un esquema de las escalas geográficas", "la globalización en los objetos de todos los días"],
+  [["10"], /^poblacion mundial/, "una noticia de 2022 que anuncia que la población del mundo llegó a 8.000 millones de personas", "¿En qué lugares del mundo crece más la población, y por qué en otros casi no nacen chicos?", "un gráfico de la transición demográfica", "el crecimiento de la población mundial"],
+  [["10"], /^ambiente y recursos/, "una foto de un glaciar de los Andes y una noticia sobre el retroceso de los glaciares en el mundo", "¿Qué tiene que ver lo que pasa en un glaciar de la cordillera con el clima de todo el planeta y con el agua que tomamos?", "un esquema de riesgo y vulnerabilidad", "el cambio climático y los recursos naturales"],
+  [["11"], /^argentina$/, "un mapa de las regiones de la Argentina con un problema marcado en cada una: desmonte en el Chaco, inundaciones en el Litoral, sequía en la Patagonia y avance urbano sobre el pedemonte tucumano", "¿Por qué cada región del país tiene problemas distintos? ¿Cuál le toca al NOA y a quiénes afecta más?", "un esquema de amenaza y vulnerabilidad", "los problemas de cada región argentina"],
+  [["11"], /^circuitos productivos/, "una foto de un ingenio azucarero de Tucumán en plena zafra, con camiones cargados de caña en la entrada", "¿Qué pasa con la caña desde que se corta hasta que llega como azúcar o como alcohol a otras provincias?", "un esquema del circuito productivo del azúcar", "el circuito del azúcar en Tucumán"],
+  [["11"], /^problematicas ambientales/, "una foto del embalse de Río Hondo con espuma y agua oscura", "¿De dónde llega la contaminación a este embalse? ¿Quiénes son responsables y quiénes la sufren?", "un esquema de riesgo y vulnerabilidad", "la contaminación de la cuenca Salí-Dulce"],
+  [["12"], /^tucuman y el noa/, "un mapa del Noroeste con Tucumán, Salta, Jujuy, Catamarca, Santiago del Estero y La Rioja", "Tucumán es la provincia más chica del país: ¿por qué tiene tanta población? ¿Qué comparte con sus vecinas y en qué es distinta?", "un perfil de Tucumán desde los valles hasta la llanura", "el lugar de Tucumán en el Noroeste"],
+  [["12"], /^problematicas urbanas/, "una foto de la avenida Mate de Luna en hora pico", "¿Por qué se tarda tanto en cruzar la ciudad a la mañana? ¿Qué cambió desde que crecieron Yerba Buena y Tafí Viejo?", "un esquema del crecimiento del Gran San Miguel de Tucumán", "el crecimiento del Gran San Miguel de Tucumán"],
+  [["12"], /^cartografia digital/, "una captura de un mapa del celular con el recorrido de un colectivo de San Miguel de Tucumán", "¿Cómo sabe el celular dónde estamos y por dónde pasa el colectivo?", "un esquema de las capas de un sistema de información geográfica", "los mapas digitales que usamos todos los días"]
+];
+function geoInicio143(tema){
+  const tn = temaN143(tema), a = anio143();
+  return GEO143.find(x => x[0].includes(a) && x[1].test(tn)) || null;
+}
+function contextoLocal(area, pesos, I, tema, caso){
+  try {
+    if (geo143()){ const g = geoInicio143(tema); if (g) return {ver:g[2], q:g[3], cts:g[5]}; }
+  } catch (e) { logSilencioso(e); }
+  return contextoLocalV143(area, pesos, I, tema, caso);
+}
+/* En Geografía, después de la situación se mira un mapa o un esquema (no una fuente de época) */
+function mejorarClaseBase(o, ctx){
+  const r = mejorarClaseBaseV143(o, ctx);
+  try {
+    if (r && r.inicio && ctx && ctx.materia === "geografia" && !legado143(ctx.tema || val("tema"))){
+      const g = geoInicio143(ctx.tema || val("tema"));
+      if (g) r.inicio = r.inicio.replace(/Después se presenta una fuente de época vinculada con [^:]*: ¿qué época creen que representa\?, ¿quiénes aparecen\?, ¿qué está pasando\?/, `Después se observa ${g[4]} para ubicar la situación: ¿dónde ocurre?, ¿quiénes participan?, ¿qué cambió con el tiempo?`);
+    }
+  } catch (e) { logSilencioso(e); }
+  return r;
+}
+
+/* NAP de Geografía asignados tema por tema */
+const NAPG143 = [
+  [["7"], /^actividades humanas/, ["Producción urbana y rural en América", "División del trabajo"]],
+  [["9"], /^argentina y (la )?organizacion territorial/, ["Organización territorial de la Argentina", "La Argentina en las redes globales y el MERCOSUR"]],
+  [["9"], /^poblacion argentina/, ["Población argentina", "Urbanización y red urbana nacional"]],
+  [["9"], /^argentina en la economia globalizada/, ["La Argentina en las redes globales", "Actividades primarias, circuitos productivos", "Actividades económicas urbanas"]],
+  [["10"], /^espacio mundial/, ["Organización territorial de la producción", "Mercados de trabajo, redes de transporte"]],
+  [["11"], /^argentina$/, ["Procesos histórico-políticos de construcción de los territorios", "Configuraciones urbanas y rurales", "Manejo de los recursos naturales"]],
+  [["11"], /^circuitos productivos/, ["Organización territorial de la producción", "Mercados de trabajo, redes de transporte"]],
+  [["12"], /^tucuman y el noa/, ["Organización territorial de la producción", "Diversidad cultural, patrimonio e identidades territoriales", "Configuraciones urbanas y rurales"]],
+  [["12"], /^problematicas urbanas/, ["Configuraciones urbanas y rurales", "Mercados de trabajo, redes de transporte"]],
+  [["12"], /^cartografia digital/, ["Lectura crítica de fuentes diversas", "Manejo de los recursos naturales"]]
+];
+function napSugeridos(materia, anio, pesos, max, anual){
+  const R = napSugeridosV143(materia, anio, pesos, max, anual);
+  try {
+    if (anual || materia !== "geografia" || legado143(val("tema"))) return R;
+    const tn = temaN143(val("tema")), a = String(anio || ""), m = NAPG143.find(x => x[0].includes(a) && x[1].test(tn));
+    const D = m && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    m[2].forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras de Geografía */
+const g143Caja = (x, y, w, h, f, b, L, o) => hisCaja(x, y, w, h, f, b, L, o || {fs:14, b1:1});
+const FIG143 = [
+  {id:"g143-perfil", mat:"geografia", t:"Perfil de Tucumán de oeste a este: valles, montañas, yungas y llanura", k:/ambientes? naturales|ambientes argentinos|tucuman y el noa/, svg:() => {
+    let o = ftT(400, 34, "Tucumán de oeste a este", {a:"middle", fs:22, b:true});
+    const P = [[50, 2000], [120, 2100], [170, 3000], [215, 4600], [245, 5300], [275, 4200], [315, 2600], [355, 1300], [395, 650], [435, 450], [530, 400], [640, 330], [760, 260]];
+    const Y = h => 400 - h * 0.052, pts = P.map(([x, h]) => `${x},${Y(h).toFixed(0)}`).join(" ");
+    o += `<polygon points="50,400 ${pts} 760,400" fill="#e9dcc5" stroke="#8a6a4a" stroke-width="2.5"/>`;
+    o += `<polygon points="300,400 315,${Y(2600).toFixed(0)} 355,${Y(1300).toFixed(0)} 395,${Y(650).toFixed(0)} 395,400" fill="#9cc79a" opacity="0.85"/>`;
+    o += `<rect x="440" y="${Y(420).toFixed(0)}" width="320" height="8" fill="#b9d67a"/>`;
+    o += ftT(130, 336, "Valles Calchaquíes", {a:"middle", fs:14, b:true}) + ftT(130, 356, "seco: cardones", {a:"middle", fs:13, c:FT_SUAVE});
+    o += ftT(245, Y(5300) - 12, "Aconquija: más de 5.000 m", {a:"middle", fs:14, b:true});
+    o += NF.l(366, 282, 348, 318, FT_VERDE, 1.5) + ftT(372, 272, "Yungas", {fs:14, b:true, c:FT_VERDE}) + ftT(372, 289, "selva, muy lluviosa", {fs:13, c:FT_VERDE});
+    o += `<circle cx="440" cy="${Y(450).toFixed(0)}" r="6" fill="${FT_ROJO}"/>` + ftT(448, Y(450) - 14, "San Miguel de Tucumán", {fs:14, b:true, c:FT_ROJO});
+    o += ftT(650, 318, "Llanura: caña, limón, granos", {a:"middle", fs:14, b:true});
+    o += `<path d="M700 120 Q640 104 590 120 Q560 98 520 118 Q480 104 470 126 Z" fill="#dfe7ee" stroke="${FT_AZUL}" stroke-width="1.5"/>` + ftFlecha(740, 150, 400, 150, FT_AZUL, 2.5);
+    o += ftT(600, 176, "vientos húmedos del este: llueven sobre las laderas", {a:"middle", fs:13, c:FT_AZUL});
+    o += NF.l(50, 400, 760, 400, FT_TINTA, 1.5) + ftT(50, 424, "oeste", {fs:13, c:FT_SUAVE}) + ftT(760, 424, "este", {a:"end", fs:13, c:FT_SUAVE});
+    o += ftT(400, 456, "La altura y las lluvias explican por qué hay ambientes tan distintos en tan poco espacio.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-circuito", mat:"geografia", t:"Circuito productivo del azúcar: etapas y actores", k:/circuitos? productivos?|actividades humanas|actividades economicas/, svg:() => {
+    let o = ftT(400, 34, "El circuito productivo del azúcar", {a:"middle", fs:22, b:true});
+    const E = [["Etapa agrícola", "plantación y cosecha", "de la caña (zafra)", HIS_CLARO.verde, FT_VERDE], ["Etapa industrial", "el ingenio hace azúcar,", "alcohol y bioetanol", HIS_CLARO.gris, FT_SUAVE], ["Comercialización", "fraccionadoras, mayoristas", "y exportación", HIS_CLARO.azul, FT_AZUL], ["Consumo", "familias e industria de", "alimentos y bebidas", HIS_CLARO.naranja, FT_NARANJA]];
+    E.forEach(([t, a, b, f, c], i) => { const x = 20 + i * 195; o += g143Caja(x, 70, 175, 90, f, c, [t, a, b]); if (i < 3) o += ftFlecha(x + 178, 115, x + 192, 115, FT_TINTA, 2.5); });
+    o += ftT(400, 200, "Actores", {a:"middle", fs:17, b:true});
+    o += g143Caja(20, 215, 240, 80, "#ffffff", FT_SUAVE, ["En el campo", "cañeros chicos y grandes,", "trabajadores de cosecha"]);
+    o += g143Caja(280, 215, 240, 80, "#ffffff", FT_SUAVE, ["En la industria", "ingenios y sus trabajadores,", "transportistas"]);
+    o += g143Caja(540, 215, 240, 80, "#ffffff", FT_SUAVE, ["El Estado", "regula precios, cupos de", "bioetanol y exportaciones"]);
+    o += g143Caja(150, 320, 500, 64, HIS_CLARO.rojo, FT_ROJO, ["Lo que sobra también circula", "bagazo como combustible; vinaza que hay que tratar"]);
+    o += ftT(400, 430, "Cada eslabón está en un lugar distinto: el circuito une el campo, la ciudad y otros países.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-piramide", mat:"geografia", t:"Pirámides de población: joven, en transición y envejecida", k:/poblacion/, svg:() => {
+    let o = ftT(400, 34, "Tres formas de pirámide de población", {a:"middle", fs:22, b:true});
+    const pir = (cx, A, t, ej) => {
+      let s = ""; A.forEach((w, i) => { const y = 330 - i * 22; s += `<rect x="${cx - w}" y="${y}" width="${w}" height="18" fill="#7aa6cf"/><rect x="${cx}" y="${y}" width="${w}" height="18" fill="#e59aa8"/>`; });
+      return s + NF.l(cx, 110, cx, 350, FT_TINTA, 1.5) + ftT(cx, 380, t, {a:"middle", fs:17, b:true}) + ftT(cx, 402, ej, {a:"middle", fs:13, c:FT_SUAVE});
+    };
+    o += pir(140, [92, 80, 68, 56, 45, 35, 26, 18, 11, 6, 3], "Joven", "muchos nacimientos");
+    o += pir(400, [60, 62, 62, 60, 57, 52, 46, 38, 28, 17, 8], "En transición", "como la Argentina");
+    o += pir(660, [38, 42, 47, 52, 56, 58, 58, 54, 46, 34, 20], "Envejecida", "pocos nacimientos");
+    o += ftT(40, 92, "varones", {fs:13, c:"#3d6e9e"}) + ftT(240, 92, "mujeres", {a:"end", fs:13, c:"#b2566a"});
+    o += ftT(10, 340, "0 a 4", {fs:11, c:FT_SUAVE}) + ftT(10, 120, "80 y más", {fs:11, c:FT_SUAVE});
+    o += ftT(400, 446, "Cada barra es un grupo de edad: la forma cuenta cuántos nacen y cuánto se vive.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-transicion", mat:"geografia", t:"Transición demográfica: natalidad, mortalidad y crecimiento", k:/poblacion mundial|transicion demografica|dinamica demografica/, svg:() => {
+    let o = ftT(400, 34, "La transición demográfica", {a:"middle", fs:22, b:true});
+    const X0 = 80, X1 = 740, Y0 = 360, Y1 = 90;
+    o += ftFlecha(X0, Y0, X1 + 20, Y0, FT_TINTA, 2) + ftFlecha(X0, Y0, X0, Y1 - 10, FT_TINTA, 2) + ftT(X1 + 10, Y0 + 26, "tiempo", {a:"end", fs:13, c:FT_SUAVE}) + ftT(X0 + 8, Y1 - 4, "por cada mil habitantes", {fs:13, c:FT_SUAVE});
+    const nat = "M80 120 C230 120 300 122 360 150 S470 290 560 300 S700 304 740 306", mor = "M80 130 C150 132 180 220 260 270 S430 300 560 305 S700 300 740 298";
+    o += `<path d="${nat} L740 298 S700 300 560 305 S430 300 260 270 S150 132 80 130 Z" fill="#f3e2b8" opacity="0.7"/>`;
+    o += `<path d="${nat}" fill="none" stroke="${FT_AZUL}" stroke-width="3.5"/><path d="${mor}" fill="none" stroke="${FT_ROJO}" stroke-width="3.5"/>`;
+    o += ftT(120, 110, "natalidad", {fs:14, b:true, c:FT_AZUL}) + ftT(92, 240, "mortalidad", {fs:14, b:true, c:FT_ROJO}) + ftT(330, 220, "crecimiento natural", {a:"middle", fs:13, c:FT_NARANJA, b:true});
+    [[80, 1], [245, 2], [410, 3], [575, 4]].forEach(([x, n]) => { o += NF.l(x, Y1, x, Y0, "#c9ceca", 1) ; o += ftT(x + 82, 384, `Etapa ${n}`, {a:"middle", fs:14, b:true}); });
+    o += ftT(162, 404, "todo alto", {a:"middle", fs:12, c:FT_SUAVE}) + ftT(327, 404, "baja la mortalidad:", {a:"middle", fs:12, c:FT_SUAVE}) + ftT(327, 420, "vacunas, agua potable", {a:"middle", fs:12, c:FT_SUAVE});
+    o += ftT(492, 404, "baja la natalidad", {a:"middle", fs:12, c:FT_SUAVE}) + ftT(657, 404, "las dos bajas", {a:"middle", fs:12, c:FT_SUAVE});
+    o += ftT(400, 456, "La población crece mucho cuando la mortalidad ya bajó y la natalidad todavía no.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-riesgo", mat:"geografia", t:"Riesgo, amenaza y vulnerabilidad", k:/riesgos?|problematicas ambientales|ambiente y recursos naturales|ambientes y recursos|desastres?/, svg:() => {
+    let o = ftT(400, 34, "¿Por qué una misma tormenta afecta más a unos que a otros?", {a:"middle", fs:21, b:true});
+    o += g143Caja(30, 80, 210, 120, HIS_CLARO.azul, FT_AZUL, ["Amenaza", "lo que puede pasar:", "crecida de un río,", "aluvión, sismo"], {fs:15, b1:1});
+    o += ftT(270, 150, "×", {a:"middle", fs:40, b:true});
+    o += g143Caja(300, 80, 210, 120, HIS_CLARO.naranja, FT_NARANJA, ["Vulnerabilidad", "casas en la orilla,", "sin defensas, sin alerta", "ni plan de evacuación"], {fs:15, b1:1});
+    o += ftT(540, 150, "=", {a:"middle", fs:40, b:true});
+    o += g143Caja(570, 80, 200, 120, HIS_CLARO.rojo, FT_ROJO, ["Riesgo", "la posibilidad de", "un desastre"], {fs:15, b1:1});
+    o += ftT(400, 250, "Para bajar el riesgo se puede actuar sobre la vulnerabilidad:", {a:"middle", fs:16, b:true});
+    o += g143Caja(40, 270, 230, 70, HIS_CLARO.verde, FT_VERDE, ["no construir en", "zonas inundables"], {fs:15});
+    o += g143Caja(285, 270, 230, 70, HIS_CLARO.verde, FT_VERDE, ["defensas, desagües", "y monte en las laderas"], {fs:15});
+    o += g143Caja(530, 270, 230, 70, HIS_CLARO.verde, FT_VERDE, ["alerta temprana y", "planes de evacuación"], {fs:15});
+    o += ftT(400, 400, "La amenaza muchas veces no se puede evitar; la vulnerabilidad depende de decisiones de la sociedad.", {a:"middle", fs:14, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-escalas", mat:"geografia", t:"Escalas geográficas: del barrio al mundo", k:/organizacion del espacio|organizacion (territorial|del territorio)|america y sus territorios|espacio mundial|globaliza/, svg:() => {
+    let o = ftT(400, 34, "Un mismo hecho mirado en distintas escalas", {a:"middle", fs:22, b:true});
+    const C = [[30, 60, 420, 360, "#eef2f6", FT_AZUL, "Global"], [60, 110, 360, 290, "#e8f0e8", FT_VERDE, "Nacional"], [90, 160, 300, 220, "#f7efe0", FT_NARANJA, "Regional (NOA)"], [120, 210, 240, 150, "#f8e7e6", FT_ROJO, "Local (el barrio)"]];
+    C.forEach(([x, y, w, h, f, c, t]) => { o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${f}" stroke="${c}" stroke-width="2"/>` + ftT(x + 14, y + 26, t, {fs:15, b:true, c}); });
+    o += ftT(240, 300, "trabajo en la zafra", {a:"middle", fs:14});
+    const E = [["Global", "precio internacional del azúcar"], ["Nacional", "ley de bioetanol y exportaciones"], ["Regional", "zafra en Tucumán, Salta y Jujuy"], ["Local", "trabajo y comercio en el pueblo"]];
+    E.forEach(([t, d], i) => { o += g143Caja(480, 70 + i * 88, 290, 70, "#ffffff", FT_SUAVE, [t, d], {fs:14, b1:1}); });
+    o += ftT(400, 452, "Para explicar lo que pasa en un lugar hay que mirar también las otras escalas.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-sig", mat:"geografia", t:"Capas de un sistema de información geográfica (SIG)", k:/cartografia|sistemas? de informacion geografica|\bsig\b/, svg:() => {
+    let o = ftT(400, 34, "Un SIG superpone capas de datos con su ubicación", {a:"middle", fs:21, b:true});
+    const capa = (y, f, c, t, extra) => `<polygon points="80,${y + 50} 330,${y + 50} 400,${y} 150,${y}" fill="${f}" stroke="${c}" stroke-width="2" opacity="0.92"/>${extra || ""}` + ftT(415, y + 32, t, {fs:15, b:true, c});
+    o += capa(330, "#e9dcc5", "#8a6a4a", "relieve");
+    o += capa(260, "#dbe9f4", FT_AZUL, "ríos", `<path d="M140 ${300} Q200 ${282} 250 ${296} T380 ${266}" fill="none" stroke="${FT_AZUL}" stroke-width="3"/>`);
+    o += capa(190, "#f2f2ee", FT_SUAVE, "rutas", `<path d="M120 ${232} L370 ${200}" stroke="#555" stroke-width="3" stroke-dasharray="10 6"/>`);
+    o += capa(120, "#f8e7e6", FT_ROJO, "localidades y escuelas", `<circle cx="220" cy="${146}" r="6" fill="${FT_ROJO}"/><circle cx="300" cy="${138}" r="6" fill="${FT_ROJO}"/>`);
+    o += ftFlecha(560, 250, 620, 250, FT_TINTA, 3);
+    o += g143Caja(630, 160, 150, 180, HIS_CLARO.verde, FT_VERDE, ["Mapa final", "para responder", "una pregunta:", "¿qué escuelas", "quedan cerca", "del río?"], {fs:14, b1:1});
+    o += ftT(400, 430, "Cada dato tiene coordenadas (latitud y longitud): así el GPS del celular ubica dónde estamos.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-urbano", mat:"geografia", t:"El crecimiento del Gran San Miguel de Tucumán", k:/urban[ao]s?|ciudad(es)?/, svg:() => {
+    let o = ftT(400, 34, "El Gran San Miguel de Tucumán crece hacia afuera", {a:"middle", fs:21, b:true});
+    o += `<circle cx="380" cy="250" r="150" fill="#f4f1ea" stroke="#c9ceca" stroke-width="2"/><circle cx="380" cy="250" r="88" fill="#ece3d4" stroke="#b9ae98" stroke-width="2"/><circle cx="380" cy="250" r="36" fill="#d9c7a8" stroke="#8a6a4a" stroke-width="2"/>`;
+    o += ftT(380, 255, "centro", {a:"middle", fs:13, b:true}) + ftT(380, 192, "barrios", {a:"middle", fs:13, c:FT_SUAVE}) + ftT(380, 120, "periferia", {a:"middle", fs:13, c:FT_SUAVE});
+    o += `<path d="M560 80 Q540 180 575 260 T560 440" fill="none" stroke="${FT_AZUL}" stroke-width="5"/>` + ftT(582, 110, "río Salí", {fs:13, b:true, c:FT_AZUL});
+    const sat = (x, y, t, d) => `<circle cx="${x}" cy="${y}" r="9" fill="${FT_ROJO}"/>` + ftT(x, y - 16, t, {a:"middle", fs:14, b:true}) + ftT(x, y + 26, d, {a:"middle", fs:12, c:FT_SUAVE});
+    o += sat(150, 250, "Yerba Buena", "oeste") + sat(300, 100, "Tafí Viejo", "norte") + sat(440, 92, "Las Talitas", "norte") + sat(660, 220, "Banda del Río Salí", "este") + sat(660, 330, "Alderetes", "este");
+    o += g143Caja(30, 336, 196, 84, HIS_CLARO.rojo, FT_ROJO, ["Problemas", "tránsito, servicios que", "no llegan, basurales"], {fs:14, b1:1});
+    o += ftT(400, 458, "Las localidades vecinas quedaron unidas a la capital: es un solo aglomerado.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-global", mat:"geografia", t:"El recorrido del limón de Tucumán hasta otros países", k:/economia globalizada|redes globales|exportacion(es)?/, svg:() => {
+    let o = ftT(400, 34, "Del limonero de Tucumán a una góndola del otro lado del mundo", {a:"middle", fs:20, b:true});
+    const P = [["Finca", "cosecha a mano,", "de otoño a invierno", HIS_CLARO.verde, FT_VERDE], ["Empaque e industria", "fruta fresca, jugo,", "aceite esencial", HIS_CLARO.gris, FT_SUAVE], ["Camión y puerto", "la fruta viaja", "en contenedores", HIS_CLARO.azul, FT_AZUL], ["Destinos", "Europa, Estados", "Unidos y Asia", HIS_CLARO.naranja, FT_NARANJA]];
+    P.forEach(([t, a, b, f, c], i) => { const x = 20 + i * 195; o += g143Caja(x, 80, 175, 96, f, c, [t, a, b]); if (i < 3) o += ftFlecha(x + 178, 128, x + 192, 128, FT_TINTA, 2.5); });
+    o += ftT(400, 230, "¿Qué hace falta para que funcione?", {a:"middle", fs:17, b:true});
+    o += g143Caja(40, 250, 220, 80, "#ffffff", FT_SUAVE, ["Rutas y puertos", "para llegar a tiempo"]);
+    o += g143Caja(290, 250, 220, 80, "#ffffff", FT_SUAVE, ["Controles de sanidad", "que piden los compradores"]);
+    o += g143Caja(540, 250, 220, 80, "#ffffff", FT_SUAVE, ["Precio y tipo de cambio", "que se fijan afuera"]);
+    o += ftT(400, 390, "Tucumán es una de las principales zonas productoras de limón del mundo.", {a:"middle", fs:15, c:FT_SUAVE});
+    o += ftT(400, 430, "Lo que pasa en el mercado mundial se siente en el trabajo de la provincia.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }}
+];
+/* Fórmulas de Geografía, según el tema */
+const FXT143 = [
+  [/poblacion|tucuman y el noa/, "Densidad de población", "densidad = \\frac{habitantes}{superficie (km^2)}", "se expresa en habitantes por kilómetro cuadrado"],
+  [/poblacion/, "Tasa de natalidad", "TN = \\frac{nacimientos del año}{población} · 1000", "nacimientos por cada mil habitantes (‰); la de mortalidad se calcula igual con las defunciones"],
+  [/poblacion/, "Crecimiento natural", "CN = TN - TM", "TN: tasa de natalidad · TM: tasa de mortalidad (por mil)"],
+  [/ambientes? naturales|problematicas ambientales|ambientes? y recursos|^argentina$/, "Riesgo", "riesgo = amenaza · vulnerabilidad", "si una de las dos baja, el riesgo baja"],
+  [/organizacion del espacio|cartografia|america y sus territorios/, "Escala numérica", "distancia real = distancia en el mapa · E", "E: denominador de la escala (en 1 : 50.000, E = 50.000)"]
+];
+function fxDelTema(){
+  const L = fxDelTemaV143();
+  try {
+    if (!geo143()) return L.filter(x => x.fig !== "g143-tema");
+    const tn = temaN143(val("tema"));
+    return FX_TEMA.filter(x => x.fig === "g143-tema" && x.k143 && x.k143.test(tn));
+  } catch (e) { logSilencioso(e); return L; }
+}
+/* En Geografía solo las figuras de Geografía (antes «Circuitos productivos» traía el circuito eléctrico); en las otras materias, nunca las de Geografía */
+function figurasTema(){
+  const L = figurasTemaV143();
+  try { return geo143() ? L.filter(f => /^g143-/.test(f.id)) : L.filter(f => !/^g143-/.test(f.id)); }
+  catch (e) { logSilencioso(e); return L; }
+}
+function initV143(){
+  try {
+    FIG143.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    if (typeof FX_RECTO142 !== "undefined") FX_RECTO142.add(FXT143[0][2]);
+    FXT143.forEach(([k, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === "g143-tema" && x.t === t)) FX_TEMA.push({fig:"g143-tema", t, f, vars, k143:k}); });
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV143", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
