@@ -1793,6 +1793,12 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-13-mejoras152", fecha:"2026-12-13", items:[
+    "Comunicación y Taller de Aprendizaje, tema por tema: cada uno de los 18 temas trae su propia clase, con una situación para empezar tomada de la vida de los estudiantes (un rumor de «no hay clases» por WhatsApp, fotos virales de otra época, el algoritmo de las redes, la agenda de una semana complicada, el debate sobre el celular en el aula), objetivos, actividades, cierre y criterios de evaluación coherentes entre sí.",
+    "Cada tema tiene su figura para proyectar o imprimir: pirámide invertida de la noticia, guion radial, tipos de plano, plan de comunicación, rutinas de pensamiento, escalera de la retroalimentación, rompecabezas y más.",
+    "Los recursos de cada clase son los que la clase realmente usa.",
+    "Las planificaciones guardadas antes conservan lo que tenían."
+  ]},
   {id:"2026-12-13-mejoras151", fecha:"2026-12-13", items:[
     "Informática y Psicología, tema por tema: cada uno de los 18 temas trae su propia clase, con una situación para empezar que conecta con la vida de los estudiantes (una estafa por WhatsApp, un chatbot que se equivoca, un test de personalidad de redes, una escena de «Intensamente 2»), objetivos, actividades, cierre y criterios de evaluación coherentes entre sí.",
     "Cada tema de Informática y Psicología tiene su figura para proyectar o imprimir: diagrama de flujo con su programa en Python, base de datos, camino de un mensaje por internet, efecto Stroop, experimento de Asch y más.",
@@ -4967,7 +4973,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", r146:1, leg146:state.leg146 || "", r147:1, leg147:state.leg147 || "", r148:1, leg148:state.leg148 || "", r149:1, leg149:state.leg149 || "", r150:1, leg150:state.leg150 || "", r151:1, leg151:state.leg151 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", r146:1, leg146:state.leg146 || "", r147:1, leg147:state.leg147 || "", r148:1, leg148:state.leg148 || "", r149:1, leg149:state.leg149 || "", r150:1, leg150:state.leg150 || "", r151:1, leg151:state.leg151 || "", r152:1, leg152:state.leg152 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -14038,7 +14044,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "151 (13/12/2026)";
+const LAPACHO_VERSION = "152 (13/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -38871,7 +38877,8 @@ const REC147 = [
   {k:/recibo de sueldo/, t:"Recibo de sueldo de ejemplo, sin datos personales", d:/recibo/},
   {k:/noticia|titular|diario|portal de noticias/, t:"Noticia reciente sobre el tema, impresa o en pantalla", d:/noticia/},
   {k:/mapa conceptual/, t:"Afiche y fibrones para el mapa conceptual", d:/mapa conceptual|afiche/},
-  {k:/\bmapas?\b(?! conceptual)|planisferio|atlas/, t:"Mapa del tema (impreso, en el atlas o proyectado)", d:/mapa|atlas/},
+  /* v152: un «mapa de ideas» no es un mapa geográfico */
+  {k:/\bmapas?\b(?! conceptual| de ideas)|planisferio|atlas/, t:"Mapa del tema (impreso, en el atlas o proyectado)", d:/mapa|atlas/},
   {k:/imagen satelital|imagenes satelitales|google earth/, t:"Imágenes satelitales del lugar", d:/satelit/},
   {k:/linea de tiempo/, t:"Afiche y fibrones para la línea de tiempo", d:/linea de tiempo/},
   {k:/climograma|graficos?\b|piramide de poblacion/, t:(x, ctx) => /^(fisica|quimica|matematica|biologia)$/.test(String(ctx && ctx.materia || "")) ? "Hojas cuadriculadas o milimetradas para los gráficos" : "Gráficos y estadísticas de la clase, con su fuente", d:/grafic|estadistic|cuadricul/},
@@ -40543,8 +40550,8 @@ function legado151(tema){
   try { return legado150(tema) || (!!state.leg151 && state.leg151 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV151(); f.r151 = 1; f.leg151 = state.leg151 || ""; return f; }
-function aplicar(saved){
+function fotoV152(){ const f = fotoV151(); f.r151 = 1; f.leg151 = state.leg151 || ""; return f; }
+function aplicarV152(saved){
   state.leg151 = saved && saved.v ? (saved.r151 ? (saved.leg151 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV151(saved);
 }
@@ -40759,7 +40766,7 @@ const PSI151 = [
 ];
 
 /* Sugerencias: en Informática y Psicología, la situación del tema, objetivos, actividades, cierre y criterios */
-function sugerenciasV112(ctx){
+function sugerenciasV112V152(ctx){
   const o = sugerenciasV112V151(ctx);
   try {
     if (!o || state.modo !== "clase" || !mat151()) return o;
@@ -40934,7 +40941,7 @@ const FIG151 = [
 ];
 
 /* Informática y Psicología: las figuras del tema */
-function figurasTema(){
+function figurasTemaV152(){
   const L = figurasTemaV151();
   try {
     if (mat151()){ const T = tema151(); if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean); }
@@ -40952,5 +40959,360 @@ function initV151(){
     if (typeof ftRender === "function") ftRender();
   } catch (e) { registrarError("initV151", e, "aviso"); }
 }
+/* ============================================================
+   Versión 152: Comunicación y Taller de Aprendizaje tema por tema.
+   Cada tema trae una situación para empezar, objetivos, actividades, cierre, figura y recursos propios.
+   Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado152(tema){
+  try { return legado151(tema) || (!!state.leg152 && state.leg152 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV152(); f.r152 = 1; f.leg152 = state.leg152 || ""; return f; }
+function aplicar(saved){
+  state.leg152 = saved && saved.v ? (saved.r152 ? (saved.leg152 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV152(saved);
+}
+function mat152(){ try { const m = mat136(val("materia")); return (m === "comunicacion" || m === "taller") && !legado152(val("tema")) ? m : ""; } catch (e) { return ""; } }
+function tema152(){
+  try { const m = mat152(); if (!m) return null; const a = anio143(), tn = temaN143(val("tema")); return (m === "comunicacion" ? COM152 : TAL152).find(x => x.a.includes(a) && x.k.test(tn)) || null; }
+  catch (e) { logSilencioso(e); return null; }
+}
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); initV146(); initV148(); initV149(); initV150(); initV151(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* {a, k, v, f, fu, q, og, ob, de, ci, cr, fig, rec} */
+const COM152 = [
+  {a:["10"], k:/^teorias de la comunicacion/, v:"Se presenta esta situación",
+   f:"Un domingo a la noche empieza a circular por WhatsApp un mensaje de voz: «Mañana no hay clases en todo Tucumán». Cientos de familias lo reenvían. A la mañana, el Ministerio de Educación lo desmiente, pero muchos chicos ya no fueron a la escuela.",
+   fu:"situación que se repite en los grupos de WhatsApp", q:"¿Quién fue el emisor de ese mensaje? ¿Por qué tanta gente lo creyó y lo reenvió?",
+   og:"Que los estudiantes expliquen la comunicación como un proceso de construcción de sentido, comparando modelos y contextos.",
+   ob:["Identificar los elementos de un acto de comunicación en una situación real.", "Comparar el modelo lineal de la comunicación con modelos que consideran al receptor activo.", "Analizar cómo el contexto modifica el sentido de un mensaje.", "Argumentar por qué un rumor se difunde más rápido que una desmentida."],
+   de:["Juego del teléfono descompuesto con una frase de dos líneas: se registra cómo cambia el mensaje en cada paso.", "Con la figura de los modelos de la comunicación, se identifican los elementos de un acto de comunicación (emisor, mensaje, código, canal, receptor, ruido y contexto) en el juego y en el rumor del inicio.", "Se comparan el modelo lineal (Shannon y Weaver) con modelos que consideran al receptor activo, que interpreta según su contexto y su experiencia.", "En grupos analizan cómo una misma frase («no hay clases») cambia de sentido según el contexto: un feriado, un paro, una tormenta.", "Cada grupo argumenta por qué el rumor se difundió más rápido que la desmentida y propone cómo debería comunicar la escuela."],
+   ci:["Se arma entre todos una definición de comunicación que incluya al receptor y al contexto.", "Cada estudiante anota un rumor que le llegó y cómo podría haberlo verificado."],
+   cr:"Identifica los elementos de un acto de comunicación en una situación real.",
+   fig:["com152-modelos"], rec:["Frase escrita para el juego del teléfono descompuesto", "Captura del rumor y de la desmentida oficial, sin datos personales"]},
+  {a:["10"], k:/^lenguajes de los medios/, v:"Se presenta esta situación",
+   f:"La misma tormenta de granizo en San Miguel de Tucumán apareció en un diario con un titular y una foto, en la radio con la voz de un vecino, en la televisión con imágenes en vivo y en una red social con un video vertical de quince segundos y miles de comentarios.",
+   fu:"cobertura de una noticia local", q:"¿Es la misma noticia en los cuatro medios? ¿Qué cuenta mejor cada uno?",
+   og:"Que los estudiantes reconozcan los lenguajes propios de la prensa, la radio, la televisión y las redes, y cómo cada uno construye el relato de un hecho.",
+   ob:["Reconocer los recursos del lenguaje de cada medio.", "Comparar cómo cuatro medios relatan el mismo hecho.", "Transformar una noticia de un medio a otro respetando su lenguaje.", "Justificar qué medio conviene para cada público y propósito."],
+   de:["Con la figura de los lenguajes de los medios, se presentan los recursos de cada uno: palabra escrita y titular (prensa), voz, música, efectos y silencio (radio), imagen en movimiento y planos (televisión), formato breve, vertical y comentarios (redes).", "En grupos comparan cómo los cuatro medios relatan la tormenta del inicio: qué muestran, qué dejan afuera y quién habla en cada caso.", "Se completa un cuadro comparativo con los recursos del lenguaje de cada medio, su velocidad y su público.", "Cada grupo transforma una noticia breve del diario en un mensaje para la radio o en una publicación para redes, respetando el lenguaje del medio elegido.", "Puesta en común: cada grupo justifica qué medio conviene para cada público y propósito."],
+   ci:["Se escuchan o leen dos de las transformaciones y se comenta qué cambió.", "Cada estudiante anota por qué medio se entera de las noticias y por qué."],
+   cr:"Transforma una noticia de un medio a otro respetando su lenguaje.",
+   fig:["com152-medios"], rec:["La misma noticia en un diario, la radio, la televisión y una red social", "Cuadro comparativo para completar"]},
+  {a:["10"], k:/^lectura critica de mensajes/, v:"Se presenta esta situación",
+   f:"Cada vez que crece el río Salí circulan fotos de puentes arrasados con el texto «Así está Tucumán ahora». Miles de personas las comparten. Muchas veces, horas después, se descubre que la foto es de otro país y de hace varios años.",
+   fu:"desinformación en redes sociales", q:"¿Cómo se puede saber si una foto es de Tucumán y de hoy? ¿Por qué se comparte algo sin verificarlo?",
+   og:"Que los estudiantes lean críticamente los mensajes de los medios y las redes, verificando su origen e identificando su intención y su encuadre.",
+   ob:["Verificar el origen y la fecha de una imagen o una información.", "Identificar el encuadre y la intención de un mensaje mediático.", "Distinguir información, opinión y publicidad en una pieza.", "Argumentar por qué conviene verificar antes de compartir."],
+   de:["Con la figura de los pasos para verificar, se presentan cuatro preguntas: quién lo publica, cuándo, de dónde viene la imagen y qué dicen otras fuentes.", "Lectura crítica de mensajes mediáticos: en parejas verifican una foto viral con un celular o una computadora, usando la búsqueda inversa de imágenes y registran el origen y la fecha reales.", "Se comparan dos titulares sobre el mismo hecho para identificar el encuadre y la intención: qué palabras eligen, a quién citan, qué foto usan.", "En grupos clasifican cinco piezas en información, opinión y publicidad, incluyendo publicidad encubierta de influencers.", "Cada grupo argumenta por qué conviene verificar antes de compartir y arma una guía breve para el curso."],
+   ci:["Se deja la guía de verificación a la vista en el aula.", "Cada estudiante verifica en su casa una publicación que le haya llegado."],
+   cr:"Verifica el origen y la fecha de una imagen o una información.",
+   fig:["com152-verificar"], rec:["Celulares o computadoras con acceso a internet, uno por pareja", "Dos titulares sobre el mismo hecho", "Cinco piezas para clasificar: información, opinión y publicidad"]},
+  {a:["11"], k:/^produccion periodistica/, v:"Se presenta esta situación",
+   f:"La escuela inauguró una huerta con la ayuda de las familias y del INTA. En el grupo del curso alguien escribió: «¿Y esto a quién le importa?». La directora propone que el curso lo cuente en el boletín de la escuela.",
+   fu:"situación escolar", q:"¿Qué hace que un hecho sea noticia? ¿Cómo se cuenta para que alguien quiera leerlo?",
+   og:"Que los estudiantes produzcan textos periodísticos (noticia, crónica y entrevista) con fuentes reales y respetando las características de cada género.",
+   ob:["Reconocer los criterios que convierten un hecho en noticia.", "Redactar una noticia con la estructura de pirámide invertida.", "Realizar una entrevista con preguntas preparadas, registrando las respuestas.", "Revisar el texto propio y el de otros con criterios de calidad periodística."],
+   de:["Se leen noticias breves de un diario local y se analiza por qué un hecho es noticia: novedad, cercanía, interés humano, impacto en la comunidad.", "Con la figura de la pirámide invertida, se presentan las seis preguntas (qué, quién, cuándo, dónde, cómo y por qué) y se lee una noticia breve para reconocer su estructura.", "Producción periodística: en grupos preparan y realizan una entrevista a alguien que trabajó en la huerta, con preguntas abiertas, la graban con un celular, con permiso, y registran las respuestas.", "Cada grupo redacta una noticia con pirámide invertida y una crónica breve de la inauguración, citando a la persona entrevistada.", "Se intercambian los textos y cada grupo revisa el de otro con una lista de control de criterios de calidad periodística: titular, seis preguntas, fuentes citadas, datos verificados."],
+   ci:["Se elige un titular para el boletín de la escuela.", "Cada estudiante anota otro hecho de la escuela o del barrio que sería noticia."],
+   cr:"Redacta una noticia con pirámide invertida y fuentes citadas.",
+   fig:["com152-piramide"], rec:["Noticias breves de un diario local para analizar", "Celular para grabar la entrevista, con permiso", "Lista de control para revisar los textos"]},
+  {a:["11"], k:/^produccion radial/, v:"Se presenta esta situación",
+   f:"Los podcasts de historias y de entrevistas tienen cada vez más oyentes jóvenes. En Tucumán hay radios comunitarias y escolares que buscan voces nuevas. La radio de la escuela vecina invita al curso a producir un episodio breve.",
+   fu:"invitación de una radio escolar", q:"¿Qué hace que alguien siga escuchando un programa? ¿Qué tiene la radio que no tiene un video?",
+   og:"Que los estudiantes produzcan una pieza radial o un episodio de podcast con guion, empleando los recursos del lenguaje radial.",
+   ob:["Reconocer los elementos del lenguaje radial: palabra, música, efectos y silencio.", "Escribir un guion radial con columna técnica y columna de locución.", "Grabar un episodio breve cuidando la voz, el ritmo y el sonido.", "Evaluar la pieza propia y la de otros con criterios acordados."],
+   de:["Se escuchan con un parlante fragmentos de dos programas de radio o podcasts y se registra qué recursos usan para atrapar al oyente.", "Con la figura del guion radial, se presentan los elementos del lenguaje radial (palabra, música, efectos y silencio) y la estructura de un guion con columna técnica y columna de locución.", "En grupos eligen un tema del barrio y escriben un guion radial de un episodio de tres minutos: presentación, desarrollo, cierre y despedida.", "Se ensaya la locución en voz alta y se graba el episodio con celulares, en un lugar sin ruido, sumando música y efectos libres de derechos.", "Los grupos escuchan las piezas de otros grupos y las evalúan con una rúbrica acordada (claridad, ritmo, uso de música y efectos), justificando cada valoración."],
+   ci:["Se elige un episodio para enviar a la radio escolar.", "Cada estudiante anota qué mejoraría de su locución."],
+   cr:"Escribe un guion radial con columna técnica y columna de locución.",
+   fig:["com152-guion"], rec:["Fragmentos de dos programas de radio o podcasts y un parlante", "Celulares para grabar", "Música y efectos libres de derechos"]},
+  {a:["11"], k:/^comunicacion institucional/, v:"Se presenta esta situación",
+   f:"La cooperadora organizó una feria para juntar fondos para el viaje de egresados. Pusieron un afiche en la sala de profesores y mandaron un mensaje al grupo de docentes. El día de la feria casi no fue nadie.",
+   fu:"situación escolar", q:"¿Qué falló: el mensaje, el canal o el público? ¿Cómo debería haberse comunicado?",
+   og:"Que los estudiantes elaboren un plan de comunicación institucional o comunitaria que considere públicos, mensajes, canales y evaluación.",
+   ob:["Distinguir públicos internos y externos de una institución.", "Definir un mensaje clave claro para cada público.", "Elegir canales adecuados para cada público.", "Elaborar un plan de comunicación con cronograma y forma de evaluarlo."],
+   de:["Se analizan el caso de la feria del inicio y algunos afiches y comunicados reales de la escuela: qué se quería comunicar, a quién y por qué canal.", "Con la figura del plan de comunicación, se distinguen públicos internos (estudiantes, docentes, familias) y externos (vecinos, comercios, medios) de la escuela.", "En grupos definen un mensaje clave para cada público y eligen los canales adecuados: afiches en la puerta, grupos de familias, radio local, redes de la escuela.", "Cada grupo elabora un plan de comunicación para una actividad real de la escuela, completando la plantilla del plan con cronograma y responsables.", "Se presentan los planes y se acuerda cómo evaluar si funcionaron: cuántas personas fueron, cómo se enteraron."],
+   ci:["Se elige un plan para aplicar en la próxima actividad de la escuela.", "Cada estudiante anota por qué canal se entera su familia de las novedades de la escuela."],
+   cr:"Elige canales adecuados para cada público y los fundamenta.",
+   fig:["com152-plan"], rec:["Afiches y comunicados reales de la escuela", "Plantilla del plan de comunicación"]},
+  {a:["12"], k:/^produccion audiovisual/, v:"Se presenta esta situación",
+   f:"Muchos videoclips, cortos y hasta películas premiadas se filman hoy con celulares. Lo que hace la diferencia no es la cámara sino cómo se planifica: qué plano se usa, qué se escucha y cómo se monta.",
+   fu:"producción audiovisual actual", q:"¿Qué tendríamos que pensar antes de grabar para que un video cuente bien una historia?",
+   og:"Que los estudiantes produzcan un relato audiovisual breve, planificando el guion, los planos, el sonido y el montaje.",
+   ob:["Reconocer tipos de plano y su efecto en el espectador.", "Elaborar un guion técnico y un storyboard de una historia breve.", "Grabar las tomas cuidando el encuadre, la luz y el sonido.", "Montar el video justificando las decisiones de edición."],
+   de:["Con la figura de los planos, se reconocen el plano general, el plano medio, el primer plano y el plano detalle en un fragmento de un corto, y qué efecto produce cada uno.", "En grupos escriben una historia de un minuto y la transforman en un guion técnico y un storyboard con seis cuadros dibujados.", "Se graban las tomas con un celular, cuidando el encuadre, la luz y el sonido, y filmando solo a quienes dieron permiso.", "Cada grupo monta el video con un editor de video gratuito: orden de las tomas, cortes, música y títulos.", "Se proyectan los videos y cada grupo justifica dos decisiones de montaje."],
+   ci:["Se elige un video para mostrar en la escuela.", "Cada estudiante anota qué plano le resultó más difícil y por qué."],
+   cr:"Elabora un guion técnico y un storyboard coherentes con la historia.",
+   fig:["com152-planos"], rec:["Fragmento de un cortometraje", "Celulares o cámaras para grabar", "Editor de video gratuito"]},
+  {a:["12"], k:/^comunicacion digital/, v:"Se presenta esta situación",
+   f:"Dos compañeros abren la misma red social al mismo tiempo. A uno le aparecen videos de fútbol y recetas; al otro, de maquillaje y de música urbana. Ninguno eligió esos videos: los eligió el algoritmo.",
+   fu:"experiencia cotidiana en redes", q:"¿Quién decide qué vemos en las redes? ¿Qué gana la plataforma con eso?",
+   og:"Que los estudiantes analicen cómo funcionan las redes sociales (algoritmos, métricas y modelos de negocio) y produzcan contenido con criterios propios.",
+   ob:["Explicar cómo un algoritmo selecciona el contenido que se muestra.", "Analizar las métricas de una publicación: alcance, interacción y retención.", "Identificar publicidad encubierta y burbujas de filtro.", "Planificar publicaciones para una cuenta de la escuela con criterios éticos."],
+   de:["Comunicación digital: con la figura del algoritmo, se explica cómo una red social selecciona el contenido: lo que mirás, cuánto tiempo, qué compartís, y por qué gana más si te quedás más tiempo.", "En parejas comparan, sin mostrar datos personales, cinco publicaciones de su inicio y analizan por qué el algoritmo se las muestra.", "Se analizan las métricas de una publicación (alcance, interacción y retención) con ejemplos de una cuenta institucional.", "En grupos identifican publicidad encubierta en videos de creadores de contenido y discuten qué es una burbuja de filtro.", "Cada grupo planifica tres publicaciones para una cuenta de la escuela, con objetivo, formato, texto y criterios éticos (permiso de las personas, fuentes, accesibilidad)."],
+   ci:["Se elige una publicación para proponer a la escuela.", "Cada estudiante anota cuánto tiempo usó las redes ayer, según su celular."],
+   cr:"Planifica publicaciones con objetivo, formato y criterios éticos.",
+   fig:["com152-algoritmo"], rec:["Celulares de los estudiantes, sin mostrar datos personales", "Métricas de una cuenta institucional, impresas o proyectadas"]},
+  {a:["12"], k:/^proyecto de comunicacion/, v:"Se presenta esta situación",
+   f:"En el barrio de la escuela, el centro de salud vacuna los sábados a la mañana, pero casi nadie lo sabe. La enfermera dice: «Tenemos las vacunas; lo que no tenemos es cómo avisarle a la gente».",
+   fu:"necesidad de una institución del barrio", q:"¿Cómo podría el curso ayudar a que el barrio se entere? ¿Qué haría falta saber antes de diseñar una campaña?",
+   og:"Que los estudiantes diseñen, realicen y evalúen un proyecto de comunicación que responda a una necesidad real de la comunidad.",
+   ob:["Realizar un diagnóstico de comunicación con entrevistas o encuestas.", "Definir objetivo, público y mensaje de una campaña.", "Producir piezas en distintos lenguajes para la campaña.", "Evaluar el alcance de la campaña con indicadores sencillos."],
+   de:["Con la figura de las etapas del proyecto, se recorren diagnóstico, objetivo, público, mensaje, piezas, difusión y evaluación.", "Los grupos realizan un diagnóstico de comunicación con una guía de entrevista y una encuesta breve: entrevistan a la enfermera o a un referente y encuestan a diez vecinos sobre cómo se enteran de las novedades.", "Con los resultados se definen el objetivo, el público y el mensaje de la campaña.", "Cada grupo produce una pieza para la campaña en un lenguaje distinto: afiche, mensaje de radio, publicación para redes o volante; el mensaje de radio se graba con celulares.", "Se acuerda cómo evaluar el alcance de la campaña: cuántas personas fueron a vacunarse, cómo se enteraron; y se arma el cronograma de difusión."],
+   ci:["Se presenta la campaña al referente de la institución.", "Cada estudiante anota su tarea en el cronograma de difusión."],
+   cr:"Produce piezas coherentes con el objetivo, el público y el mensaje de la campaña.",
+   fig:["com152-proyecto"], rec:["Guía de entrevista y encuesta breve", "Afiches, cartulinas y fibrones", "Celulares para grabar el mensaje de radio"]}
+];
+
+const TAL152 = [
+  {a:["7"], k:/^organizacion del tiempo/, v:"Se presenta esta situación",
+   f:"El lunes a la noche, Martín se acuerda de que el martes tiene prueba de Matemática, entrega de un trabajo de Lengua y entrenamiento de fútbol. Se queda despierto hasta tarde, no termina nada y al otro día está agotado.",
+   fu:"situación de un estudiante de primer año", q:"¿Qué le pasó a Martín? ¿Qué podría haber hecho distinto la semana anterior?",
+   og:"Que los estudiantes organicen su tiempo y sus tareas con una agenda e interpreten las consignas antes de resolverlas.",
+   ob:["Registrar en una agenda las tareas, las pruebas y las actividades de la semana.", "Dividir una tarea larga en pasos con fechas.", "Interpretar consignas reconociendo qué pide cada verbo.", "Proponer un cambio concreto en su forma de organizarse."],
+   de:["Con la figura de la agenda semanal, cada estudiante registra en una agenda las tareas, las pruebas y las actividades de la semana, incluidas las de fuera de la escuela.", "En parejas dividen una tarea larga (un trabajo práctico de otra materia) en pasos con fechas y estiman cuánto tiempo lleva cada paso.", "Se presentan los verbos de las consignas (explicar, describir, comparar, justificar, ejemplificar) y en grupos subrayan el verbo de cinco consignas reales de distintas materias.", "Cada grupo interpreta las consignas: qué pide, qué no pide y cómo sería una buena respuesta.", "Cada estudiante propone un cambio concreto en su forma de organizarse y lo anota en la agenda."],
+   ci:["Se arma la agenda del curso de la semana próxima.", "Cada estudiante revisa al final de la semana si cumplió el cambio que propuso."],
+   cr:"Registra sus tareas en una agenda y las divide en pasos con fechas.",
+   fig:["tal152-agenda"], rec:["Agenda o cuaderno para cada estudiante", "Consignas reales de distintas materias"]},
+  {a:["7"], k:/^hacer visible el pensamiento/, v:"Se presenta esta imagen",
+   f:"Se proyecta una foto antigua de la plaza Independencia de San Miguel de Tucumán, sin epígrafe: carruajes, faroles y gente con sombrero frente a un edificio que hoy es distinto.",
+   fu:"imagen para observar", q:"¿Qué ves? ¿Qué pensás que está pasando? ¿Qué te preguntás?",
+   og:"Que los estudiantes usen rutinas de pensamiento para describir, captar lo esencial, construir explicaciones y razonar con evidencia en distintas materias.",
+   ob:["Describir con detalle lo que se observa antes de interpretar.", "Construir explicaciones apoyadas en evidencias.", "Formular preguntas que abran nuevas indagaciones.", "Aplicar una rutina de pensamiento al contenido de otra materia."],
+   de:["Con la figura de las rutinas de pensamiento, se presenta la rutina «Veo, pienso, me pregunto» y se aplica a la foto del inicio: primero se describe con detalle lo que se observa, sin interpretar.", "En grupos construyen explicaciones sobre la foto y responden «¿Qué te hace decir eso?», señalando la evidencia en la imagen.", "Se registran las preguntas del curso en un afiche y se eligen las que abren nuevas indagaciones.", "Se presenta la rutina «Antes pensaba… ahora pienso…» para registrar cómo cambió una idea.", "Cada grupo aplica una rutina de pensamiento al contenido de otra materia (una imagen de Ciencias Naturales o un texto de Lengua) y justifica por qué eligió esa rutina."],
+   ci:["Cada estudiante completa «Antes pensaba… ahora pienso…» sobre la foto del inicio.", "Se acuerda en qué materia se va a usar la rutina la semana próxima."],
+   cr:"Apoya sus explicaciones en evidencias que señala.",
+   fig:["tal152-rutinas"], rec:["Foto antigua de la plaza Independencia, proyectada o impresa", "Afiche para registrar las preguntas"]},
+  {a:["7"], k:/^autoevaluacion/, v:"Se presenta esta situación",
+   f:"Después de una presentación oral, Sofía dice: «Me fue mal». La profesora le pregunta qué cambiaría y Sofía no sabe qué responder: sabe que algo salió mal, pero no sabe qué.",
+   fu:"situación de clase", q:"¿Cómo podría Sofía darse cuenta de qué le salió bien y qué tiene que mejorar?",
+   og:"Que los estudiantes se autoevalúen con instrumentos sencillos (el semáforo y guiones de preguntas) y propongan mejoras concretas.",
+   ob:["Usar el semáforo para indicar qué entendió y qué no.", "Responder un guion de preguntas sobre su propio trabajo.", "Autoevaluar una presentación oral con criterios acordados.", "Proponer una mejora concreta a partir de la autoevaluación."],
+   de:["Con la figura del semáforo, cada estudiante marca en verde, amarillo o rojo qué entendió de un tema reciente de otra materia y se arma el panorama del curso.", "Se presenta un guion de preguntas para revisar el propio trabajo: ¿qué hice?, ¿qué me costó?, ¿qué haría distinto?", "En grupos acuerdan criterios para una presentación oral: se escucha, se entiende, mira al público, usa un apoyo visual.", "Cada estudiante hace una presentación oral de un minuto y se autoevalúa con esos criterios.", "Cada estudiante propone una mejora concreta para su próxima presentación oral y la comparte con un compañero."],
+   ci:["Se vuelve al caso de Sofía y se le escribe un consejo.", "Cada estudiante guarda su autoevaluación para compararla con la próxima."],
+   cr:"Autoevalúa su trabajo con criterios y propone una mejora concreta.",
+   fig:["tal152-semaforo"], rec:["Tarjetas de colores verde, amarillo y rojo", "Guion de preguntas de autoevaluación impreso"]},
+  {a:["8"], k:/^hacer visible el pensamiento/, v:"Se presenta esta pregunta",
+   f:"Varias provincias argentinas y muchos países regularon el uso del celular en las aulas. Algunos dicen que mejora la atención; otros, que el celular también sirve para aprender.",
+   fu:"debate actual sobre la escuela", q:"¿Hay que prohibir el celular en la escuela? ¿Qué necesitaríamos saber para opinar mejor?",
+   og:"Que los estudiantes usen rutinas de pensamiento para analizar un problema desde varios puntos de vista y fundamentar una posición.",
+   ob:["Sintetizar una idea con un titular.", "Analizar una propuesta con los puntos de la brújula.", "Sostener una afirmación con apoyos y someterla a preguntas.", "Considerar los puntos de vista de distintos actores."],
+   de:["Para hacer visible el pensamiento, se leen notas periodísticas breves sobre el tema; con la figura de las rutinas, se presenta la rutina de los puntos de la brújula en un afiche y se analiza la propuesta de prohibir el celular: qué entusiasma (E), qué preocupa (O), qué necesito saber (N) y qué sugerencia hago (S).", "En grupos aplican la rutina «Afirmar, apoyar, cuestionar»: escriben una afirmación, buscan datos o ejemplos que la sostengan y preguntas que la cuestionen.", "Rutina del círculo de los puntos de vista: cada estudiante habla desde un actor distinto (estudiante, docente, familia, directivo) y considera cómo ve el problema.", "Cada grupo sintetiza su posición con un titular de una línea.", "Se comparan los titulares y se discute qué rutina ayudó más a pensar y por qué."],
+   ci:["Se vuelve a la pregunta del inicio y se vota con argumentos.", "Cada estudiante anota en qué otra materia usaría los puntos de la brújula."],
+   cr:"Sostiene una afirmación con apoyos y la somete a preguntas.",
+   fig:["tal152-brujula"], rec:["Afiche con la brújula para completar", "Notas periodísticas breves sobre el celular en la escuela"]},
+  {a:["8"], k:/^autoevaluacion y evaluacion entre pares/, v:"Se presenta esta situación",
+   f:"En un trabajo en grupo, Lucas le dice a Camila: «Esto está mal». Camila se enoja y no cambia nada. Otra compañera le dice: «Me gustó el título; no entendí el segundo párrafo, ¿podrías agregar un ejemplo?». Camila lo corrige enseguida.",
+   fu:"situación de clase", q:"¿Por qué un comentario sirvió y el otro no? ¿Cómo se da una devolución que ayude?",
+   og:"Que los estudiantes se autoevalúen y den devoluciones útiles a sus pares, reconociendo hábitos de estudio y emociones en clase.",
+   ob:["Dar una devolución a un par con la escalera de la retroalimentación.", "Reconocer las emociones que aparecen en clase y su relación con el aprendizaje.", "Identificar los propios hábitos de estudio con un cuestionario.", "Proponer una mejora concreta para una materia que le cueste."],
+   de:["Autoevaluación y evaluación entre pares: con la figura de la escalera de la retroalimentación, se presentan sus cuatro peldaños: aclarar, valorar, expresar inquietudes y sugerir.", "En parejas, cada estudiante da una devolución a un par sobre un trabajo de otra materia usando la escalera, y el otro la registra.", "Se conversa sobre las emociones que aparecen en clase (nervios en una prueba, vergüenza al hablar, alegría al resolver) y cómo influyen en el aprendizaje.", "Cada estudiante completa un cuestionario de hábitos de estudio: dónde, cuándo, con qué, con quién estudia.", "Cada estudiante elige una materia que le cueste, identifica una causa y propone una mejora concreta."],
+   ci:["Se comparte una devolución que haya servido de verdad.", "Cada estudiante anota su mejora en la agenda."],
+   cr:"Da una devolución con la escalera de la retroalimentación.",
+   fig:["tal152-escalera"], rec:["Trabajos de otras materias para intercambiar", "Cuestionario de hábitos de estudio"]},
+  {a:["8"], k:/^revision del recorrido anual/, v:"Se presenta esta situación",
+   f:"El año que viene llegan chicos nuevos a primer año. Muchos tienen las mismas dudas que ustedes tenían: cómo son las pruebas, cómo se organizan tantas materias, a quién se le pregunta.",
+   fu:"situación de fin de año", q:"¿Qué les hubiera gustado saber cuando empezaron la secundaria? ¿Qué aprendieron este año sobre cómo aprender?",
+   og:"Que los estudiantes revisen su recorrido anual, produzcan un tutorial para ingresantes y formulen metas para el año siguiente.",
+   ob:["Elegir evidencias de lo aprendido entre las producciones del año.", "Escribir el guion de un tutorial para ingresantes.", "Producir un tutorial breve en video o en formato impreso.", "Formular metas concretas, medibles y con fecha para el año siguiente."],
+   de:["Revisión del recorrido anual: cada estudiante revisa sus carpetas y producciones del año y elige tres evidencias de lo aprendido: algo que mejoró, algo que le costó y algo de lo que está orgulloso.", "Con la figura del tutorial, los grupos escriben el guion de un tutorial para ingresantes sobre un tema elegido: cómo usar la agenda, cómo estudiar para una prueba, cómo pedir ayuda.", "Cada grupo produce el tutorial en video con un celular o en una guía impresa ilustrada.", "Se presentan los tutoriales y se eligen los que se compartirán con los ingresantes.", "Cada estudiante formula dos metas para el año siguiente: concretas, medibles y con fecha."],
+   ci:["Se guardan las metas para revisarlas al comenzar el año próximo.", "Cada estudiante escribe un consejo para un ingresante."],
+   cr:"Formula metas concretas, medibles y con fecha.",
+   fig:["tal152-metas"], rec:["Carpetas y producciones del año", "Celulares para grabar el tutorial, con permiso"]},
+  {a:["9"], k:/^comunicacion de ideas/, v:"Se presenta esta situación",
+   f:"En las charlas breves que circulan en video, una persona tiene pocos minutos para convencer al público de una idea. Las más vistas no son las que tienen más datos, sino las que cuentan una idea clara con un buen ejemplo.",
+   fu:"formato de charlas en video", q:"¿Qué hace que una idea convenza? ¿Cómo se cuenta una idea en dos minutos?",
+   og:"Que los estudiantes comuniquen una idea propia con argumentos, considerando otros puntos de vista, en una charla breve.",
+   ob:["Formular una tesis clara sobre un tema elegido.", "Sostener la tesis con argumentos y ejemplos.", "Responder a un contraargumento con respeto.", "Presentar la idea en una charla breve frente al curso."],
+   de:["Comunicación de ideas: se proyecta un fragmento de una charla breve en video y se analiza cómo empieza, qué idea defiende y qué ejemplo usa.", "Con la figura de la estructura argumentativa, cada estudiante formula una tesis sobre un tema elegido (de la escuela, del barrio o de una materia).", "En parejas sostienen la tesis con dos argumentos y un ejemplo, y el compañero plantea un contraargumento que hay que responder con respeto.", "Cada estudiante prepara una charla breve de dos minutos con apertura, tesis, argumentos, respuesta al contraargumento y cierre.", "Se presentan las charlas frente al curso; quien quiera la graba en video con permiso, y los compañeros dan una devolución con la escalera de la retroalimentación."],
+   ci:["Se elige entre todos la charla con el argumento más sólido y se justifica por qué.", "Cada estudiante anota qué cambiaría de su charla."],
+   cr:"Sostiene una tesis con argumentos y ejemplos y responde a un contraargumento.",
+   fig:["tal152-argumento"], rec:["Fragmento de una charla breve en video", "Celulares para grabar las charlas, con permiso"]},
+  {a:["9"], k:/^trabajo colaborativo/, v:"Se presenta esta situación",
+   f:"En un trabajo práctico en grupo de cuatro, una persona hizo todo, dos se «colgaron» y la cuarta copió la conclusión de internet. Todos sacaron la misma nota.",
+   fu:"situación frecuente en la escuela", q:"¿Eso fue trabajo en equipo? ¿Cómo se organiza un grupo para que todos aprendan?",
+   og:"Que los estudiantes trabajen en grupo con interdependencia positiva, roles definidos y reflexión sobre cómo aprendieron juntos.",
+   ob:["Distinguir trabajo en grupo y trabajo colaborativo.", "Asumir un rol con tareas definidas dentro del grupo.", "Participar de un rompecabezas como experto y como integrante de su grupo base.", "Evaluar con un guion cómo aprendió el grupo."],
+   de:["Se distinguen trabajo en grupo (cada uno hace una parte) y trabajo colaborativo (nadie termina si no terminan todos: interdependencia positiva).", "Se reparten roles con tareas definidas: coordinación, registro, control del tiempo y vocería.", "Con la figura del rompecabezas, cada integrante estudia una parte de un tema de otra materia en un grupo de expertos.", "Cada experto vuelve a su grupo base y enseña su parte; al final, cada integrante responde preguntas de todas las partes.", "Cada grupo evalúa con un guion metacognitivo cómo aprendió el grupo: qué funcionó, qué no y qué cambiaría, justificando cada respuesta."],
+   ci:["Se vuelve al caso del inicio y se reescribe cómo debería haberse organizado el grupo.", "Cada estudiante anota qué rol le gustaría probar la próxima vez."],
+   cr:"Cumple su rol y enseña su parte a su grupo base.",
+   fig:["tal152-rompecabezas"], rec:["Textos breves de otra materia divididos en cuatro partes", "Tarjetas con los roles"]},
+  {a:["9"], k:/^autoevaluacion del recorrido/, v:"Se presenta esta situación",
+   f:"El año que viene empieza el Ciclo Orientado. Algunas escuelas ofrecen orientaciones como Ciencias Naturales, Ciencias Sociales, Economía, Arte o Comunicación. Muchos estudiantes eligen porque eligen sus amigos.",
+   fu:"situación de fin del Ciclo Básico", q:"¿Qué aprendieron en estos tres años sobre cómo aprenden? ¿Cómo se elige una orientación?",
+   og:"Que los estudiantes revisen su recorrido del Ciclo Básico, reconozcan sus hábitos de estudio y formulen metas para el Ciclo Orientado.",
+   ob:["Representar su recorrido del Ciclo Básico en un mapa de ideas.", "Reconocer hábitos de estudio que sirvieron y otros que conviene cambiar.", "Relacionar intereses y fortalezas propios con las orientaciones disponibles.", "Formular metas para el Ciclo Orientado."],
+   de:["Con la figura del mapa de ideas, cada estudiante representa su recorrido del Ciclo Básico: materias, logros, dificultades y momentos importantes.", "Se completa un cuestionario de hábitos de estudio y cada estudiante reconoce los que sirvieron y los que conviene cambiar.", "Se presentan las orientaciones que ofrece la escuela o la zona, y en grupos relacionan intereses y fortalezas propios con cada orientación.", "Se invita a estudiantes de cuarto año a contar cómo eligieron su orientación y qué cambió.", "Cada estudiante formula dos metas para el Ciclo Orientado y escribe una carta a su yo de cuarto año."],
+   ci:["Las cartas se guardan para entregarlas al comenzar cuarto año.", "Cada estudiante anota una pregunta que todavía tiene sobre las orientaciones."],
+   cr:"Formula metas para el Ciclo Orientado a partir de su recorrido.",
+   fig:["tal152-mapa"], rec:["Hojas grandes y fibrones para el mapa de ideas", "Cuestionario de hábitos de estudio", "Folletos de las orientaciones de la escuela"]}
+];
+
+/* Sugerencias: en Comunicación y en el Taller, la situación del tema, objetivos, actividades, cierre y criterios */
+function sugerenciasV112(ctx){
+  const o = sugerenciasV112V152(ctx);
+  try {
+    if (!o || state.modo !== "clase" || !mat152()) return o;
+    const T = tema152(); if (!T) return o;
+    o.objgen = T.og;
+    o.objetivos = toList(T.ob);
+    o.inicio = toList([`${T.v || "Se presenta este caso"}: «${T.f.replace(/«/g, "“").replace(/»/g, "”")}» (${T.fu}). Se pregunta: ${T.q}`, "Las respuestas se anotan en el pizarrón, para retomarlas al final de la clase."]);
+    o.desarrollo = toList(T.de);
+    if (T.rec) o.recursos = toList(T.rec);
+    o.cierre = toList(["Se retoman las respuestas anotadas al inicio y se revisan con lo que se trabajó en la clase.", ...T.ci]);
+    o.pregunta_g = T.q.split("?")[0].trim() + "?";
+    if (o.ticket){ const L = o.ticket.split("\n"); L[0] = `Volvé a la pregunta del inicio: «${o.pregunta_g}» ¿Qué responderías ahora?`; o.ticket = L.join("\n"); }
+    if (o.ficha) o.ficha = o.ficha.split("\n").map(l => /^(Observá la situación|Pensá en la situación|Observá la imagen)/.test(l) ? `Volvé a la situación del inicio y respondé: ${T.q}` : l).join("\n");
+    const generico = c => /^usa correctamente los conceptos y el vocabulario especifico/.test(norm(c));
+    const dePlantilla = c => /^analiza mensajes con sentido critico y produce piezas|^evalua el impacto de la comunicacion en la comunidad|^explica los conceptos de comunicacion vinculados|^analiza criticamente mensajes mediaticos sobre|^produce mensajes en distintos formatos para un publico|^identifica sus fortalezas y dificultades como estudiante|^utiliza rutinas de pensamiento e instrumentos de autoevaluacion|^comunica lo aprendido de manera clara a distintos|^reconoce las propias estrategias de estudio|^propone acciones concretas para mejorar su desempeno/.test(norm(c));
+    const cr = [sinPunto(T.cr), ...itemsLista(o.criterios || "").filter(c => !generico(c) && !dePlantilla(c))];
+    const parecido = (x, y) => { const rx = raicesCoh(x), ry = raicesCoh(y); return rx.length && rx.filter(k => ry.includes(k)).length >= Math.ceil(rx.length * 0.6); };
+    const deObj = T.ob.map(criterioDeObjetivo).filter(Boolean).map(sinPunto).filter(c => !parecido(c, T.cr));
+    const todos = [cr[0], ...deObj, ...cr.slice(1)].filter((c, i, A) => A.findIndex(k => norm(k) === norm(c)) === i);
+    o.criterios = toList(todos.slice(0, 8).map(lbPunto));
+    const fila = `${sinPunto(T.cr)} | Lo hace sin ayuda y con precisión, y lo explica con sus palabras | Lo hace correctamente | Lo hace en parte o con ayuda | Todavía no lo logra; necesita un ejemplo guiado`;
+    const limpiar = (v, rub) => v ? v.split("\n").map(l => generico(l) || dePlantilla(l.split("|")[0]) ? (rub ? fila : sinPunto(T.cr)) : l).filter((l, i, A) => A.indexOf(l) === i).join("\n") : v;
+    o.rubrica = limpiar(o.rubrica, true); o.cotejo = limpiar(o.cotejo); o.escala = limpiar(o.escala);
+  } catch (e) { registrarError("sugComTal152", e, "aviso"); }
+  return o;
+}
+
+/* Figuras de Comunicación y del Taller de Aprendizaje */
+const FIG152 = [
+  {id:"com152-modelos", mat:"comunicacion", t:"Modelos de la comunicación: lineal y con receptor activo", svg:() => {
+    let o = ftT(400, 80, "Modelo lineal (Shannon y Weaver, 1949)", {a:"middle", fs:15, b:true, c:FT_AZUL});
+    o += fila148([[["Emisor"], HIS_CLARO.azul, FT_AZUL], [["Mensaje", "en un código"], HIS_CLARO.azul, FT_AZUL], [["Canal"], HIS_CLARO.azul, FT_AZUL], [["Receptor"], HIS_CLARO.azul, FT_AZUL]], 94, 70, true);
+    o += c148(300, 174, 200, 36, HIS_CLARO.rojo, FT_ROJO, ["ruido"], {fs:14, b:true}) + ftFlecha(400, 174, 400, 166, FT_ROJO, 2);
+    o += ftT(400, 246, "Modelo con receptor activo", {a:"middle", fs:15, b:true, c:FT_VERDE});
+    o += c148(60, 262, 200, 80, HIS_CLARO.verde, FT_VERDE, ["Emisor", "elige qué decir"], {fs:14, b1:1}) + c148(540, 262, 200, 80, HIS_CLARO.verde, FT_VERDE, ["Receptor", "interpreta y responde"], {fs:14, b1:1});
+    o += ftFlecha(262, 290, 538, 290, FT_TINTA, 2.5) + ftFlecha(538, 320, 262, 320, FT_VERDE, 2.5) + ftT(400, 284, "mensaje", {a:"middle", fs:13}) + ftT(400, 338, "respuesta (retroalimentación)", {a:"middle", fs:13, c:FT_VERDE});
+    o += c148(60, 360, 680, 60, HIS_CLARO.gris, FT_GRIS, ["Contexto: lugar, momento, cultura y experiencia de cada uno", "el mismo mensaje puede entenderse distinto"], {fs:14, b1:1});
+    return pie148(t148(o, "Comunicar es construir sentido"), "El receptor no recibe: interpreta."); }},
+  {id:"com152-medios", mat:"comunicacion", t:"Lenguajes de los medios", svg:() => {
+    const P = [["Prensa", "titular · foto · epígrafe", "se lee a su ritmo", HIS_CLARO.azul, FT_AZUL], ["Radio", "voz · música", "efectos · silencio", HIS_CLARO.naranja, FT_NARANJA], ["Televisión", "imagen en movimiento", "planos · en vivo", HIS_CLARO.violeta, FT_VIOLETA], ["Redes", "breve · vertical", "comentarios · compartir", HIS_CLARO.verde, FT_VERDE]];
+    let o = ""; P.forEach(([a, b, c, f, k], i) => { const x = 30 + (i % 2) * 380, y = 70 + Math.floor(i / 2) * 140; o += c148(x, y, 360, 120, f, k, [a, b, c], {fs:16, b1:1}); });
+    o += c148(110, 360, 580, 60, "#ffffff", FT_SUAVE, ["Cada lenguaje muestra algo y deja algo afuera."], {fs:15});
+    return pie148(t148(o, "Un hecho, cuatro relatos"), "El medio también es parte del mensaje."); }},
+  {id:"com152-verificar", mat:"comunicacion", t:"Cuatro preguntas para verificar antes de compartir", svg:() => {
+    const P = [["¿Quién lo publica?", "¿es un medio, una persona,", "una cuenta anónima?"], ["¿Cuándo?", "¿la fecha es de hoy", "o es vieja?"], ["¿De dónde viene?", "búsqueda inversa", "de la imagen"], ["¿Qué dicen otros?", "¿lo publican otros medios", "confiables?"]];
+    let o = ""; P.forEach(([a, b, c], i) => { o += c148(20 + i * 195, 70, 180, 120, i % 2 ? HIS_CLARO.verde : HIS_CLARO.azul, i % 2 ? FT_VERDE : FT_AZUL, [a, b, c], {fs:13, b1:1}); if (i < 3) o += ftFlecha(201 + i * 195, 130, 214 + i * 195, 130, FT_TINTA, 2.5); });
+    o += fila148([[["Información", "hechos con fuentes"], HIS_CLARO.azul, FT_AZUL], [["Opinión", "lo que alguien piensa"], HIS_CLARO.naranja, FT_NARANJA], [["Publicidad", "busca vender", "(a veces, encubierta)"], HIS_CLARO.rojo, FT_ROJO]], 220, 90, false);
+    o += c148(110, 340, 580, 80, "#ffffff", FT_SUAVE, ["Encuadre: qué palabras eligen, a quién citan y qué foto usan.", "Si dudás, no lo compartas."], {fs:15, b1:1});
+    return pie148(t148(o, "Antes de compartir, verificá"), "Las imágenes falsas suelen ser reales, pero de otro lugar o de otro momento."); }},
+  {id:"com152-piramide", mat:"comunicacion", t:"La noticia: pirámide invertida y seis preguntas", svg:() => {
+    let o = `<path d="M40 70 H440 L240 410 Z" fill="${HIS_CLARO.azul}" stroke="${FT_AZUL}" stroke-width="2"/><line x1="99" y1="170" x2="381" y2="170" stroke="${FT_AZUL}" stroke-width="2"/><line x1="158" y1="270" x2="322" y2="270" stroke="${FT_AZUL}" stroke-width="2"/>`;
+    o += ftT(240, 108, "Lo más importante", {a:"middle", fs:16, b:true}) + ftT(240, 132, "titular y primer párrafo", {a:"middle", fs:13}) + ftT(240, 214, "Detalles y citas", {a:"middle", fs:15, b:true}) + ftT(240, 304, "Contexto", {a:"middle", fs:14, b:true});
+    o += c148(470, 70, 300, 210, HIS_CLARO.naranja, FT_NARANJA, ["Las seis preguntas", "¿Qué pasó?", "¿Quién?", "¿Cuándo? ¿Dónde?", "¿Cómo?", "¿Por qué?"], {fs:15, b1:1});
+    o += c148(470, 296, 300, 124, "#ffffff", FT_SUAVE, ["Crónica: cuenta en orden", "y con detalles de ambiente", "Entrevista: preguntas abiertas", "y citas textuales"], {fs:14, b1:1});
+    return pie148(t148(o, "Lo importante va primero"), "Si el lector deja de leer en el primer párrafo, igual se entera."); }},
+  {id:"com152-guion", mat:"comunicacion", t:"Guion radial y lenguaje radial", svg:() => {
+    let o = fila148([[["Palabra"], HIS_CLARO.azul, FT_AZUL], [["Música"], HIS_CLARO.naranja, FT_NARANJA], [["Efectos"], HIS_CLARO.violeta, FT_VIOLETA], [["Silencio"], HIS_CLARO.gris, FT_GRIS]], 66, 50, false);
+    const W = [210, 520], H = ["Técnica", "Locución"]; let x = 35;
+    H.forEach((h, i) => { o += `<rect x="${x}" y="140" width="${W[i]}" height="34" fill="${HIS_CLARO.gris}" stroke="${FT_GRIS}"/>` + ftT(x + 10, 163, h, {fs:14, b:true}); x += W[i]; });
+    [["Cortina musical, sube y baja", "—"], ["—", "LOCUTORA 1: ¡Buenas tardes! Esto es «Voces del barrio»."], ["Efecto: lluvia", "LOCUTOR 2: Hoy hablamos de lo que pasa cuando llueve…"], ["Música de fondo", "LOCUTORA 1: Nos acompaña doña Rosa, vecina de hace 40 años."], ["Cortina, cierre", "LOCUTOR 2: ¡Hasta la próxima!"]].forEach((r, j) => { let xx = 35; r.forEach((c, i) => { o += `<rect x="${xx}" y="${174 + j * 44}" width="${W[i]}" height="44" fill="#ffffff" stroke="${FT_GRIS}"/>` + ftT(xx + 10, 201 + j * 44, c, {fs:13}); xx += W[i]; }); });
+    return pie148(t148(o, "En la radio, todo es sonido"), "La columna técnica indica qué suena; la de locución, qué se dice."); }},
+  {id:"com152-plan", mat:"comunicacion", t:"Plan de comunicación: públicos, mensaje y canales", svg:() => {
+    let o = fila148([[["Objetivo", "qué queremos", "lograr"], HIS_CLARO.gris, FT_GRIS], [["Público", "a quién le", "hablamos"], HIS_CLARO.azul, FT_AZUL], [["Mensaje", "qué decimos,", "en una frase"], HIS_CLARO.naranja, FT_NARANJA], [["Canal", "por dónde", "llega"], HIS_CLARO.violeta, FT_VIOLETA], [["Evaluación", "¿funcionó?"], HIS_CLARO.verde, FT_VERDE]], 70, 100, true);
+    o += c148(30, 200, 360, 130, HIS_CLARO.azul, FT_AZUL, ["Públicos internos", "estudiantes · docentes", "familias · preceptores"], {fs:15, b1:1});
+    o += c148(410, 200, 360, 130, HIS_CLARO.verde, FT_VERDE, ["Públicos externos", "vecinos · comercios", "medios locales · otras escuelas"], {fs:15, b1:1});
+    o += c148(110, 350, 580, 70, "#ffffff", FT_SUAVE, ["Un afiche en la sala de profesores no le llega a las familias:", "cada público necesita su canal."], {fs:14, b1:1});
+    return pie148(t148(o, "Comunicar en una institución"), "Sin público claro, no hay mensaje que funcione."); }},
+  {id:"com152-planos", mat:"comunicacion", t:"Tipos de plano y storyboard", svg:() => {
+    const P = [["Plano general", "ubica el lugar", 0.25], ["Plano medio", "de la cintura arriba", 0.55], ["Primer plano", "el rostro: emoción", 0.9], ["Plano detalle", "un objeto o un gesto", 1.3]];
+    let o = ""; P.forEach(([a, b, k], i) => { const x = 25 + i * 192; o += `<rect x="${x}" y="70" width="176" height="120" rx="6" fill="${HIS_CLARO.gris}" stroke="${FT_TINTA}" stroke-width="2"/><clipPath id="cp152${i}"><rect x="${x}" y="70" width="176" height="120"/></clipPath><g clip-path="url(#cp152${i})"><circle cx="${x + 88}" cy="${130 - 10 * k}" r="${22 * k + 6}" fill="${FT_AZUL}"/><rect x="${x + 88 - 30 * k - 6}" y="${130 + 14 * k}" width="${60 * k + 12}" height="${120 * k}" rx="10" fill="${FT_AZUL}"/></g>` + ftT(x + 88, 214, a, {a:"middle", fs:15, b:true}) + ftT(x + 88, 234, b, {a:"middle", fs:13}); });
+    o += ftT(40, 272, "Storyboard: la historia dibujada", {fs:16, b:true});
+    for (let i = 0; i < 6; i++){ const x = 40 + i * 122; o += `<rect x="${x}" y="286" width="110" height="74" fill="#ffffff" stroke="${FT_SUAVE}" stroke-width="2"/>` + ftT(x + 6, 302, String(i + 1), {fs:12, b:true}) + `<line x1="${x}" y1="378" x2="${x + 110}" y2="378" stroke="${FT_SUAVE}"/><line x1="${x}" y1="396" x2="${x + 110}" y2="396" stroke="${FT_SUAVE}"/>`; }
+    o += ftT(400, 420, "Cada cuadro: qué se ve, qué plano, qué se escucha.", {a:"middle", fs:14, c:FT_TINTA, it:true});
+    return pie148(t148(o, "Cada plano cuenta algo distinto"), "Se filma solo a quien dio permiso."); }},
+  {id:"com152-algoritmo", mat:"comunicacion", t:"Cómo elige el algoritmo de una red social", svg:() => {
+    const N = [["Mirás", "un video"], ["La red registra", "cuánto tiempo, likes,", "compartidos"], ["El algoritmo", "predice qué", "te va a retener"], ["Te muestra", "más de lo mismo"]];
+    let o = ""; N.forEach(([a, b, c], i) => { const ang = -Math.PI / 2 + i * Math.PI / 2, x = 400 + Math.cos(ang) * 220 - 95, y = 195 + Math.sin(ang) * 95 - 36; o += c148(x, y, 190, 72, [HIS_CLARO.azul, HIS_CLARO.naranja, HIS_CLARO.violeta, HIS_CLARO.verde][i], [FT_AZUL, FT_NARANJA, FT_VIOLETA, FT_VERDE][i], c ? [a, b, c] : [a, b], {fs:13, b1:1}); });
+    o += ftFlecha(497, 112, 588, 156, FT_TINTA, 2.5) + ftFlecha(588, 234, 497, 282, FT_TINTA, 2.5) + ftFlecha(303, 282, 212, 234, FT_TINTA, 2.5) + ftFlecha(212, 156, 303, 112, FT_TINTA, 2.5);
+    o += ftT(400, 191, "más tiempo en la red", {a:"middle", fs:14, b:true}) + ftT(400, 211, "= más publicidad vendida", {a:"middle", fs:14, b:true, c:FT_ROJO});
+    o += c148(30, 336, 360, 84, HIS_CLARO.rojo, FT_ROJO, ["Burbuja de filtro", "ves solo lo que ya te gusta"], {fs:14, b1:1});
+    o += c148(410, 336, 360, 84, HIS_CLARO.gris, FT_GRIS, ["Métricas", "alcance · interacción · retención"], {fs:14, b1:1});
+    return pie148(t148(o, "Nadie elige su inicio"), "El negocio de las redes es tu atención."); }},
+  {id:"com152-proyecto", mat:"comunicacion", t:"Etapas de un proyecto de comunicación comunitaria", svg:() => {
+    const P = [["Diagnóstico", "entrevistas y encuestas"], ["Objetivo", "qué queremos lograr"], ["Público y mensaje", "a quién y qué"], ["Piezas", "afiche, radio, redes"], ["Difusión", "cronograma"], ["Evaluación", "¿llegó? ¿sirvió?"]];
+    let o = ""; P.forEach(([a, b], i) => { const x = 30 + (i % 3) * 255, y = 76 + Math.floor(i / 3) * 140; o += c148(x, y, 230, 96, i < 3 ? HIS_CLARO.azul : HIS_CLARO.verde, i < 3 ? FT_AZUL : FT_VERDE, [`${i + 1}. ${a}`, b], {fs:15, b1:1}); if (i % 3 < 2) o += ftFlecha(x + 232, y + 48, x + 253, y + 48, FT_TINTA, 2.5); });
+    o += `<path d="M720 174 V194 H145 V214" fill="none" stroke="${FT_TINTA}" stroke-width="2.5"/><path d="M145 218 l-7 -12 h14z" fill="${FT_TINTA}"/>`;
+    o += c148(110, 370, 580, 50, "#ffffff", FT_SUAVE, ["Se trabaja con la institución, no por ella."], {fs:15});
+    return pie148(t148(o, "Una campaña para el barrio"), "Los indicadores se definen antes de empezar."); }},
+  {id:"tal152-agenda", mat:"taller", t:"Agenda semanal y verbos de las consignas", svg:() => {
+    const D = ["Lun", "Mar", "Mié", "Jue", "Vie"]; let o = "";
+    D.forEach((d, i) => { const x = 30 + i * 100; o += `<rect x="${x}" y="70" width="96" height="34" fill="${HIS_CLARO.azul}" stroke="${FT_AZUL}"/>` + ftT(x + 48, 93, d, {a:"middle", fs:14, b:true}) + `<rect x="${x}" y="104" width="96" height="190" fill="#ffffff" stroke="${FT_AZUL}"/>`; });
+    [[0, "Estudiar", "Mate (1)"], [1, "PRUEBA", "Mate"], [1, "Fútbol", "18 h"], [2, "Lengua:", "borrador"], [3, "Lengua:", "pasar en limpio"], [4, "ENTREGA", "Lengua"]].forEach(([d, a, b], j, A) => { const n = A.slice(0, j).filter(x => x[0] === d).length, x = 34 + d * 100, y = 110 + n * 64; o += `<rect x="${x}" y="${y}" width="88" height="56" rx="6" fill="${/PRUEBA|ENTREGA/.test(a) ? HIS_CLARO.rojo : HIS_CLARO.verde}" stroke="${/PRUEBA|ENTREGA/.test(a) ? FT_ROJO : FT_VERDE}"/>` + ftT(x + 44, y + 24, a, {a:"middle", fs:12, b:true}) + ftT(x + 44, y + 42, b, {a:"middle", fs:12}); });
+    o += c148(540, 70, 230, 224, HIS_CLARO.naranja, FT_NARANJA, ["Qué pide el verbo", "Describir: cómo es", "Explicar: por qué", "Comparar: parecidos", "y diferencias", "Justificar: dar razones"], {fs:14, b1:1});
+    o += c148(30, 314, 740, 106, "#ffffff", FT_SUAVE, ["Una tarea larga se divide en pasos con fecha:", "buscar información → borrador → corregir → pasar en limpio", "Primero se anota lo que no se puede mover (pruebas, entregas, entrenamientos)."], {fs:14, b1:1});
+    return pie148(t148(o, "La semana, a la vista"), "Antes de responder una consigna, subrayá el verbo."); }},
+  {id:"tal152-rutinas", mat:"taller", t:"Rutinas de pensamiento: veo, pienso, me pregunto", svg:() => {
+    let o = fila148([[["Veo", "describo lo que", "observo, sin interpretar"], HIS_CLARO.azul, FT_AZUL], [["Pienso", "¿qué creo que", "está pasando?"], HIS_CLARO.naranja, FT_NARANJA], [["Me pregunto", "¿qué quiero", "averiguar?"], HIS_CLARO.verde, FT_VERDE]], 70, 120, true);
+    o += c148(110, 210, 580, 70, HIS_CLARO.violeta, FT_VIOLETA, ["¿Qué te hace decir eso?", "la pregunta que pide mostrar la evidencia"], {fs:15, b1:1});
+    o += c148(30, 300, 360, 120, "#ffffff", FT_GRIS, ["Antes pensaba…", "", "(mi primera idea)"], {fs:15, b1:1});
+    o += c148(410, 300, 360, 120, "#ffffff", FT_VERDE, ["Ahora pienso…", "", "(lo que cambió y por qué)"], {fs:15, b1:1}) + ftFlecha(392, 360, 408, 360, FT_TINTA, 2.5);
+    return pie148(t148(o, "Pensar en voz alta, con orden"), "Rutinas del Proyecto Zero (Universidad de Harvard)."); }},
+  {id:"tal152-semaforo", mat:"taller", t:"Semáforo de autoevaluación y guion de preguntas", svg:() => {
+    let o = `<rect x="80" y="66" width="120" height="330" rx="24" fill="${FT_TINTA}"/>`;
+    [[FT_VERDE, "Lo entiendo y", "podría explicarlo"], [FT_NARANJA, "Lo entiendo", "con ayuda"], [FT_ROJO, "Todavía no", "lo entiendo"]].forEach(([c, a, b], i) => { const y = 120 + i * 108; o += `<circle cx="140" cy="${y}" r="40" fill="${c}"/>` + ftT(220, y - 4, a, {fs:15, b:true}) + ftT(220, y + 18, b, {fs:14}); });
+    o += c148(440, 66, 330, 210, HIS_CLARO.azul, FT_AZUL, ["Guion de preguntas", "¿Qué hice?", "¿Qué me salió bien?", "¿Qué me costó?", "¿Qué haría distinto?"], {fs:15, b1:1});
+    o += c148(440, 296, 330, 124, HIS_CLARO.gris, FT_GRIS, ["Presentación oral", "se escucha · se entiende", "mira al público · usa apoyo"], {fs:14, b1:1});
+    return pie148(t148(o, "¿Cómo me fue y por qué?"), "Saber qué mejorar es más útil que una nota."); }},
+  {id:"tal152-brujula", mat:"taller", t:"Puntos de la brújula y afirmar, apoyar, cuestionar", svg:() => {
+    let o = `<circle cx="240" cy="240" r="130" fill="#ffffff" stroke="${FT_TINTA}" stroke-width="2"/><line x1="240" y1="110" x2="240" y2="370" stroke="${FT_GRIS}" stroke-width="2"/><line x1="110" y1="240" x2="370" y2="240" stroke="${FT_GRIS}" stroke-width="2"/>`;
+    [["N", "Necesito saber", 240, 100, "middle"], ["S", "Sugerencia", 240, 392, "middle"], ["E", "Entusiasma", 376, 230, "start"], ["O", "Preocupa", 104, 230, "end"]].forEach(([l, t, x, y, a]) => { o += ftT(x, y, `${l}: ${t}`, {a, fs:14, b:true, c:FT_AZUL}); });
+    o += ftT(240, 262, "la propuesta", {a:"middle", fs:13, it:true});
+    o += c148(500, 70, 270, 100, HIS_CLARO.azul, FT_AZUL, ["Afirmar", "una idea sobre el tema"], {fs:15, b1:1}) + ftFlecha(635, 172, 635, 186, FT_TINTA, 2);
+    o += c148(500, 190, 270, 100, HIS_CLARO.verde, FT_VERDE, ["Apoyar", "datos, ejemplos, fuentes"], {fs:15, b1:1}) + ftFlecha(635, 292, 635, 306, FT_TINTA, 2);
+    o += c148(500, 310, 270, 100, HIS_CLARO.naranja, FT_NARANJA, ["Cuestionar", "¿qué la pone en duda?"], {fs:15, b1:1});
+    return pie148(t148(o, "Mirar una propuesta desde todos lados"), "Al final, un titular resume la posición del grupo."); }},
+  {id:"tal152-escalera", mat:"taller", t:"Escalera de la retroalimentación", svg:() => {
+    const P = [["1. Aclarar", "«¿Qué quisiste decir con…?»", HIS_CLARO.gris, FT_GRIS], ["2. Valorar", "«Me gustó… porque…»", HIS_CLARO.verde, FT_VERDE], ["3. Expresar inquietudes", "«Me pregunto si…»", HIS_CLARO.naranja, FT_NARANJA], ["4. Sugerir", "«¿Y si probás…?»", HIS_CLARO.azul, FT_AZUL]];
+    let o = ""; P.forEach(([a, b, f, k], i) => { o += c148(30 + i * 80, 330 - i * 84, 290, 70, f, k, [a, b], {fs:15, b1:1}); });
+    o += c148(560, 70, 210, 150, HIS_CLARO.rojo, FT_ROJO, ["No ayuda", "«Está mal»", "«No me gusta»"], {fs:15, b1:1});
+    o += c148(560, 250, 210, 150, HIS_CLARO.verde, FT_VERDE, ["Ayuda", "dice qué funciona,", "qué no y cómo", "mejorarlo"], {fs:15, b1:1});
+    return pie148(t148(o, "Una devolución que sirve"), "Escalera de la retroalimentación (Daniel Wilson, Proyecto Zero)."); }},
+  {id:"tal152-metas", mat:"taller", t:"Tutorial para ingresantes y metas para el año siguiente", svg:() => {
+    let o = fila148([[["Gancho", "una pregunta", "o un problema"], HIS_CLARO.naranja, FT_NARANJA], [["Pasos", "uno por vez,", "con ejemplos"], HIS_CLARO.azul, FT_AZUL], [["Consejo", "lo que a mí", "me sirvió"], HIS_CLARO.verde, FT_VERDE], [["Cierre", "resumen en", "una frase"], HIS_CLARO.violeta, FT_VIOLETA]], 70, 110, true);
+    o += ftT(400, 214, "Una meta que se puede cumplir", {a:"middle", fs:16, b:true});
+    o += c148(30, 230, 360, 90, HIS_CLARO.rojo, FT_ROJO, ["Vaga", "«Voy a estudiar más»"], {fs:15, b1:1});
+    o += c148(410, 230, 360, 90, HIS_CLARO.verde, FT_VERDE, ["Concreta, medible y con fecha", "«Repaso Matemática 3 veces por semana", "hasta las vacaciones de invierno»"], {fs:14, b1:1});
+    o += c148(110, 340, 580, 80, "#ffffff", FT_SUAVE, ["Evidencias del año: algo que mejoré,", "algo que me costó y algo de lo que estoy orgulloso."], {fs:14, b1:1});
+    return pie148(t148(o, "Lo que aprendí, para otros y para mí"), "Las metas se revisan al empezar el año."); }},
+  {id:"tal152-argumento", mat:"taller", t:"Estructura de una charla argumentativa breve", svg:() => {
+    const P = [["Apertura", "una pregunta, un dato", "o una historia", HIS_CLARO.gris, FT_GRIS], ["Tesis", "mi idea en una frase", "", HIS_CLARO.azul, FT_AZUL], ["Argumentos", "dos razones", "con un ejemplo", HIS_CLARO.verde, FT_VERDE], ["Contraargumento", "«Algunos dicen que…,", "pero…»", HIS_CLARO.naranja, FT_NARANJA], ["Cierre", "vuelvo a la tesis", "e invito a actuar", HIS_CLARO.violeta, FT_VIOLETA]];
+    let o = ""; P.forEach(([a, b, c, f, k], i) => { const y = 66 + i * 70; o += c148(150, y, 500, 60, f, k, c ? [a, `${b} ${c}`] : [a, b], {fs:15, b1:1}); if (i < 4) o += ftFlecha(400, y + 61, 400, y + 69, FT_TINTA, 2); });
+    o += ftT(400, 428, "Dos minutos: alcanza para una idea bien contada.", {a:"middle", fs:14, c:FT_TINTA, it:true});
+    return pie148(t148(o, "Convencer con una idea clara"), "Un buen ejemplo convence más que muchos datos."); }},
+  {id:"tal152-rompecabezas", mat:"taller", t:"Rompecabezas: grupos de expertos y grupos base", svg:() => {
+    const C = [FT_AZUL, FT_NARANJA, FT_VERDE, FT_VIOLETA], CL = [HIS_CLARO.azul, HIS_CLARO.naranja, HIS_CLARO.verde, HIS_CLARO.violeta], L = ["A", "B", "C", "D"];
+    let o = ftT(200, 80, "1. Grupos de expertos", {a:"middle", fs:15, b:true}) + ftT(600, 80, "2. Vuelven a su grupo base", {a:"middle", fs:15, b:true});
+    for (let g = 0; g < 4; g++){ const cx = 105 + (g % 2) * 190, cy = 150 + Math.floor(g / 2) * 130; o += `<rect x="${cx - 70}" y="${cy - 52}" width="140" height="104" rx="12" fill="${CL[g]}" stroke="${C[g]}"/>` + ftT(cx, cy - 32, `Parte ${L[g]}`, {a:"middle", fs:13, b:true}); for (let p = 0; p < 4; p++) o += `<circle cx="${cx - 45 + p * 30}" cy="${cy + 10}" r="11" fill="${C[g]}"/>`; }
+    for (let g = 0; g < 4; g++){ const cx = 505 + (g % 2) * 190, cy = 150 + Math.floor(g / 2) * 130; o += `<rect x="${cx - 70}" y="${cy - 52}" width="140" height="104" rx="12" fill="#ffffff" stroke="${FT_GRIS}"/>` + ftT(cx, cy - 32, `Grupo ${g + 1}`, {a:"middle", fs:13, b:true}); for (let p = 0; p < 4; p++) o += `<circle cx="${cx - 45 + p * 30}" cy="${cy + 10}" r="11" fill="${C[p]}"/>`; }
+    o += ftFlecha(380, 214, 420, 214, FT_TINTA, 3);
+    o += c148(60, 360, 680, 60, HIS_CLARO.gris, FT_GRIS, ["Cada uno enseña su parte: nadie termina si no terminan todos.", "Roles: coordinación · registro · tiempo · vocería"], {fs:14, b1:1});
+    return pie148(t148(o, "Todos son necesarios"), "Técnica del rompecabezas (Elliot Aronson, 1971)."); }},
+  {id:"tal152-mapa", mat:"taller", t:"Mapa de ideas del recorrido y metas para el Ciclo Orientado", svg:() => {
+    let o = c148(300, 190, 200, 80, HIS_CLARO.naranja, FT_NARANJA, ["Mi Ciclo Básico"], {fs:17, b:true});
+    [["Logros", "lo que aprendí", 40, 70, HIS_CLARO.verde, FT_VERDE], ["Dificultades", "lo que me costó", 560, 70, HIS_CLARO.rojo, FT_ROJO], ["Hábitos", "cómo estudio", 40, 310, HIS_CLARO.azul, FT_AZUL], ["Intereses", "lo que me gusta", 560, 310, HIS_CLARO.violeta, FT_VIOLETA]].forEach(([a, b, x, y, f, k]) => { o += c148(x, y, 200, 72, f, k, [a, b], {fs:15, b1:1}) + ftFlecha(x < 300 ? x + 202 : x - 2, y + 36, x < 300 ? 298 : 502, 230, FT_TINTA, 2); });
+    o += c148(250, 360, 300, 60, "#ffffff", FT_SUAVE, ["Metas para cuarto año", "y una carta a mi yo futuro"], {fs:14, b1:1});
+    return pie148(t148(o, "Mirar el camino para elegir el siguiente"), "La orientación se elige por intereses, no solo por los amigos."); }}
+];
+
+/* Comunicación y Taller: las figuras del tema */
+function figurasTema(){
+  const L = figurasTemaV152();
+  try {
+    if (mat152()){ const T = tema152(); if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean); }
+    return L.filter(f => !/^(com|tal)152-/.test(f.id));
+  } catch (e) { logSilencioso(e); return L; }
+}
+function initV152(){
+  try {
+    FIG152.forEach(f => { f.k = f.k || /^$/; if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    /* verbos que llevan tilde al conjugarse («evalúa», no «evalua») */
+    Object.assign(CONJ_IRREG, {evaluar:"evalúa", autoevaluar:"autoevalúa", reevaluar:"reevalúa", continuar:"continúa", situar:"sitúa", ubicar:"ubica", enviar:"envía", variar:"varía", actuar:"actúa", graduar:"gradúa", efectuar:"efectúa", valuar:"valúa", ampliar:"amplía", confiar:"confía", guiar:"guía"});
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV152", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); initV146(); initV148(); initV149(); initV150(); initV151(); initV152(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
