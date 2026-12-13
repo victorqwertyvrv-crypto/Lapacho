@@ -1793,6 +1793,28 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-13-mejoras145", fecha:"2026-12-13", items:[
+    "En Historia, cada uno de los 22 temas trae su propia clase: una fuente o una situación para empezar (el Acta de la Independencia de 1816, el preámbulo de 1853, el diario de Colón, la Ciudad Sagrada de Quilmes, el traslado de Tucumán desde Ibatín, el cierre de los ingenios en 1966, el alegato del Juicio a las Juntas, entre otras), objetivos, actividades, cierre y un criterio de evaluación del tema. Antes todos los temas empezaban con la misma consigna de «una imagen o un fragmento de fuente».",
+    "Los NAP de Historia se eligen tema por tema; por ejemplo, «Argentina en el siglo XIX» ya no sugiere el de industrialización sustitutiva ni «Sociedad feudal» el de parentesco.",
+    "Todos los temas de Historia tienen figura: se usan las líneas de tiempo y esquemas que ya estaban, y se suman once nuevas (tiempo histórico y fuentes, primeras sociedades, Atenas y Roma, sociedad feudal, expansión europea, el espacio colonial de Potosí, la doble revolución, democracias y dictaduras, imperialismo, Guerra Fría y memoria, verdad y justicia).",
+    "Corrección: en temas como «Modelo agroexportador e inmigración» el texto decía «el modelo agroexportador e la inmigración»; ahora dice «y la inmigración».",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
+  {id:"2026-12-13-mejoras144", fecha:"2026-12-13", items:[
+    "En Lengua y Literatura, cada uno de los 21 temas trae su propia clase: un fragmento escrito para empezar (una leyenda del lugar, dos textos sobre el lapacho, una carta de lector por el colectivo, dos titulares de un mismo hecho, entre otros), objetivos, actividades, cierre y un criterio de evaluación del tema. Antes once temas empezaban con la misma presentación del texto y todos repetían las mismas actividades.",
+    "Los NAP de Lengua se eligen tema por tema; por ejemplo, «Análisis crítico de textos literarios» ya no sugiere el de escucha crítica.",
+    "Figuras nuevas de Lengua: oral y escrito, texto literario y no literario, proceso de escritura, reglas de tildación, géneros, la noticia, la oración simple, el narrador, la estructura argumentativa, la nota formal, la oración compuesta, el tiempo del relato, la cohesión, movimientos latinoamericanos, el informe, el debate, la obra en su contexto y dos titulares de un mismo hecho.",
+    "«Reflexión sobre la lengua» ya no trae la figura ni las fórmulas de la reflexión de la luz.",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
+  {id:"2026-12-13-mejoras143", fecha:"2026-12-13", items:[
+    "En Geografía, cada tema empieza con su propia situación: la plaza Independencia, los cardones y las yungas, el puente de La Quiaca, el dique El Cadillal, el ingenio en plena zafra, el embalse de Río Hondo, la avenida Mate de Luna en hora pico y el mapa del colectivo en el celular, entre otras. Antes seis temas empezaban con el río crecido y otros catorce con un texto genérico.",
+    "Después de la situación de inicio se mira un mapa o un esquema para ubicarla, en lugar de una fuente de época.",
+    "Figuras nuevas de Geografía: perfil de Tucumán de oeste a este, circuito productivo del azúcar, pirámides de población, transición demográfica, riesgo y vulnerabilidad, escalas geográficas, capas de un SIG, el Gran San Miguel de Tucumán y el recorrido del limón. «Circuitos productivos regionales» ya no trae el circuito eléctrico de Física.",
+    "Fórmulas de Geografía, como imagen: densidad de población, tasas de natalidad y de crecimiento natural, riesgo y escala numérica. Los NAP se eligen tema por tema; «Cartografía digital» ya no sugiere el de escritura de textos.",
+    "En todas las materias, los temas con una parte que ya trae artículo se escriben bien: «Tucumán y el NOA», y no «Tucumán y el el NOA».",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
   {id:"2026-12-12-mejoras142", fecha:"2026-12-12", items:[
     "En Química, cada tema tiene ahora su propia situación de inicio: el trapiche del ingenio quedó para «Métodos de separación de fases» y los otros temas ya no lo repiten. «Soluciones» empieza con el suero casero (2.º) o con la etiqueta de la lavandina (4.º), y «Sistemas dispersos» con la luz de una linterna en tres vasos.",
     "Preguntas nuevas para anticipar en Química: los colores de los fuegos artificiales, la pastilla efervescente en la balanza, el reactivo que se acaba primero, el alcohol que se seca antes que el agua y el antiácido; y el litio de los salares del Noroeste para las propiedades periódicas.",
@@ -4907,7 +4929,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13397,7 +13419,7 @@ function taSingular(w0){
   return n.slice(0, -1);
 }
 /* {txt, pl, f}: el tema listo para insertarlo en una oración («las leyes de Newton») */
-function temaInfo(t){
+function temaInfoV145(t){
   let s = String(t || "").trim().replace(/\s+/g, " ").replace(/\.$/, "");
   if (!s) return {txt:s, pl:false, f:false};
   if (/^[«"“]/.test(s)) return {txt:s, pl:false, f:false};
@@ -13421,7 +13443,7 @@ function temaInfo(t){
   for (let i = 1; i < out.length; i++) txt += (seps[i - 1] || " y ").replace(/\s*,\s*/, ", ") + out[i];
   return {txt:txt + tail, pl, f};
 }
-function taParte(p){
+function taParteV143(p){
   const ws = p.split(" "), w0 = ws[0], n0 = norm(w0).replace(/[^a-z0-9ñ]/g, "");
   const acron = /^[A-ZÁÉÍÓÚÑ]{2,}/.test(w0);
   const capLuego = ws.slice(1).some(w => /^[A-ZÁÉÍÓÚÑ]/.test(w));
@@ -13541,7 +13563,7 @@ function bibliografiaBase(ctx, extra){
   L.push("Manual o textos de lectura del curso: [completar autor (año), título y editorial].");
   return toList([...new Set(L)]);
 }
-function mejorarClaseBase(o, ctx){
+function mejorarClaseBaseV143(o, ctx){
   if (!o) return o;
   const modo = state.modo;
   if (!o.bibliografia) o.bibliografia = bibliografiaBase(ctx, modo === "anual" ? [] : (() => { const C0 = ctxClase(ctx, itemsLista(o.contenidos || "")); return C0 ? [C0.sim, C0.cat] : []; })());
@@ -13978,7 +14000,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "142 (12/12/2026)";
+const LAPACHO_VERSION = "145 (13/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -33378,7 +33400,7 @@ function problemasFisica(tema, contenidos){
   return e ? e.p : [];
 }
 
-function sugerenciasV112(ctx){
+function sugerenciasV112V144(ctx){
   const o = sugerenciasV111(ctx);
   if (!o) return o;
   try {
@@ -35832,7 +35854,7 @@ const CTX136 = [
   [/se corta la luz en el barrio/, "circuito circuitos corriente tension resistencia resistencias consumo electricidad electrica electricos ohm"],
   [/tanque de agua se pone arriba/, "presion fluidos tanque hidrostatica"]
 ];
-function contextoLocal(area, pesos, I, tema, caso){
+function contextoLocalV143(area, pesos, I, tema, caso){
   if (!(fis136() || qui137() || bio139()) || !pesos || !pesos.pal136) return contextoLocalV136(area, pesos, I, tema, caso);
   try {
     const R = lugarRefs(I), tn = ftNorm(tema), T = palabrasDe(tema);
@@ -37014,8 +37036,8 @@ function legado142(tema){
   try { return legado141(tema) || (!!state.leg142 && state.leg142 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV142(); f.r142 = 1; f.leg142 = state.leg142 || ""; return f; }
-function aplicar(saved){
+function fotoV143(){ const f = fotoV142(); f.r142 = 1; f.leg142 = state.leg142 || ""; return f; }
+function aplicarV143(saved){
   state.leg142 = saved && saved.v ? (saved.r142 ? (saved.leg142 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV142(saved);
 }
@@ -37079,7 +37101,7 @@ const NAPQ142 = [
   [["12"], /ambiental/, ["Posición crítica sobre temas controversiales", "Ventajas y desventajas de materiales sintéticos"]],
   [["12"], /industrial/, ["Ventajas y desventajas de materiales sintéticos", "Reacciones químicas de la vida cotidiana", "Equilibrio químico y factores"]]
 ];
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV143(materia, anio, pesos, max, anual){
   const R = napSugeridosV142(materia, anio, pesos, max, anual);
   try {
     if (anual || materia !== "quimica" || legado142(val("tema"))) return R;
@@ -37180,7 +37202,7 @@ function fxSvg(src, fs){
   try { if (FX_RECTO142.has(String(src).trim()) && R && R.svg) R.svg = R.svg.replace(/ font-style="italic"/g, ""); } catch (e) { logSilencioso(e); }
   return R;
 }
-function fxDelTema(){
+function fxDelTemaV143(){
   const L = fxDelTemaV142();
   try {
     if (!qui142()) return L.filter(x => x.fig !== "q142-tema");
@@ -37191,7 +37213,7 @@ function fxDelTema(){
   } catch (e) { logSilencioso(e); return L; }
 }
 /* Las figuras nuevas de Química, solo en Química */
-function figurasTema(){
+function figurasTemaV143(){
   const L = figurasTemaV142();
   try { return qui142() ? L : L.filter(f => !/^q142-/.test(f.id)); }
   catch (e) { logSilencioso(e); return L; }
@@ -37207,4 +37229,1106 @@ function initV142(){
   } catch (e) { registrarError("initV142", e, "aviso"); }
 }
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* ============================================================
+   Versión 143: Geografía con la misma revisión de coherencia que las otras materias.
+   Situación de inicio propia de cada tema, NAP asignados tema por tema, figuras y fórmulas de Geografía,
+   y el artículo repetido en temas como «Tucumán y el NOA». Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado143(tema){
+  try { return legado142(tema) || (!!state.leg143 && state.leg143 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function fotoV144(){ const f = fotoV143(); f.r143 = 1; f.leg143 = state.leg143 || ""; return f; }
+function aplicarV144(saved){
+  state.leg143 = saved && saved.v ? (saved.r143 ? (saved.leg143 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV143(saved);
+}
+function geo143(m){ return mat136(m) === "geografia" && !legado143(val("tema")); }
+const anio143 = () => { try { return String(val("anio") || ""); } catch (e) { return ""; } };
+const temaN143 = t => ftNorm(String(t || "").split(":")[0]);
+
+/* Una parte del tema que ya trae artículo («el NOA», «sus territorios») no lleva otro */
+const ART_PARTE143 = /^(el|la|los|las|un|una|unos|unas|lo|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras|este|esta|estos|estas|ese|esa|esos|esas)\s/i;
+function taParteV144(p){
+  try {
+    if (ART_PARTE143.test(p) && !legado143(val("tema"))){
+      const w = p.split(" ")[0].toLowerCase();
+      return {txt:p.charAt(0).toLowerCase() + p.slice(1), pl:/s$/.test(w), f:/^(la|las|una|unas|mi|tu|su|nuestra|nuestras|esta|estas|esa|esas)$/.test(w)};
+    }
+  } catch (e) { logSilencioso(e); }
+  return taParteV143(p);
+}
+
+/* Situación de inicio de cada tema: qué se muestra, qué se pregunta y qué se mira después */
+const GEO143 = [
+  [["7"], /^organizacion del espacio/, "una foto aérea de la plaza Independencia y sus alrededores, en San Miguel de Tucumán", "¿Por qué la Casa de Gobierno, la Catedral y los bancos están alrededor de la plaza? ¿Quién decidió cómo se organiza el centro?", "un plano del centro de la ciudad con su cuadrícula", "la organización del centro de San Miguel de Tucumán"],
+  [["7"], /^ambientes naturales/, "una foto de la selva de yungas del cerro San Javier junto a otra de los cardones de los valles Calchaquíes, cerca de Amaicha del Valle", "¿Cómo puede ser que en la misma provincia, a pocos kilómetros, haya paisajes tan distintos?", "un perfil de Tucumán desde los valles hasta la llanura", "los ambientes de Tucumán"],
+  [["7"], /^poblacion y trabajo/, "una foto de trabajadores de la cosecha de limón en una finca de Tucumán", "¿De dónde vienen estos trabajadores? ¿Qué hacen el resto del año, cuando termina la cosecha?", "un calendario de las cosechas de la provincia", "el trabajo rural de temporada en Tucumán"],
+  [["7"], /^actividades humanas/, "una foto de un mercado mayorista de frutas y verduras de Tucumán, a la madrugada", "¿De dónde llegan las frutas y las verduras, y quiénes trabajan para que estén en la verdulería del barrio?", "un esquema de un circuito productivo", "las actividades primarias, secundarias y terciarias en Tucumán"],
+  [["8"], /^america y sus territorios/, "una foto del puente internacional entre La Quiaca y Villazón, en la frontera con Bolivia", "¿Qué cambia al cruzar ese puente? ¿Quién decide dónde termina un país y empieza otro?", "un mapa político de América", "las fronteras y la integración en América"],
+  [["8"], /^ambientes y recursos de america/, "una foto de la selva amazónica en pie junto a otra de una zona desmontada para hacer potreros y sembrar", "¿Qué se gana y qué se pierde cuando se desmonta una selva? ¿Quiénes deciden?", "un mapa de los grandes ambientes de América", "el uso de los recursos en los ambientes de América"],
+  [["8"], /^poblacion americana/, "una foto de la feria de colectividades de San Miguel de Tucumán, con puestos de Bolivia, Perú, Siria y el Líbano, Italia y España", "¿De dónde llegaron las familias que viven en Tucumán? ¿Por qué la gente se va de un país a otro?", "un mapa de las migraciones en América", "las migraciones que formaron la población de Tucumán"],
+  [["8"], /^america en la economia globalizada/, "una foto del puerto de Rosario con barcos cargando granos", "¿Adónde van esos barcos y qué traen cuando vuelven?", "un mapa de los bloques de integración de América", "el comercio de América con el resto del mundo"],
+  [["9"], /^argentina y (la )?organizacion territorial/, "un mapa de la provincia de Tucumán dividida en sus 17 departamentos", "¿Para qué sirve dividir una provincia en departamentos y municipios? ¿Quién se ocupa de qué?", "un mapa político de la Argentina", "la organización política del territorio"],
+  [["9"], /^ambientes argentinos/, "una foto del dique El Cadillal", "¿Para qué se construyó este dique y qué cambió en el ambiente a su alrededor?", "un mapa de los ambientes de la Argentina", "el uso del agua en Tucumán"],
+  [["9"], /^poblacion argentina/, "una foto de un barrio nuevo en las afueras de San Miguel de Tucumán", "¿Por qué tanta gente vive en las ciudades y cada vez menos en el campo?", "una pirámide de población", "el crecimiento de las ciudades de la provincia"],
+  [["9"], /^argentina en la economia globalizada/, "una foto de una planta de empaque de limones de Tucumán, con cajas listas para exportar", "¿Por qué un limón tucumano termina en una góndola de Europa? ¿Quiénes ganan en ese camino?", "un esquema del recorrido del limón hasta otros países", "la exportación de limón tucumano"],
+  [["10"], /^espacio mundial/, "la etiqueta de un celular o de unas zapatillas que dice dónde se fabricaron", "¿Por qué algo que compramos en Tucumán se diseña en un país, se arma en otro y se vende en todo el mundo?", "un esquema de las escalas geográficas", "la globalización en los objetos de todos los días"],
+  [["10"], /^poblacion mundial/, "una noticia de 2022 que anuncia que la población del mundo llegó a 8.000 millones de personas", "¿En qué lugares del mundo crece más la población, y por qué en otros casi no nacen chicos?", "un gráfico de la transición demográfica", "el crecimiento de la población mundial"],
+  [["10"], /^ambiente y recursos/, "una foto de un glaciar de los Andes y una noticia sobre el retroceso de los glaciares en el mundo", "¿Qué tiene que ver lo que pasa en un glaciar de la cordillera con el clima de todo el planeta y con el agua que tomamos?", "un esquema de riesgo y vulnerabilidad", "el cambio climático y los recursos naturales"],
+  [["11"], /^argentina$/, "un mapa de las regiones de la Argentina con un problema marcado en cada una: desmonte en el Chaco, inundaciones en el Litoral, sequía en la Patagonia y avance urbano sobre el pedemonte tucumano", "¿Por qué cada región del país tiene problemas distintos? ¿Cuál le toca al NOA y a quiénes afecta más?", "un esquema de amenaza y vulnerabilidad", "los problemas de cada región argentina"],
+  [["11"], /^circuitos productivos/, "una foto de un ingenio azucarero de Tucumán en plena zafra, con camiones cargados de caña en la entrada", "¿Qué pasa con la caña desde que se corta hasta que llega como azúcar o como alcohol a otras provincias?", "un esquema del circuito productivo del azúcar", "el circuito del azúcar en Tucumán"],
+  [["11"], /^problematicas ambientales/, "una foto del embalse de Río Hondo con espuma y agua oscura", "¿De dónde llega la contaminación a este embalse? ¿Quiénes son responsables y quiénes la sufren?", "un esquema de riesgo y vulnerabilidad", "la contaminación de la cuenca Salí-Dulce"],
+  [["12"], /^tucuman y el noa/, "un mapa del Noroeste con Tucumán, Salta, Jujuy, Catamarca, Santiago del Estero y La Rioja", "Tucumán es la provincia más chica del país: ¿por qué tiene tanta población? ¿Qué comparte con sus vecinas y en qué es distinta?", "un perfil de Tucumán desde los valles hasta la llanura", "el lugar de Tucumán en el Noroeste"],
+  [["12"], /^problematicas urbanas/, "una foto de la avenida Mate de Luna en hora pico", "¿Por qué se tarda tanto en cruzar la ciudad a la mañana? ¿Qué cambió desde que crecieron Yerba Buena y Tafí Viejo?", "un esquema del crecimiento del Gran San Miguel de Tucumán", "el crecimiento del Gran San Miguel de Tucumán"],
+  [["12"], /^cartografia digital/, "una captura de un mapa del celular con el recorrido de un colectivo de San Miguel de Tucumán", "¿Cómo sabe el celular dónde estamos y por dónde pasa el colectivo?", "un esquema de las capas de un sistema de información geográfica", "los mapas digitales que usamos todos los días"]
+];
+function geoInicio143(tema){
+  const tn = temaN143(tema), a = anio143();
+  return GEO143.find(x => x[0].includes(a) && x[1].test(tn)) || null;
+}
+function contextoLocal(area, pesos, I, tema, caso){
+  try {
+    if (geo143()){ const g = geoInicio143(tema); if (g) return {ver:g[2], q:g[3], cts:g[5]}; }
+  } catch (e) { logSilencioso(e); }
+  return contextoLocalV143(area, pesos, I, tema, caso);
+}
+/* En Geografía, después de la situación se mira un mapa o un esquema (no una fuente de época) */
+function mejorarClaseBase(o, ctx){
+  const r = mejorarClaseBaseV143(o, ctx);
+  try {
+    if (r && r.inicio && ctx && ctx.materia === "geografia" && !legado143(ctx.tema || val("tema"))){
+      const g = geoInicio143(ctx.tema || val("tema"));
+      if (g) r.inicio = r.inicio.replace(/Después se presenta una fuente de época vinculada con [^:]*: ¿qué época creen que representa\?, ¿quiénes aparecen\?, ¿qué está pasando\?/, `Después se observa ${g[4]} para ubicar la situación: ¿dónde ocurre?, ¿quiénes participan?, ¿qué cambió con el tiempo?`);
+    }
+  } catch (e) { logSilencioso(e); }
+  return r;
+}
+
+/* NAP de Geografía asignados tema por tema */
+const NAPG143 = [
+  [["7"], /^actividades humanas/, ["Producción urbana y rural en América", "División del trabajo"]],
+  [["9"], /^argentina y (la )?organizacion territorial/, ["Organización territorial de la Argentina", "La Argentina en las redes globales y el MERCOSUR"]],
+  [["9"], /^poblacion argentina/, ["Población argentina", "Urbanización y red urbana nacional"]],
+  [["9"], /^argentina en la economia globalizada/, ["La Argentina en las redes globales", "Actividades primarias, circuitos productivos", "Actividades económicas urbanas"]],
+  [["10"], /^espacio mundial/, ["Organización territorial de la producción", "Mercados de trabajo, redes de transporte"]],
+  [["11"], /^argentina$/, ["Procesos histórico-políticos de construcción de los territorios", "Configuraciones urbanas y rurales", "Manejo de los recursos naturales"]],
+  [["11"], /^circuitos productivos/, ["Organización territorial de la producción", "Mercados de trabajo, redes de transporte"]],
+  [["12"], /^tucuman y el noa/, ["Organización territorial de la producción", "Diversidad cultural, patrimonio e identidades territoriales", "Configuraciones urbanas y rurales"]],
+  [["12"], /^problematicas urbanas/, ["Configuraciones urbanas y rurales", "Mercados de trabajo, redes de transporte"]],
+  [["12"], /^cartografia digital/, ["Lectura crítica de fuentes diversas", "Manejo de los recursos naturales"]]
+];
+function napSugeridosV144(materia, anio, pesos, max, anual){
+  const R = napSugeridosV143(materia, anio, pesos, max, anual);
+  try {
+    if (anual || materia !== "geografia" || legado143(val("tema"))) return R;
+    const tn = temaN143(val("tema")), a = String(anio || ""), m = NAPG143.find(x => x[0].includes(a) && x[1].test(tn));
+    const D = m && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    m[2].forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras de Geografía */
+const g143Caja = (x, y, w, h, f, b, L, o) => hisCaja(x, y, w, h, f, b, L, o || {fs:14, b1:1});
+const FIG143 = [
+  {id:"g143-perfil", mat:"geografia", t:"Perfil de Tucumán de oeste a este: valles, montañas, yungas y llanura", k:/ambientes? naturales|ambientes argentinos|tucuman y el noa/, svg:() => {
+    let o = ftT(400, 34, "Tucumán de oeste a este", {a:"middle", fs:22, b:true});
+    const P = [[50, 2000], [120, 2100], [170, 3000], [215, 4600], [245, 5300], [275, 4200], [315, 2600], [355, 1300], [395, 650], [435, 450], [530, 400], [640, 330], [760, 260]];
+    const Y = h => 400 - h * 0.052, pts = P.map(([x, h]) => `${x},${Y(h).toFixed(0)}`).join(" ");
+    o += `<polygon points="50,400 ${pts} 760,400" fill="#e9dcc5" stroke="#8a6a4a" stroke-width="2.5"/>`;
+    o += `<polygon points="300,400 315,${Y(2600).toFixed(0)} 355,${Y(1300).toFixed(0)} 395,${Y(650).toFixed(0)} 395,400" fill="#9cc79a" opacity="0.85"/>`;
+    o += `<rect x="440" y="${Y(420).toFixed(0)}" width="320" height="8" fill="#b9d67a"/>`;
+    o += ftT(130, 336, "Valles Calchaquíes", {a:"middle", fs:14, b:true}) + ftT(130, 356, "seco: cardones", {a:"middle", fs:13, c:FT_SUAVE});
+    o += ftT(245, Y(5300) - 12, "Aconquija: más de 5.000 m", {a:"middle", fs:14, b:true});
+    o += NF.l(366, 282, 348, 318, FT_VERDE, 1.5) + ftT(372, 272, "Yungas", {fs:14, b:true, c:FT_VERDE}) + ftT(372, 289, "selva, muy lluviosa", {fs:13, c:FT_VERDE});
+    o += `<circle cx="440" cy="${Y(450).toFixed(0)}" r="6" fill="${FT_ROJO}"/>` + ftT(448, Y(450) - 14, "San Miguel de Tucumán", {fs:14, b:true, c:FT_ROJO});
+    o += ftT(650, 318, "Llanura: caña, limón, granos", {a:"middle", fs:14, b:true});
+    o += `<path d="M700 120 Q640 104 590 120 Q560 98 520 118 Q480 104 470 126 Z" fill="#dfe7ee" stroke="${FT_AZUL}" stroke-width="1.5"/>` + ftFlecha(740, 150, 400, 150, FT_AZUL, 2.5);
+    o += ftT(600, 176, "vientos húmedos del este: llueven sobre las laderas", {a:"middle", fs:13, c:FT_AZUL});
+    o += NF.l(50, 400, 760, 400, FT_TINTA, 1.5) + ftT(50, 424, "oeste", {fs:13, c:FT_SUAVE}) + ftT(760, 424, "este", {a:"end", fs:13, c:FT_SUAVE});
+    o += ftT(400, 456, "La altura y las lluvias explican por qué hay ambientes tan distintos en tan poco espacio.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-circuito", mat:"geografia", t:"Circuito productivo del azúcar: etapas y actores", k:/circuitos? productivos?|actividades humanas|actividades economicas/, svg:() => {
+    let o = ftT(400, 34, "El circuito productivo del azúcar", {a:"middle", fs:22, b:true});
+    const E = [["Etapa agrícola", "plantación y cosecha", "de la caña (zafra)", HIS_CLARO.verde, FT_VERDE], ["Etapa industrial", "el ingenio hace azúcar,", "alcohol y bioetanol", HIS_CLARO.gris, FT_SUAVE], ["Comercialización", "fraccionadoras, mayoristas", "y exportación", HIS_CLARO.azul, FT_AZUL], ["Consumo", "familias e industria de", "alimentos y bebidas", HIS_CLARO.naranja, FT_NARANJA]];
+    E.forEach(([t, a, b, f, c], i) => { const x = 20 + i * 195; o += g143Caja(x, 70, 175, 90, f, c, [t, a, b]); if (i < 3) o += ftFlecha(x + 178, 115, x + 192, 115, FT_TINTA, 2.5); });
+    o += ftT(400, 200, "Actores", {a:"middle", fs:17, b:true});
+    o += g143Caja(20, 215, 240, 80, "#ffffff", FT_SUAVE, ["En el campo", "cañeros chicos y grandes,", "trabajadores de cosecha"]);
+    o += g143Caja(280, 215, 240, 80, "#ffffff", FT_SUAVE, ["En la industria", "ingenios y sus trabajadores,", "transportistas"]);
+    o += g143Caja(540, 215, 240, 80, "#ffffff", FT_SUAVE, ["El Estado", "regula precios, cupos de", "bioetanol y exportaciones"]);
+    o += g143Caja(150, 320, 500, 64, HIS_CLARO.rojo, FT_ROJO, ["Lo que sobra también circula", "bagazo como combustible; vinaza que hay que tratar"]);
+    o += ftT(400, 430, "Cada eslabón está en un lugar distinto: el circuito une el campo, la ciudad y otros países.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-piramide", mat:"geografia", t:"Pirámides de población: joven, en transición y envejecida", k:/poblacion/, svg:() => {
+    let o = ftT(400, 34, "Tres formas de pirámide de población", {a:"middle", fs:22, b:true});
+    const pir = (cx, A, t, ej) => {
+      let s = ""; A.forEach((w, i) => { const y = 330 - i * 22; s += `<rect x="${cx - w}" y="${y}" width="${w}" height="18" fill="#7aa6cf"/><rect x="${cx}" y="${y}" width="${w}" height="18" fill="#e59aa8"/>`; });
+      return s + NF.l(cx, 110, cx, 350, FT_TINTA, 1.5) + ftT(cx, 380, t, {a:"middle", fs:17, b:true}) + ftT(cx, 402, ej, {a:"middle", fs:13, c:FT_SUAVE});
+    };
+    o += pir(140, [92, 80, 68, 56, 45, 35, 26, 18, 11, 6, 3], "Joven", "muchos nacimientos");
+    o += pir(400, [60, 62, 62, 60, 57, 52, 46, 38, 28, 17, 8], "En transición", "como la Argentina");
+    o += pir(660, [38, 42, 47, 52, 56, 58, 58, 54, 46, 34, 20], "Envejecida", "pocos nacimientos");
+    o += ftT(40, 92, "varones", {fs:13, c:"#3d6e9e"}) + ftT(240, 92, "mujeres", {a:"end", fs:13, c:"#b2566a"});
+    o += ftT(10, 340, "0 a 4", {fs:11, c:FT_SUAVE}) + ftT(10, 120, "80 y más", {fs:11, c:FT_SUAVE});
+    o += ftT(400, 446, "Cada barra es un grupo de edad: la forma cuenta cuántos nacen y cuánto se vive.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-transicion", mat:"geografia", t:"Transición demográfica: natalidad, mortalidad y crecimiento", k:/poblacion mundial|transicion demografica|dinamica demografica/, svg:() => {
+    let o = ftT(400, 34, "La transición demográfica", {a:"middle", fs:22, b:true});
+    const X0 = 80, X1 = 740, Y0 = 360, Y1 = 90;
+    o += ftFlecha(X0, Y0, X1 + 20, Y0, FT_TINTA, 2) + ftFlecha(X0, Y0, X0, Y1 - 10, FT_TINTA, 2) + ftT(X1 + 10, Y0 + 26, "tiempo", {a:"end", fs:13, c:FT_SUAVE}) + ftT(X0 + 8, Y1 - 4, "por cada mil habitantes", {fs:13, c:FT_SUAVE});
+    const nat = "M80 120 C230 120 300 122 360 150 S470 290 560 300 S700 304 740 306", mor = "M80 130 C150 132 180 220 260 270 S430 300 560 305 S700 300 740 298";
+    o += `<path d="${nat} L740 298 S700 300 560 305 S430 300 260 270 S150 132 80 130 Z" fill="#f3e2b8" opacity="0.7"/>`;
+    o += `<path d="${nat}" fill="none" stroke="${FT_AZUL}" stroke-width="3.5"/><path d="${mor}" fill="none" stroke="${FT_ROJO}" stroke-width="3.5"/>`;
+    o += ftT(120, 110, "natalidad", {fs:14, b:true, c:FT_AZUL}) + ftT(92, 240, "mortalidad", {fs:14, b:true, c:FT_ROJO}) + ftT(330, 220, "crecimiento natural", {a:"middle", fs:13, c:FT_NARANJA, b:true});
+    [[80, 1], [245, 2], [410, 3], [575, 4]].forEach(([x, n]) => { o += NF.l(x, Y1, x, Y0, "#c9ceca", 1) ; o += ftT(x + 82, 384, `Etapa ${n}`, {a:"middle", fs:14, b:true}); });
+    o += ftT(162, 404, "todo alto", {a:"middle", fs:12, c:FT_SUAVE}) + ftT(327, 404, "baja la mortalidad:", {a:"middle", fs:12, c:FT_SUAVE}) + ftT(327, 420, "vacunas, agua potable", {a:"middle", fs:12, c:FT_SUAVE});
+    o += ftT(492, 404, "baja la natalidad", {a:"middle", fs:12, c:FT_SUAVE}) + ftT(657, 404, "las dos bajas", {a:"middle", fs:12, c:FT_SUAVE});
+    o += ftT(400, 456, "La población crece mucho cuando la mortalidad ya bajó y la natalidad todavía no.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-riesgo", mat:"geografia", t:"Riesgo, amenaza y vulnerabilidad", k:/riesgos?|problematicas ambientales|ambiente y recursos naturales|ambientes y recursos|desastres?/, svg:() => {
+    let o = ftT(400, 34, "¿Por qué una misma tormenta afecta más a unos que a otros?", {a:"middle", fs:21, b:true});
+    o += g143Caja(30, 80, 210, 120, HIS_CLARO.azul, FT_AZUL, ["Amenaza", "lo que puede pasar:", "crecida de un río,", "aluvión, sismo"], {fs:15, b1:1});
+    o += ftT(270, 150, "×", {a:"middle", fs:40, b:true});
+    o += g143Caja(300, 80, 210, 120, HIS_CLARO.naranja, FT_NARANJA, ["Vulnerabilidad", "casas en la orilla,", "sin defensas, sin alerta", "ni plan de evacuación"], {fs:15, b1:1});
+    o += ftT(540, 150, "=", {a:"middle", fs:40, b:true});
+    o += g143Caja(570, 80, 200, 120, HIS_CLARO.rojo, FT_ROJO, ["Riesgo", "la posibilidad de", "un desastre"], {fs:15, b1:1});
+    o += ftT(400, 250, "Para bajar el riesgo se puede actuar sobre la vulnerabilidad:", {a:"middle", fs:16, b:true});
+    o += g143Caja(40, 270, 230, 70, HIS_CLARO.verde, FT_VERDE, ["no construir en", "zonas inundables"], {fs:15});
+    o += g143Caja(285, 270, 230, 70, HIS_CLARO.verde, FT_VERDE, ["defensas, desagües", "y monte en las laderas"], {fs:15});
+    o += g143Caja(530, 270, 230, 70, HIS_CLARO.verde, FT_VERDE, ["alerta temprana y", "planes de evacuación"], {fs:15});
+    o += ftT(400, 400, "La amenaza muchas veces no se puede evitar; la vulnerabilidad depende de decisiones de la sociedad.", {a:"middle", fs:14, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-escalas", mat:"geografia", t:"Escalas geográficas: del barrio al mundo", k:/organizacion del espacio|organizacion (territorial|del territorio)|america y sus territorios|espacio mundial|globaliza/, svg:() => {
+    let o = ftT(400, 34, "Un mismo hecho mirado en distintas escalas", {a:"middle", fs:22, b:true});
+    const C = [[30, 60, 420, 360, "#eef2f6", FT_AZUL, "Global"], [60, 110, 360, 290, "#e8f0e8", FT_VERDE, "Nacional"], [90, 160, 300, 220, "#f7efe0", FT_NARANJA, "Regional (NOA)"], [120, 210, 240, 150, "#f8e7e6", FT_ROJO, "Local (el barrio)"]];
+    C.forEach(([x, y, w, h, f, c, t]) => { o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${f}" stroke="${c}" stroke-width="2"/>` + ftT(x + 14, y + 26, t, {fs:15, b:true, c}); });
+    o += ftT(240, 300, "trabajo en la zafra", {a:"middle", fs:14});
+    const E = [["Global", "precio internacional del azúcar"], ["Nacional", "ley de bioetanol y exportaciones"], ["Regional", "zafra en Tucumán, Salta y Jujuy"], ["Local", "trabajo y comercio en el pueblo"]];
+    E.forEach(([t, d], i) => { o += g143Caja(480, 70 + i * 88, 290, 70, "#ffffff", FT_SUAVE, [t, d], {fs:14, b1:1}); });
+    o += ftT(400, 452, "Para explicar lo que pasa en un lugar hay que mirar también las otras escalas.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-sig", mat:"geografia", t:"Capas de un sistema de información geográfica (SIG)", k:/cartografia|sistemas? de informacion geografica|\bsig\b/, svg:() => {
+    let o = ftT(400, 34, "Un SIG superpone capas de datos con su ubicación", {a:"middle", fs:21, b:true});
+    const capa = (y, f, c, t, extra) => `<polygon points="80,${y + 50} 330,${y + 50} 400,${y} 150,${y}" fill="${f}" stroke="${c}" stroke-width="2" opacity="0.92"/>${extra || ""}` + ftT(415, y + 32, t, {fs:15, b:true, c});
+    o += capa(330, "#e9dcc5", "#8a6a4a", "relieve");
+    o += capa(260, "#dbe9f4", FT_AZUL, "ríos", `<path d="M140 ${300} Q200 ${282} 250 ${296} T380 ${266}" fill="none" stroke="${FT_AZUL}" stroke-width="3"/>`);
+    o += capa(190, "#f2f2ee", FT_SUAVE, "rutas", `<path d="M120 ${232} L370 ${200}" stroke="#555" stroke-width="3" stroke-dasharray="10 6"/>`);
+    o += capa(120, "#f8e7e6", FT_ROJO, "localidades y escuelas", `<circle cx="220" cy="${146}" r="6" fill="${FT_ROJO}"/><circle cx="300" cy="${138}" r="6" fill="${FT_ROJO}"/>`);
+    o += ftFlecha(560, 250, 620, 250, FT_TINTA, 3);
+    o += g143Caja(630, 160, 150, 180, HIS_CLARO.verde, FT_VERDE, ["Mapa final", "para responder", "una pregunta:", "¿qué escuelas", "quedan cerca", "del río?"], {fs:14, b1:1});
+    o += ftT(400, 430, "Cada dato tiene coordenadas (latitud y longitud): así el GPS del celular ubica dónde estamos.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-urbano", mat:"geografia", t:"El crecimiento del Gran San Miguel de Tucumán", k:/urban[ao]s?|ciudad(es)?/, svg:() => {
+    let o = ftT(400, 34, "El Gran San Miguel de Tucumán crece hacia afuera", {a:"middle", fs:21, b:true});
+    o += `<circle cx="380" cy="250" r="150" fill="#f4f1ea" stroke="#c9ceca" stroke-width="2"/><circle cx="380" cy="250" r="88" fill="#ece3d4" stroke="#b9ae98" stroke-width="2"/><circle cx="380" cy="250" r="36" fill="#d9c7a8" stroke="#8a6a4a" stroke-width="2"/>`;
+    o += ftT(380, 255, "centro", {a:"middle", fs:13, b:true}) + ftT(380, 192, "barrios", {a:"middle", fs:13, c:FT_SUAVE}) + ftT(380, 120, "periferia", {a:"middle", fs:13, c:FT_SUAVE});
+    o += `<path d="M560 80 Q540 180 575 260 T560 440" fill="none" stroke="${FT_AZUL}" stroke-width="5"/>` + ftT(582, 110, "río Salí", {fs:13, b:true, c:FT_AZUL});
+    const sat = (x, y, t, d) => `<circle cx="${x}" cy="${y}" r="9" fill="${FT_ROJO}"/>` + ftT(x, y - 16, t, {a:"middle", fs:14, b:true}) + ftT(x, y + 26, d, {a:"middle", fs:12, c:FT_SUAVE});
+    o += sat(150, 250, "Yerba Buena", "oeste") + sat(300, 100, "Tafí Viejo", "norte") + sat(440, 92, "Las Talitas", "norte") + sat(660, 220, "Banda del Río Salí", "este") + sat(660, 330, "Alderetes", "este");
+    o += g143Caja(30, 336, 196, 84, HIS_CLARO.rojo, FT_ROJO, ["Problemas", "tránsito, servicios que", "no llegan, basurales"], {fs:14, b1:1});
+    o += ftT(400, 458, "Las localidades vecinas quedaron unidas a la capital: es un solo aglomerado.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }},
+  {id:"g143-global", mat:"geografia", t:"El recorrido del limón de Tucumán hasta otros países", k:/economia globalizada|redes globales|exportacion(es)?/, svg:() => {
+    let o = ftT(400, 34, "Del limonero de Tucumán a una góndola del otro lado del mundo", {a:"middle", fs:20, b:true});
+    const P = [["Finca", "cosecha a mano,", "de otoño a invierno", HIS_CLARO.verde, FT_VERDE], ["Empaque e industria", "fruta fresca, jugo,", "aceite esencial", HIS_CLARO.gris, FT_SUAVE], ["Camión y puerto", "la fruta viaja", "en contenedores", HIS_CLARO.azul, FT_AZUL], ["Destinos", "Europa, Estados", "Unidos y Asia", HIS_CLARO.naranja, FT_NARANJA]];
+    P.forEach(([t, a, b, f, c], i) => { const x = 20 + i * 195; o += g143Caja(x, 80, 175, 96, f, c, [t, a, b]); if (i < 3) o += ftFlecha(x + 178, 128, x + 192, 128, FT_TINTA, 2.5); });
+    o += ftT(400, 230, "¿Qué hace falta para que funcione?", {a:"middle", fs:17, b:true});
+    o += g143Caja(40, 250, 220, 80, "#ffffff", FT_SUAVE, ["Rutas y puertos", "para llegar a tiempo"]);
+    o += g143Caja(290, 250, 220, 80, "#ffffff", FT_SUAVE, ["Controles de sanidad", "que piden los compradores"]);
+    o += g143Caja(540, 250, 220, 80, "#ffffff", FT_SUAVE, ["Precio y tipo de cambio", "que se fijan afuera"]);
+    o += ftT(400, 390, "Tucumán es una de las principales zonas productoras de limón del mundo.", {a:"middle", fs:15, c:FT_SUAVE});
+    o += ftT(400, 430, "Lo que pasa en el mercado mundial se siente en el trabajo de la provincia.", {a:"middle", fs:15, b:true, c:FT_SUAVE});
+    return ftSvg(o + NF.pie()); }}
+];
+/* Fórmulas de Geografía, según el tema */
+const FXT143 = [
+  [/poblacion|tucuman y el noa/, "Densidad de población", "densidad = \\frac{habitantes}{superficie (km^2)}", "se expresa en habitantes por kilómetro cuadrado"],
+  [/poblacion/, "Tasa de natalidad", "TN = \\frac{nacimientos del año}{población} · 1000", "nacimientos por cada mil habitantes (‰); la de mortalidad se calcula igual con las defunciones"],
+  [/poblacion/, "Crecimiento natural", "CN = TN - TM", "TN: tasa de natalidad · TM: tasa de mortalidad (por mil)"],
+  [/ambientes? naturales|problematicas ambientales|ambientes? y recursos|^argentina$/, "Riesgo", "riesgo = amenaza · vulnerabilidad", "si una de las dos baja, el riesgo baja"],
+  [/organizacion del espacio|cartografia|america y sus territorios/, "Escala numérica", "distancia real = distancia en el mapa · E", "E: denominador de la escala (en 1 : 50.000, E = 50.000)"]
+];
+function fxDelTemaV144(){
+  const L = fxDelTemaV143();
+  try {
+    if (!geo143()) return L.filter(x => x.fig !== "g143-tema");
+    const tn = temaN143(val("tema"));
+    return FX_TEMA.filter(x => x.fig === "g143-tema" && x.k143 && x.k143.test(tn));
+  } catch (e) { logSilencioso(e); return L; }
+}
+/* En Geografía solo las figuras de Geografía (antes «Circuitos productivos» traía el circuito eléctrico); en las otras materias, nunca las de Geografía */
+function figurasTemaV144(){
+  const L = figurasTemaV143();
+  try { return geo143() ? L.filter(f => /^g143-/.test(f.id)) : L.filter(f => !/^g143-/.test(f.id)); }
+  catch (e) { logSilencioso(e); return L; }
+}
+function initV143(){
+  try {
+    FIG143.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    if (typeof FX_RECTO142 !== "undefined") FX_RECTO142.add(FXT143[0][2]);
+    FXT143.forEach(([k, t, f, vars]) => { if (!FX_TEMA.some(x => x.fig === "g143-tema" && x.t === t)) FX_TEMA.push({fig:"g143-tema", t, f, vars, k143:k}); });
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV143", e, "aviso"); }
+}
+/* ============================================================
+   Versión 144: Lengua y Literatura tema por tema.
+   Cada tema trae su fragmento de inicio, objetivos, actividades y cierre propios, NAP asignados y una figura
+   de Lengua (antes «Reflexión sobre la lengua» traía la reflexión de la luz). Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado144(tema){
+  try { return legado143(tema) || (!!state.leg144 && state.leg144 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function fotoV145(){ const f = fotoV144(); f.r144 = 1; f.leg144 = state.leg144 || ""; return f; }
+function aplicarV145(saved){
+  state.leg144 = saved && saved.v ? (saved.r144 ? (saved.leg144 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV144(saved);
+}
+function len144(){ try { return mat136(val("materia")) === "lengua" && !legado144(val("tema")); } catch (e) { return false; } }
+function lenTema144(){
+  try { const a = anio143(), tn = temaN143(val("tema")); return LEN144.find(x => x.a.includes(a) && x.k.test(tn)) || null; }
+  catch (e) { logSilencioso(e); return null; }
+}
+
+/* «Textos literarios y no literarios»: la parte que empieza con «no» no lleva artículo */
+function taParte(p){
+  try {
+    if (/^no\s/i.test(p) && !legado144(val("tema"))) return {txt:p.charAt(0).toLowerCase() + p.slice(1), pl:/s$/.test(p.split(" ")[1] || ""), f:false};
+  } catch (e) { logSilencioso(e); }
+  return taParteV144(p);
+}
+
+/* [años, tema, fragmento, preguntas, objetivo general, objetivos, desarrollo, cierre, criterio, NAP, figuras] */
+const LEN144 = [
+  {a:["7"], k:/^comprension y produccion oral/,
+   f:"Dicen los viejos del lugar que en las noches sin luna, cerca del río, se oye un silbido largo, y que quien lo sigue no vuelve a encontrar el camino a su casa.",
+   q:"¿Quién cuenta esta historia? ¿Por qué se transmite de generación en generación? ¿Conocen relatos parecidos de la zona?",
+   og:"Que los estudiantes escuchen y narren oralmente relatos de la tradición de la zona, sosteniendo el orden de los hechos e incorporando lo que dijeron otros con discurso referido.",
+   ob:["Escuchar un relato oral y tomar notas de los hechos principales y de su orden.", "Distinguir, en una conversación, los hechos de las opiniones.", "Narrar oralmente un relato recogido en la familia o en el barrio, con situación inicial, conflicto y desenlace.", "Usar el discurso referido («dice que…», «contaba que…») para incorporar la voz de otras personas."],
+   de:["El docente narra la leyenda completa en voz alta, sin leerla; los estudiantes toman notas de quiénes aparecen, qué pasa y en qué orden.", "En parejas reconstruyen la secuencia de hechos con sus notas y la comparan con la de otra pareja.", "Se analiza la producción oral, cómo se cuenta: fórmulas de inicio («dicen que», «cuentan los viejos»), pausas, cambios de voz y gestos que no aparecen en un texto escrito.", "Se pasa al pizarrón una frase de un personaje en estilo directo y se la reformula en estilo indirecto, observando qué cambia en los verbos, los pronombres y los tiempos.", "Cada estudiante prepara un relato breve recogido en su familia o en el barrio, con una ficha de tres renglones como ayuda memoria."],
+   ci:["Dos o tres estudiantes cuentan su relato; el grupo reconoce la situación inicial, el conflicto, el desenlace y una frase en discurso referido.", "Se acuerda entre todos una lista de cotejo para narrar en voz alta: orden, volumen, ritmo y mirada al público.", "Registro en la carpeta de los relatos de la zona que aparecieron."],
+   cr:"Narra oralmente un relato con un orden temporal claro e incorpora otras voces con discurso referido.",
+   nap:["Producción de textos orales narrativos", "Escucha comprensiva y crítica", "Participación en conversaciones"], fig:["len144-oral"]},
+  {a:["7"], k:/^lectura y comprension de textos/,
+   f:"En agosto el lapacho de la plaza se enciende de rosa, como si se acordara de algo que todos olvidamos. / El lapacho rosado florece a fines del invierno, antes de que le crezcan las hojas nuevas.",
+   q:"¿Hablan de lo mismo? ¿Para qué se escribió cada uno? ¿Cuál usarían para un trabajo de Biología y cuál para regalarle a alguien?",
+   og:"Que los estudiantes lean textos literarios y no literarios reconociendo para qué se escribió cada uno, y usen estrategias de lectura (anticipar, inferir el vocabulario, releer y resumir) según su propósito.",
+   ob:["Distinguir un texto literario de uno no literario por su propósito, su lenguaje y el lugar donde circula.", "Anticipar el contenido de un texto a partir del título, la fuente, las imágenes y el formato.", "Inferir el significado de palabras desconocidas por el contexto y comprobarlo en el diccionario.", "Resumir un texto no literario y comentar un texto literario con una opinión fundamentada."],
+   de:["Se reparten en grupos dos textos completos sobre un mismo tema: un cuento o un poema y un artículo de divulgación. Antes de leer, anticipan de qué tratará cada uno por el título y el formato.", "El docente lee en voz alta el texto literario; el no literario se lee en silencio.", "Completan un cuadro comparativo: para qué se escribió, dónde se publica, quién lo lee, qué palabras usa y si inventa o informa.", "Marcan tres palabras desconocidas del texto no literario, infieren su significado por el contexto y lo comprueban en el diccionario.", "Escriben el resumen del texto no literario en cinco renglones y una opinión fundamentada sobre el literario."],
+   ci:["Puesta en común del cuadro comparativo: se anotan en el pizarrón los rasgos de cada tipo de texto.", "Se suma un título al itinerario lector del curso, con una recomendación breve.", "Registro en la carpeta de las estrategias de lectura usadas."],
+   cr:"Distingue textos literarios y no literarios por su propósito y su lenguaje, y resume la información principal.",
+   nap:["Lectura frecuente de textos literarios", "Talleres de lectura de textos especializados"], fig:["len144-literario"]},
+  {a:["7"], k:/^produccion escrita$/,
+   f:"el sabado fuimos al cadillal y abia mucha gente y nos metimos al agua y despues comimos y despues volvimos",
+   q:"¿Se entiende lo que pasó? ¿Qué le cambiarían para que lo entienda alguien que no estuvo? ¿Qué errores ven primero?",
+   og:"Que los estudiantes escriban un texto no ficcional siguiendo las etapas de planificación, redacción, revisión y corrección, y mejoren sus borradores con criterios compartidos.",
+   ob:["Planificar un texto definiendo para quién se escribe, con qué propósito y qué información va en cada parte.", "Redactar un primer borrador organizado en párrafos, con conectores temporales variados.", "Revisar el borrador propio y el de un compañero con una lista de cotejo.", "Corregir la ortografía, la puntuación y las repeticiones antes de pasar el texto en limpio."],
+   de:["Entre todos reescriben en el pizarrón el borrador del inicio: agregan mayúsculas, puntos y tildes, y reemplazan «y después» por otros conectores (luego, más tarde, al final).", "Consigna de escritura: el relato de una salida o de una experiencia del curso para publicar en la cartelera de la escuela. Cada uno planifica con un esquema: quiénes, dónde, cuándo, qué pasó primero, después y al final.", "Escriben el primer borrador en una hoja aparte, dejando un renglón libre entre líneas para las correcciones.", "Intercambian borradores y los revisan con una lista de cotejo: ¿se entiende el orden?, ¿hay párrafos?, ¿se repiten palabras?, ¿están la ortografía, las mayúsculas y la puntuación? Cada sugerencia se justifica.", "Cada autor decide qué sugerencias acepta, corrige la ortografía y la puntuación, y escribe la versión final."],
+   ci:["Se leen el borrador y la versión final de dos textos, y el grupo señala qué mejoró.", "Se arma una lista con los errores más frecuentes del curso para tenerla a mano en la próxima escritura.", "Las versiones finales se publican en la cartelera."],
+   cr:"Planifica, escribe borradores y revisa sus textos hasta lograr una versión final clara y correcta.",
+   nap:["Talleres de escritura de textos no ficcionales", "Usos de la coma"], fig:["len144-escritura"]},
+  {a:["7"], k:/^ortografia/,
+   f:"Vamos a comer, abuela. / Vamos a comer abuela.",
+   q:"¿Qué cambia entre las dos oraciones? ¿Qué hace la coma? ¿Qué otros signos cambian el sentido de lo que escribimos?",
+   og:"Que los estudiantes reconozcan que la ortografía, la puntuación, la concordancia y los conectores sirven para que el lector entienda el texto, y los usen al revisar sus escritos.",
+   ob:["Aplicar las reglas generales de tildación de palabras agudas, graves y esdrújulas, y distinguir homófonos frecuentes.", "Usar la coma en enumeraciones, vocativos y aclaraciones.", "Reconocer la concordancia entre sustantivo, adjetivo y verbo en la oración simple.", "Evitar repeticiones con pronombres y sinónimos, y unir ideas con conectores."],
+   de:["Se analizan en el pizarrón otros pares en los que la puntuación o la tilde cambian el sentido: «Él publicó» y «El público»; «papá» y «papa».", "Se clasifican palabras de un texto leído según su sílaba tónica y se deducen entre todos las reglas de ortografía para la tildación.", "Se escriben oraciones con enumeraciones, vocativos y aclaraciones, y se discute dónde va la coma en cada caso.", "En parejas corrigen un texto breve con errores de concordancia y de puntuación, justificando cada corrección.", "Se reescribe un párrafo con repeticiones («La abuela hizo empanadas. La abuela sirvió las empanadas…») usando pronombres, sinónimos y conectores, para darle cohesión."],
+   ci:["Se arma un afiche con las reglas trabajadas y un ejemplo de cada una.", "Dictado breve de control, con autocorrección.", "Registro en la carpeta de las reglas y de los errores propios a vigilar."],
+   cr:"Aplica las reglas de tildación, puntuación y concordancia trabajadas al revisar sus textos.",
+   nap:["Reglas de tildación", "Usos de la coma", "Clases de palabras, concordancia"], fig:["len144-tildes"]},
+  {a:["8"], k:/^narrativa, poesia y teatro/,
+   f:"En la siesta de enero / el cañaveral no duerme: / cruje, respira, espera / el agua que no viene.",
+   q:"¿Qué imágenes aparecen? ¿Qué sensación transmite? ¿Por qué está escrito en versos?",
+   og:"Que los estudiantes lean y comparen narraciones, poemas y obras de teatro, reconociendo cómo cada género organiza el texto y construye sentido.",
+   ob:["Reconocer en un poema la versificación, la rima y las imágenes sensoriales.", "Identificar en una obra de teatro el conflicto, los parlamentos y las acotaciones.", "Comparar cómo cuentan una misma historia un relato, un poema y una escena teatral.", "Reelaborar un texto leído cambiando de género, por ejemplo de poema a escena."],
+   de:["Lectura en voz alta del poema completo para trabajar la poesía: se marcan versos, estrofas, rimas y las imágenes que apelan a los sentidos.", "Lectura dramatizada de una escena breve de teatro, con los personajes repartidos; se distinguen parlamentos y acotaciones.", "En grupos completan un cuadro: quién cuenta o habla, cómo está escrito (prosa, verso o diálogo) y qué recurso predomina.", "Cada grupo transforma la situación del poema, la sequía en el cañaveral, en una escena de teatro con dos personajes y acotaciones."],
+   ci:["Representación de dos escenas y comentario del grupo sobre qué se ganó y qué se perdió al cambiar de género.", "Se sistematizan en el pizarrón los rasgos de cada género.", "Registro en la carpeta del cuadro comparativo."],
+   cr:"Reconoce los rasgos de la narrativa, la poesía y el teatro, y los usa al reelaborar un texto.",
+   nap:["Poesía de tradición oral y de autor", "Obras de teatro", "Reelaboración de textos narrativos"], fig:["len144-generos"]},
+  {a:["8"], k:/^textos periodisticos/,
+   f:"Vecinos del barrio norte reclamaron ayer por la falta de agua, que ya lleva tres días. La empresa prestadora informó que…",
+   q:"¿Qué preguntas responde el comienzo de una noticia? ¿Qué información falta todavía?",
+   og:"Que los estudiantes lean noticias, textos expositivos y textos argumentativos reconociendo el propósito de cada uno y distinguiendo los hechos de las opiniones.",
+   ob:["Reconocer en la noticia la pirámide invertida y las preguntas básicas que responde el copete.", "Distinguir los textos que informan o explican de los que buscan convencer.", "Diferenciar hechos de opiniones y reconocer las fuentes citadas.", "Escribir una noticia breve sobre un hecho de la escuela o del barrio."],
+   de:["Lectura de la noticia completa, un texto periodístico sobre la falta de agua: se marcan título, copete y cuerpo, y se responde qué, quién, cuándo, dónde, cómo y por qué.", "Se lee una nota de opinión sobre el mismo problema; en parejas subrayan con dos colores hechos y opiniones, anotan qué fuentes cita cada texto y justifican su clasificación.", "Se compara con un texto expositivo sobre cómo llega el agua a la ciudad: para qué se escribió cada uno y qué palabras lo muestran.", "Cada grupo escribe una noticia breve sobre un hecho de la escuela, ordenando la información de lo más importante a lo menos importante."],
+   ci:["Lectura de las noticias y revisión con dos preguntas: ¿responde las preguntas básicas?, ¿hay opiniones mezcladas con los hechos?", "Se sistematizan en un cuadro el propósito y los rasgos de cada tipo de texto.", "Registro en la carpeta."],
+   cr:"Distingue hechos de opiniones y reconoce el propósito de noticias, textos expositivos y argumentativos.",
+   nap:["Talleres de lectura de textos especializados", "Participación en conversaciones"], fig:["len144-noticia"]},
+  {a:["8"], k:/^produccion escrita y revision/,
+   f:"Señor director: le escribo porque en mi barrio el colectivo pasa cada una hora y los chicos llegamos tarde a la escuela.",
+   q:"¿A quién le escribe y qué pide? ¿Alcanza con lo que dice para convencer? ¿Qué le agregarían?",
+   og:"Que los estudiantes escriban una carta de lector sobre un problema del barrio, con borradores sucesivos y revisión entre pares, ajustando el registro al destinatario.",
+   ob:["Identificar la situación comunicativa: destinatario, propósito y lugar de publicación.", "Organizar la carta en presentación del problema, argumentos y pedido.", "Usar un registro formal y conectores para ordenar los argumentos.", "Revisar y reescribir el texto a partir de la devolución de un compañero y del docente."],
+   de:["Se leen dos o tres cartas de lectores publicadas en diarios y se identifican sus partes y su registro.", "En grupos eligen un problema real del barrio o de la escuela y anotan datos, ejemplos y a quién podría interesarle.", "Primer borrador individual con un esquema: el problema, los argumentos que muestran por qué afecta y el pedido.", "Revisión entre pares con una grilla (¿se entiende el problema?, ¿hay al menos dos razones?, ¿el tono es adecuado?) y segunda versión.", "El docente devuelve con marcas al margen y se escribe la versión final."],
+   ci:["Lectura de algunas cartas y comentario de los cambios entre la primera y la última versión.", "Se decide entre todos cuáles se envían a un diario o se publican en la cartelera.", "Registro en la carpeta de la grilla de revisión."],
+   cr:"Escribe una carta de lector adecuada al destinatario y la mejora con las revisiones.",
+   nap:["Talleres de escritura de textos no ficcionales", "Participación en conversaciones"], fig:["len144-escritura"]},
+  {a:["8"], k:/^morfologia/,
+   f:"—¡Uh, chango, mirá la cola que hay para el cole! —dijo Ramiro. / —Disculpe, ¿sabe cuánto tarda el colectivo? —preguntó la señora.",
+   q:"¿Dicen algo parecido? ¿Por qué hablan distinto? ¿Cómo lo dirían en una nota a la directora?",
+   og:"Que los estudiantes reconozcan variedades y registros del español, y analicen la oración simple, las clases de palabras y su significado en textos cercanos.",
+   ob:["Reconocer variedades regionales y registros formales e informales, y su adecuación a cada situación.", "Identificar sustantivos, adjetivos, verbos y adverbios por su forma y su función.", "Analizar la oración simple: sujeto, predicado, núcleos y modificadores.", "Reconocer relaciones de significado: sinónimos, antónimos e hiperónimos."],
+   de:["Se arma entre todos una lista de palabras y expresiones de la zona, como «chango» o «al cohete», y se busca cómo se dirían en otro registro o en otra provincia: son variedades lingüísticas.", "Se reescribe el diálogo del inicio en registro formal y en registro informal, y se discute en qué situaciones conviene cada uno.", "Análisis morfológico y sintáctico en el pizarrón de la oración «El viejo colectivo amarillo frenó de golpe frente a la escuela»: sujeto y predicado, núcleos, modificadores y clases de palabras (sustantivos, adjetivos, verbos y adverbios).", "Juego de sustitución: se reemplazan palabras por sinónimos, antónimos e hiperónimos y se observa cómo cambia el sentido."],
+   ci:["Cada pareja escribe una oración, la analiza y la intercambia con otra pareja para corregirla.", "Se sistematizan en un cuadro los registros y las clases de palabras.", "Registro en la carpeta."],
+   cr:"Adecua el registro a la situación y analiza la oración simple reconociendo clases de palabras y funciones.",
+   nap:["Variedades lingüísticas", "Clases de palabras, concordancia"], fig:["len144-oracion"]},
+  {a:["9"], k:/^analisis critico de textos literarios/,
+   f:"Cuando abrí el cuaderno de mi abuela, la tinta de la última línea todavía estaba húmeda. Ella había muerto hacía diez años.",
+   q:"¿Qué es lo extraño? ¿Tiene una explicación posible? ¿Quién cuenta y cuánto sabe?",
+   og:"Que los estudiantes analicen cuentos y novelas de distintos géneros reconociendo el punto de vista, el tiempo del relato y las relaciones con otras obras, y fundamenten su interpretación.",
+   ob:["Distinguir relatos realistas, maravillosos, fantásticos, policiales y de ciencia ficción por el mundo que construyen.", "Identificar el narrador y su punto de vista, y cómo cambia lo que sabe el lector.", "Reconocer relaciones entre una obra y otras obras, películas o series.", "Escribir una interpretación fundamentada con citas del texto."],
+   de:["Lectura completa y análisis crítico de un cuento fantástico; se discute si lo extraño tiene explicación y en qué momento duda el lector.", "Se clasifica el narrador del cuento (protagonista, testigo u omnisciente) y se reescribe un párrafo desde otro punto de vista.", "En grupos comparan el cuento con un relato realista y con uno de ciencia ficción: qué es posible en cada mundo.", "Se buscan relaciones con películas o series que conozcan y se anotan semejanzas y diferencias.", "Cada estudiante escribe un comentario de una carilla con una interpretación propia, fundamentada con dos citas del texto."],
+   ci:["Lectura de algunos comentarios; el grupo evalúa si las citas sostienen la interpretación.", "Cuadro síntesis de los géneros narrativos trabajados.", "Registro en la carpeta."],
+   cr:"Interpreta un relato reconociendo su género y su narrador, y fundamenta con citas del texto.",
+   nap:["Cuentos y novelas realistas", "Intertextualidad"], fig:["len144-narrador"]},
+  {a:["9"], k:/^argumentacion y discursos sociales/,
+   f:"Prohibir el celular en el aula no resuelve el problema: lo esconde. Lo que hace falta es aprender a usarlo para estudiar.",
+   q:"¿Qué piensa quien escribió esto? ¿Qué razones da? ¿Están de acuerdo? ¿Por qué?",
+   og:"Que los estudiantes reconozcan la estructura de la argumentación en discursos sociales y participen en debates sosteniendo una posición con argumentos y refutaciones.",
+   ob:["Identificar la tesis, los argumentos y la conclusión en textos de opinión.", "Reconocer tipos de argumentos: ejemplo, dato, cita de autoridad y comparación.", "Refutar una posición contraria con respeto y con fundamentos.", "Participar en un debate sobre un tema controversial respetando turnos y tiempos."],
+   de:["Se lee una nota de opinión completa sobre el celular en la escuela y se marcan la tesis, los argumentos y la conclusión.", "En parejas clasifican los argumentos (ejemplo, dato, cita de autoridad o comparación) y evalúan cuál convence más.", "Se busca otro discurso social con la posición contraria, por ejemplo una publicación en redes o un comentario de radio, y se arma un cuadro con las dos posiciones.", "Preparación de un debate en dos equipos: cada uno escribe su tesis, tres argumentos y una respuesta posible a cada argumento del otro equipo.", "Debate con moderador y tiempos fijos."],
+   ci:["Puesta en común: qué argumentos resultaron más sólidos y por qué.", "Cada estudiante escribe un párrafo con su posición después del debate.", "Registro en la carpeta del esquema argumentativo."],
+   cr:"Identifica tesis y argumentos, y sostiene una posición propia con fundamentos en un debate.",
+   nap:["Debates sobre temas controversiales", "Lectura de textos que expresan posiciones diversas"], fig:["len144-argumentacion"]},
+  {a:["9"], k:/^produccion de textos complejos/,
+   f:"Se busca ayudante para kiosco, turno tarde. Enviar currículum con nota de presentación.",
+   q:"¿Qué tendrían que contar de ustedes? ¿Qué no pondrían? ¿Cómo empezarían la nota?",
+   og:"Que los estudiantes escriban textos no ficcionales de circulación social (nota formal, carta de presentación y currículum) adecuando la estructura y el registro al destinatario, con revisión y reescritura.",
+   ob:["Reconocer la estructura y el registro de la nota formal y de la carta de presentación.", "Organizar un currículum con datos, estudios, actividades e intereses.", "Seleccionar la información pertinente según el destinatario y el propósito.", "Revisar la ortografía y la puntuación antes de entregar la versión final."],
+   de:["Se analizan modelos de nota formal y de currículum: partes, orden de la información y fórmulas de saludo y de despedida.", "Cada estudiante escribe un currículum, propio o de un personaje inventado si prefiere no usar sus datos, con estudios, actividades y habilidades.", "Escriben la nota de presentación que responde al aviso del inicio, a partir de un esquema previo.", "Revisión en parejas de la ortografía y la puntuación con una lista de cotejo, y reescritura."],
+   ci:["Simulación breve: un compañero lee la nota como si fuera quien publicó el aviso y dice si lo llamaría y por qué.", "Se arma una lista de fórmulas útiles para notas formales.", "Registro en la carpeta."],
+   cr:"Escribe notas formales y currículum con la estructura y el registro adecuados.",
+   nap:["Escritura de textos no ficcionales", "Reglas ortográficas"], fig:["len144-nota"]},
+  {a:["9"], k:/^oracion compuesta/,
+   f:"Llovió toda la noche, pero el río no creció. / Cuando paró la lluvia, salimos a la calle.",
+   q:"¿Cuántas acciones hay en cada oración? ¿Qué palabra las une y qué relación muestra entre ellas?",
+   og:"Que los estudiantes analicen oraciones compuestas y los conectores que relacionan ideas, y reconozcan registros y dialectos, para escribir con mayor precisión.",
+   ob:["Distinguir la oración simple de la compuesta por la cantidad de verbos conjugados.", "Reconocer proposiciones coordinadas y los coordinantes que las unen (y, pero, o, ni).", "Identificar las relaciones de sentido que marcan los conectores: suma, oposición, causa, consecuencia y tiempo.", "Reconocer registros y dialectos, y valorar las variedades sin prejuicios."],
+   de:["Se cuentan los verbos conjugados en las oraciones del inicio y se separan las proposiciones.", "Análisis en el pizarrón de oraciones compuestas por coordinación; se clasifican los coordinantes según la relación que expresan.", "En parejas unen pares de oraciones simples con distintos conectores, y explican y justifican cómo cambia el sentido.", "Se leen dos versiones de un mismo relato, una con el habla rural del NOA y otra con el habla de la ciudad, y se discute qué opiniones tenemos sobre estas variedades lingüísticas."],
+   ci:["Cada estudiante escribe un párrafo sobre un hecho de la semana con al menos tres oraciones compuestas y conectores variados.", "Cuadro síntesis de conectores y relaciones.", "Registro en la carpeta."],
+   cr:"Analiza oraciones compuestas y usa conectores adecuados a la relación entre las ideas.",
+   nap:["Oraciones simples y compuestas", "Registros y dialectos"], fig:["len144-compuesta"]},
+  {a:["10"], k:/^literatura$/,
+   f:"El último día de zafra, el abuelo guardó el machete en el ropero. Nunca más lo usó, pero todos los años, en mayo, lo afilaba.",
+   q:"¿Qué no se dice pero se entiende? ¿Cuánto tiempo pasa en tan pocas líneas?",
+   og:"Que los estudiantes lean relatos y poemas reconociendo la organización temporal, el punto de vista y los recursos de cada género, y escriban textos literarios en taller.",
+   ob:["Distinguir el orden de la historia del orden del relato: saltos atrás y elipsis.", "Reconocer recursos poéticos (metáfora, comparación, personificación e imagen sensorial) y su efecto.", "Relacionar las obras leídas con otros lenguajes artísticos, como la canción, la pintura o el cine.", "Escribir un microrrelato o un poema aplicando un recurso trabajado."],
+   de:["Lectura del microrrelato completo y de otros dos; se reconstruye en una línea de tiempo el orden de los hechos y se marca qué se omitió.", "Lectura de poemas de autores argentinos; se subrayan las figuras y cada grupo justifica qué efecto producen.", "Se escucha una canción del folclore del NOA y se la analiza como texto poético: imágenes, estribillo y rima.", "Taller de escritura literaria: cada estudiante escribe un microrrelato con una elipsis o un poema con una personificación."],
+   ci:["Lectura de las producciones en ronda y comentario del recurso que usó cada autor.", "Se sistematizan en un cuadro los recursos y los géneros.", "Registro en la carpeta de los textos del taller."],
+   cr:"Reconoce recursos narrativos y poéticos, y los usa en sus propias producciones.",
+   nap:["Narrativa: organización temporal", "Escritura de textos literarios", "Lectura reflexiva de narrativa"], fig:["len144-tiempo"]},
+  {a:["10"], k:/^textos argumentativos/,
+   f:"Algunos vecinos piden sacar el lapacho de la plaza porque levanta la vereda. Es cierto que la vereda está rota, pero un árbol de cincuenta años no se reemplaza con un plantín.",
+   q:"¿Qué postura tiene quien escribe? ¿Qué argumento de la otra parte reconoce? ¿Con qué palabra lo discute?",
+   og:"Que los estudiantes analicen y escriban textos argumentativos reconociendo tesis, argumentos y contraargumentos, y evalúen la confiabilidad de las fuentes que usan.",
+   ob:["Identificar la tesis y los argumentos de un artículo de opinión.", "Reconocer contraargumentos y concesiones («es cierto que…, pero…»).", "Evaluar la confiabilidad de una fuente: autor, fecha, medio y datos que se puedan comprobar.", "Escribir una carta de lector o una reseña con una tesis clara y un contraargumento refutado."],
+   de:["Lectura de un artículo de opinión completo: se marcan la tesis, los argumentos y los conectores que los ordenan.", "Se identifican concesiones y refutaciones, y se arma una lista de conectores concesivos y adversativos.", "En grupos analizan tres fuentes sobre un mismo tema y completan una grilla de confiabilidad: quién lo escribe, cuándo, dónde, qué datos da y si se pueden comprobar.", "Escritura de una carta de lector sobre un tema local, con tesis, dos argumentos y un contraargumento refutado."],
+   ci:["Intercambio de cartas: cada lector identifica la tesis y el contraargumento del texto del compañero.", "Se sistematiza en un esquema la estructura argumentativa.", "Registro en la carpeta."],
+   cr:"Escribe textos argumentativos con tesis, argumentos y contraargumentos, a partir de fuentes confiables.",
+   nap:["Lectura crítica de textos argumentativos", "Reseñas, cartas de lector"], fig:["len144-argumentacion"]},
+  {a:["10"], k:/^reflexion sobre la lengua/,
+   f:"Juan fue al ingenio. Juan vio la caña. La caña estaba quemada. Juan habló con el capataz. El capataz le dijo a Juan que la caña se quemó a la noche.",
+   q:"¿Qué problema tiene este texto? ¿Cómo lo arreglarían sin cambiar lo que cuenta?",
+   og:"Que los estudiantes reconozcan los recursos de cohesión (referencia, sustitución, elipsis y conectores) y las condiciones de coherencia, y los usen al revisar sus textos.",
+   ob:["Reconocer referencias con pronombres, sinónimos y elipsis.", "Usar pronombres relativos y proposiciones subordinadas para unir información.", "Seleccionar conectores según la relación lógica entre las ideas.", "Revisar la coherencia de un texto: tema, progresión de la información y puntuación."],
+   de:["Se reescribe entre todos el texto del inicio con pronombres, sinónimos, elipsis y relativos: «Juan fue al ingenio, donde vio la caña quemada…».", "En parejas marcan con flechas, en un texto expositivo breve, a qué se refiere cada pronombre y qué relación marca cada conector.", "Se reordena un texto con los párrafos mezclados, justificando el orden con las pistas de cohesión.", "Reflexión sobre la lengua en los propios textos: cada estudiante revisa uno de otra clase y corrige repeticiones, conectores y puntuación."],
+   ci:["Se comparan la versión original y la revisada de algunos textos.", "Lista de recursos de cohesión con ejemplos para pegar en la carpeta.", "Ticket de salida: reescribir dos oraciones evitando la repetición."],
+   cr:"Usa recursos de cohesión y revisa la coherencia de sus textos.",
+   nap:["Oraciones subordinadas, pronombres relativos", "Puntuación, marcas tipográficas"], fig:["len144-cohesion"]},
+  {a:["11"], k:/^literatura latinoamericana/,
+   f:"El día que murió don Anselmo llovieron mariposas amarillas sobre Famaillá durante tres horas, y nadie en el pueblo se sorprendió.",
+   q:"¿Qué hecho imposible aparece? ¿Por qué nadie se sorprende? ¿Conocen relatos de autores latinoamericanos que cuenten así?",
+   og:"Que los estudiantes lean obras de autores latinoamericanos ubicándolas en sus movimientos y contextos, y analicen cómo construyen identidades y miradas sobre América.",
+   ob:["Ubicar en una línea de tiempo movimientos de la literatura latinoamericana y algunos de sus autores.", "Reconocer los rasgos del realismo mágico y de lo fantástico en los relatos leídos.", "Relacionar las obras con su contexto histórico y social.", "Escribir un comentario crítico que vincule una obra con su movimiento."],
+   de:["Se presenta una línea de tiempo de movimientos (modernismo, vanguardias, regionalismo, boom y posboom) con autores y obras.", "Lectura de un cuento de Gabriel García Márquez y de otro de Julio Cortázar; se compara cómo aparece lo imposible en cada uno.", "En grupos investigan el contexto de un autor y presentan cómo se ve en su obra.", "Se lee un relato o un poema de tradición indígena y se discute qué voces faltaban en las listas de autores conocidos.", "Escritura de un comentario crítico de una carilla."],
+   ci:["Exposición breve de cada grupo y armado de la línea de tiempo del curso.", "Puesta en común: qué tienen en común y en qué se diferencian las obras leídas.", "Registro en la carpeta."],
+   cr:"Relaciona las obras latinoamericanas leídas con su movimiento y su contexto.",
+   nap:["Literatura americana", "Construcción de identidades"], fig:["len144-movimientos"]},
+  {a:["11"], k:/^textos expositivos/,
+   f:"La caña de azúcar se cosecha en Tucumán entre mayo y octubre. Después del corte tiene que llegar al ingenio en pocas horas, porque…",
+   q:"¿Para qué se escribe un texto así? ¿Cómo sigue la explicación?",
+   og:"Que los estudiantes lean y escriban textos expositivos académicos, informe y monografía, integrando información de varias fuentes con citas y bibliografía.",
+   ob:["Reconocer la estructura del informe y de la monografía: introducción, desarrollo, conclusión y bibliografía.", "Identificar recursos explicativos: definición, ejemplo, comparación, reformulación y causa y consecuencia.", "Citar fuentes en forma directa e indirecta y armar la bibliografía con normas APA.", "Escribir un informe breve sobre un tema de otra materia del año."],
+   de:["Se completa el texto del inicio con un fragmento expositivo y se marcan los recursos explicativos.", "Se analiza un modelo de monografía escolar: partes, índice, subtítulos y forma de citar.", "Búsqueda guiada de tres fuentes confiables sobre un tema acordado con otra materia, por ejemplo la zafra en Tucumán, y fichado de cada una.", "Escritura del informe en borradores, con citas directas e indirectas y la bibliografía en formato APA."],
+   ci:["Revisión entre pares con una lista: ¿están todas las partes?, ¿se cita bien?, ¿la conclusión responde a la introducción?", "Se acuerdan los criterios de evaluación del informe final.", "Registro en la carpeta."],
+   cr:"Escribe un informe con estructura académica, integra fuentes y cita correctamente.",
+   nap:["Monografías e informes de lectura"], fig:["len144-informe"]},
+  {a:["11"], k:/^oralidad/,
+   f:"—El boleto gratuito es un derecho: sin él, muchos chicos del interior no llegarían a la escuela. / —Sí, pero alguien lo paga, y a veces los colectivos ni siquiera pasan.",
+   q:"¿Qué posición tiene cada uno? ¿El segundo responde al argumento del primero? ¿Cómo debería seguir el debate?",
+   og:"Que los estudiantes preparen y realicen exposiciones orales y debates con argumentación fundamentada, respetando los turnos y escuchando la posición del otro.",
+   ob:["Planificar una exposición oral con introducción, desarrollo y cierre, y con apoyos visuales.", "Seleccionar y citar fuentes para fundamentar lo que se dice.", "Participar en un debate formal con roles, turnos y refutaciones.", "Evaluar exposiciones y debates con criterios compartidos."],
+   de:["Se mira un fragmento de un debate o de una exposición, en video o transcripto, y se anota qué hace bien quien habla y qué no.", "En grupos preparan una exposición de cinco minutos sobre un tema de interés del curso, con un guion y un apoyo visual.", "Organización de un debate formal: moderador, dos equipos y tiempos para la presentación, la réplica y el cierre; cada equipo prepara argumentos y posibles refutaciones.", "Realización del debate; el resto del curso toma notas con una grilla."],
+   ci:["Devolución con una grilla de oralidad: claridad, fundamentos, respeto de los turnos y uso del tiempo.", "Autoevaluación de cada orador.", "Registro en la carpeta."],
+   cr:"Expone y debate con argumentos fundamentados, respetando los turnos y escuchando al otro.",
+   nap:["Entrevistas, debates y exposiciones"], fig:["len144-debate"]},
+  {a:["12"], k:/^literatura argentina/,
+   f:"Mi vieja dice que en los noventa el barrio era otro. Yo me acuerdo de poco: del ruido de la fábrica cuando cerró y de mi viejo en casa, a la mañana, mirando la tele.",
+   q:"¿Quién habla y desde qué momento? ¿Qué época de la Argentina aparece? ¿Cómo se cuenta la historia del país desde una familia?",
+   og:"Que los estudiantes lean obras de la literatura argentina contemporánea en relación con su contexto, y analicen cómo construyen la memoria, las identidades y las voces de distintos sujetos.",
+   ob:["Relacionar una obra contemporánea con su contexto histórico y social.", "Analizar cómo la literatura construye la memoria y las identidades.", "Reconocer la voz narrativa y los registros que usa el texto.", "Escribir un relato de no ficción breve a partir de lo leído."],
+   de:["Lectura de un cuento o de capítulos de una novela argentina contemporánea elegida por el docente; se marca desde dónde y desde cuándo se narra.", "Se arma una ficha de contexto: año, qué pasaba en el país en ese momento y qué temas aparecen en la obra.", "En grupos comparan dos obras sobre la memoria, por ejemplo sobre la última dictadura o sobre la crisis de 2001, y cómo cada una cuenta el pasado.", "Cada estudiante conversa con un familiar sobre un hecho del país que vivió y escribe un relato breve de no ficción."],
+   ci:["Lectura de algunos relatos y comparación con las obras leídas.", "Cuadro de síntesis: obra, autor, contexto, tema y voz narrativa.", "Registro en la carpeta."],
+   cr:"Relaciona la obra con su contexto y analiza cómo construye la memoria y las identidades.",
+   nap:["Literatura americana, de los pueblos originarios y argentina", "Construcción de identidades"], fig:["len144-contexto"]},
+  {a:["12"], k:/^ensayo/,
+   f:"Dicen que somos la generación que no lee. Sin embargo, nunca se escribió tanto como ahora: en el celular escribimos todo el día. Tal vez el problema no sea cuánto leemos, sino qué entendemos por leer.",
+   q:"¿Qué idea discute quien escribe? ¿Lo dice como dato o como opinión? ¿Qué hace para convencernos?",
+   og:"Que los estudiantes lean ensayos y notas de opinión reconociendo cómo se construye una mirada personal sobre un tema, y escriban un ensayo breve para publicar en un blog o en una revista escolar.",
+   ob:["Reconocer los rasgos del ensayo: tema, mirada personal, argumentación y estilo.", "Identificar marcas de subjetividad: verbos de opinión, adjetivos valorativos y preguntas retóricas.", "Escribir un ensayo breve con una tesis personal y ejemplos.", "Adecuar el texto al medio de publicación: blog, revista o redes."],
+   de:["Lectura de un ensayo breve de un autor argentino y de una nota de opinión; se comparan el tono, la extensión y la forma de argumentar.", "Se marcan con colores las expresiones que muestran la opinión de quien escribe: adjetivos valorativos, preguntas retóricas e ironía.", "Taller de escritura: cada estudiante elige un tema que le importe, formula una tesis y la sostiene con experiencias, datos y lecturas.", "Revisión entre pares centrada en la claridad de la tesis y en el estilo; segunda versión."],
+   ci:["Publicación de los ensayos en un blog o en una revista del curso.", "Comentario oral: qué ensayo hizo pensar distinto y por qué.", "Registro en la carpeta."],
+   cr:"Escribe un ensayo con una mirada personal fundamentada y un estilo adecuado al medio.",
+   nap:["Ensayo, literatura de ideas", "Escritura de ficción, ensayos"], fig:["len144-argumentacion"]},
+  {a:["12"], k:/^lectura critica de medios/,
+   f:"Caos en el centro: manifestantes cortaron la avenida. / Docentes marcharon por la avenida para reclamar por sus salarios.",
+   q:"¿Cuentan el mismo hecho? ¿Qué palabras eligió cada medio? ¿Qué quiere que pensemos cada uno?",
+   og:"Que los estudiantes lean críticamente noticias, editoriales, publicidades y discursos políticos, reconociendo cómo el lenguaje construye una mirada sobre los hechos.",
+   ob:["Comparar cómo distintos medios presentan un mismo hecho.", "Reconocer marcas de subjetividad: elección de palabras, adjetivos valorativos, verbos de decir y fuentes citadas.", "Analizar los recursos persuasivos de la publicidad y del discurso político.", "Escribir el análisis de una pieza de los medios, con argumentos."],
+   de:["Se buscan dos o tres notas de medios distintos sobre un mismo hecho reciente y se comparan títulos, fotos, fuentes y lugar en la portada.", "En parejas subrayan adjetivos valorativos y verbos de decir («denunció», «aseguró», «admitió») y discuten qué efecto tienen.", "Análisis de una publicidad: a quién se dirige, qué promete, qué imagen usa y qué no dice.", "Lectura de un fragmento de un discurso político: a quién le habla, cómo construye el «nosotros» y al adversario.", "Escritura de un análisis breve y argumentado de una pieza elegida."],
+   ci:["Puesta en común: ¿existe la noticia objetiva? Se anotan las conclusiones del grupo.", "Se arma una guía de preguntas para leer los medios con mirada crítica.", "Registro en la carpeta."],
+   cr:"Reconoce cómo los medios construyen los hechos y analiza las marcas de subjetividad.",
+   nap:["Lectura crítica de editoriales", "Aserción y posibilidad"], fig:["len144-titulares"]}
+];
+
+/* La clase de Lengua con lo propio del tema */
+function sugerenciasV112V145(ctx){
+  const o = sugerenciasV112V144(ctx);
+  try {
+    if (!o || state.modo !== "clase" || !len144()) return o;
+    const T = lenTema144(); if (!T) return o;
+    o.objgen = T.og;
+    o.objetivos = toList(T.ob);
+    o.inicio = toList([`Se lee en voz alta este fragmento, escrito para la clase: ${lbComillas(T.f)} Se pregunta: ${T.q}`, "Las respuestas se anotan en el pizarrón como anticipaciones, para retomarlas después de leer el texto completo."]);
+    o.desarrollo = toList(T.de);
+    o.cierre = toList(["Se retoman las anticipaciones anotadas al inicio y se comparan con lo que se leyó y se trabajó.", ...T.ci]);
+    o.pregunta_g = T.q.split("?")[0].trim() + "?";
+    /* Ticket y ficha: vuelven al fragmento del inicio */
+    const q1 = o.pregunta_g;
+    if (o.ticket){ const L = o.ticket.split("\n"); L[0] = `Volvé a la pregunta del inicio: «${q1}» ¿Qué responderías ahora?`; o.ticket = L.join("\n"); }
+    if (o.ficha) o.ficha = o.ficha.split("\n").map(l => /^(Observá la situación|Pensá en la situación|Observá la imagen)/.test(l) ? `Releé el fragmento del inicio, ${lbComillas(T.f)}, y respondé: ${T.q}` : l).join("\n");
+    /* Criterios: el del tema en lugar del genérico; «Produce textos coherentes…» solo si la clase trabaja la escritura y la normativa */
+    const txt = norm([T.og, ...T.ob, ...T.de, ...T.ci].join(" ")), conTextos = /(coheren|cohesi|normativ|ortograf|puntuaci)/.test(txt);
+    const generico = c => /^usa correctamente los conceptos y el vocabulario especifico/.test(norm(c)), textos = c => /^produce textos coherentes/.test(norm(c));
+    const deObjetivo = c => /^lee comprensivamente textos vinculados|^reconoce en los textos los rasgos|^produce un texto breve vinculado|^revisa y reescribe las propias/.test(norm(c));
+    const cr = [sinPunto(T.cr), ...itemsLista(o.criterios || "").filter(c => !generico(c) && !deObjetivo(c) && (conTextos || !textos(c)))];
+    /* un criterio para cada objetivo del tema que no tenga uno, como en las otras materias */
+    const temaR = raicesCoh(`${ctx.tema || ""} ${val("nombre")} ${nombreMateria(ctx.materia)}`);
+    T.ob.filter(x => !objetivoCubierto(x, cr, temaR)).map(criterioDeObjetivo).filter(Boolean).forEach(c => { if (!cr.some(k => norm(k) === norm(c))) cr.push(sinPunto(c)); });
+    o.criterios = toList([...new Set(cr)].slice(0, 8).map(lbPunto));
+    const fila = `${sinPunto(T.cr)} | Lo hace sin ayuda y con precisión, y lo explica con sus palabras | Lo hace correctamente | Lo hace en parte o con ayuda | Todavía no lo logra; necesita un ejemplo guiado`;
+    const limpiar = (v, rub) => v ? v.split("\n").map(l => generico(l) ? (rub ? fila : sinPunto(T.cr)) : l).filter(l => conTextos || !textos(l)).join("\n") : v;
+    o.rubrica = limpiar(o.rubrica, true); o.cotejo = limpiar(o.cotejo); o.escala = limpiar(o.escala);
+  } catch (e) { registrarError("sugLen144", e, "aviso"); }
+  return o;
+}
+
+function napSugeridosV145(materia, anio, pesos, max, anual){
+  const R = napSugeridosV144(materia, anio, pesos, max, anual);
+  try {
+    if (anual || materia !== "lengua" || !len144()) return R;
+    const T = lenTema144(), D = T && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras de Lengua */
+const c144 = (x, y, w, h, f, b, L, o) => hisCaja(x, y, w, h, f, b, L, o || {fs:14, b1:1});
+const t144 = (o, t) => ftT(400, 34, t, {a:"middle", fs:22, b:true}) + o;
+const pie144 = (o, t) => ftSvg(o + ftT(400, 452, t, {a:"middle", fs:15, b:true, c:FT_SUAVE}) + NF.pie());
+const tabla144 = (x0, y0, cols, filas, hh, rh) => {
+  /* cols: [[ancho, título, fondo, borde]], filas: [[celda, ...]] */
+  let o = "", x = x0;
+  cols.forEach(([w, t, f, b]) => { if (t) o += c144(x, y0, w - 6, hh, f, b, [t], {fs:15, b:true}); x += w; });
+  filas.forEach((r, i) => { let xx = x0; r.forEach((c, j) => { const w = cols[j][0], L = Array.isArray(c) ? c : [c]; o += c144(xx, y0 + hh + 6 + i * (rh + 6), w - 6, rh, j === 0 ? HIS_CLARO.gris : "#ffffff", j === 0 ? FT_SUAVE : "#c9d1cd", L, {fs:13, b:j === 0}); xx += w; }); });
+  return o;
+};
+const FIG144 = [
+  {id:"len144-oral", mat:"lengua", t:"Contar en voz alta y escribir: qué cambia", k:/produccion oral|oralidad/, svg:() => {
+    let o = c144(30, 70, 360, 210, HIS_CLARO.azul, FT_AZUL, ["Cuando lo contamos", "la voz sube, baja y hace pausas", "los gestos y la mirada ayudan", "quien escucha puede preguntar", "se repite para que no se pierda", "fórmulas: «dicen que», «cuentan que»"]);
+    o += c144(410, 70, 360, 210, HIS_CLARO.verde, FT_VERDE, ["Cuando lo escribimos", "la puntuación marca las pausas", "los párrafos ordenan la historia", "el lector no puede preguntar", "se puede releer y corregir", "las voces van con raya o con comillas"]);
+    o += c144(110, 310, 580, 96, HIS_CLARO.naranja, FT_NARANJA, ["Discurso referido", "Estilo directo: Mi abuela dijo: «Yo escuché el silbido».", "Estilo indirecto: Mi abuela dijo que ella había escuchado el silbido."]);
+    return pie144(t144(o, "Contar en voz alta y escribir no es lo mismo"), "Al escribir, las palabras y los signos tienen que hacer lo que hacían la voz y los gestos."); }},
+  {id:"len144-literario", mat:"lengua", t:"Texto literario y texto no literario: cuadro comparativo", k:/textos literarios y no literarios/, svg:() => {
+    const o = tabla144(30, 66, [[170, "", "", ""], [300, "Texto literario", HIS_CLARO.naranja, FT_NARANJA], [300, "Texto no literario", HIS_CLARO.azul, FT_AZUL]], [
+      ["Para qué", "emocionar, hacer imaginar", "informar, explicar, convencer"],
+      ["Lenguaje", "metáforas, imágenes, ritmo", "palabras precisas, datos"],
+      ["Dónde circula", "libros de cuentos y poemas", "enciclopedias, manuales, diarios"],
+      ["¿Puede inventar?", "sí: construye un mundo", "no: lo que dice se puede comprobar"],
+      ["Ejemplo", "«el lapacho se enciende de rosa»", "«florece a fines del invierno»"]], 40, 52);
+    return pie144(t144(o, "Dos textos sobre el mismo lapacho"), "El tema puede ser el mismo: lo que cambia es para qué se escribe y cómo."); }},
+  {id:"len144-escritura", mat:"lengua", t:"El proceso de escritura: planificar, escribir, revisar y corregir", k:/produccion escrita/, svg:() => {
+    const P = [["Planificar", "¿para quién?", "¿para qué?", "¿qué va en cada parte?", HIS_CLARO.azul, FT_AZUL], ["Escribir el borrador", "ordenar en párrafos", "usar conectores", "sin miedo a tachar", HIS_CLARO.verde, FT_VERDE], ["Revisar", "¿se entiende?", "¿falta algo?", "¿se repiten palabras?", HIS_CLARO.naranja, FT_NARANJA], ["Corregir y pasar", "en limpio", "ortografía, tildes", "y puntuación", HIS_CLARO.gris, FT_SUAVE]];
+    let o = "";
+    P.forEach(([t, a, b, c, f, bo], i) => { const x = 22 + i * 192; o += c144(x, 120, 172, 120, f, bo, [t, a, b, c]); if (i < 3) o += ftFlecha(x + 174, 180, x + 190, 180, FT_TINTA, 2.5); });
+    o += `<path d="M 490 244 C 470 320, 300 320, 300 252" fill="none" stroke="${FT_NARANJA}" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M300 244 l-7 12 h14z" fill="${FT_NARANJA}"/>`;
+    o += ftT(395, 330, "se vuelve al borrador las veces que haga falta", {a:"middle", fs:14, c:FT_NARANJA, b:true});
+    o += c144(170, 356, 460, 58, "#ffffff", FT_SUAVE, ["Revisión entre pares", "un compañero lee el borrador con una lista de cotejo"]);
+    return pie144(t144(o, "Escribir es un proceso, no sale de una vez"), "El borrador no es la versión final: se planifica, se escribe, se revisa y se corrige."); }},
+  {id:"len144-tildes", mat:"lengua", t:"Reglas de tildación: agudas, graves y esdrújulas", k:/ortografia/, svg:() => {
+    let o = tabla144(20, 60, [[150, "", "", ""], [210, "Agudas", HIS_CLARO.azul, FT_AZUL], [210, "Graves", HIS_CLARO.verde, FT_VERDE], [210, "Esdrújulas", HIS_CLARO.naranja, FT_NARANJA]], [
+      ["La fuerza cae en", "la última sílaba", "la penúltima sílaba", "la antepenúltima"],
+      ["Llevan tilde", ["si terminan en", "n, s o vocal"], ["si no terminan en", "n, s ni vocal"], "siempre"],
+      ["Con tilde", "camión, café, compás", "árbol, lápiz, fácil", "música, sábado"],
+      ["Sin tilde", "reloj, papel, comer", "casa, mesa, examen", "—"]], 38, 46);
+    o += c144(110, 320, 580, 84, HIS_CLARO.rojo, FT_ROJO, ["La coma también cambia el sentido", "«Vamos a comer, abuela.»: la invitamos a comer.", "«Vamos a comer abuela.»: ¡la abuela es la comida!"]);
+    return pie144(t144(o, "¿Cuándo lleva tilde una palabra?"), "Primero se busca la sílaba más fuerte; después se mira cómo termina la palabra."); }},
+  {id:"len144-generos", mat:"lengua", t:"Narrativa, poesía y teatro: cuadro comparativo", k:/narrativa, poesia y teatro/, svg:() => {
+    const o = tabla144(20, 66, [[150, "", "", ""], [210, "Narrativa", HIS_CLARO.azul, FT_AZUL], [210, "Poesía", HIS_CLARO.naranja, FT_NARANJA], [210, "Teatro", HIS_CLARO.verde, FT_VERDE]], [
+      ["Quién habla", "un narrador cuenta", "un yo poético expresa", "hablan los personajes"],
+      ["Cómo se escribe", "en prosa, con párrafos", "en versos y estrofas", ["parlamentos y", "acotaciones"]],
+      ["Qué predomina", "acciones en el tiempo", "imágenes, ritmo y rima", "un conflicto en escena"],
+      ["Ejemplos", "cuento, novela, leyenda", "poema, copla, canción", "obra de teatro, sainete"]], 40, 56);
+    return pie144(t144(o, "Tres maneras de contar y de decir"), "Una misma historia cambia de forma según el género en que se escribe."); }},
+  {id:"len144-noticia", mat:"lengua", t:"La noticia: pirámide invertida y preguntas básicas", k:/periodisticos/, svg:() => {
+    let o = "";
+    const B = [["Título", "atrae y resume", 70, 400, "#c7dcef"], ["Copete", "lo más importante: qué, quién, cuándo, dónde", 120, 340, "#d9e7f4"], ["Cuerpo", "detalles, causas y testimonios", 190, 260, "#e6eef8"], ["Contexto", "datos de fondo", 260, 180, "#f0f4f9"]];
+    B.forEach(([t, d, y, w, f], i) => { const h = i === 0 ? 50 : 70, cx = 250; o += `<polygon points="${cx - w / 2},${y} ${cx + w / 2},${y} ${cx + w / 2 - 40},${y + h} ${cx - w / 2 + 40},${y + h}" fill="${f}" stroke="${FT_AZUL}" stroke-width="1.5"/>` + ftT(cx, y + h / 2 - 2, t, {a:"middle", fs:15, b:true}) + ftT(cx, y + h / 2 + 16, d, {a:"middle", fs:12, c:FT_SUAVE}); });
+    o += ftFlecha(470, 80, 470, 320, FT_SUAVE, 2) + ftT(482, 200, "de lo más", {fs:12, c:FT_SUAVE}) + ftT(482, 216, "a lo menos", {fs:12, c:FT_SUAVE}) + ftT(482, 232, "importante", {fs:12, c:FT_SUAVE});
+    ["¿Qué pasó?", "¿A quiénes?", "¿Cuándo?", "¿Dónde?", "¿Cómo?", "¿Por qué?"].forEach((q, i) => { o += c144(590, 70 + i * 44, 170, 36, HIS_CLARO.naranja, FT_NARANJA, [q], {fs:15, b:true}); });
+    o += c144(110, 352, 580, 60, "#ffffff", FT_SUAVE, ["Hecho u opinión", "«Faltó el agua tres días» es un hecho; «la empresa no hace nada» es una opinión."], {fs:13, b1:1});
+    return pie144(t144(o, "Cómo se arma una noticia"), "Si se corta el final, la noticia se sigue entendiendo: lo importante va primero."); }},
+  {id:"len144-oracion", mat:"lengua", t:"La oración simple: sujeto, predicado, núcleos y modificadores", k:/morfologia|sintaxis/, svg:() => {
+    let o = "";
+    const W = [["El", 66, "md", "artículo"], ["viejo", 126, "md", "adjetivo"], ["colectivo", 220, "núcleo", "sustantivo"], ["amarillo", 326, "md", "adjetivo"], ["frenó", 432, "núcleo", "verbo"], ["de golpe", 530, "circ. de modo", ""], ["frente a la escuela", 676, "circ. de lugar", ""]];
+    W.forEach(([w, x, f, c]) => { o += ftT(x, 190, w, {a:"middle", fs:21, b:/núcleo/.test(f)}) + ftT(x, 150, f, {a:"middle", fs:13, c:/núcleo/.test(f) ? FT_ROJO : FT_AZUL, b:true}) + (c ? ftT(x, 222, c, {a:"middle", fs:12, c:FT_SUAVE}) : ""); });
+    o += `<path d="M40 245 v12 h338 v-12" fill="none" stroke="${FT_VERDE}" stroke-width="2.5"/><path d="M392 245 v12 h378 v-12" fill="none" stroke="${FT_NARANJA}" stroke-width="2.5"/>`;
+    o += ftT(209, 282, "Sujeto: ¿quién frenó?", {a:"middle", fs:16, b:true, c:FT_VERDE}) + ftT(581, 282, "Predicado: ¿qué hizo?", {a:"middle", fs:16, b:true, c:FT_NARANJA});
+    o += c144(60, 320, 320, 86, HIS_CLARO.verde, FT_VERDE, ["Concordancia", "el colectivo frenó / los colectivos", "frenaron: el núcleo y el verbo van juntos"]);
+    o += c144(420, 320, 320, 86, HIS_CLARO.azul, FT_AZUL, ["Registro", "«el cole», «el colectivo»: la misma", "cosa, para situaciones distintas"]);
+    return pie144(t144(o, "El viejo colectivo amarillo frenó de golpe frente a la escuela"), "Para encontrar el sujeto se le pregunta al verbo «¿quién?»."); }},
+  {id:"len144-narrador", mat:"lengua", t:"El narrador y los géneros narrativos", k:/analisis critico de textos literarios/, svg:() => {
+    let o = ftT(400, 70, "¿Quién cuenta la historia?", {a:"middle", fs:17, b:true});
+    o += c144(20, 84, 245, 120, HIS_CLARO.azul, FT_AZUL, ["Protagonista", "primera persona: cuenta", "lo que le pasa a él", "«Cuando abrí el cuaderno…»"]);
+    o += c144(278, 84, 245, 120, HIS_CLARO.verde, FT_VERDE, ["Testigo", "primera persona: cuenta", "lo que vio que le pasó a otro", "«Mi primo abrió el cuaderno…»"]);
+    o += c144(536, 84, 245, 120, HIS_CLARO.naranja, FT_NARANJA, ["Omnisciente", "tercera persona: sabe", "lo que piensan todos", "«Lucía abrió el cuaderno…»"]);
+    o += ftT(400, 240, "¿Qué mundo construye el relato?", {a:"middle", fs:17, b:true});
+    [["Realista", "todo podría", "pasar de verdad"], ["Maravilloso", "la magia es", "normal"], ["Fantástico", "lo imposible", "irrumpe y hace dudar"], ["Policial", "un enigma que", "se razona"], ["Ciencia ficción", "lo imposible se", "explica con ciencia"]].forEach(([t, a, b], i) => { o += c144(20 + i * 153, 256, 145, 96, "#ffffff", FT_SUAVE, [t, a, b], {fs:13, b1:1}); });
+    return pie144(t144(o, "Narrador y género: dos preguntas para leer un relato"), "Cambiar el narrador cambia lo que sabemos; cambiar el género cambia lo que es posible."); }},
+  {id:"len144-argumentacion", mat:"lengua", t:"La estructura argumentativa: tesis, argumentos, contraargumento y conclusión", k:/argumentaci|argumentativos|ensayo/, svg:() => {
+    let o = c144(250, 62, 300, 62, HIS_CLARO.azul, FT_AZUL, ["Tesis", "lo que se sostiene"]);
+    [["Ejemplo", "un caso concreto"], ["Dato", "cifras comprobables"], ["Cita de autoridad", "lo dice alguien que sabe"], ["Comparación", "con algo parecido"]].forEach(([t, d], i) => { const x = 24 + i * 192; o += c144(x, 160, 176, 62, HIS_CLARO.verde, FT_VERDE, [t, d]) + ftFlecha(400, 126, x + 88, 156, FT_SUAVE, 1.5); });
+    o += `<rect x="352" y="139" width="96" height="16" fill="#ffffff"/>` + ftT(400, 151, "argumentos", {a:"middle", fs:13, c:FT_VERDE, b:true});
+    o += c144(60, 252, 320, 74, HIS_CLARO.rojo, FT_ROJO, ["Contraargumento", "lo que diría quien piensa distinto"]);
+    o += ftFlecha(384, 289, 416, 289, FT_TINTA, 2.5);
+    o += c144(420, 252, 320, 74, HIS_CLARO.naranja, FT_NARANJA, ["Refutación", "«Es cierto que…, pero…»"]);
+    o += c144(250, 350, 300, 62, HIS_CLARO.gris, FT_SUAVE, ["Conclusión", "retoma la tesis"]);
+    return pie144(t144(o, "Cómo se arma un texto que quiere convencer"), "Reconocer la posición contraria y responderla hace más fuerte la propia."); }},
+  {id:"len144-nota", mat:"lengua", t:"Partes de la nota formal", k:/produccion de textos complejos/, svg:() => {
+    let o = `<rect x="40" y="58" width="440" height="370" rx="6" fill="#ffffff" stroke="${FT_SUAVE}" stroke-width="1.5"/>`;
+    const L = [[90, "San Miguel de Tucumán, 15 de abril de 2027", "end", "Lugar y fecha"], [130, "Al señor encargado del kiosco", "start", "Destinatario"], [170, "De mi mayor consideración:", "start", "Saludo"], [214, "Me dirijo a usted para presentarme…", "start", "Cuerpo: quién soy,"], [244, "", "start", "qué pido y por qué"], [330, "Saludo a usted atentamente.", "start", "Despedida"], [400, "Firma y aclaración", "end", "Firma"]];
+    L.forEach(([y, t, a, et]) => {
+      if (t) o += ftT(a === "end" ? 460 : 62, y, t, {a, fs:14, it:/Me dirijo/.test(t)});
+      o += ftT(530, y, et, {fs:14, b:!/qué pido/.test(et), c:FT_AZUL});
+    });
+    [232, 256, 280, 304].forEach(y => { o += NF.l(62, y, 450, y, "#c9d1cd", 2); });
+    o += NF.l(320, 384, 460, 384, FT_SUAVE, 1);
+    return pie144(t144(o, "Una nota formal tiene partes fijas"), "El registro formal muestra respeto por quien lee: se trata de usted y no se usan abreviaturas."); }},
+  {id:"len144-compuesta", mat:"lengua", t:"La oración compuesta y los conectores", k:/oracion compuesta/, svg:() => {
+    let o = c144(40, 64, 330, 50, HIS_CLARO.azul, FT_AZUL, ["Llovió toda la noche."], {fs:16}) + c144(430, 64, 330, 50, HIS_CLARO.verde, FT_VERDE, ["El río no creció."], {fs:16});
+    o += ftFlecha(205, 118, 330, 146, FT_SUAVE, 1.5) + ftFlecha(595, 118, 470, 146, FT_SUAVE, 1.5);
+    o += c144(120, 150, 560, 54, "#ffffff", FT_TINTA, ["Llovió toda la noche, pero el río no creció."], {fs:18, b:true});
+    o += ftT(240, 226, "proposición 1", {a:"middle", fs:13, c:FT_AZUL, b:true}) + ftT(400, 226, "coordinante", {a:"middle", fs:13, c:FT_ROJO, b:true}) + ftT(560, 226, "proposición 2", {a:"middle", fs:13, c:FT_VERDE, b:true});
+    [["Suma", "y, e, ni"], ["Oposición", "pero, sino, aunque"], ["Opción", "o, u"], ["Causa", "porque, ya que"], ["Consecuencia", "por eso, entonces"], ["Tiempo", "cuando, mientras"]].forEach(([t, d], i) => { const x = 30 + (i % 3) * 250, y = 254 + Math.floor(i / 3) * 76; o += c144(x, y, 236, 64, HIS_CLARO.naranja, FT_NARANJA, [t, d]); });
+    return pie144(t144(o, "Dos acciones en una oración: ¿qué las une?"), "Cada conector marca una relación distinta entre las ideas: elegirlo bien cambia el sentido."); }},
+  {id:"len144-tiempo", mat:"lengua", t:"El tiempo del relato: orden, salto atrás y elipsis", k:/^literatura$|el relato y la poesia/, svg:() => {
+    let o = ftT(40, 76, "Historia: los hechos en el orden en que pasaron", {fs:15, b:true});
+    o += NF.l(60, 140, 740, 140, FT_TINTA, 3);
+    [[110, "el abuelo trabaja", "en la zafra"], [290, "último día de zafra:", "guarda el machete"], [470, "pasan los años", ""], [650, "cada mayo", "lo afila"]].forEach(([x, a, b], i) => { o += `<circle cx="${x}" cy="140" r="8" fill="${i === 2 ? "#ffffff" : FT_AZUL}" stroke="${FT_AZUL}" stroke-width="2"/>` + ftT(x, 170, a, {a:"middle", fs:13}) + (b ? ftT(x, 186, b, {a:"middle", fs:13}) : ""); });
+    o += `<path d="M380 120 Q470 80 560 120" fill="none" stroke="${FT_NARANJA}" stroke-width="2.5" stroke-dasharray="6 5"/>` + ftT(470, 92, "elipsis: no se cuentan", {a:"middle", fs:13, c:FT_NARANJA, b:true});
+    o += ftT(290, 116, "el relato empieza acá", {a:"middle", fs:13, c:FT_ROJO, b:true});
+    o += c144(30, 230, 236, 120, HIS_CLARO.azul, FT_AZUL, ["Orden lineal", "se cuenta del principio", "al final, como pasó"]);
+    o += c144(282, 230, 236, 120, HIS_CLARO.verde, FT_VERDE, ["Salto atrás", "el relato vuelve a un", "momento anterior", "(analepsis)"]);
+    o += c144(534, 230, 236, 120, HIS_CLARO.naranja, FT_NARANJA, ["Elipsis", "se saltea un tiempo", "y el lector lo completa"]);
+    return pie144(t144(o, "El orden de la historia y el orden del relato"), "Un microrrelato cuenta mucho con poco: lo que se calla también es parte del texto."); }},
+  {id:"len144-cohesion", mat:"lengua", t:"Recursos de cohesión: pronombres, relativos, elipsis y conectores", k:/reflexion sobre la lengua|cohesion/, svg:() => {
+    let o = c144(20, 62, 370, 150, HIS_CLARO.rojo, FT_ROJO, ["Con repeticiones", "Juan fue al ingenio. Juan vio la caña.", "La caña estaba quemada. Juan habló", "con el capataz. El capataz le dijo a", "Juan que la caña se quemó a la noche."], {fs:13, b1:1});
+    o += ftFlecha(394, 137, 406, 137, FT_TINTA, 2.5);
+    o += c144(410, 62, 370, 150, HIS_CLARO.verde, FT_VERDE, ["Con recursos de cohesión", "Juan fue al ingenio, donde vio la caña", "quemada. Habló con el capataz y este", "le explicó que el fuego había empezado", "a la noche. Por eso no hubo cosecha."], {fs:13, b1:1});
+    [["Relativos", "donde, que, quien", "→ el ingenio"], ["Pronombres", "este, él, lo, le", "→ el capataz"], ["Elipsis", "(Juan) habló…", "el sujeto se omite"], ["Conectores", "por eso, sin embargo,", "además, entonces"]].forEach(([t, a, b], i) => { o += c144(20 + i * 192, 240, 180, 96, "#ffffff", FT_SUAVE, [t, a, b]); });
+    o += c144(140, 360, 520, 48, HIS_CLARO.gris, FT_SUAVE, ["Coherencia: un tema, información que avanza y nada que se contradiga"], {fs:14});
+    return pie144(t144(o, "El mismo texto, sin repetir"), "La cohesión une las oraciones; la coherencia hace que el texto tenga sentido como un todo."); }},
+  {id:"len144-movimientos", mat:"lengua", t:"Movimientos de la literatura latinoamericana (línea de tiempo)", k:/latinoamericana/, svg:() => {
+    const X = a => 50 + (a - 1880) * 6.6;
+    let o = NF.l(40, 380, 770, 380, FT_TINTA, 2.5);
+    [1880, 1900, 1920, 1940, 1960, 1980, 2000].forEach(a => { o += NF.l(X(a), 374, X(a), 386, FT_TINTA, 2) + ftT(X(a), 404, String(a), {a:"middle", fs:13, c:FT_SUAVE}); });
+    const M = [[1888, 70, "Modernismo, 1888-1915", ["Rubén Darío"], HIS_CLARO.azul, FT_AZUL], [1920, 70, "Vanguardias, años 20", ["Huidobro, Vallejo, Girondo"], HIS_CLARO.violeta, FT_VIOLETA], [1920, 170, "Regionalismo, 1920-1940", ["Rivera, Gallegos"], HIS_CLARO.verde, FT_VERDE], [1960, 70, "Boom, años 60", ["Cortázar, García Márquez,", "Vargas Llosa, Fuentes", "realismo mágico"], HIS_CLARO.naranja, FT_NARANJA], [1980, 270, "Posboom, años 80", ["Isabel Allende, Skármeta"], HIS_CLARO.rojo, FT_ROJO]];
+    M.forEach(([a, y, t, au, f, bo]) => {
+      const w = 196, x = Math.min(X(a), 770 - w), h = 34 + au.length * 16;
+      o += NF.l(X(a), y + h, X(a), 380, bo, 1.5) + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${f}" stroke="${bo}" stroke-width="2"/>`;
+      o += ftT(x + 10, y + 22, t, {fs:15, b:true, c:bo});
+      au.forEach((l, i) => { o += ftT(x + 10, y + 40 + i * 16, l, {fs:13, it:/realismo/.test(l), c:/realismo/.test(l) ? bo : FT_TINTA}); });
+    });
+    return pie144(t144(o, "Algunos movimientos de la literatura latinoamericana"), "Las fechas son aproximadas: los movimientos se superponen y cada autor tiene su recorrido."); }},
+  {id:"len144-informe", mat:"lengua", t:"Partes del informe y de la monografía, y cómo citar", k:/expositivos y academicos|informe|monografia/, svg:() => {
+    let o = "";
+    [["Portada", "título, autor, curso, fecha"], ["Índice", "partes y páginas"], ["Introducción", "tema, objetivo y organización"], ["Desarrollo", "subtítulos, explicaciones y citas"], ["Conclusión", "responde a la introducción"], ["Bibliografía", "todas las fuentes, en APA"]].forEach(([t, d], i) => { o += c144(30, 60 + i * 60, 330, 52, i % 2 ? "#ffffff" : HIS_CLARO.azul, FT_AZUL, [t, d], {fs:13, b1:1}); });
+    o += c144(390, 60, 380, 112, HIS_CLARO.verde, FT_VERDE, ["Cita directa", "se copia entre comillas, con página:", "«La caña debe molerse en pocas", "horas» (Pérez, 2020, p. 14)."], {fs:13, b1:1});
+    o += c144(390, 184, 380, 94, HIS_CLARO.naranja, FT_NARANJA, ["Cita indirecta", "se dice con otras palabras:", "Según Pérez (2020), la caña…"], {fs:13, b1:1});
+    o += c144(390, 290, 380, 110, HIS_CLARO.gris, FT_SUAVE, ["En la bibliografía", "Pérez, A. (2020). La zafra en", "Tucumán. Editorial del Norte."], {fs:13, b1:1});
+    return pie144(t144(o, "Cómo se organiza un informe y cómo se cita"), "Citar dice de dónde sale cada idea: es honestidad con quien lee y con quien escribió."); }},
+  {id:"len144-debate", mat:"lengua", t:"Cómo se organiza un debate", k:/oralidad|debate/, svg:() => {
+    let o = c144(290, 60, 220, 64, HIS_CLARO.gris, FT_SUAVE, ["Moderador", "da la palabra y controla el tiempo"], {fs:12, b1:1});
+    o += c144(30, 150, 280, 90, HIS_CLARO.azul, FT_AZUL, ["Equipo A", "sostiene una tesis", "con argumentos y fuentes"]);
+    o += c144(490, 150, 280, 90, HIS_CLARO.rojo, FT_ROJO, ["Equipo B", "sostiene la tesis contraria", "y refuta los argumentos"]);
+    o += ftFlecha(330, 195, 470, 195, FT_TINTA, 2) + ftFlecha(470, 205, 330, 205, FT_TINTA, 2);
+    [["1. Presentación", "cada equipo expone"], ["2. Réplica", "responde al otro"], ["3. Preguntas", "del público"], ["4. Cierre", "síntesis de cada equipo"]].forEach(([t, d], i) => { const x = 22 + i * 192; o += c144(x, 280, 176, 62, HIS_CLARO.naranja, FT_NARANJA, [t, d]); if (i < 3) o += ftFlecha(x + 178, 311, x + 190, 311, FT_TINTA, 2.5); });
+    o += ftT(400, 380, "Público: toma notas con una grilla (claridad, fundamentos, respeto de los turnos)", {a:"middle", fs:14, c:FT_SUAVE});
+    return pie144(t144(o, "Un debate tiene reglas: roles, turnos y tiempos"), "Debatir no es ganar a los gritos: es escuchar al otro y responderle con fundamentos."); }},
+  {id:"len144-contexto", mat:"lengua", t:"Leer una obra en su contexto", k:/literatura argentina/, svg:() => {
+    let o = c144(300, 196, 200, 80, HIS_CLARO.naranja, FT_NARANJA, ["La obra", "¿qué cuenta y cómo?"], {fs:15, b1:1});
+    const C = [[40, 70, "Autor", "quién escribe y desde dónde", HIS_CLARO.azul, FT_AZUL], [520, 70, "Época", "qué pasaba en el país", HIS_CLARO.verde, FT_VERDE], [40, 320, "Tema", "memoria, identidad, familia, trabajo", HIS_CLARO.violeta, FT_VIOLETA], [520, 320, "Lector de hoy", "qué nos dice ahora", HIS_CLARO.rojo, FT_ROJO]];
+    C.forEach(([x, y, t, d, f, b]) => { o += c144(x, y, 240, 80, f, b, [t, d], {fs:13, b1:1}) + ftFlecha(x + 120 + (x < 400 ? 60 : -60), y + (y < 200 ? 84 : -4), x < 400 ? 300 : 500, y < 200 ? 200 : 272, b, 2); });
+    return pie144(t144(o, "Una obra se entiende mejor en su contexto"), "La literatura no copia la historia: la mira desde una voz, un lugar y un momento."); }},
+  {id:"len144-titulares", mat:"lengua", t:"Un mismo hecho, dos titulares: subjetividad en los medios", k:/medios/, svg:() => {
+    let o = c144(30, 66, 360, 120, "#ffffff", FT_TINTA, ["Medio A", "«Caos en el centro:", "manifestantes cortaron", "la avenida»"], {fs:16, b1:1});
+    o += c144(410, 66, 360, 120, "#ffffff", FT_TINTA, ["Medio B", "«Docentes marcharon por", "la avenida para reclamar", "por sus salarios»"], {fs:16, b1:1});
+    o += c144(30, 198, 360, 62, HIS_CLARO.rojo, FT_ROJO, ["«caos», «cortaron»", "el foco está en la molestia"], {fs:13, b1:1});
+    o += c144(410, 198, 360, 62, HIS_CLARO.verde, FT_VERDE, ["«docentes», «reclamar»", "el foco está en quiénes y por qué"], {fs:13, b1:1});
+    [["Palabras", "valorativas"], ["Verbos de decir", "denunció, admitió"], ["Fuentes", "a quién se cita"], ["Imagen", "qué foto se elige"]].forEach(([t, d], i) => { o += c144(30 + i * 188, 290, 176, 64, HIS_CLARO.azul, FT_AZUL, [t, d]); });
+    o += ftT(400, 386, "Preguntas para leer cualquier nota: ¿quién habla?, ¿qué palabras elige?, ¿qué deja afuera?", {a:"middle", fs:14, c:FT_SUAVE});
+    return pie144(t144(o, "Un mismo hecho, dos titulares"), "Ningún titular es neutro: elegir las palabras ya es una forma de mirar el hecho."); }}
+];
+
+/* En Lengua, las figuras de Lengua del tema (antes «Reflexión sobre la lengua» traía la reflexión de la luz) */
+function figurasTemaV145(){
+  const L = figurasTemaV144();
+  try {
+    if (len144()){
+      const T = lenTema144();
+      if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean);
+      return L.filter(f => f.mat === "lengua");
+    }
+    return L.filter(f => !/^len144-/.test(f.id));
+  } catch (e) { logSilencioso(e); return L; }
+}
+/* Lengua no usa fórmulas */
+function fxDelTema(){
+  const L = fxDelTemaV144();
+  try { return len144() ? [] : L; } catch (e) { logSilencioso(e); return L; }
+}
+function initV144(){
+  try {
+    FIG144.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV144", e, "aviso"); }
+}
+/* ============================================================
+   Versión 145: Historia tema por tema.
+   Cada tema trae una fuente o situación de inicio propia (con anclajes en Tucumán cuando los hay), objetivos,
+   actividades y cierre, NAP que corresponden al tema y sus figuras. Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado145(tema){
+  try { return legado144(tema) || (!!state.leg145 && state.leg145 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV145(); f.r145 = 1; f.leg145 = state.leg145 || ""; return f; }
+function aplicar(saved){
+  state.leg145 = saved && saved.v ? (saved.r145 ? (saved.leg145 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV145(saved);
+}
+function his145(){ try { return mat136(val("materia")) === "historia" && !legado145(val("tema")); } catch (e) { return false; } }
+function hisTema145(){
+  try { const a = anio143(), tn = temaN143(val("tema")); return HIS145.find(x => x.a.includes(a) && x.k.test(tn)) || null; }
+  catch (e) { logSilencioso(e); return null; }
+}
+
+/* «el modelo agroexportador e la inmigración»: la «e» va solo delante de «i» o «hi»; si la parte siguiente lleva artículo, vuelve a ser «y» */
+function temaInfo(t){
+  const r = temaInfoV145(t);
+  try { if (r && r.txt && !legado145(val("tema"))) r.txt = r.txt.replace(/ e (?=(el|la|los|las|un|una) )/g, " y "); } catch (e) { logSilencioso(e); }
+  return r;
+}
+
+/* {a: años, k: tema, f: fuente o situación, fu: de dónde sale, q: preguntas, og, ob, de, ci, cr, nap, fig} */
+const HIS145 = [
+  {a:["7"], k:/^historia$/,
+   f:"La casa donde se declaró la independencia en 1816 se demolió casi entera en 1903; solo se conservó el salón de la jura. La fachada que hoy se ve en la calle Congreso se reconstruyó en 1943 a partir de una fotografía tomada en 1869.",
+   fu:"situación escrita para la clase a partir de la historia del Museo Casa Histórica de la Independencia",
+   q:"¿La Casa Histórica que visitamos es la misma de 1816? ¿Cómo sabemos cómo era? ¿Qué cambió y qué se conservó?",
+   og:"Que los estudiantes expliquen la historia como una interpretación del pasado hecha con fuentes, y usen el tiempo histórico y las periodizaciones para ordenar hechos.",
+   ob:["Distinguir fuentes primarias y secundarias, y preguntar a cada una quién la produjo, cuándo y para qué.", "Ubicar hechos en una línea de tiempo usando siglos, décadas y las referencias antes y después de Cristo.", "Reconocer cambios y continuidades entre el pasado y el presente en un caso cercano.", "Explicar por qué existen distintas periodizaciones e interpretaciones sobre un mismo pasado."],
+   de:["Se observan dos imágenes de la Casa Histórica (la fotografía de 1869 y una actual) y se anotan en dos columnas los cambios y las continuidades.", "Se clasifican en grupos distintas fuentes (la fotografía, el acta de 1816, una página del manual, un relato de un guía del museo) en primarias y secundarias, y se responde para cada una: quién la produjo, cuándo y con qué intención.", "Cada grupo arma una línea de tiempo con hechos de la historia de la casa y de la ciudad (traslado desde Ibatín en 1685, 1816, 1869, 1903, 1943) y calcula en qué siglo ocurrió cada uno.", "El docente presenta la periodización tradicional (Antigüedad, Edad Media, Moderna y Contemporánea) y se discute quién la armó y desde dónde: ¿sirve igual para la historia de América?", "Debate breve: ¿quiénes son los protagonistas de la historia? Los estudiantes justifican su respuesta con lo trabajado."],
+   ci:["Cada estudiante escribe una pregunta que le haría a una fuente de su propia familia (una foto, una carta, un objeto).", "Se pega en la carpeta la línea de tiempo corregida con las referencias de siglos."],
+   cr:"Ubica hechos en el tiempo histórico usando siglos y periodizaciones.",
+   nap:[], fig:["his145-tiempo"]},
+  {a:["7"], k:/^primeras sociedades/,
+   f:"En la Cueva de las Manos, en Santa Cruz, hay cientos de manos pintadas en la roca hace unos 9000 años por grupos de cazadores-recolectores. En el valle de Tafí, en Tucumán, se levantaron menhires hace unos 2000 años, cerca de aldeas de agricultores con corrales y terrazas de cultivo.",
+   fu:"situación escrita para la clase",
+   q:"¿Qué diferencias imaginan entre la vida de quienes pintaron las manos y la de quienes levantaron los menhires? ¿Por qué unos se movían y otros se quedaban en un lugar?",
+   og:"Que los estudiantes expliquen el paso del nomadismo al sedentarismo como un proceso largo, relacionando la agricultura con el excedente económico, la división del trabajo y la aparición de desigualdades.",
+   ob:["Caracterizar la vida de los cazadores-recolectores nómadas: obtención de alimentos, herramientas y organización del grupo.", "Explicar cómo la agricultura y la domesticación de animales favorecieron el sedentarismo.", "Relacionar el excedente económico con la división del trabajo y la diferenciación social.", "Reconocer en sitios arqueológicos cercanos (como los menhires de Tafí) evidencias de sociedades agrícolas."],
+   de:["Se proyectan imágenes de la Cueva de las Manos y de los menhires del Parque de los Menhires; en parejas anotan qué nos dicen esas evidencias sobre la forma de vida de cada grupo.", "Lectura guiada de un texto sobre cazadores-recolectores y primeros agricultores; se completa un cuadro comparativo: alimentación, vivienda, herramientas, movilidad y organización.", "Con la figura del esquema, se reconstruye la cadena agricultura, excedente, división del trabajo y jerarquías, explicando cada paso con un ejemplo.", "Se discute qué es una cultura y qué es una sociedad, y por qué el sedentarismo cambió la relación con la tierra.", "Debate guiado: ¿la agricultura mejoró la vida de todos? Cada grupo fundamenta su postura con datos del texto."],
+   ci:["Cada estudiante explica con sus palabras qué es el excedente y quiénes podían dedicarse a otras tareas gracias a él.", "Se agrega al cuadro un ejemplo de la región: las aldeas de Tafí."],
+   cr:"Explica cómo el excedente agrícola permitió la división del trabajo.",
+   nap:["División del trabajo", "Diferenciación social"], fig:["his145-neolitico"]},
+  {a:["7"], k:/^sociedades de la antiguedad clasica/,
+   f:"«Tenemos un régimen de gobierno que se llama democracia, porque no se gobierna para unos pocos sino para la mayoría.» En la Atenas que elogiaba Pericles, sin embargo, no votaban las mujeres, ni los extranjeros, ni las personas esclavizadas.",
+   fu:"versión adaptada del discurso fúnebre de Pericles según Tucídides, Historia de la guerra del Peloponeso, siglo V a. C.",
+   q:"¿Era una democracia para todos? ¿Quiénes decidían en Atenas y quiénes quedaban afuera? ¿Qué diferencia hay con nuestra democracia?",
+   og:"Que los estudiantes analicen la democracia ateniense, la República y el Imperio romano como formas de organizar el poder, reconociendo quiénes participaban.",
+   ob:["Caracterizar la democracia ateniense: quiénes eran ciudadanos, cómo se decidía y quiénes quedaban excluidos.", "Comparar la República y el Imperio romano según quién gobernaba y cómo se tomaban las decisiones.", "Explicar el papel de la esclavitud en la economía de Grecia y de Roma.", "Identificar causas internas y externas de la crisis del Imperio romano de Occidente."],
+   de:["Se analiza la fuente del inicio: quién habla, cuándo, para quién y qué deja afuera; se subrayan las palabras que definen la democracia.", "En grupos completan un cuadro comparativo entre la democracia ateniense, la República romana y el Imperio romano: quién gobierna, quiénes participan, quiénes no y cómo se decide.", "Lectura de un texto sobre la esclavitud en las sociedades de la antigüedad clásica, Grecia y Roma: de dónde venían las personas esclavizadas y qué trabajos hacían.", "Se ordenan en una línea de tiempo hechos clave (reformas de Clístenes en Atenas, fin de la monarquía en Roma, Augusto, caída de Roma en el 476) y se calcula cuántos siglos separan cada uno.", "Debate: ¿podemos llamar democracia a la ateniense? Cada grupo argumenta con datos del cuadro."],
+   ci:["Se completa en el pizarrón la columna «nuestra democracia» del cuadro comparativo.", "Cada estudiante anota una causa de la crisis del Imperio romano y la explica en dos renglones."],
+   cr:"Compara la democracia ateniense, la República y el Imperio romano según quiénes participaban.",
+   nap:["Estado, democracia representativa", "Diferenciación social"], fig:["his145-antiguedad"]},
+  {a:["7"], k:/^sociedad feudal/,
+   f:"Pedro vive en una aldea cerca del castillo. Tres días por semana trabaja las tierras del señor; el resto, su propia parcela, de la que entrega una parte de la cosecha. Paga por usar el molino y el horno del señor, y no puede irse de la aldea sin permiso. Los domingos va a la iglesia, que también cobra el diezmo.",
+   fu:"situación escrita para la clase, basada en las obligaciones de un campesino en la Europa feudal del siglo XI",
+   q:"¿Por qué Pedro trabaja para otro? ¿Qué recibe a cambio? ¿Podría cambiar su situación?",
+   og:"Que los estudiantes expliquen la sociedad feudal a partir de las relaciones entre señores y campesinos, y la comparen con las sociedades bizantina y musulmana.",
+   ob:["Explicar la transición hacia el feudalismo después de la caída del Imperio romano de Occidente.", "Describir las relaciones entre señores y campesinos: servidumbre, tributos y protección.", "Comparar la sociedad cristiana feudal con las sociedades bizantina y musulmana.", "Identificar las causas de la crisis del feudalismo y del resurgimiento urbano."],
+   de:["A partir de la situación de Pedro, los estudiantes hacen una lista de las obligaciones del campesino y de lo que recibe del señor; se introduce el concepto de servidumbre.", "Con la figura de la sociedad feudal, se explica quiénes rezaban, quiénes combatían y quiénes trabajaban, y cómo se justificaba esa desigualdad.", "Lectura de un texto sobre la vida cotidiana en el feudo y en el castillo; cada grupo dibuja un plano del feudo con sus partes.", "En grupos comparan la sociedad cristiana con las sociedades bizantina y musulmana: ciudades, comercio, religión y saberes.", "Se analiza la crisis del siglo XIV (peste, hambrunas, revueltas) y el crecimiento de las ciudades y la burguesía; se argumenta qué cambió para los campesinos."],
+   ci:["Cada estudiante escribe una carta breve de Pedro contando su semana, usando tres conceptos de la clase.", "Se completa en el pizarrón una tabla de causas de la crisis del feudalismo."],
+   cr:"Explica las relaciones entre señores y campesinos en la sociedad feudal.",
+   nap:["Diferenciación social", "División del trabajo"], fig:["his145-feudal"]},
+  {a:["8"], k:/^sociedades americanas originarias/,
+   f:"En los Valles Calchaquíes, la Ciudad Sagrada de Quilmes llegó a reunir miles de habitantes, con terrazas de cultivo, viviendas de piedra y un pucará en lo alto del cerro. Resistieron a los españoles más de un siglo; en 1667 los sobrevivientes fueron trasladados a pie hasta las cercanías de Buenos Aires.",
+   fu:"situación escrita para la clase a partir de la historia de la Ciudad Sagrada de Quilmes",
+   q:"¿Cómo se organizaba una sociedad de varios miles de personas en un valle de altura? ¿Por qué creen que resistieron tanto tiempo? ¿Por qué hay una ciudad Quilmes en Buenos Aires?",
+   og:"Que los estudiantes caractericen las sociedades americanas originarias según su organización del trabajo, sus jerarquías y su religión, en casos como Chavín, los incas, los diaguitas y los quilmes.",
+   ob:["Diferenciar cazadores-recolectores, sociedades agrícolas, jefaturas y estados o imperios.", "Explicar cómo el Imperio inca organizaba el trabajo y el excedente: ayllu, mita y reciprocidad.", "Describir la organización de los diaguitas y de los quilmes en los valles del noroeste.", "Reconocer la legitimación religiosa del poder en sociedades como Chavín y los incas."],
+   de:["Se ubican en un mapa del noroeste los Valles Calchaquíes, Quilmes, Tafí y el Camino del Inca; se relaciona el relieve con las formas de cultivo en terrazas.", "En grupos leen textos breves sobre Chavín, los incas, los diaguitas y los quilmes, y completan un cuadro: cómo obtenían alimentos, quién gobernaba, cómo se repartía el trabajo y qué papel tenía la religión.", "Con el cuadro se clasifican las sociedades en cazadores-recolectores, jefaturas e imperios, y se discute qué cambió cuando apareció el excedente.", "Se explica la mita incaica como trabajo por turnos para el Estado, y se la compara con la reciprocidad dentro del ayllu.", "Se analiza la resistencia calchaquí y el traslado de los quilmes: los estudiantes argumentan por qué es parte de la historia de Tucumán."],
+   ci:["Cada grupo explica a otro una de las sociedades del cuadro con un dibujo o un esquema.", "Se anota en la carpeta qué pueblos originarios viven hoy en Tucumán (por ejemplo, la comunidad india de Quilmes y los diaguitas de Amaicha)."],
+   cr:"Caracteriza sociedades originarias americanas según su organización del trabajo.",
+   nap:["Sociedades originarias americanas", "División del trabajo"], fig:["h-originarios"]},
+  {a:["8"], k:/^contacto entre sociedades americanas y europa/,
+   f:"«Ellos deben ser buenos servidores y de buen ingenio, que veo que muy presto dicen todo lo que les decía, y creo que ligeramente se harían cristianos.»",
+   fu:"Diario de Cristóbal Colón, octubre de 1492",
+   q:"¿Cómo mira Colón a las personas que encuentra? ¿Qué quería de ellas? ¿Qué habrán pensado ellas de los recién llegados?",
+   og:"Que los estudiantes expliquen la expansión europea de los siglos XV y XVI y analicen el contacto con América desde las miradas de europeos y americanos.",
+   ob:["Explicar las causas de la expansión ultramarina europea: comercio, técnicas de navegación y fortalecimiento del poder real.", "Caracterizar el Estado moderno y el absolutismo: ejército, impuestos, burocracia y poder del rey.", "Relacionar la Reforma y la Contrarreforma con la evangelización en América.", "Analizar fuentes del contacto distinguiendo el punto de vista de quien escribe."],
+   de:["Se analiza el fragmento del diario de Colón: quién escribe, para quién (los reyes que financian el viaje) y qué palabras muestran lo que buscaba.", "Lectura de un texto sobre el Estado moderno y el absolutismo; en grupos completan un esquema con los recursos del rey (ejército, impuestos, funcionarios) y para qué los usaba.", "Con un mapa de las rutas de Portugal y Castilla, se explica por qué se buscaba un camino hacia Asia y qué técnicas lo hicieron posible.", "Se presenta la Reforma de Lutero y la respuesta católica, y se discute por qué la Corona de Castilla puso tanto empeño en evangelizar América.", "Se lee una versión de la visión de los vencidos (los relatos nahuas recogidos por Sahagún) y se compara con el diario de Colón: cada grupo argumenta qué cambia según quién cuenta."],
+   ci:["Se completa en el pizarrón un cuadro de doble entrada: qué buscaban los europeos y qué perdieron los pueblos americanos.", "Cada estudiante escribe el 12 de octubre desde la mirada de una persona taína."],
+   cr:"Explica las causas de la expansión europea de los siglos XV y XVI.",
+   nap:["Expansión ultramarina europea", "Conquista y colonización europea"], fig:["his145-contacto"]},
+  {a:["8"], k:/^dominacion colonial americana/,
+   f:"San Miguel de Tucumán se fundó en 1565 en Ibatín, al pie del cerro. En 1685 la ciudad se trasladó al sitio actual, más cerca del camino que iba de Potosí a Buenos Aires. Por ese camino pasaban mulas, carretas, tejidos y la plata de las minas.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué una ciudad se muda entera? ¿Qué tenía que ver Tucumán con unas minas de plata que estaban a más de mil kilómetros?",
+   og:"Que los estudiantes expliquen el sistema colonial español a partir de la minería de Potosí, el monopolio comercial y el trabajo forzado, y reconozcan las rebeliones indígenas.",
+   ob:["Explicar el funcionamiento del espacio colonial organizado alrededor de la minería de Potosí.", "Describir la ciudad colonial: traza, cabildo, iglesia y grupos sociales.", "Analizar las formas de trabajo forzado (mita, encomienda y esclavitud) y sus consecuencias en la población originaria.", "Reconocer las rebeliones indígenas y el papel de la Iglesia en la sociedad colonial."],
+   de:["Con el esquema del circuito de Potosí, los estudiantes ubican qué aportaba cada región (Tucumán, Córdoba, Buenos Aires) y explican por qué Tucumán se trasladó en 1685.", "Se observa un plano de una ciudad colonial (traza en damero, plaza, cabildo, iglesia, solares) y se lo compara con el centro de San Miguel de Tucumán hoy.", "Lectura de fuentes sobre la mita minera de Potosí y la encomienda; en grupos responden quién trabajaba, para quién y en qué condiciones.", "Se presenta la sociedad de castas y la llegada de personas africanas esclavizadas; se discute cómo se justificaba la desigualdad.", "Se analiza la rebelión de Túpac Amaru II (1780) y los Grandes Alzamientos Calchaquíes; cada grupo fundamenta qué reclamaban."],
+   ci:["Se completa un mapa conceptual del sistema colonial con las palabras: minería, monopolio, mita, encomienda, cabildo e Iglesia.", "Cada estudiante explica en tres renglones por qué Potosí es parte de la historia de Tucumán."],
+   cr:"Explica el sistema colonial español a partir de la minería de Potosí.",
+   nap:["Sistema colonial español", "Conquista y colonización europea"], fig:["his145-potosi", "h-originarios"]},
+  {a:["8"], k:/^cambios de los siglos xviii y xix/,
+   f:"«Los hombres nacen y permanecen libres e iguales en derechos. Las distinciones sociales solo pueden fundarse en la utilidad común.»",
+   fu:"Declaración de los Derechos del Hombre y del Ciudadano, artículo 1, Francia, 1789",
+   q:"¿Contra quién se escribió esta frase? ¿Qué significaba en una sociedad donde nobles y clero tenían privilegios? ¿Se cumplió para todos?",
+   og:"Que los estudiantes expliquen la Revolución Industrial y la Revolución Francesa, y las relacionen con las Reformas Borbónicas y el Virreinato del Río de la Plata.",
+   ob:["Explicar los cambios en la producción que trajo la Revolución Industrial y los conflictos sociales que generó.", "Reconocer las ideas de la Ilustración y su relación con la Revolución Francesa.", "Analizar las innovaciones políticas y sociales de la Revolución Francesa a partir de fuentes.", "Relacionar las Reformas Borbónicas con la creación del Virreinato del Río de la Plata en 1776."],
+   de:["Se analiza el artículo 1 de la Declaración: qué derechos proclama, contra qué orden se escribe y quiénes quedaron afuera (mujeres, personas esclavizadas en las colonias).", "Con la figura de la doble revolución, se explican los cambios en la producción (máquina de vapor, fábricas, obreros) y en la política (soberanía popular, derechos).", "En grupos leen textos breves de Montesquieu y Rousseau y anotan qué idea de gobierno proponen.", "Se explican las Reformas Borbónicas y la creación del Virreinato del Río de la Plata (1776), y se ubica en un mapa la nueva capital, Buenos Aires.", "Debate: ¿qué tienen que ver las revoluciones europeas con lo que pasaría en el Río de la Plata en 1810? Cada grupo argumenta su respuesta."],
+   ci:["Se completa un cuadro de dos columnas: cambios económicos y cambios políticos de la época.", "Cada estudiante elige un artículo de la Declaración y explica si hoy se cumple en su barrio."],
+   cr:"Explica los cambios que produjeron la Revolución Industrial y la Revolución Francesa.",
+   nap:["Revolución Francesa", "Revolución Industrial", "Sistema colonial español"], fig:["his145-revoluciones"]},
+  {a:["8"], k:/^independencias americanas/,
+   f:"«… es voluntad unánime e indubitable de estas Provincias romper los violentos vínculos que las ligaban a los reyes de España, recuperar los derechos de que fueron despojadas, e investirse del alto carácter de una nación libre e independiente del rey Fernando VII, sus sucesores y metrópoli.»",
+   fu:"Acta de la Independencia, San Miguel de Tucumán, 9 de julio de 1816",
+   q:"¿Por qué se reunieron en Tucumán y no en Buenos Aires? ¿Qué quiere decir «recuperar los derechos de que fueron despojadas»? ¿Qué pasó entre 1810 y 1816?",
+   og:"Que los estudiantes expliquen las revoluciones de 1810 y los procesos independentistas americanos como procesos multicausales, y reconozcan los conflictos entre caudillos y proyectos de organización nacional que siguieron a la independencia.",
+   ob:["Explicar las causas externas e internas de la Revolución de Mayo.", "Ubicar en una línea de tiempo los hechos principales entre 1810 y 1820, incluido el Congreso de Tucumán.", "Analizar el Acta de la Independencia como fuente: quién la firma, a quién se dirige y qué decide.", "Comparar los proyectos de organización nacional en disputa después de 1820."],
+   de:["Se analiza el Acta de la Independencia: quiénes la firmaron, qué provincias estaban representadas y cuáles no, y por qué el Congreso se reunió en Tucumán.", "Con el esquema de causas de la Revolución de Mayo, se distinguen causas externas e internas y se discute cuál pesó más.", "En grupos arman una línea de tiempo 1810-1820 con las expediciones al Alto Perú, la batalla de Tucumán (1812), el Congreso (1816) y el cruce de los Andes (1817).", "Se compara el proceso del Río de la Plata con otro proceso independentista americano (México o el norte de América del Sur).", "Se presentan las posturas de unitarios y federales y el papel de los caudillos; cada grupo argumenta qué proyecto defendería y por qué."],
+   ci:["Cada estudiante responde en tres renglones por qué la independencia se declaró en 1816 y no en 1810.", "Se completa el esquema de síntesis en el pizarrón con causas, hechos y consecuencias."],
+   cr:"Explica las causas de las revoluciones de 1810 distinguiendo causas externas e internas.",
+   nap:["Independencias hispanoamericanas", "Primeros intentos de organización"], fig:["h-indep", "h-esq-mayo", "h-mayo"]},
+  {a:["9"], k:/^modernizacion latinoamericana/,
+   f:"«… con el objeto de constituir la unión nacional, afianzar la justicia, consolidar la paz interior, proveer a la defensa común, promover el bienestar general, y asegurar los beneficios de la libertad, para nosotros, para nuestra posteridad, y para todos los hombres del mundo que quieran habitar en el suelo argentino…»",
+   fu:"Preámbulo de la Constitución Nacional, 1853",
+   q:"¿A quiénes invita el preámbulo a vivir en la Argentina? ¿Por qué un país querría atraer gente de otros lugares? ¿Quiénes votaban en esa época?",
+   og:"Que los estudiantes expliquen la modernización latinoamericana en el caso argentino (1853-1916): la Constitución, el modelo agroexportador, la inmigración y la Ley Sáenz Peña.",
+   ob:["Analizar la Constitución de 1853 como base de la organización del Estado nacional.", "Explicar el funcionamiento del modelo agroexportador y el papel del Estado liberal.", "Relacionar la inmigración masiva con los cambios sociales y los nuevos conflictos.", "Explicar la Ley Sáenz Peña (1912) y sus efectos en la ampliación de la ciudadanía."],
+   de:["Se presenta la modernización latinoamericana de fines del siglo XIX y se analiza el caso argentino a partir del preámbulo: qué objetivos se propone la Constitución y por qué invita a «todos los hombres del mundo».", "Con el esquema del modelo agroexportador se explica qué exportaba la Argentina, qué importaba y qué papel cumplían los ferrocarriles; se relaciona con la llegada del tren a Tucumán en 1876 y el crecimiento de los ingenios.", "Lectura de datos de los censos de 1869, 1895 y 1914 sobre población e inmigrantes; los grupos explican qué cambió.", "Se presentan los conflictos de la época (huelgas, Ley de Residencia, conventillos) y la crisis del régimen oligárquico.", "Se analiza la Ley Sáenz Peña (voto secreto y obligatorio para los varones argentinos); debate: ¿fue una democracia plena? Cada grupo argumenta qué efectos tuvo en la ampliación de la ciudadanía y quiénes quedaban afuera."],
+   ci:["Se completa una línea de tiempo 1853-1916 con la Constitución, la federalización de Buenos Aires, la Ley Sáenz Peña y la elección de Yrigoyen.", "Cada estudiante anota quiénes seguían sin votar en 1916."],
+   cr:"Explica el funcionamiento del modelo agroexportador argentino.",
+   nap:["Construcción del Estado argentino", "Economía agroexportadora", "Reconfiguración social", "Crisis del régimen oligárquico"], fig:["h-estado", "h-esq-agro", "h-agro"]},
+  {a:["9"], k:/^conflictos internacionales y transformaciones sociales/,
+   f:"En 1940 un joven de Monteros deja la zafra y viaja en tren a Buenos Aires. Consigue trabajo en una fábrica textil de Avellaneda, vive en una pensión y se afilia al sindicato. El 17 de octubre de 1945 cruza el Riachuelo con sus compañeros y camina hasta la Plaza de Mayo.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué alguien dejaría Tucumán para trabajar en Buenos Aires en esos años? ¿Por qué había fábricas nuevas? ¿Por qué marcharon a la plaza?",
+   og:"Que los estudiantes expliquen cómo la crisis de 1929 y la Segunda Guerra Mundial impulsaron la industrialización y la migración interna, y analicen el Estado Benefactor peronista.",
+   ob:["Explicar los efectos de la crisis de 1929 en la economía agroexportadora argentina.", "Relacionar la industrialización por sustitución de importaciones con la migración interna.", "Caracterizar el Estado Benefactor y las políticas sociales del peronismo.", "Analizar el 17 de octubre de 1945 desde fuentes con distintos puntos de vista."],
+   de:["A partir de la situación del inicio, los estudiantes ubican en un mapa el recorrido del migrante y anotan qué lo empujó a irse y qué lo atrajo de Buenos Aires.", "Con el esquema de la sustitución de importaciones se explica la cadena: crisis de 1929, caída de exportaciones, fábricas locales y migración interna.", "Lectura de un texto sobre la Segunda Guerra Mundial y sus efectos en el comercio argentino.", "Se comparan dos fuentes sobre el 17 de octubre de 1945 (una crónica favorable y una crítica); cada grupo identifica el punto de vista de cada autor.", "Se analizan derechos del período (aguinaldo, vacaciones pagas, voto femenino de 1947) y se debate qué significaba el Estado Benefactor; cada grupo argumenta con datos."],
+   ci:["Se completa una línea de tiempo 1929-1955 con la crisis, la guerra, el 17 de octubre y las presidencias de Perón.", "Cada estudiante escribe qué derecho de esa época sigue vigente hoy."],
+   cr:"Explica la relación entre la crisis de 1929, la industrialización y la migración interna.",
+   nap:["Producción, distribución, consumo", "Estado argentino, esfera pública", "Transformaciones de los años veinte"], fig:["h-esq-d30", "h-d30", "h-peronismo"]},
+  {a:["9"], k:/^democracias y dictaduras/,
+   f:"Golpes de Estado en el Cono Sur: Brasil, 1964. Argentina, 1966. Chile, 11 de septiembre de 1973. Uruguay, junio de 1973. Argentina, 24 de marzo de 1976. En 1975 las dictaduras de la región coordinaron la persecución de opositores en lo que se conoció como Plan Cóndor.",
+   fu:"cronología preparada para la clase",
+   q:"¿Por qué hubo tantos golpes en tan pocos años y en países vecinos? ¿Qué tenía que ver lo que pasaba en el mundo? ¿Qué significa que se coordinaran?",
+   og:"Que los estudiantes analicen la alternancia entre democracias y dictaduras en América Latina en el siglo XX, en relación con las revoluciones y la Guerra Fría.",
+   ob:["Explicar las causas y los cambios de la Revolución Mexicana (1910) y de la Revolución Cubana (1959).", "Relacionar la Guerra Fría con la ola de dictaduras militares en el Cono Sur.", "Caracterizar el terrorismo de Estado y la coordinación represiva del Plan Cóndor.", "Comparar el funcionamiento de un gobierno democrático y de una dictadura."],
+   de:["Se ubican en un mapa de América del Sur los golpes de la cronología del inicio y se arma una línea de tiempo con colores para democracias y dictaduras.", "En grupos leen textos breves sobre la Revolución Mexicana y la Revolución Cubana y completan un cuadro: causas, actores, cambios y repercusión en América Latina.", "Se explica la Guerra Fría y la Doctrina de Seguridad Nacional: por qué Estados Unidos apoyó a gobiernos militares.", "Se define terrorismo de Estado y se analizan testimonios del informe Nunca Más; se presenta el Plan Cóndor.", "Con un cuadro comparativo entre democracia y dictadura (división de poderes, elecciones, libertad de prensa, derechos), cada grupo argumenta por qué la democracia es un valor."],
+   ci:["Cada estudiante completa la frase «En una dictadura no hay…» con tres ejemplos de la clase.", "Se suma la línea de tiempo coloreada a la carpeta."],
+   cr:"Relaciona la Guerra Fría con las dictaduras latinoamericanas.",
+   nap:["Derechos, deberes, vulneraciones", "Estado argentino, esfera pública", "Identidad, memoria colectiva"], fig:["his145-golpes", "h-dictadura"]},
+  {a:["9"], k:/^argentina y (la )?construccion democratica/,
+   f:"«Con la democracia no solo se vota, sino que también se come, se educa y se cura.» El 10 de diciembre de 1983 Raúl Alfonsín asumió la presidencia después de siete años de dictadura.",
+   fu:"frase de la campaña de Raúl Alfonsín, 1983",
+   q:"¿Qué esperaba la gente de la democracia en 1983? ¿Se cumplió esa promesa? ¿Qué cosas siguen pendientes?",
+   og:"Que los estudiantes expliquen la transición democrática y los cambios de la Argentina entre 1983 y 2001: el alfonsinismo, las reformas neoliberales y las crisis económicas.",
+   ob:["Caracterizar la transición democrática y el gobierno de Alfonsín, incluido el Juicio a las Juntas de 1985.", "Explicar la hiperinflación de 1989 y las reformas neoliberales de los años noventa.", "Analizar la crisis de 2001 y sus consecuencias sociales.", "Reconocer los cambios en las relaciones entre el Estado y los sindicatos, y en la vida cotidiana y la cultura."],
+   de:["Se analiza la frase del inicio y se arma con el grupo una lista de lo que se esperaba de la democracia; queda en el pizarrón.", "Con la línea de tiempo 1983-2001 se ubican el Juicio a las Juntas, la hiperinflación, la convertibilidad, las privatizaciones y la crisis de diciembre de 2001.", "En grupos leen fuentes sobre las privatizaciones y el desempleo en los años noventa; se averigua qué pasó en esos años con los talleres ferroviarios de Tafí Viejo.", "Se analizan las relaciones entre el gobierno y los sindicatos en cada etapa (paros generales, flexibilización laboral).", "Debate: ¿la democracia cumplió la promesa de 1983? Cada grupo argumenta con datos de la clase."],
+   ci:["Se vuelve a la lista del inicio y se marca qué se cumplió, qué no y qué cambió.", "Cada estudiante entrevista a un adulto sobre la crisis de 2001 para la próxima clase."],
+   cr:"Explica los cambios políticos y económicos de la Argentina entre 1983 y 2001.",
+   nap:["Estado argentino, esfera pública", "Producción, distribución, consumo", "Estratificación social"], fig:["h-democracia"]},
+  {a:["10", "11", "12"], k:/^argentina en el siglo xix/,
+   f:"«En América gobernar es poblar.» Juan Bautista Alberdi escribió esta frase en 1852, poco después de la batalla de Caseros, en un libro que serviría de base para la Constitución de 1853.",
+   fu:"Juan Bautista Alberdi, Bases y puntos de partida para la organización política de la República Argentina, 1852",
+   q:"¿Por qué Alberdi pensaba que hacía falta poblar? ¿Estaba vacío el territorio? ¿Qué hacía falta para que existiera un Estado nacional?",
+   og:"Que los estudiantes expliquen la construcción del Estado nacional argentino en el siglo XIX, sus atributos y los actores que quedaron excluidos.",
+   ob:["Explicar los conflictos entre unitarios y federales y el papel de las provincias y de Buenos Aires.", "Identificar los atributos del Estado nacional: territorio, ejército, moneda, leyes y administración.", "Ubicar en el tiempo los hechos clave de la organización nacional entre 1852 y 1880.", "Analizar las campañas militares sobre territorios indígenas como parte de la expansión del Estado."],
+   de:["Se analiza la frase de Alberdi: qué proyecto de país supone, quiénes cuentan como población y quiénes no.", "Con la línea de tiempo 1820-1880 se ubican Caseros, la Constitución de 1853, Pavón, las presidencias de Mitre, Sarmiento y Avellaneda, la llegada del tren a Tucumán en 1876 y la federalización de Buenos Aires en 1880.", "En grupos completan un cuadro con los atributos del Estado (territorio, ejército, moneda, leyes, educación) y una medida del período que construyó cada uno.", "Se leen fuentes sobre la Conquista del Desierto y la Guerra del Paraguay; cada grupo identifica el punto de vista del autor.", "Se debate qué significó la consolidación del Estado para las provincias del interior y para los pueblos indígenas; cada grupo fundamenta su postura."],
+   ci:["Se completa el esquema de los atributos del Estado en el pizarrón.", "Cada estudiante responde: ¿el Estado nacional se construyó con todos o contra algunos? Fundamentá en tres renglones."],
+   cr:"Explica cómo se construyó el Estado nacional argentino a partir de sus atributos.",
+   nap:["Nociones temporales", "Problemas sociales desde la multicausalidad"], fig:["h-estado", "h-federal"]},
+  {a:["10", "11", "12"], k:/^modelo agroexportador/,
+   f:"En el censo de 1914, casi uno de cada tres habitantes de la Argentina había nacido en otro país; en la ciudad de Buenos Aires, casi la mitad de la población era extranjera. Muchos vivían en conventillos: una pieza por familia, un baño para todo el patio.",
+   fu:"datos del Tercer Censo Nacional, 1914",
+   q:"¿Por qué venía tanta gente a la Argentina? ¿De dónde venía? ¿Qué encontraba al llegar? ¿Tienen antepasados inmigrantes?",
+   og:"Que los estudiantes expliquen el modelo agroexportador argentino (1880-1930) y relacionen la inmigración masiva con los cambios sociales de la época.",
+   ob:["Explicar el funcionamiento del modelo agroexportador y la división internacional del trabajo.", "Analizar datos censales sobre la inmigración y su distribución en el territorio.", "Describir las condiciones de vida de los inmigrantes y los conflictos obreros de la época.", "Reconocer las particularidades de economías regionales como la azucarera de Tucumán."],
+   de:["Se analizan los datos del censo de 1914 en un gráfico de barras: población nativa y extranjera en el país y en Buenos Aires.", "Con el esquema del modelo agroexportador se explica qué exportaba la Argentina, qué importaba y por qué llegaban inmigrantes; se discute qué pasa si los compradores dejan de comprar.", "Lectura de fuentes sobre los conventillos y la huelga de inquilinos de 1907; los grupos identifican problemas y reclamos.", "Se compara la economía de la pampa húmeda con la azucarera de Tucumán: mano de obra, mercado (interno o externo) y papel del ferrocarril.", "Cada grupo argumenta si el modelo benefició a todos o solo a algunos sectores."],
+   ci:["Se arma en la carpeta un mapa con las regiones del modelo y sus productos.", "Cada estudiante pregunta en su casa si tiene antepasados inmigrantes y de dónde vinieron."],
+   cr:"Relaciona la inmigración masiva con los cambios sociales de la época.",
+   nap:["Economías primario-exportadoras", "Lectura crítica de fuentes"], fig:["h-esq-agro", "h-agro"]},
+  {a:["10", "11", "12"], k:/^revolucion industrial/,
+   f:"En 1914, casi toda África estaba repartida entre potencias europeas. Solo dos países, Etiopía y Liberia, eran independientes. Las fronteras de muchas colonias se habían dibujado en Europa, en la Conferencia de Berlín de 1884-1885, sin que asistiera ningún africano.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué las potencias europeas querían territorios en África y en Asia? ¿Qué tiene que ver esto con las fábricas inglesas? ¿Por qué hay fronteras rectas en el mapa de África?",
+   og:"Que los estudiantes relacionen la Revolución Industrial con la expansión imperialista de fines del siglo XIX y expliquen el reparto colonial de África y Asia.",
+   ob:["Explicar los cambios técnicos, económicos y sociales de la Revolución Industrial.", "Relacionar la segunda Revolución Industrial con la búsqueda de materias primas, mercados y colonias.", "Analizar el reparto de África y Asia y las justificaciones del imperialismo.", "Reconocer la competencia entre potencias como una de las causas de la Primera Guerra Mundial."],
+   de:["Se compara un mapa de África de 1880 con uno de 1914 y se anota qué potencia dominaba cada región.", "Lectura guiada sobre la Revolución Industrial: máquina de vapor, fábricas, ferrocarril, nuevas clases sociales y condiciones de trabajo.", "Con el esquema del imperialismo se explica la cadena: industria que necesita materias primas y mercados, competencia entre potencias, reparto colonial.", "Se analiza una fuente de la época que justifica la dominación (la idea de «la carga del hombre blanco») y se identifica el punto de vista del autor.", "Debate: ¿cómo se relaciona la competencia imperialista con la Primera Guerra Mundial? Cada grupo argumenta con datos."],
+   ci:["Cada estudiante explica en tres renglones la relación entre una fábrica de Manchester y una mina en África.", "Se completa la línea de tiempo 1870-1914 en la carpeta."],
+   cr:"Relaciona la Revolución Industrial con la expansión imperialista.",
+   nap:["Expansión imperialista", "Problemas sociales desde la multicausalidad"], fig:["his145-imperialismo", "h-mundo"]},
+  {a:["10", "11", "12"], k:/^siglo xx/,
+   f:"El jueves 24 de octubre de 1929 las acciones de la Bolsa de Nueva York se derrumbaron. En pocos meses cerraron bancos y fábricas en Estados Unidos y en Europa, y los países que vendían materias primas, como la Argentina, vieron caer el precio de sus exportaciones.",
+   fu:"situación escrita para la clase",
+   q:"¿Cómo puede una crisis en Nueva York llegar a un campo de la Argentina? ¿Qué pasa con los trabajadores cuando cierran las fábricas? ¿Qué tiene que ver con una guerra diez años después?",
+   og:"Que los estudiantes expliquen las dos guerras mundiales y la crisis de 1929 como procesos encadenados, y caractericen los totalitarismos.",
+   ob:["Explicar las causas y consecuencias de la Primera Guerra Mundial.", "Analizar la crisis de 1929 y las respuestas de los Estados: keynesianismo y proteccionismo.", "Caracterizar los totalitarismos (fascismo, nazismo y estalinismo) y su relación con la crisis.", "Explicar las consecuencias de la Segunda Guerra Mundial, incluido el Holocausto."],
+   de:["Se arma con el grupo una cadena de consecuencias de la crisis de 1929 a partir de la situación del inicio, de Nueva York al campo argentino.", "Con la línea de tiempo 1870-1945 se ubican la Primera Guerra Mundial, la Revolución Rusa, la crisis de 1929, el ascenso del nazismo y la Segunda Guerra Mundial.", "En grupos leen textos breves sobre fascismo, nazismo y estalinismo, y completan un cuadro: partido único, líder, propaganda, persecución de opositores.", "Se analiza el New Deal como ejemplo de keynesianismo: qué hacía el Estado para salir de la crisis.", "Se trabaja con testimonios del Holocausto y se discute por qué se recuerda; cada grupo fundamenta qué enseñanza deja."],
+   ci:["Se completa el esquema que une la crisis de 1929 con los totalitarismos y la guerra.", "Cada estudiante escribe una pregunta que le haría a una persona que vivió la Segunda Guerra Mundial."],
+   cr:"Explica la crisis de 1929 y las guerras mundiales como procesos relacionados.",
+   nap:["Crisis de 1929", "Expansión imperialista"], fig:["h-mundo", "h-esq-d30"]},
+  {a:["10", "11", "12"], k:/^argentina entre 1916 y 1955/,
+   f:"En 1916 votaron por primera vez los varones con voto secreto y obligatorio, y ganó Hipólito Yrigoyen. En 1930 un golpe de Estado lo derrocó. En 1947 la Ley 13.010 reconoció el voto de las mujeres, que votaron por primera vez en 1951. En 1955 otro golpe derrocó a Perón.",
+   fu:"cronología preparada para la clase",
+   q:"¿Quiénes podían votar en 1916, en 1930 y en 1951? ¿Por qué la democracia se interrumpió dos veces? ¿Qué cambió en la vida de las mujeres con el voto?",
+   og:"Que los estudiantes expliquen la Argentina entre 1916 y 1955 como una etapa de ampliación de la ciudadanía y de golpes de Estado.",
+   ob:["Caracterizar los gobiernos radicales (1916-1930) y los conflictos sociales de la época.", "Explicar el golpe de 1930 y el fraude de la década infame.", "Analizar el peronismo: industrialización, derechos sociales, voto femenino y conflictos políticos.", "Relacionar la ampliación de la ciudadanía con las interrupciones del orden democrático."],
+   de:["Se construye con el grupo una línea de tiempo de la Argentina entre 1916 y 1955 a partir de la cronología del inicio, marcando con colores gobiernos elegidos y golpes de Estado.", "Lectura de fuentes sobre la Semana Trágica (1919) y la Patagonia rebelde; los grupos identifican actores y reclamos.", "Se analiza la década infame: golpe de 1930, fraude patriótico y pacto Roca-Runciman.", "Se trabaja el peronismo con fuentes de distinto signo (un discurso, una caricatura opositora) y se identifica el punto de vista de cada una.", "Se analiza la Ley 13.010 del voto femenino y el papel de Eva Perón; debate: ¿qué significa ampliar la ciudadanía? Cada grupo argumenta."],
+   ci:["Se completa en el pizarrón un cuadro de quiénes podían votar en 1912, 1930 y 1951.", "Cada estudiante explica un cambio y una continuidad del período."],
+   cr:"Explica la ampliación de la ciudadanía entre 1916 y 1955.",
+   nap:["Economías primario-exportadoras", "Populismos latinoamericanos", "Industrialización sustitutiva"], fig:["h-radical", "h-peronismo"]},
+  {a:["10", "11", "12"], k:/^guerra fria/,
+   f:"En agosto de 1961 apareció de un día para el otro un muro que partía Berlín en dos. Del otro lado quedaron vecinos, parientes y lugares de trabajo. El muro duró 28 años, hasta el 9 de noviembre de 1989. En esos mismos años, decenas de países de África y Asia se independizaron: solo en 1960 lo hicieron diecisiete países africanos.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué se levantó un muro en una ciudad? ¿Quiénes estaban enfrentados? ¿Por qué se la llama «fría» si hubo guerras en muchos lugares?",
+   og:"Que los estudiantes expliquen la Guerra Fría como enfrentamiento entre dos bloques, con sus repercusiones en América Latina, y analicen la descolonización de Asia y África.",
+   ob:["Caracterizar los dos bloques de la Guerra Fría: sistemas económicos, alianzas militares y zonas de influencia.", "Explicar conflictos de la Guerra Fría como la crisis de los misiles de 1962.", "Analizar la Revolución Cubana y su repercusión en América Latina.", "Explicar los procesos de descolonización de Asia y África y el surgimiento del Tercer Mundo."],
+   de:["Se ubica Berlín en un mapa de Europa de 1961 y se marcan los dos bloques; los estudiantes explican por qué una ciudad quedó dividida.", "Con el esquema de los bloques se completa un cuadro: capitalismo y socialismo, OTAN y Pacto de Varsovia, líderes y zonas de influencia.", "Se analiza la crisis de los misiles de 1962 como el momento de mayor riesgo nuclear.", "Lectura sobre la Revolución Cubana (1959) y la respuesta de Estados Unidos en América Latina (Alianza para el Progreso, apoyo a gobiernos militares).", "En grupos estudian la independencia de la India (1947) y la de Argelia (1962), y argumentan por qué fueron distintas."],
+   ci:["Se completa un mapa del mundo con colores para los dos bloques y los países no alineados.", "Cada estudiante explica en tres renglones por qué la Guerra Fría llegó a América Latina."],
+   cr:"Caracteriza los bloques enfrentados en la Guerra Fría.",
+   nap:["Guerra Fría", "Problemas sociales desde la multicausalidad"], fig:["his145-guerrafria"]},
+  {a:["10", "11", "12"], k:/^argentina entre 1955 y 1983/,
+   f:"El 22 de agosto de 1966 el gobierno de Onganía intervino siete ingenios tucumanos. Hacia 1968 ya habían cerrado once. Pueblos enteros como Santa Lucía o Lastenia vieron desaparecer su fuente de trabajo, y decenas de miles de tucumanos tuvieron que emigrar.",
+   fu:"situación escrita para la clase a partir de Bravo (coord.), 2022",
+   q:"¿Qué pasa con un pueblo cuando cierra la fábrica que le daba trabajo? ¿Quién tomó esa decisión y sin qué controles? ¿Cómo respondieron los trabajadores?",
+   og:"Que los estudiantes expliquen la inestabilidad política de la Argentina entre 1955 y 1983, con el cierre de los ingenios tucumanos como caso.",
+   ob:["Explicar la proscripción del peronismo y la alternancia entre gobiernos civiles débiles y golpes militares.", "Analizar el cierre de los ingenios tucumanos (1966-1968) y sus consecuencias sociales.", "Reconocer la movilización social y la violencia política entre 1969 y 1976.", "Caracterizar la última dictadura militar y el terrorismo de Estado."],
+   de:["Con la línea de tiempo de la Argentina entre 1955 y 1983 se ubican el golpe de 1955, los gobiernos de Frondizi e Illia, la dictadura de Onganía, el Cordobazo (1969) y el retorno de Perón (1973).", "Con el esquema de actores del cierre de ingenios, los grupos identifican qué decidió cada uno y qué intereses tenía.", "Se leen testimonios de trabajadores y vecinos de los pueblos azucareros; los grupos anotan consecuencias: desempleo, migración, cierre de escuelas y comercios.", "Se explica la violencia política de los años setenta y el Operativo Independencia (1975) en Tucumán como antecedente del terrorismo de Estado.", "Se caracteriza la última dictadura (1976-1983): plan económico, represión y desaparición de personas; cada grupo fundamenta por qué se habla de terrorismo de Estado."],
+   ci:["Se vuelve a la pregunta del inicio y cada grupo responde qué pasó con un pueblo azucarero.", "Se completa la línea de tiempo con los golpes de 1955, 1966 y 1976."],
+   cr:"Explica la inestabilidad política argentina entre 1955 y 1983.",
+   nap:["Inestabilidad política argentina", "Terrorismo de Estado"], fig:["h-prosc", "h-esq-ingenios", "h-ingenios", "h-dictadura"]},
+  {a:["10", "11", "12"], k:/^recuperacion democratica/,
+   f:"El 10 de diciembre de 1983 asumió Raúl Alfonsín. En 2001, después de dos años de recesión, el país atravesó una de sus peores crisis: el corralito, cinco presidentes en dos semanas y más de la mitad de la población bajo la línea de pobreza en 2002. Desde 1983, sin embargo, ningún golpe interrumpió la democracia.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué la democracia resistió crisis tan graves? ¿Qué cambió desde 1983? ¿Qué recuerdan en sus familias de 2001?",
+   og:"Que los estudiantes expliquen la recuperación democrática de 1983 y las transformaciones de la Argentina reciente, con la crisis de 2001 como punto de quiebre.",
+   ob:["Caracterizar la transición democrática y el Juicio a las Juntas de 1985.", "Explicar las reformas neoliberales de los años noventa y sus efectos sociales.", "Analizar la crisis de 2001 y la recuperación posterior.", "Reconocer los nuevos derechos ampliados en la Argentina reciente."],
+   de:["Se ubican en la línea de tiempo 1983-2015 los hechos del inicio y otros como la Guerra de Malvinas como antecedente, la hiperinflación de 1989 y la convertibilidad.", "En grupos leen fuentes sobre las privatizaciones y el desempleo de los años noventa, y relacionan los datos con la crisis de 2001.", "Se analizan testimonios de la crisis de 2001 (cacerolazos, piquetes, clubes del trueque) y se identifican actores y reclamos.", "Se presentan leyes de ampliación de derechos de la Argentina reciente (como la Asignación Universal por Hijo o el matrimonio igualitario) y se discute qué cambiaron.", "Debate: ¿por qué la democracia resistió? Cada grupo argumenta con datos de la clase."],
+   ci:["Se completa la línea de tiempo con los principales hechos del período.", "Cada estudiante comparte lo que le contaron en su casa sobre 2001 y lo relaciona con lo trabajado."],
+   cr:"Explica las transformaciones de la Argentina reciente usando datos y testimonios.",
+   nap:["Transformaciones de la Argentina entre 1983", "Guerra de Malvinas y transición"], fig:["h-democracia", "h-reciente"]},
+  {a:["10", "11", "12"], k:/^memoria, verdad y justicia/,
+   f:"«Señores jueces: quiero renunciar expresamente a toda pretensión de originalidad para cerrar esta requisitoria. Quiero utilizar una frase que no me pertenece, porque pertenece ya a todo el pueblo argentino. Señores jueces: Nunca más.»",
+   fu:"alegato del fiscal Julio César Strassera en el Juicio a las Juntas, 18 de septiembre de 1985",
+   q:"¿Por qué se juzgó a los comandantes de la dictadura? ¿Qué significa «Nunca más»? ¿Por qué el 24 de marzo es el Día de la Memoria por la Verdad y la Justicia?",
+   og:"Que los estudiantes expliquen el proceso de memoria, verdad y justicia sobre el terrorismo de Estado en la Argentina y reconozcan los sitios de memoria de Tucumán.",
+   ob:["Explicar qué fue el terrorismo de Estado y por qué se considera un crimen de lesa humanidad.", "Ubicar en el tiempo las etapas de la justicia: CONADEP, Juicio a las Juntas, leyes de impunidad, indultos y reapertura de los juicios.", "Reconocer el papel de los organismos de derechos humanos, como Madres y Abuelas de Plaza de Mayo.", "Identificar sitios de memoria de Tucumán, como la Escuelita de Famaillá, y su función."],
+   de:["Se analiza el fragmento del alegato: quién habla, ante quién, en qué año y qué pide. Se explica por qué el terrorismo de Estado se considera un crimen de lesa humanidad, que no prescribe.", "Con la línea de tiempo de la justicia se ubican la CONADEP (1983), el Juicio a las Juntas (1985), las leyes de Punto Final y Obediencia Debida (1986-1987), los indultos (1989-1990), la anulación de las leyes (2003) y la reapertura de los juicios.", "En grupos leen fragmentos del informe Nunca Más y testimonios de Madres y Abuelas de Plaza de Mayo; cada grupo explica qué buscaban y cómo se organizaron.", "Se presenta el Operativo Independencia (1975) y la Escuelita de Famaillá como sitio de memoria; se discute por qué Tucumán tiene un lugar especial en esta historia.", "Cada grupo argumenta por qué memoria, verdad y justicia son tres palabras distintas y qué agrega cada una."],
+   ci:["Se arma entre todos una propuesta para el acto del 24 de marzo en la escuela.", "Cada estudiante escribe qué significa para él o ella «Nunca más»."],
+   cr:"Ubica en el tiempo las etapas del proceso de memoria, verdad y justicia.",
+   nap:["Terrorismo de Estado", "Guerra de Malvinas y transición", "Lectura crítica de fuentes"], fig:["his145-memoria", "h-dictadura"]}
+];
+
+/* La clase de Historia con la fuente y las actividades del tema */
+function sugerenciasV112(ctx){
+  const o = sugerenciasV112V145(ctx);
+  try {
+    if (!o || state.modo !== "clase" || !his145()) return o;
+    const T = hisTema145(); if (!T) return o;
+    o.objgen = T.og;
+    o.objetivos = toList(T.ob);
+    o.inicio = toList([`${/^«/.test(T.f) ? "Se lee en voz alta esta fuente" : "Se presenta esta situación"}: ${lbComillas(T.f.replace(/^«|»$/g, ""))} (${T.fu}). Se pregunta: ${T.q}`, "Las respuestas se anotan en el pizarrón como hipótesis, para retomarlas al final de la clase."]);
+    o.desarrollo = toList(T.de);
+    o.cierre = toList(["Se retoman las hipótesis anotadas al inicio y se revisan con lo que se leyó y se trabajó.", ...T.ci]);
+    o.pregunta_g = T.q.split("?")[0].trim() + "?";
+    const q1 = o.pregunta_g;
+    if (o.ticket){ const L = o.ticket.split("\n"); L[0] = `Volvé a la pregunta del inicio: «${q1}» ¿Qué responderías ahora?`; o.ticket = L.join("\n"); }
+    if (o.ficha) o.ficha = o.ficha.split("\n").map(l => /^(Observá la situación|Pensá en la situación|Observá la imagen)/.test(l) ? `Releé la fuente del inicio (${T.fu}) y respondé: ${T.q}` : l).join("\n");
+    /* Criterios: el del tema en lugar del genérico, y uno por cada objetivo del tema en lugar de los de la plantilla */
+    const generico = c => /^usa correctamente los conceptos y el vocabulario especifico/.test(norm(c));
+    const dePlantilla = c => /^identifica los actores sociales que intervinieron en|^analiza fuentes historicas relacionadas con|^ubica en el tiempo y en el espacio los procesos vinculados|^explica causas y consecuencias de/.test(norm(c));
+    const cr = [sinPunto(T.cr), ...itemsLista(o.criterios || "").filter(c => !generico(c) && !dePlantilla(c))];
+    const temaR = raicesCoh(`${ctx.tema || ""} ${val("nombre")} ${nombreMateria(ctx.materia)}`);
+    T.ob.filter(x => !objetivoCubierto(x, cr, temaR)).map(criterioDeObjetivo).filter(Boolean).forEach(c => { if (!cr.some(k => norm(k) === norm(c))) cr.push(sinPunto(c)); });
+    o.criterios = toList([...new Set(cr)].slice(0, 8).map(lbPunto));
+    const fila = `${sinPunto(T.cr)} | Lo hace sin ayuda y con precisión, y lo explica con sus palabras | Lo hace correctamente | Lo hace en parte o con ayuda | Todavía no lo logra; necesita un ejemplo guiado`;
+    const limpiar = (v, rub) => v ? v.split("\n").map(l => generico(l) ? (rub ? fila : sinPunto(T.cr)) : l).filter(l => !dePlantilla(l)).join("\n") : v;
+    o.rubrica = limpiar(o.rubrica, true); o.cotejo = limpiar(o.cotejo); o.escala = limpiar(o.escala);
+  } catch (e) { registrarError("sugHis145", e, "aviso"); }
+  return o;
+}
+
+function napSugeridos(materia, anio, pesos, max, anual){
+  const R = napSugeridosV145(materia, anio, pesos, max, anual);
+  try {
+    if (anual || materia !== "historia" || !his145()) return R;
+    const T = hisTema145(), D = T && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras de Historia nuevas (historia mundial y tiempo histórico) */
+const c145 = (x, y, w, h, f, b, L, o) => hisCaja(x, y, w, h, f, b, L, o || {fs:14, b1:1});
+const t145 = (o, t) => ftT(400, 34, t, {a:"middle", fs:22, b:true}) + o;
+const pie145 = (o, t) => ftSvg(o + ftT(400, 470, t, {a:"middle", fs:14, b:true, c:FT_SUAVE}) + ftT(40, 492, "Esquema de Lapacho.", {fs:12, c:FT_SUAVE}));
+const FIG145 = [
+  {id:"his145-tiempo", mat:"historia", t:"Tiempo histórico: siglos, antes y después de Cristo, y fuentes", k:/^historia$/, svg:() => {
+    let o = `<line x1="50" y1="140" x2="750" y2="140" stroke="${FT_TINTA}" stroke-width="3"/><path d="M766 140 l-16 -8 v16z" fill="${FT_TINTA}"/>`;
+    [[90, "3000 a. C.", "escritura"], [250, "500 a. C.", "Atenas"], [400, "año 1", ""], [520, "1565", "Ibatín"], [610, "1816", "Independencia"], [700, "hoy", ""]].forEach(([x, a, h], i) => {
+      o += `<circle cx="${x}" cy="140" r="8" fill="${i === 2 ? FT_ROJO : FT_AZUL}"/>` + ftT(x, 118, a, {a:"middle", fs:14, b:true}) + (h ? ftT(x, 168, h, {a:"middle", fs:13, c:FT_SUAVE}) : "");
+    });
+    o += ftT(230, 200, "antes de Cristo (a. C.): se cuenta hacia atrás", {a:"middle", fs:13, c:FT_ROJO}) + ftT(580, 200, "después de Cristo (d. C.)", {a:"middle", fs:13, c:FT_ROJO});
+    o += c145(30, 222, 740, 50, HIS_CLARO.naranja, FT_NARANJA, ["Siglo = 100 años. El año 1816 está en el siglo XIX (del 1801 al 1900)."], {fs:15});
+    o += c145(30, 290, 360, 160, HIS_CLARO.azul, FT_AZUL, ["Fuentes primarias", "producidas en la época:", "el acta de 1816, una carta,", "una foto de 1869, un objeto"]);
+    o += c145(410, 290, 360, 160, HIS_CLARO.verde, FT_VERDE, ["Fuentes secundarias", "escritas después, por quien", "estudia el pasado: el manual,", "un libro de historia, un documental"]);
+    return ftSvg(t145(o, "¿Cuándo pasó y cómo lo sabemos?") + ftT(40, 482, "Esquema de Lapacho. Las distancias no son proporcionales al tiempo. A toda fuente se le pregunta: quién, cuándo y para qué.", {fs:12, c:FT_SUAVE})); }},
+  {id:"his145-neolitico", mat:"historia", t:"De la caza y la recolección a la agricultura: excedente y división del trabajo", k:/primeras sociedades/, svg:() => {
+    const P = [["Cazadores y", "recolectores", "nómadas", HIS_CLARO.gris, FT_SUAVE], ["Agricultura y", "domesticación", "de animales", HIS_CLARO.verde, FT_VERDE], ["Sedentarismo:", "aldeas y", "graneros", HIS_CLARO.verde, FT_VERDE], ["Excedente:", "se produce más", "de lo que se come", HIS_CLARO.naranja, FT_NARANJA]];
+    let o = "";
+    P.forEach(([a, b, c, f, bo], i) => { const x = 22 + i * 194; o += c145(x, 80, 172, 110, f, bo, [a, b, c]); if (i < 3) o += ftFlecha(x + 174, 135, x + 192, 135, FT_TINTA, 2.5); });
+    o += ftFlecha(606, 194, 520, 252, FT_TINTA, 2.5) + ftFlecha(670, 194, 670, 252, FT_TINTA, 2.5);
+    o += c145(380, 256, 220, 96, HIS_CLARO.azul, FT_AZUL, ["División del trabajo", "artesanos, sacerdotes,", "guerreros, agricultores"]);
+    o += c145(610, 256, 170, 96, HIS_CLARO.rojo, FT_ROJO, ["Desigualdad", "quién controla", "el excedente"]);
+    o += c145(22, 256, 340, 150, "#ffffff", FT_SUAVE, ["En la región", "Cueva de las Manos (Santa Cruz):", "cazadores-recolectores, hace unos 9000 años", "Menhires de Tafí (Tucumán):", "aldeas agrícolas, hace unos 2000 años"]);
+    return pie145(t145(o, "Un cambio que llevó miles de años"), "La agricultura no apareció de golpe ni en todos los lugares al mismo tiempo."); }},
+  {id:"his145-antiguedad", mat:"historia", t:"Atenas y Roma: quién gobernaba y quién quedaba afuera", k:/antiguedad clasica/, svg:() => {
+    const C = [[30, "Atenas (siglo V a. C.)", "Democracia", ["Asamblea de ciudadanos", "varones atenienses adultos", "Afuera: mujeres, extranjeros,", "personas esclavizadas"], HIS_CLARO.azul, FT_AZUL], [285, "Roma (509-27 a. C.)", "República", ["Senado y magistrados", "elegidos; patricios y plebeyos", "Afuera: mujeres y", "personas esclavizadas"], HIS_CLARO.verde, FT_VERDE], [540, "Roma (27 a. C.-476)", "Imperio", ["El emperador concentra", "el poder; el Senado pierde", "peso. Crisis: invasiones,", "gastos y caída del 476"], HIS_CLARO.naranja, FT_NARANJA]];
+    let o = "";
+    C.forEach(([x, a, b, L, f, bo]) => { o += ftT(x + 115, 78, a, {a:"middle", fs:15, b:true, c:bo}) + c145(x, 90, 230, 60, f, bo, [b], {fs:20, b:true}) + c145(x, 160, 230, 150, "#ffffff", bo, L, {fs:14}); });
+    o += c145(30, 330, 740, 100, HIS_CLARO.gris, FT_SUAVE, ["En las tres formas de gobierno, el trabajo de las personas esclavizadas", "sostenía la economía: campos, minas, casas y talleres."], {fs:16});
+    return pie145(t145(o, "¿Quiénes decidían en la Antigüedad clásica?"), "Comparar quiénes participaban ayuda a entender qué significaba la palabra democracia."); }},
+  {id:"his145-feudal", mat:"historia", t:"La sociedad feudal: señores, campesinos y obligaciones", k:/sociedad feudal/, svg:() => {
+    let o = `<polygon points="400,60 560,200 240,200" fill="${HIS_CLARO.violeta}" stroke="${FT_VIOLETA}" stroke-width="2"/>`;
+    o += ftT(400, 150, "Rey y nobles", {a:"middle", fs:16, b:true}) + ftT(400, 172, "«los que combaten»", {a:"middle", fs:13, c:FT_SUAVE});
+    o += `<polygon points="240,206 560,206 640,290 160,290" fill="${HIS_CLARO.azul}" stroke="${FT_AZUL}" stroke-width="2"/>` + ftT(400, 244, "Clero", {a:"middle", fs:16, b:true}) + ftT(400, 266, "«los que rezan»: cobra el diezmo", {a:"middle", fs:13, c:FT_SUAVE});
+    o += `<polygon points="160,296 640,296 730,400 70,400" fill="${HIS_CLARO.verde}" stroke="${FT_VERDE}" stroke-width="2"/>` + ftT(400, 340, "Campesinos y siervos: «los que trabajan»", {a:"middle", fs:16, b:true}) + ftT(400, 366, "trabajan las tierras del señor, pagan tributos y no pueden irse del feudo", {a:"middle", fs:13, c:FT_SUAVE});
+    o += c145(590, 70, 190, 110, "#ffffff", FT_SUAVE, ["El señor da", "tierra y protección", "a cambio de trabajo,", "tributos y obediencia"], {fs:13});
+    o += c145(20, 70, 200, 110, "#ffffff", FT_SUAVE, ["Vasallaje:", "un noble jura", "fidelidad a otro", "y recibe un feudo"], {fs:13});
+    return pie145(t145(o, "Una sociedad de órdenes"), "Se nacía en un orden y era muy difícil salir de él: la desigualdad se justificaba como voluntad de Dios."); }},
+  {id:"his145-contacto", mat:"historia", t:"La expansión europea del siglo XV: causas y consecuencias", k:/contacto entre sociedades/, svg:() => {
+    let o = "";
+    [["Estado moderno", "el rey reúne ejército,", "impuestos y funcionarios", HIS_CLARO.azul, FT_AZUL], ["Comercio", "buscar oro, plata y", "especias sin pasar por Oriente", HIS_CLARO.naranja, FT_NARANJA], ["Técnicas", "brújula, carabela,", "cartografía", HIS_CLARO.gris, FT_SUAVE], ["Religión", "Reforma y Contrarreforma:", "evangelizar nuevas tierras", HIS_CLARO.violeta, FT_VIOLETA]].forEach(([a, b, c, f, bo], i) => { o += c145(20 + i * 192, 70, 180, 100, f, bo, [a, b, c], {fs:13, b1:1}); o += ftFlecha(110 + i * 192, 172, 400, 222, FT_TINTA, 2); });
+    o += c145(230, 226, 340, 64, HIS_CLARO.rojo, FT_ROJO, ["1492: llegada de Colón a América"], {fs:18, b:true});
+    o += ftFlecha(320, 292, 200, 330, FT_TINTA, 2.5) + ftFlecha(480, 292, 600, 330, FT_TINTA, 2.5);
+    o += c145(30, 334, 340, 110, HIS_CLARO.azul, FT_AZUL, ["Para Europa", "metales preciosos, nuevos alimentos", "(papa, maíz, tomate), imperios", "coloniales"], {fs:13, b1:1});
+    o += c145(430, 334, 340, 110, HIS_CLARO.rojo, FT_ROJO, ["Para los pueblos americanos", "conquista, trabajo forzado,", "epidemias y una caída enorme", "de la población"], {fs:13, b1:1});
+    return pie145(t145(o, "¿Por qué Europa salió al océano?"), "El mismo hecho tiene consecuencias muy distintas según de qué lado del océano se lo mire."); }},
+  {id:"his145-potosi", mat:"historia", t:"El espacio colonial: de Potosí a Buenos Aires, pasando por Tucumán", k:/dominacion colonial/, svg:() => {
+    let o = c145(40, 80, 210, 110, HIS_CLARO.gris, FT_SUAVE, ["Potosí", "minas de plata", "trabajo de la mita"], {fs:15, b1:1});
+    o += c145(300, 190, 200, 110, HIS_CLARO.verde, FT_VERDE, ["Tucumán", "mulas, carretas,", "tejidos y cueros"], {fs:15, b1:1});
+    o += c145(550, 300, 210, 110, HIS_CLARO.azul, FT_AZUL, ["Buenos Aires", "puerto: comercio", "legal y contrabando"], {fs:15, b1:1});
+    o += c145(560, 80, 200, 90, HIS_CLARO.naranja, FT_NARANJA, ["España", "monopolio comercial"], {fs:15, b1:1});
+    o += ftFlecha(300, 230, 254, 170, FT_VERDE, 3) + ftT(220, 228, "abastece", {a:"middle", fs:13, c:FT_VERDE, b:true});
+    o += ftFlecha(500, 270, 548, 320, FT_AZUL, 3) + ftFlecha(252, 110, 556, 115, FT_NARANJA, 3) + ftT(400, 100, "la plata viaja por Lima hacia España", {a:"middle", fs:13, c:FT_NARANJA, b:true});
+    o += c145(40, 320, 440, 110, "#ffffff", FT_SUAVE, ["San Miguel de Tucumán", "1565: se funda en Ibatín", "1685: se traslada al sitio actual,", "sobre el camino al Alto Perú"], {fs:14, b1:1});
+    return pie145(t145(o, "Todo giraba alrededor de la plata"), "Las ciudades del actual noroeste argentino crecieron abasteciendo a la minería de Potosí."); }},
+  {id:"his145-revoluciones", mat:"historia", t:"La doble revolución y el Río de la Plata (fines del siglo XVIII)", k:/siglos xviii y xix/, svg:() => {
+    let o = c145(30, 70, 350, 150, HIS_CLARO.azul, FT_AZUL, ["Revolución Industrial (Inglaterra)", "máquina de vapor y fábricas", "obreros y burguesía industrial", "busca materias primas y mercados"]);
+    o += c145(420, 70, 350, 150, HIS_CLARO.rojo, FT_ROJO, ["Revolución Francesa (1789)", "fin de los privilegios", "soberanía del pueblo", "Declaración de los Derechos"]);
+    o += c145(240, 232, 320, 56, HIS_CLARO.gris, FT_SUAVE, ["Ilustración: razón, libertad, división de poderes"], {fs:14});
+    o += ftFlecha(120, 222, 200, 300, FT_TINTA, 2.5) + ftFlecha(680, 222, 600, 300, FT_TINTA, 2.5);
+    o += c145(170, 304, 460, 120, HIS_CLARO.verde, FT_VERDE, ["En el Río de la Plata", "Reformas Borbónicas: más control y más impuestos", "1776: Virreinato del Río de la Plata, capital Buenos Aires", "ideas nuevas que llegan con libros y barcos"]);
+    return pie145(t145(o, "Dos revoluciones que cambiaron el mundo"), "Los cambios en Europa llegaron al Río de la Plata por el comercio, las ideas y las guerras."); }},
+  {id:"his145-golpes", mat:"historia", t:"Democracias y dictaduras en América Latina (1910-1990)", k:/democracias y dictaduras/, svg:() => {
+    const X = a => 60 + (a - 1910) * 680 / 80;
+    let o = `<line x1="50" y1="250" x2="750" y2="250" stroke="${FT_TINTA}" stroke-width="3"/>`;
+    [1910, 1930, 1950, 1970, 1990].forEach(a => { o += `<line x1="${X(a)}" y1="244" x2="${X(a)}" y2="256" stroke="${FT_TINTA}" stroke-width="2"/>` + ftT(X(a), 276, String(a), {a:"middle", fs:13, c:FT_SUAVE}); });
+    [[1910, "Revolución Mexicana"], [1959, "Revolución Cubana"]].forEach(([a, t], i) => { o += `<circle cx="${X(a)}" cy="250" r="8" fill="${FT_VERDE}"/>` + ftT(i ? X(a) : X(a) - 10, 150 + i * 30, t, {a:i ? "middle" : "start", fs:14, b:true, c:FT_VERDE}) + `<line x1="${X(a)}" y1="${158 + i * 30}" x2="${X(a)}" y2="240" stroke="${FT_VERDE}" stroke-width="1.5"/>`; });
+    [[1964, 1985, "Brasil"], [1966, 1973, "Argentina"], [1973, 1990, "Chile"], [1973, 1985, "Uruguay"], [1976, 1983, "Argentina"]].forEach(([a, z, t], i) => { o += `<rect x="${X(a)}" y="${292 + i * 28}" width="${X(z) - X(a)}" height="20" rx="4" fill="${HIS_CLARO.rojo}" stroke="${FT_ROJO}"/>` + ftT(X(a) - 8, 307 + i * 28, `${t} ${a}-${z}`, {a:"end", fs:13, b:true, c:FT_ROJO}); });
+    o += c145(30, 70, 300, 56, HIS_CLARO.azul, FT_AZUL, ["1947-1991: Guerra Fría"], {fs:15, b:true});
+    o += ftT(540, 100, "1975: Plan Cóndor, coordinación represiva", {a:"middle", fs:14, b:true, c:FT_ROJO});
+    return pie145(t145(o, "Revoluciones y golpes en el siglo XX"), "Las franjas rojas marcan cuánto duró cada dictadura en el Cono Sur."); }},
+  {id:"his145-imperialismo", mat:"historia", t:"De la fábrica a la colonia: la lógica del imperialismo", k:/revolucion industrial/, svg:() => {
+    const P = [["Industria", "más fábricas y", "más producción", HIS_CLARO.azul, FT_AZUL], ["Necesita", "materias primas", "y mercados", HIS_CLARO.naranja, FT_NARANJA], ["Competencia", "entre potencias", "industriales", HIS_CLARO.gris, FT_SUAVE], ["Reparto", "colonial de", "África y Asia", HIS_CLARO.rojo, FT_ROJO]];
+    let o = "";
+    P.forEach(([a, b, c, f, bo], i) => { const x = 22 + i * 194; o += c145(x, 80, 172, 110, f, bo, [a, b, c]); if (i < 3) o += ftFlecha(x + 174, 135, x + 192, 135, FT_TINTA, 2.5); });
+    o += c145(30, 220, 360, 150, HIS_CLARO.verde, FT_VERDE, ["África en 1914", "Gran Bretaña y Francia, las mayores", "Alemania, Bélgica, Italia, Portugal, España", "independientes: solo Etiopía y Liberia"], {fs:14, b1:1});
+    o += c145(410, 220, 360, 150, HIS_CLARO.violeta, FT_VIOLETA, ["Consecuencias", "fronteras trazadas en Europa", "trabajo forzado y saqueo", "rivalidades que llevan a la guerra de 1914"], {fs:14, b1:1});
+    o += ftT(400, 410, "Conferencia de Berlín (1884-1885): se reparte África sin ningún africano en la mesa.", {a:"middle", fs:14, b:true});
+    return pie145(t145(o, "¿Por qué las potencias querían colonias?"), "La segunda Revolución Industrial y el imperialismo son parte del mismo proceso."); }},
+  {id:"his145-guerrafria", mat:"historia", t:"Guerra Fría: dos bloques y el Tercer Mundo", k:/guerra fria/, svg:() => {
+    let o = c145(30, 70, 340, 180, HIS_CLARO.azul, FT_AZUL, ["Bloque occidental", "Estados Unidos", "capitalismo y mercado", "alianza militar: OTAN (1949)", "Plan Marshall"]);
+    o += c145(430, 70, 340, 180, HIS_CLARO.rojo, FT_ROJO, ["Bloque oriental", "Unión Soviética", "socialismo y economía planificada", "alianza militar: Pacto de Varsovia (1955)", "Muro de Berlín (1961-1989)"]);
+    o += ftFlecha(376, 145, 424, 145, FT_TINTA, 2.5) + ftFlecha(424, 175, 376, 175, FT_TINTA, 2.5);
+    o += c145(30, 270, 740, 70, HIS_CLARO.gris, FT_SUAVE, ["No se enfrentan directamente: carrera armamentista y nuclear, guerras en otros países", "(Corea, Vietnam), crisis de los misiles en Cuba (1962)"], {fs:14});
+    o += c145(30, 356, 740, 90, HIS_CLARO.verde, FT_VERDE, ["Descolonización y Tercer Mundo", "India (1947), Argelia (1962), «año de África» (1960): nuevos países que buscan", "no alinearse con ningún bloque"], {fs:14, b1:1});
+    return ftSvg(t145(o, "Un mundo partido en dos (1947-1991)") + ftT(40, 482, "Esquema de Lapacho.", {fs:12, c:FT_SUAVE})); }},
+  {id:"his145-memoria", mat:"historia", t:"Memoria, verdad y justicia: una línea de tiempo", k:/memoria, verdad y justicia/, svg:() => {
+    const F = [["1975", "Operativo Independencia en Tucumán", FT_ROJO], ["1976", "golpe de Estado", FT_ROJO], ["1983", "CONADEP", FT_VERDE], ["1985", "Juicio a las Juntas", FT_VERDE], ["1986-87", "leyes de Punto Final y Obediencia Debida", FT_NARANJA], ["1989-90", "indultos", FT_NARANJA], ["2003", "el Congreso anula las leyes", FT_VERDE], ["2006", "se reabren los juicios", FT_VERDE]];
+    const x0 = 70, dx = 660 / (F.length - 1), eje = 250;
+    let o = `<line x1="40" y1="${eje}" x2="760" y2="${eje}" stroke="${FT_TINTA}" stroke-width="3"/>`;
+    F.forEach(([a, h, c], i) => {
+      const x = x0 + i * dx, arriba = i % 2 === 0, L = hisWrap(h, 17).slice(0, 3);
+      o += `<circle cx="${x}" cy="${eje}" r="8" fill="${c}"/>`;
+      if (arriba){ o += `<line x1="${x}" y1="${eje - 8}" x2="${x}" y2="${eje - 36}" stroke="${c}" stroke-width="2"/>` + ftT(x, eje - 46, a, {a:"middle", fs:15, b:true, c}) + L.map((t, j) => ftT(x, eje - 112 + j * 18 + (3 - L.length) * 18, t, {a:"middle", fs:13})).join(""); }
+      else { o += `<line x1="${x}" y1="${eje + 8}" x2="${x}" y2="${eje + 36}" stroke="${c}" stroke-width="2"/>` + ftT(x, eje + 56, a, {a:"middle", fs:15, b:true, c}) + L.map((t, j) => ftT(x, eje + 78 + j * 18, t, {a:"middle", fs:13})).join(""); }
+    });
+    o += ftT(400, 400, "Madres y Abuelas de Plaza de Mayo sostuvieron el reclamo en todas las etapas.", {a:"middle", fs:14, b:true});
+    o += ftT(400, 424, "En Tucumán, la Escuelita de Famaillá es hoy un sitio de memoria.", {a:"middle", fs:14, c:FT_SUAVE});
+    return pie145(t145(o, "Nunca más: un camino de casi cuarenta años"), "Verde: avances de verdad y justicia. Naranja: leyes e indultos que los frenaron."); }}
+];
+
+/* En Historia, las figuras del tema (antes casi ningún tema del diseño curricular tenía figura) */
+function figurasTema(){
+  const L = figurasTemaV145();
+  try {
+    if (his145()){
+      const T = hisTema145();
+      if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean);
+      return L;
+    }
+    return L.filter(f => !/^his145-/.test(f.id));
+  } catch (e) { logSilencioso(e); return L; }
+}
+function initV145(){
+  try {
+    FIG145.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV145", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
