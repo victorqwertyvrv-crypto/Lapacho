@@ -1793,6 +1793,10 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-13-mejoras147", fecha:"2026-12-13", items:[
+    "Documentos con diseño propio: en el PDF, el Word y la vista previa, los títulos de cada parte van en el color de tu planificación (verde, azul o bordó, el que elegís en «Aspecto»), una línea del mismo color separa el encabezado de los datos y las tablas llevan el encabezado en un tono suave. Se ven más prolijos al imprimir y al entregarlos.",
+    "«Recursos» de la planificación de clase sale de lo que hacés en la clase: el artículo de la Constitución que se lee, el recibo de sueldo, el mapa, la línea de tiempo, la simulación, la fuente del inicio o la figura del tema. Los recursos genéricos que la clase no usa ya no aparecen.",
+    "Las planificaciones que ya tenías guardadas conservan sus recursos."]},
   {id:"2026-12-13-mejoras146", fecha:"2026-12-13", items:[
     "En Formación Ética y Ciudadana, cada uno de los 22 temas trae su propia clase: una situación cercana o un artículo para empezar (el voto a los 16, un mensaje que divide al curso, el artículo 1 de la Constitución, el 14 bis, una foto falsa que circula por los grupos, un comedor de barrio que se volvió asociación civil, entre otras), objetivos, actividades, cierre y un criterio de evaluación del tema. Antes todos empezaban con «Se presenta una situación o noticia vinculada con…».",
     "Varias clases de Ética piden buscar el dato más reciente (el último informe del INDEC, el padrón de la última elección) para trabajar con la actualidad.",
@@ -3211,6 +3215,7 @@ async function pdfDeV121(M, forzarEn){
   const J = await cargarJsPDF();
   const doc = new J({unit:"pt", format:"a4"});
   const W = 595.28, H = 841.89, MX = 64, MY = 60, CW = W - 2 * MX;
+  const ACC = accRgb147(), ACC_T = tinte147(ACC, 0.88);
   const F = state.docFont === "sans" ? "helvetica" : "times";
   let y = MY, U = 0, orfana = false, uFirmas = 0, uPag = 0;
   { const ap = doc.addPage.bind(doc); doc.addPage = (...a) => { uPag = U; return ap(...a); }; }
@@ -3225,7 +3230,7 @@ async function pdfDeV121(M, forzarEn){
       U++; if (forzarEn && U === forzarEn && y > MY){ doc.addPage(); y = MY; }
       if (lines.length >= 2 && (i === 0 || i === lines.length - 2) && y > MY && y + 2 * lh > H - MY){ doc.addPage(); y = MY; }
       need(lh);
-      if (i === 0 && o.bullet){ doc.setFillColor(60, 60, 60); doc.circle(MX + ind - 8, y + size * 0.62, 1.4, "F"); }
+      if (i === 0 && o.bullet){ doc.setFillColor(ACC[0], ACC[1], ACC[2]); doc.circle(MX + ind - 8, y + size * 0.62, 1.4, "F"); }
       if (o.align === "center") doc.text(ln, MX + CW / 2, y + size * 0.85, {align:"center"});
       else if (o.align === "right") doc.text(ln, MX + CW, y + size * 0.85, {align:"right"});
       else doc.text(ln, MX + ind, y + size * 0.85);
@@ -3256,7 +3261,7 @@ async function pdfDeV121(M, forzarEn){
     };
     const dibujar = (f) => {
       let x0 = MX;
-      if (f.hdr){ doc.setFillColor(238, 242, 240); doc.rect(MX, y, CW, f.h, "F"); }
+      if (f.hdr){ doc.setFillColor(ACC_T[0], ACC_T[1], ACC_T[2]); doc.rect(MX, y, CW, f.h, "F"); }
       else if (f.z){ doc.setFillColor(246, 248, 247); doc.rect(MX, y, ws.reduce((a, b) => a + b, 0), f.h, "F"); }
       doc.setDrawColor(191, 199, 195); doc.setLineWidth(0.5);
       f.ls.forEach((l, i) => {
@@ -3299,7 +3304,8 @@ async function pdfDeV121(M, forzarEn){
   }
   txt((M.inst || "[Institución]").toUpperCase(), {size:8.5, color:[90, 90, 90], after:4});
   txt(M.titulo, {size:18, style:"bold", after:2});
-  txt(M.subtitulo || `[${M.faltaSub}]`, {size:12.5, after:12});
+  txt(M.subtitulo || `[${M.faltaSub}]`, {size:12.5, after:8});
+  doc.setDrawColor(ACC[0], ACC[1], ACC[2]); doc.setLineWidth(1.6); doc.line(MX, y, MX + CW, y); y += 6;
   doc.setDrawColor(210, 215, 212); doc.setLineWidth(0.5);
   M.datos.forEach(([k, v]) => {
     doc.setFontSize(9.5);
@@ -3315,7 +3321,7 @@ async function pdfDeV121(M, forzarEn){
     if (sec.pageBreak){ doc.addPage(); y = MY; }
     need(sec.sinH ? 16 : 58);
     if (sec.table && sec.h && !sec.sinH){ const m = tabla(sec.table.head, sec.table.rows, sec.table.w, true); const corta = m.n <= 15 && m.alto <= (H - 2 * MY) * 0.55; need(24 + (sec.lead ? 18 : 0) + (corta ? m.alto : m.fh + 40)); }
-    if (sec.h && !sec.sinH){ UH.add(U + 1); txt(sec.h.toUpperCase(), {size:9.8, style:"bold", after:5}); }
+    if (sec.h && !sec.sinH){ UH.add(U + 1); txt(sec.h, {size:11.8, style:"bold", color:ACC, after:4}); }
     if (sec.lead) txt(sec.lead, {style:"italic"});
     if (sec.table) tabla(sec.table.head, sec.table.rows, sec.table.w);
     if (sec.onlyFigs){ for (const f of sec.figs || []) await figura(f); }
@@ -3975,7 +3981,7 @@ const EXP = {
   table:"border-collapse:collapse;width:100%;margin:0 0 12pt",
   th:"text-align:left;vertical-align:top;padding:3pt 10pt 3pt 0;border-bottom:1px solid #bbb;font-weight:bold;width:38%",
   td:"text-align:left;vertical-align:top;padding:3pt 0;border-bottom:1px solid #bbb",
-  h2:"margin:16pt 0 4pt;font-size:11.5pt;font-weight:bold;text-transform:uppercase;letter-spacing:.04em",
+  get h2(){ return `margin:16pt 0 4pt;font-size:12.5pt;font-weight:bold;color:#${accHex147()}`; },
   h3:"margin:8pt 0 2pt;font-size:11pt;font-weight:bold",
   p:"margin:0 0 4pt",
   lead:"margin:0 0 4pt;font-style:italic",
@@ -4938,7 +4944,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", r146:1, leg146:state.leg146 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", r146:1, leg146:state.leg146 || "", r147:1, leg147:state.leg147 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -14009,7 +14015,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "146 (13/12/2026)";
+const LAPACHO_VERSION = "147 (13/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -33569,7 +33575,7 @@ function claveFicha(){
 }
 
 /* Rúbrica: también los criterios que salen de los objetivos */
-function sugerencias(ctx){
+function sugerenciasV147(ctx){
   const o = sugerenciasV112(ctx);
   if (!o) return o;
   try {
@@ -34419,7 +34425,7 @@ function paginarDocxV123(xml){
   }
   return xml;
 }
-async function docxArchivos(M){
+async function docxArchivosV147(M){
   const P = pulirModelo(M || modeloActual());
   const A = await docxArchivosV121(P);
   try {
@@ -38349,8 +38355,8 @@ function legado146(tema){
   try { return legado145(tema) || (!!state.leg146 && state.leg146 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV146(); f.r146 = 1; f.leg146 = state.leg146 || ""; return f; }
-function aplicar(saved){
+function fotoV147(){ const f = fotoV146(); f.r146 = 1; f.leg146 = state.leg146 || ""; return f; }
+function aplicarV147(saved){
   state.leg146 = saved && saved.v ? (saved.r146 ? (saved.leg146 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV146(saved);
 }
@@ -38799,6 +38805,144 @@ function initV146(){
     }
     if (typeof ftRender === "function") ftRender();
   } catch (e) { registrarError("initV146", e, "aviso"); }
+}
+/* ============================================================
+   Versión 147: documentos con diseño propio y recursos de la clase.
+   - PDF, Word y vista previa: los títulos de sección van en el color de la planificación (verde, azul o bordó),
+     sin mayúsculas sostenidas; una línea de color separa el encabezado de los datos; las tablas llevan el
+     encabezado con un tono suave del mismo color.
+   - En la planificación de clase, «Recursos» sale de lo que se hace en la clase: el artículo de la
+     Constitución que se lee, el recibo de sueldo, el mapa, la línea de tiempo, la simulación, la figura
+     del tema. Los recursos genéricos que la clase no usa se quitan.
+   - Las planificaciones guardadas antes conservan sus recursos.
+   ============================================================ */
+function legado147(tema){
+  try { return legado146(tema) || (!!state.leg147 && state.leg147 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV147(); f.r147 = 1; f.leg147 = state.leg147 || ""; return f; }
+function aplicar(saved){
+  state.leg147 = saved && saved.v ? (saved.r147 ? (saved.leg147 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV147(saved);
+}
+
+/* Color de la planificación para los documentos */
+function accHex147(){ try { return ACC_HEX[state.accent] || ACC_HEX.verde; } catch (e) { return "1F6B52"; } }
+function accRgb147(){ const h = accHex147(); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function tinte147(c, f){ return c.map(v => Math.round(v + (255 - v) * f)); }
+function tinteHex147(f){ return tinte147(accRgb147(), f).map(v => v.toString(16).padStart(2, "0")).join("").toUpperCase(); }
+
+/* Recursos que salen de las actividades: {k: qué se busca en la clase, t: el recurso, d: qué recurso genérico reemplaza} */
+const REC147 = [
+  {k:/pizarron/, t:"Pizarrón y tizas o fibrones", d:/pizarr/},
+  {k:/constitucion|articulo \d+ bis/, t:x => {
+    const a = [...new Set([...x.matchAll(/art[íi]culos? (\d+(?:\s*bis)?)/gi)].map(m => m[1].replace(/\s+/g, " ")))].slice(0, 4);
+    return /constituci[óo]n|\d+ bis/i.test(x) && a.length ? `Constitución Nacional, ${a.length > 1 ? "arts." : "art."} ${a.join(", ")} (copias o proyectado)` : "Constitución Nacional (edición escolar o digital)";
+  }, d:/constituc/},
+  {k:/declaracion universal/, t:"Declaración Universal de Derechos Humanos (artículos seleccionados)", d:/declaracion universal/},
+  {k:/convencion sobre los derechos del nino/, t:"Convención sobre los Derechos del Niño (artículos seleccionados)", d:/convencion/},
+  {k:/\bley \d{1,2}\.\d{3}/, t:x => { const l = [...new Set([...x.matchAll(/\bLey (\d{1,2}\.\d{3})/g)].map(m => m[1]))].slice(0, 3); return `${l.length > 1 ? "Leyes" : "Ley"} ${l.join(", ")} (fragmentos seleccionados)`; }, d:/\bley\b/},
+  {k:/recibo de sueldo/, t:"Recibo de sueldo de ejemplo, sin datos personales", d:/recibo/},
+  {k:/noticia|titular|diario|portal de noticias/, t:"Noticia reciente sobre el tema, impresa o en pantalla", d:/noticia/},
+  {k:/mapa conceptual/, t:"Afiche y fibrones para el mapa conceptual", d:/mapa conceptual|afiche/},
+  {k:/\bmapas?\b(?! conceptual)|planisferio|atlas/, t:"Mapa del tema (impreso, en el atlas o proyectado)", d:/mapa|atlas/},
+  {k:/imagen satelital|imagenes satelitales|google earth/, t:"Imágenes satelitales del lugar", d:/satelit/},
+  {k:/linea de tiempo/, t:"Afiche y fibrones para la línea de tiempo", d:/linea de tiempo/},
+  {k:/climograma|graficos?\b|piramide de poblacion/, t:(x, ctx) => /^(fisica|quimica|matematica|biologia)$/.test(String(ctx && ctx.materia || "")) ? "Hojas cuadriculadas o milimetradas para los gráficos" : "Gráficos y estadísticas de la clase, con su fuente", d:/grafic|estadistic|cuadricul/},
+  {k:/cuadro (comparativo|de doble entrada|de dos columnas|con)|completan (un|el) cuadro/, t:"Cuadro para completar, en fotocopia o copiado en el pizarrón", d:/cuadro|ficha/},
+  {k:/microscopio|lupa/, t:"Microscopio o lupa, portaobjetos y cubreobjetos", d:/microscop/},
+  {k:/tabla periodica/, t:"Tabla periódica", d:/tabla periodica/},
+  {k:/calculadora/, t:"Calculadoras (sirve la del celular)", d:/calculadora/},
+  {k:/\b(regla|escuadra|compas|transportador)\b/, t:x => {
+    const u = ["regla", "escuadra", "compás", "transportador"].filter(w => new RegExp(`\\b${norm(w)}\\b`).test(norm(x)));
+    return `Útiles de geometría: ${u.join(", ")}`;
+  }, d:/utiles de geometria/},
+  {k:/diccionario/, t:"Diccionarios", d:/diccionario/},
+  {k:/\bvideos?\b|documental|audiovisual|cortometraje/, t:x => {
+    if (/\b(graba[nr]?|filma[nr]?|edita[nr]?)\b[^.\n]{0,30}\b(videos?|cortos?|audiovisual)/i.test(x)) return "Celulares o cámaras para grabar";
+    const m = x.match(/\b(?:un|el|del|los|unos) ((?:video|documental|cortometraje)s?(?: [^.;:,()\n]{3,60})?)/i);
+    return m ? `${recorte147(m[1])} (descargado antes de la clase, por si falla la conexión)` : null;
+  }, d:/video|audiovisual|celulares para grabar/},
+  {k:/\bcancion|\baudio\b|podcast/, t:x => {
+    const m = x.match(/\b(?:una|la|un|el|del) ((?:canción|podcast|audio)(?: [^.;:,()\n]{3,50})?)/i);
+    return m ? `${recorte147(m[1])} y un parlante` : null;
+  }, d:/audio|cancion|podcast/},
+  {k:/encuesta/, t:"Planilla para registrar las respuestas de la encuesta", d:/encuesta/},
+  {k:/afiche|cartulina/, t:"Afiches o cartulinas y fibrones", d:/afiche|cartulina/},
+  {k:/celular/, t:"Celulares, uno por grupo", d:/celular/}
+];
+/* lo que casi siempre está en el aula o lo pide la clase aunque no se nombre */
+const REC_SIEMPRE147 = /^(pizarr|manual|carpeta|cuaderno|guia de|fichas? de trabajo|libros? de la biblioteca|instrumentos de medicion|materiales (de laboratorio|para la experiencia))/;
+
+/* un trozo de la actividad, sin la parte que sigue a «y», «que», «para»… */
+function recorte147(t){ const c = String(t).split(/\s(?:y|e|que|para|donde|mientras|con el que|en el que)\s/)[0].trim(); return c.charAt(0).toUpperCase() + c.slice(1); }
+/* el mismo control que la revisión de coherencia: un recurso específico tiene que aparecer en alguna actividad */
+function recursoUsado147(t, n){
+  try {
+    if (!RECURSO_ESPECIFICO.test(norm(t))) return true;
+    const k = palabrasClave(t).filter(x => !RECURSO_COMUN.test(x) && !/^(simula|digita|interac|virtua)/.test(x));
+    return !k.length || k.some(x => n.includes(x));
+  } catch (e) { return true; }
+}
+function recursosClase147(o, ctx){
+  const texto = [o.inicio, o.desarrollo, o.cierre].filter(Boolean).join("\n");
+  const n = norm(texto);
+  if (!n.trim()) return null;
+  const prev = itemsLista(o.recursos || "");
+  const nuevos = [], reemplazan = [];
+  const sumar = s => { if (s && recursoUsado147(s, n) && !nuevos.some(x => norm(x) === norm(s))) { nuevos.push(s); return true; } return false; };
+  /* la simulación que se usa */
+  [...texto.matchAll(/simulación «([^»]+)»(?: \(([^)]+)\))?/g)].forEach(m => { if (!prev.some(p => norm(p).includes(norm(m[1])))) sumar(`Simulación «${m[1]}»${m[2] ? ` (${m[2]})` : ""}`); });
+  REC147.forEach(r => {
+    if (!r.k.test(n)) return;
+    /* si ya hay un recurso del mismo tipo con dato concreto (enlace, título), se respeta */
+    const ya = prev.find(p => r.d.test(norm(p)));
+    const t = typeof r.t === "function" ? r.t(texto, ctx) : r.t;
+    if (ya && (/https?:|«/.test(ya) || norm(ya).length > norm(t).length + 25)) return;
+    if (sumar(t)) reemplazan.push(r.d);
+  });
+  /* la fuente que se lee al inicio, si no es uno de los documentos de arriba */
+  const ini = String(o.inicio || "").split("\n")[0] || "";
+  const mf = ini.match(/Se lee en voz alta esta fuente: .*\(([^()]{4,120})\)\. Se pregunta/);
+  if (mf && !reemplazan.some(d => d.test(norm(mf[1]))) && recursoUsado147(mf[1], n)) nuevos.splice(nuevos[0] && /^Pizarrón/.test(nuevos[0]) ? 1 : 0, 0, `Fuente del inicio: ${mf[1]} (una copia por grupo o proyectada)`);
+  /* la figura del tema, si la clase la usa */
+  if (/\b(la|el|una|un) (figura|esquema)\b/.test(n)){
+    try { const f = (figurasTema() || [])[0]; if (f && f.t) sumar(`Figura «${sinPunto(f.t)}»`); } catch (e) { logSilencioso(e); }
+  }
+  if (!nuevos.length) return null;
+  const raices = s => norm(s).split(/[^a-zñ]+/).filter(w => w.length >= 5 && !/^(recurs|materi|breve|sobre|digital|otros?)/.test(w)).map(w => w.slice(0, 5));
+  const usado = p => { if (/https?:|«/.test(p) || REC_SIEMPRE147.test(norm(p))) return true; const r = raices(p); return r.length > 0 && r.filter(x => n.includes(x)).length >= Math.ceil(r.length * 0.67); };
+  const quedan = prev.filter(p => !reemplazan.some(d => d.test(norm(p))) && !nuevos.some(x => norm(x) === norm(p)));
+  /* con pocos recursos concretos, se conservan los generales; con dos o más, solo los que la clase usa */
+  const resto = nuevos.filter(x => !/^Pizarrón/.test(x)).length >= 2 ? quedan.filter(usado) : quedan;
+  const pz = nuevos.findIndex(x => /^Pizarrón/.test(x));
+  if (pz > 0) nuevos.unshift(nuevos.splice(pz, 1)[0]);
+  return toList([...nuevos, ...resto].slice(0, 8));
+}
+function sugerencias(ctx){
+  const o = sugerenciasV147(ctx);
+  try {
+    if (!o || state.modo !== "clase" || legado147(val("tema"))) return o;
+    const r = recursosClase147(o, ctx);
+    if (r) o.recursos = r;
+  } catch (e) { registrarError("rec147", e, "aviso"); }
+  return o;
+}
+
+/* Word: títulos en el color de la planificación, sin mayúsculas sostenidas, y encabezado de tablas en tono suave */
+async function docxArchivos(M){
+  const A = await docxArchivosV147(M);
+  try {
+    const acc = accHex147(), tin = tinteHex147(0.86);
+    A.forEach(a => {
+      if (a.name === "word/styles.xml") a.data = a.data
+        .replace(/(<w:style w:type="paragraph" w:styleId="Heading1">[\s\S]*?<w:rPr>)<w:b\/><w:caps\/><w:spacing w:val="10"\/><w:sz w:val="21"\/><w:szCs w:val="21"\/>/, `$1<w:b/><w:color w:val="${acc}"/><w:sz w:val="25"/><w:szCs w:val="25"/>`)
+        .replace(/(<w:style w:type="paragraph" w:styleId="Title">[\s\S]*?<w:rPr>)<w:b\/><w:sz w:val="36"\/>/, `$1<w:b/><w:sz w:val="38"/>`);
+      else if (a.name === "word/document.xml") a.data = a.data.replace(/w:fill="EEF2F0"/g, `w:fill="${tin}"`)
+        .replace(/(<w:pStyle w:val="Title"\/><\/w:pPr>[\s\S]*?<\/w:p>)<w:p><w:pPr><w:spacing w:after="240"\/><\/w:pPr>/, `$1<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="8" w:color="${acc}"/></w:pBdr><w:spacing w:after="240"/></w:pPr>`);
+    });
+  } catch (e) { registrarError("docx147", e, "aviso"); }
+  return A;
 }
 
 try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); initV146(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
