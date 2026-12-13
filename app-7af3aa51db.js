@@ -1793,6 +1793,13 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-13-mejoras144", fecha:"2026-12-13", items:[
+    "En Lengua y Literatura, cada uno de los 21 temas trae su propia clase: un fragmento escrito para empezar (una leyenda del lugar, dos textos sobre el lapacho, una carta de lector por el colectivo, dos titulares de un mismo hecho, entre otros), objetivos, actividades, cierre y un criterio de evaluación del tema. Antes once temas empezaban con la misma presentación del texto y todos repetían las mismas actividades.",
+    "Los NAP de Lengua se eligen tema por tema; por ejemplo, «Análisis crítico de textos literarios» ya no sugiere el de escucha crítica.",
+    "Figuras nuevas de Lengua: oral y escrito, texto literario y no literario, proceso de escritura, reglas de tildación, géneros, la noticia, la oración simple, el narrador, la estructura argumentativa, la nota formal, la oración compuesta, el tiempo del relato, la cohesión, movimientos latinoamericanos, el informe, el debate, la obra en su contexto y dos titulares de un mismo hecho.",
+    "«Reflexión sobre la lengua» ya no trae la figura ni las fórmulas de la reflexión de la luz.",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
   {id:"2026-12-13-mejoras143", fecha:"2026-12-13", items:[
     "En Geografía, cada tema empieza con su propia situación: la plaza Independencia, los cardones y las yungas, el puente de La Quiaca, el dique El Cadillal, el ingenio en plena zafra, el embalse de Río Hondo, la avenida Mate de Luna en hora pico y el mapa del colectivo en el celular, entre otras. Antes seis temas empezaban con el río crecido y otros catorce con un texto genérico.",
     "Después de la situación de inicio se mira un mapa o un esquema para ubicarla, en lugar de una fuente de época.",
@@ -4915,7 +4922,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13986,7 +13993,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "143 (13/12/2026)";
+const LAPACHO_VERSION = "144 (13/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -33386,7 +33393,7 @@ function problemasFisica(tema, contenidos){
   return e ? e.p : [];
 }
 
-function sugerenciasV112(ctx){
+function sugerenciasV112V144(ctx){
   const o = sugerenciasV111(ctx);
   if (!o) return o;
   try {
@@ -37224,8 +37231,8 @@ function legado143(tema){
   try { return legado142(tema) || (!!state.leg143 && state.leg143 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV143(); f.r143 = 1; f.leg143 = state.leg143 || ""; return f; }
-function aplicar(saved){
+function fotoV144(){ const f = fotoV143(); f.r143 = 1; f.leg143 = state.leg143 || ""; return f; }
+function aplicarV144(saved){
   state.leg143 = saved && saved.v ? (saved.r143 ? (saved.leg143 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV143(saved);
 }
@@ -37235,7 +37242,7 @@ const temaN143 = t => ftNorm(String(t || "").split(":")[0]);
 
 /* Una parte del tema que ya trae artículo («el NOA», «sus territorios») no lleva otro */
 const ART_PARTE143 = /^(el|la|los|las|un|una|unos|unas|lo|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras|este|esta|estos|estas|ese|esa|esos|esas)\s/i;
-function taParte(p){
+function taParteV144(p){
   try {
     if (ART_PARTE143.test(p) && !legado143(val("tema"))){
       const w = p.split(" ")[0].toLowerCase();
@@ -37304,7 +37311,7 @@ const NAPG143 = [
   [["12"], /^problematicas urbanas/, ["Configuraciones urbanas y rurales", "Mercados de trabajo, redes de transporte"]],
   [["12"], /^cartografia digital/, ["Lectura crítica de fuentes diversas", "Manejo de los recursos naturales"]]
 ];
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV144(materia, anio, pesos, max, anual){
   const R = napSugeridosV143(materia, anio, pesos, max, anual);
   try {
     if (anual || materia !== "geografia" || legado143(val("tema"))) return R;
@@ -37437,7 +37444,7 @@ const FXT143 = [
   [/ambientes? naturales|problematicas ambientales|ambientes? y recursos|^argentina$/, "Riesgo", "riesgo = amenaza · vulnerabilidad", "si una de las dos baja, el riesgo baja"],
   [/organizacion del espacio|cartografia|america y sus territorios/, "Escala numérica", "distancia real = distancia en el mapa · E", "E: denominador de la escala (en 1 : 50.000, E = 50.000)"]
 ];
-function fxDelTema(){
+function fxDelTemaV144(){
   const L = fxDelTemaV143();
   try {
     if (!geo143()) return L.filter(x => x.fig !== "g143-tema");
@@ -37446,7 +37453,7 @@ function fxDelTema(){
   } catch (e) { logSilencioso(e); return L; }
 }
 /* En Geografía solo las figuras de Geografía (antes «Circuitos productivos» traía el circuito eléctrico); en las otras materias, nunca las de Geografía */
-function figurasTema(){
+function figurasTemaV144(){
   const L = figurasTemaV143();
   try { return geo143() ? L.filter(f => /^g143-/.test(f.id)) : L.filter(f => !/^g143-/.test(f.id)); }
   catch (e) { logSilencioso(e); return L; }
@@ -37459,5 +37466,451 @@ function initV143(){
     if (typeof ftRender === "function") ftRender();
   } catch (e) { registrarError("initV143", e, "aviso"); }
 }
+/* ============================================================
+   Versión 144: Lengua y Literatura tema por tema.
+   Cada tema trae su fragmento de inicio, objetivos, actividades y cierre propios, NAP asignados y una figura
+   de Lengua (antes «Reflexión sobre la lengua» traía la reflexión de la luz). Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado144(tema){
+  try { return legado143(tema) || (!!state.leg144 && state.leg144 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV144(); f.r144 = 1; f.leg144 = state.leg144 || ""; return f; }
+function aplicar(saved){
+  state.leg144 = saved && saved.v ? (saved.r144 ? (saved.leg144 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV144(saved);
+}
+function len144(){ try { return mat136(val("materia")) === "lengua" && !legado144(val("tema")); } catch (e) { return false; } }
+function lenTema144(){
+  try { const a = anio143(), tn = temaN143(val("tema")); return LEN144.find(x => x.a.includes(a) && x.k.test(tn)) || null; }
+  catch (e) { logSilencioso(e); return null; }
+}
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* «Textos literarios y no literarios»: la parte que empieza con «no» no lleva artículo */
+function taParte(p){
+  try {
+    if (/^no\s/i.test(p) && !legado144(val("tema"))) return {txt:p.charAt(0).toLowerCase() + p.slice(1), pl:/s$/.test(p.split(" ")[1] || ""), f:false};
+  } catch (e) { logSilencioso(e); }
+  return taParteV144(p);
+}
+
+/* [años, tema, fragmento, preguntas, objetivo general, objetivos, desarrollo, cierre, criterio, NAP, figuras] */
+const LEN144 = [
+  {a:["7"], k:/^comprension y produccion oral/,
+   f:"Dicen los viejos del lugar que en las noches sin luna, cerca del río, se oye un silbido largo, y que quien lo sigue no vuelve a encontrar el camino a su casa.",
+   q:"¿Quién cuenta esta historia? ¿Por qué se transmite de generación en generación? ¿Conocen relatos parecidos de la zona?",
+   og:"Que los estudiantes escuchen y narren oralmente relatos de la tradición de la zona, sosteniendo el orden de los hechos e incorporando lo que dijeron otros con discurso referido.",
+   ob:["Escuchar un relato oral y tomar notas de los hechos principales y de su orden.", "Distinguir, en una conversación, los hechos de las opiniones.", "Narrar oralmente un relato recogido en la familia o en el barrio, con situación inicial, conflicto y desenlace.", "Usar el discurso referido («dice que…», «contaba que…») para incorporar la voz de otras personas."],
+   de:["El docente narra la leyenda completa en voz alta, sin leerla; los estudiantes toman notas de quiénes aparecen, qué pasa y en qué orden.", "En parejas reconstruyen la secuencia de hechos con sus notas y la comparan con la de otra pareja.", "Se analiza la producción oral, cómo se cuenta: fórmulas de inicio («dicen que», «cuentan los viejos»), pausas, cambios de voz y gestos que no aparecen en un texto escrito.", "Se pasa al pizarrón una frase de un personaje en estilo directo y se la reformula en estilo indirecto, observando qué cambia en los verbos, los pronombres y los tiempos.", "Cada estudiante prepara un relato breve recogido en su familia o en el barrio, con una ficha de tres renglones como ayuda memoria."],
+   ci:["Dos o tres estudiantes cuentan su relato; el grupo reconoce la situación inicial, el conflicto, el desenlace y una frase en discurso referido.", "Se acuerda entre todos una lista de cotejo para narrar en voz alta: orden, volumen, ritmo y mirada al público.", "Registro en la carpeta de los relatos de la zona que aparecieron."],
+   cr:"Narra oralmente un relato con un orden temporal claro e incorpora otras voces con discurso referido.",
+   nap:["Producción de textos orales narrativos", "Escucha comprensiva y crítica", "Participación en conversaciones"], fig:["len144-oral"]},
+  {a:["7"], k:/^lectura y comprension de textos/,
+   f:"En agosto el lapacho de la plaza se enciende de rosa, como si se acordara de algo que todos olvidamos. / El lapacho rosado florece a fines del invierno, antes de que le crezcan las hojas nuevas.",
+   q:"¿Hablan de lo mismo? ¿Para qué se escribió cada uno? ¿Cuál usarían para un trabajo de Biología y cuál para regalarle a alguien?",
+   og:"Que los estudiantes lean textos literarios y no literarios reconociendo para qué se escribió cada uno, y usen estrategias de lectura (anticipar, inferir el vocabulario, releer y resumir) según su propósito.",
+   ob:["Distinguir un texto literario de uno no literario por su propósito, su lenguaje y el lugar donde circula.", "Anticipar el contenido de un texto a partir del título, la fuente, las imágenes y el formato.", "Inferir el significado de palabras desconocidas por el contexto y comprobarlo en el diccionario.", "Resumir un texto no literario y comentar un texto literario con una opinión fundamentada."],
+   de:["Se reparten en grupos dos textos completos sobre un mismo tema: un cuento o un poema y un artículo de divulgación. Antes de leer, anticipan de qué tratará cada uno por el título y el formato.", "El docente lee en voz alta el texto literario; el no literario se lee en silencio.", "Completan un cuadro comparativo: para qué se escribió, dónde se publica, quién lo lee, qué palabras usa y si inventa o informa.", "Marcan tres palabras desconocidas del texto no literario, infieren su significado por el contexto y lo comprueban en el diccionario.", "Escriben el resumen del texto no literario en cinco renglones y una opinión fundamentada sobre el literario."],
+   ci:["Puesta en común del cuadro comparativo: se anotan en el pizarrón los rasgos de cada tipo de texto.", "Se suma un título al itinerario lector del curso, con una recomendación breve.", "Registro en la carpeta de las estrategias de lectura usadas."],
+   cr:"Distingue textos literarios y no literarios por su propósito y su lenguaje, y resume la información principal.",
+   nap:["Lectura frecuente de textos literarios", "Talleres de lectura de textos especializados"], fig:["len144-literario"]},
+  {a:["7"], k:/^produccion escrita$/,
+   f:"el sabado fuimos al cadillal y abia mucha gente y nos metimos al agua y despues comimos y despues volvimos",
+   q:"¿Se entiende lo que pasó? ¿Qué le cambiarían para que lo entienda alguien que no estuvo? ¿Qué errores ven primero?",
+   og:"Que los estudiantes escriban un texto no ficcional siguiendo las etapas de planificación, redacción, revisión y corrección, y mejoren sus borradores con criterios compartidos.",
+   ob:["Planificar un texto definiendo para quién se escribe, con qué propósito y qué información va en cada parte.", "Redactar un primer borrador organizado en párrafos, con conectores temporales variados.", "Revisar el borrador propio y el de un compañero con una lista de cotejo.", "Corregir la ortografía, la puntuación y las repeticiones antes de pasar el texto en limpio."],
+   de:["Entre todos reescriben en el pizarrón el borrador del inicio: agregan mayúsculas, puntos y tildes, y reemplazan «y después» por otros conectores (luego, más tarde, al final).", "Consigna de escritura: el relato de una salida o de una experiencia del curso para publicar en la cartelera de la escuela. Cada uno planifica con un esquema: quiénes, dónde, cuándo, qué pasó primero, después y al final.", "Escriben el primer borrador en una hoja aparte, dejando un renglón libre entre líneas para las correcciones.", "Intercambian borradores y los revisan con una lista de cotejo: ¿se entiende el orden?, ¿hay párrafos?, ¿se repiten palabras?, ¿están la ortografía, las mayúsculas y la puntuación? Cada sugerencia se justifica.", "Cada autor decide qué sugerencias acepta, corrige la ortografía y la puntuación, y escribe la versión final."],
+   ci:["Se leen el borrador y la versión final de dos textos, y el grupo señala qué mejoró.", "Se arma una lista con los errores más frecuentes del curso para tenerla a mano en la próxima escritura.", "Las versiones finales se publican en la cartelera."],
+   cr:"Planifica, escribe borradores y revisa sus textos hasta lograr una versión final clara y correcta.",
+   nap:["Talleres de escritura de textos no ficcionales", "Usos de la coma"], fig:["len144-escritura"]},
+  {a:["7"], k:/^ortografia/,
+   f:"Vamos a comer, abuela. / Vamos a comer abuela.",
+   q:"¿Qué cambia entre las dos oraciones? ¿Qué hace la coma? ¿Qué otros signos cambian el sentido de lo que escribimos?",
+   og:"Que los estudiantes reconozcan que la ortografía, la puntuación, la concordancia y los conectores sirven para que el lector entienda el texto, y los usen al revisar sus escritos.",
+   ob:["Aplicar las reglas generales de tildación de palabras agudas, graves y esdrújulas, y distinguir homófonos frecuentes.", "Usar la coma en enumeraciones, vocativos y aclaraciones.", "Reconocer la concordancia entre sustantivo, adjetivo y verbo en la oración simple.", "Evitar repeticiones con pronombres y sinónimos, y unir ideas con conectores."],
+   de:["Se analizan en el pizarrón otros pares en los que la puntuación o la tilde cambian el sentido: «Él publicó» y «El público»; «papá» y «papa».", "Se clasifican palabras de un texto leído según su sílaba tónica y se deducen entre todos las reglas de ortografía para la tildación.", "Se escriben oraciones con enumeraciones, vocativos y aclaraciones, y se discute dónde va la coma en cada caso.", "En parejas corrigen un texto breve con errores de concordancia y de puntuación, justificando cada corrección.", "Se reescribe un párrafo con repeticiones («La abuela hizo empanadas. La abuela sirvió las empanadas…») usando pronombres, sinónimos y conectores, para darle cohesión."],
+   ci:["Se arma un afiche con las reglas trabajadas y un ejemplo de cada una.", "Dictado breve de control, con autocorrección.", "Registro en la carpeta de las reglas y de los errores propios a vigilar."],
+   cr:"Aplica las reglas de tildación, puntuación y concordancia trabajadas al revisar sus textos.",
+   nap:["Reglas de tildación", "Usos de la coma", "Clases de palabras, concordancia"], fig:["len144-tildes"]},
+  {a:["8"], k:/^narrativa, poesia y teatro/,
+   f:"En la siesta de enero / el cañaveral no duerme: / cruje, respira, espera / el agua que no viene.",
+   q:"¿Qué imágenes aparecen? ¿Qué sensación transmite? ¿Por qué está escrito en versos?",
+   og:"Que los estudiantes lean y comparen narraciones, poemas y obras de teatro, reconociendo cómo cada género organiza el texto y construye sentido.",
+   ob:["Reconocer en un poema la versificación, la rima y las imágenes sensoriales.", "Identificar en una obra de teatro el conflicto, los parlamentos y las acotaciones.", "Comparar cómo cuentan una misma historia un relato, un poema y una escena teatral.", "Reelaborar un texto leído cambiando de género, por ejemplo de poema a escena."],
+   de:["Lectura en voz alta del poema completo para trabajar la poesía: se marcan versos, estrofas, rimas y las imágenes que apelan a los sentidos.", "Lectura dramatizada de una escena breve de teatro, con los personajes repartidos; se distinguen parlamentos y acotaciones.", "En grupos completan un cuadro: quién cuenta o habla, cómo está escrito (prosa, verso o diálogo) y qué recurso predomina.", "Cada grupo transforma la situación del poema, la sequía en el cañaveral, en una escena de teatro con dos personajes y acotaciones."],
+   ci:["Representación de dos escenas y comentario del grupo sobre qué se ganó y qué se perdió al cambiar de género.", "Se sistematizan en el pizarrón los rasgos de cada género.", "Registro en la carpeta del cuadro comparativo."],
+   cr:"Reconoce los rasgos de la narrativa, la poesía y el teatro, y los usa al reelaborar un texto.",
+   nap:["Poesía de tradición oral y de autor", "Obras de teatro", "Reelaboración de textos narrativos"], fig:["len144-generos"]},
+  {a:["8"], k:/^textos periodisticos/,
+   f:"Vecinos del barrio norte reclamaron ayer por la falta de agua, que ya lleva tres días. La empresa prestadora informó que…",
+   q:"¿Qué preguntas responde el comienzo de una noticia? ¿Qué información falta todavía?",
+   og:"Que los estudiantes lean noticias, textos expositivos y textos argumentativos reconociendo el propósito de cada uno y distinguiendo los hechos de las opiniones.",
+   ob:["Reconocer en la noticia la pirámide invertida y las preguntas básicas que responde el copete.", "Distinguir los textos que informan o explican de los que buscan convencer.", "Diferenciar hechos de opiniones y reconocer las fuentes citadas.", "Escribir una noticia breve sobre un hecho de la escuela o del barrio."],
+   de:["Lectura de la noticia completa, un texto periodístico sobre la falta de agua: se marcan título, copete y cuerpo, y se responde qué, quién, cuándo, dónde, cómo y por qué.", "Se lee una nota de opinión sobre el mismo problema; en parejas subrayan con dos colores hechos y opiniones, anotan qué fuentes cita cada texto y justifican su clasificación.", "Se compara con un texto expositivo sobre cómo llega el agua a la ciudad: para qué se escribió cada uno y qué palabras lo muestran.", "Cada grupo escribe una noticia breve sobre un hecho de la escuela, ordenando la información de lo más importante a lo menos importante."],
+   ci:["Lectura de las noticias y revisión con dos preguntas: ¿responde las preguntas básicas?, ¿hay opiniones mezcladas con los hechos?", "Se sistematizan en un cuadro el propósito y los rasgos de cada tipo de texto.", "Registro en la carpeta."],
+   cr:"Distingue hechos de opiniones y reconoce el propósito de noticias, textos expositivos y argumentativos.",
+   nap:["Talleres de lectura de textos especializados", "Participación en conversaciones"], fig:["len144-noticia"]},
+  {a:["8"], k:/^produccion escrita y revision/,
+   f:"Señor director: le escribo porque en mi barrio el colectivo pasa cada una hora y los chicos llegamos tarde a la escuela.",
+   q:"¿A quién le escribe y qué pide? ¿Alcanza con lo que dice para convencer? ¿Qué le agregarían?",
+   og:"Que los estudiantes escriban una carta de lector sobre un problema del barrio, con borradores sucesivos y revisión entre pares, ajustando el registro al destinatario.",
+   ob:["Identificar la situación comunicativa: destinatario, propósito y lugar de publicación.", "Organizar la carta en presentación del problema, argumentos y pedido.", "Usar un registro formal y conectores para ordenar los argumentos.", "Revisar y reescribir el texto a partir de la devolución de un compañero y del docente."],
+   de:["Se leen dos o tres cartas de lectores publicadas en diarios y se identifican sus partes y su registro.", "En grupos eligen un problema real del barrio o de la escuela y anotan datos, ejemplos y a quién podría interesarle.", "Primer borrador individual con un esquema: el problema, los argumentos que muestran por qué afecta y el pedido.", "Revisión entre pares con una grilla (¿se entiende el problema?, ¿hay al menos dos razones?, ¿el tono es adecuado?) y segunda versión.", "El docente devuelve con marcas al margen y se escribe la versión final."],
+   ci:["Lectura de algunas cartas y comentario de los cambios entre la primera y la última versión.", "Se decide entre todos cuáles se envían a un diario o se publican en la cartelera.", "Registro en la carpeta de la grilla de revisión."],
+   cr:"Escribe una carta de lector adecuada al destinatario y la mejora con las revisiones.",
+   nap:["Talleres de escritura de textos no ficcionales", "Participación en conversaciones"], fig:["len144-escritura"]},
+  {a:["8"], k:/^morfologia/,
+   f:"—¡Uh, chango, mirá la cola que hay para el cole! —dijo Ramiro. / —Disculpe, ¿sabe cuánto tarda el colectivo? —preguntó la señora.",
+   q:"¿Dicen algo parecido? ¿Por qué hablan distinto? ¿Cómo lo dirían en una nota a la directora?",
+   og:"Que los estudiantes reconozcan variedades y registros del español, y analicen la oración simple, las clases de palabras y su significado en textos cercanos.",
+   ob:["Reconocer variedades regionales y registros formales e informales, y su adecuación a cada situación.", "Identificar sustantivos, adjetivos, verbos y adverbios por su forma y su función.", "Analizar la oración simple: sujeto, predicado, núcleos y modificadores.", "Reconocer relaciones de significado: sinónimos, antónimos e hiperónimos."],
+   de:["Se arma entre todos una lista de palabras y expresiones de la zona, como «chango» o «al cohete», y se busca cómo se dirían en otro registro o en otra provincia: son variedades lingüísticas.", "Se reescribe el diálogo del inicio en registro formal y en registro informal, y se discute en qué situaciones conviene cada uno.", "Análisis morfológico y sintáctico en el pizarrón de la oración «El viejo colectivo amarillo frenó de golpe frente a la escuela»: sujeto y predicado, núcleos, modificadores y clases de palabras (sustantivos, adjetivos, verbos y adverbios).", "Juego de sustitución: se reemplazan palabras por sinónimos, antónimos e hiperónimos y se observa cómo cambia el sentido."],
+   ci:["Cada pareja escribe una oración, la analiza y la intercambia con otra pareja para corregirla.", "Se sistematizan en un cuadro los registros y las clases de palabras.", "Registro en la carpeta."],
+   cr:"Adecua el registro a la situación y analiza la oración simple reconociendo clases de palabras y funciones.",
+   nap:["Variedades lingüísticas", "Clases de palabras, concordancia"], fig:["len144-oracion"]},
+  {a:["9"], k:/^analisis critico de textos literarios/,
+   f:"Cuando abrí el cuaderno de mi abuela, la tinta de la última línea todavía estaba húmeda. Ella había muerto hacía diez años.",
+   q:"¿Qué es lo extraño? ¿Tiene una explicación posible? ¿Quién cuenta y cuánto sabe?",
+   og:"Que los estudiantes analicen cuentos y novelas de distintos géneros reconociendo el punto de vista, el tiempo del relato y las relaciones con otras obras, y fundamenten su interpretación.",
+   ob:["Distinguir relatos realistas, maravillosos, fantásticos, policiales y de ciencia ficción por el mundo que construyen.", "Identificar el narrador y su punto de vista, y cómo cambia lo que sabe el lector.", "Reconocer relaciones entre una obra y otras obras, películas o series.", "Escribir una interpretación fundamentada con citas del texto."],
+   de:["Lectura completa y análisis crítico de un cuento fantástico; se discute si lo extraño tiene explicación y en qué momento duda el lector.", "Se clasifica el narrador del cuento (protagonista, testigo u omnisciente) y se reescribe un párrafo desde otro punto de vista.", "En grupos comparan el cuento con un relato realista y con uno de ciencia ficción: qué es posible en cada mundo.", "Se buscan relaciones con películas o series que conozcan y se anotan semejanzas y diferencias.", "Cada estudiante escribe un comentario de una carilla con una interpretación propia, fundamentada con dos citas del texto."],
+   ci:["Lectura de algunos comentarios; el grupo evalúa si las citas sostienen la interpretación.", "Cuadro síntesis de los géneros narrativos trabajados.", "Registro en la carpeta."],
+   cr:"Interpreta un relato reconociendo su género y su narrador, y fundamenta con citas del texto.",
+   nap:["Cuentos y novelas realistas", "Intertextualidad"], fig:["len144-narrador"]},
+  {a:["9"], k:/^argumentacion y discursos sociales/,
+   f:"Prohibir el celular en el aula no resuelve el problema: lo esconde. Lo que hace falta es aprender a usarlo para estudiar.",
+   q:"¿Qué piensa quien escribió esto? ¿Qué razones da? ¿Están de acuerdo? ¿Por qué?",
+   og:"Que los estudiantes reconozcan la estructura de la argumentación en discursos sociales y participen en debates sosteniendo una posición con argumentos y refutaciones.",
+   ob:["Identificar la tesis, los argumentos y la conclusión en textos de opinión.", "Reconocer tipos de argumentos: ejemplo, dato, cita de autoridad y comparación.", "Refutar una posición contraria con respeto y con fundamentos.", "Participar en un debate sobre un tema controversial respetando turnos y tiempos."],
+   de:["Se lee una nota de opinión completa sobre el celular en la escuela y se marcan la tesis, los argumentos y la conclusión.", "En parejas clasifican los argumentos (ejemplo, dato, cita de autoridad o comparación) y evalúan cuál convence más.", "Se busca otro discurso social con la posición contraria, por ejemplo una publicación en redes o un comentario de radio, y se arma un cuadro con las dos posiciones.", "Preparación de un debate en dos equipos: cada uno escribe su tesis, tres argumentos y una respuesta posible a cada argumento del otro equipo.", "Debate con moderador y tiempos fijos."],
+   ci:["Puesta en común: qué argumentos resultaron más sólidos y por qué.", "Cada estudiante escribe un párrafo con su posición después del debate.", "Registro en la carpeta del esquema argumentativo."],
+   cr:"Identifica tesis y argumentos, y sostiene una posición propia con fundamentos en un debate.",
+   nap:["Debates sobre temas controversiales", "Lectura de textos que expresan posiciones diversas"], fig:["len144-argumentacion"]},
+  {a:["9"], k:/^produccion de textos complejos/,
+   f:"Se busca ayudante para kiosco, turno tarde. Enviar currículum con nota de presentación.",
+   q:"¿Qué tendrían que contar de ustedes? ¿Qué no pondrían? ¿Cómo empezarían la nota?",
+   og:"Que los estudiantes escriban textos no ficcionales de circulación social (nota formal, carta de presentación y currículum) adecuando la estructura y el registro al destinatario, con revisión y reescritura.",
+   ob:["Reconocer la estructura y el registro de la nota formal y de la carta de presentación.", "Organizar un currículum con datos, estudios, actividades e intereses.", "Seleccionar la información pertinente según el destinatario y el propósito.", "Revisar la ortografía y la puntuación antes de entregar la versión final."],
+   de:["Se analizan modelos de nota formal y de currículum: partes, orden de la información y fórmulas de saludo y de despedida.", "Cada estudiante escribe un currículum, propio o de un personaje inventado si prefiere no usar sus datos, con estudios, actividades y habilidades.", "Escriben la nota de presentación que responde al aviso del inicio, a partir de un esquema previo.", "Revisión en parejas de la ortografía y la puntuación con una lista de cotejo, y reescritura."],
+   ci:["Simulación breve: un compañero lee la nota como si fuera quien publicó el aviso y dice si lo llamaría y por qué.", "Se arma una lista de fórmulas útiles para notas formales.", "Registro en la carpeta."],
+   cr:"Escribe notas formales y currículum con la estructura y el registro adecuados.",
+   nap:["Escritura de textos no ficcionales", "Reglas ortográficas"], fig:["len144-nota"]},
+  {a:["9"], k:/^oracion compuesta/,
+   f:"Llovió toda la noche, pero el río no creció. / Cuando paró la lluvia, salimos a la calle.",
+   q:"¿Cuántas acciones hay en cada oración? ¿Qué palabra las une y qué relación muestra entre ellas?",
+   og:"Que los estudiantes analicen oraciones compuestas y los conectores que relacionan ideas, y reconozcan registros y dialectos, para escribir con mayor precisión.",
+   ob:["Distinguir la oración simple de la compuesta por la cantidad de verbos conjugados.", "Reconocer proposiciones coordinadas y los coordinantes que las unen (y, pero, o, ni).", "Identificar las relaciones de sentido que marcan los conectores: suma, oposición, causa, consecuencia y tiempo.", "Reconocer registros y dialectos, y valorar las variedades sin prejuicios."],
+   de:["Se cuentan los verbos conjugados en las oraciones del inicio y se separan las proposiciones.", "Análisis en el pizarrón de oraciones compuestas por coordinación; se clasifican los coordinantes según la relación que expresan.", "En parejas unen pares de oraciones simples con distintos conectores, y explican y justifican cómo cambia el sentido.", "Se leen dos versiones de un mismo relato, una con el habla rural del NOA y otra con el habla de la ciudad, y se discute qué opiniones tenemos sobre estas variedades lingüísticas."],
+   ci:["Cada estudiante escribe un párrafo sobre un hecho de la semana con al menos tres oraciones compuestas y conectores variados.", "Cuadro síntesis de conectores y relaciones.", "Registro en la carpeta."],
+   cr:"Analiza oraciones compuestas y usa conectores adecuados a la relación entre las ideas.",
+   nap:["Oraciones simples y compuestas", "Registros y dialectos"], fig:["len144-compuesta"]},
+  {a:["10"], k:/^literatura$/,
+   f:"El último día de zafra, el abuelo guardó el machete en el ropero. Nunca más lo usó, pero todos los años, en mayo, lo afilaba.",
+   q:"¿Qué no se dice pero se entiende? ¿Cuánto tiempo pasa en tan pocas líneas?",
+   og:"Que los estudiantes lean relatos y poemas reconociendo la organización temporal, el punto de vista y los recursos de cada género, y escriban textos literarios en taller.",
+   ob:["Distinguir el orden de la historia del orden del relato: saltos atrás y elipsis.", "Reconocer recursos poéticos (metáfora, comparación, personificación e imagen sensorial) y su efecto.", "Relacionar las obras leídas con otros lenguajes artísticos, como la canción, la pintura o el cine.", "Escribir un microrrelato o un poema aplicando un recurso trabajado."],
+   de:["Lectura del microrrelato completo y de otros dos; se reconstruye en una línea de tiempo el orden de los hechos y se marca qué se omitió.", "Lectura de poemas de autores argentinos; se subrayan las figuras y cada grupo justifica qué efecto producen.", "Se escucha una canción del folclore del NOA y se la analiza como texto poético: imágenes, estribillo y rima.", "Taller de escritura literaria: cada estudiante escribe un microrrelato con una elipsis o un poema con una personificación."],
+   ci:["Lectura de las producciones en ronda y comentario del recurso que usó cada autor.", "Se sistematizan en un cuadro los recursos y los géneros.", "Registro en la carpeta de los textos del taller."],
+   cr:"Reconoce recursos narrativos y poéticos, y los usa en sus propias producciones.",
+   nap:["Narrativa: organización temporal", "Escritura de textos literarios", "Lectura reflexiva de narrativa"], fig:["len144-tiempo"]},
+  {a:["10"], k:/^textos argumentativos/,
+   f:"Algunos vecinos piden sacar el lapacho de la plaza porque levanta la vereda. Es cierto que la vereda está rota, pero un árbol de cincuenta años no se reemplaza con un plantín.",
+   q:"¿Qué postura tiene quien escribe? ¿Qué argumento de la otra parte reconoce? ¿Con qué palabra lo discute?",
+   og:"Que los estudiantes analicen y escriban textos argumentativos reconociendo tesis, argumentos y contraargumentos, y evalúen la confiabilidad de las fuentes que usan.",
+   ob:["Identificar la tesis y los argumentos de un artículo de opinión.", "Reconocer contraargumentos y concesiones («es cierto que…, pero…»).", "Evaluar la confiabilidad de una fuente: autor, fecha, medio y datos que se puedan comprobar.", "Escribir una carta de lector o una reseña con una tesis clara y un contraargumento refutado."],
+   de:["Lectura de un artículo de opinión completo: se marcan la tesis, los argumentos y los conectores que los ordenan.", "Se identifican concesiones y refutaciones, y se arma una lista de conectores concesivos y adversativos.", "En grupos analizan tres fuentes sobre un mismo tema y completan una grilla de confiabilidad: quién lo escribe, cuándo, dónde, qué datos da y si se pueden comprobar.", "Escritura de una carta de lector sobre un tema local, con tesis, dos argumentos y un contraargumento refutado."],
+   ci:["Intercambio de cartas: cada lector identifica la tesis y el contraargumento del texto del compañero.", "Se sistematiza en un esquema la estructura argumentativa.", "Registro en la carpeta."],
+   cr:"Escribe textos argumentativos con tesis, argumentos y contraargumentos, a partir de fuentes confiables.",
+   nap:["Lectura crítica de textos argumentativos", "Reseñas, cartas de lector"], fig:["len144-argumentacion"]},
+  {a:["10"], k:/^reflexion sobre la lengua/,
+   f:"Juan fue al ingenio. Juan vio la caña. La caña estaba quemada. Juan habló con el capataz. El capataz le dijo a Juan que la caña se quemó a la noche.",
+   q:"¿Qué problema tiene este texto? ¿Cómo lo arreglarían sin cambiar lo que cuenta?",
+   og:"Que los estudiantes reconozcan los recursos de cohesión (referencia, sustitución, elipsis y conectores) y las condiciones de coherencia, y los usen al revisar sus textos.",
+   ob:["Reconocer referencias con pronombres, sinónimos y elipsis.", "Usar pronombres relativos y proposiciones subordinadas para unir información.", "Seleccionar conectores según la relación lógica entre las ideas.", "Revisar la coherencia de un texto: tema, progresión de la información y puntuación."],
+   de:["Se reescribe entre todos el texto del inicio con pronombres, sinónimos, elipsis y relativos: «Juan fue al ingenio, donde vio la caña quemada…».", "En parejas marcan con flechas, en un texto expositivo breve, a qué se refiere cada pronombre y qué relación marca cada conector.", "Se reordena un texto con los párrafos mezclados, justificando el orden con las pistas de cohesión.", "Reflexión sobre la lengua en los propios textos: cada estudiante revisa uno de otra clase y corrige repeticiones, conectores y puntuación."],
+   ci:["Se comparan la versión original y la revisada de algunos textos.", "Lista de recursos de cohesión con ejemplos para pegar en la carpeta.", "Ticket de salida: reescribir dos oraciones evitando la repetición."],
+   cr:"Usa recursos de cohesión y revisa la coherencia de sus textos.",
+   nap:["Oraciones subordinadas, pronombres relativos", "Puntuación, marcas tipográficas"], fig:["len144-cohesion"]},
+  {a:["11"], k:/^literatura latinoamericana/,
+   f:"El día que murió don Anselmo llovieron mariposas amarillas sobre Famaillá durante tres horas, y nadie en el pueblo se sorprendió.",
+   q:"¿Qué hecho imposible aparece? ¿Por qué nadie se sorprende? ¿Conocen relatos de autores latinoamericanos que cuenten así?",
+   og:"Que los estudiantes lean obras de autores latinoamericanos ubicándolas en sus movimientos y contextos, y analicen cómo construyen identidades y miradas sobre América.",
+   ob:["Ubicar en una línea de tiempo movimientos de la literatura latinoamericana y algunos de sus autores.", "Reconocer los rasgos del realismo mágico y de lo fantástico en los relatos leídos.", "Relacionar las obras con su contexto histórico y social.", "Escribir un comentario crítico que vincule una obra con su movimiento."],
+   de:["Se presenta una línea de tiempo de movimientos (modernismo, vanguardias, regionalismo, boom y posboom) con autores y obras.", "Lectura de un cuento de Gabriel García Márquez y de otro de Julio Cortázar; se compara cómo aparece lo imposible en cada uno.", "En grupos investigan el contexto de un autor y presentan cómo se ve en su obra.", "Se lee un relato o un poema de tradición indígena y se discute qué voces faltaban en las listas de autores conocidos.", "Escritura de un comentario crítico de una carilla."],
+   ci:["Exposición breve de cada grupo y armado de la línea de tiempo del curso.", "Puesta en común: qué tienen en común y en qué se diferencian las obras leídas.", "Registro en la carpeta."],
+   cr:"Relaciona las obras latinoamericanas leídas con su movimiento y su contexto.",
+   nap:["Literatura americana", "Construcción de identidades"], fig:["len144-movimientos"]},
+  {a:["11"], k:/^textos expositivos/,
+   f:"La caña de azúcar se cosecha en Tucumán entre mayo y octubre. Después del corte tiene que llegar al ingenio en pocas horas, porque…",
+   q:"¿Para qué se escribe un texto así? ¿Cómo sigue la explicación?",
+   og:"Que los estudiantes lean y escriban textos expositivos académicos, informe y monografía, integrando información de varias fuentes con citas y bibliografía.",
+   ob:["Reconocer la estructura del informe y de la monografía: introducción, desarrollo, conclusión y bibliografía.", "Identificar recursos explicativos: definición, ejemplo, comparación, reformulación y causa y consecuencia.", "Citar fuentes en forma directa e indirecta y armar la bibliografía con normas APA.", "Escribir un informe breve sobre un tema de otra materia del año."],
+   de:["Se completa el texto del inicio con un fragmento expositivo y se marcan los recursos explicativos.", "Se analiza un modelo de monografía escolar: partes, índice, subtítulos y forma de citar.", "Búsqueda guiada de tres fuentes confiables sobre un tema acordado con otra materia, por ejemplo la zafra en Tucumán, y fichado de cada una.", "Escritura del informe en borradores, con citas directas e indirectas y la bibliografía en formato APA."],
+   ci:["Revisión entre pares con una lista: ¿están todas las partes?, ¿se cita bien?, ¿la conclusión responde a la introducción?", "Se acuerdan los criterios de evaluación del informe final.", "Registro en la carpeta."],
+   cr:"Escribe un informe con estructura académica, integra fuentes y cita correctamente.",
+   nap:["Monografías e informes de lectura"], fig:["len144-informe"]},
+  {a:["11"], k:/^oralidad/,
+   f:"—El boleto gratuito es un derecho: sin él, muchos chicos del interior no llegarían a la escuela. / —Sí, pero alguien lo paga, y a veces los colectivos ni siquiera pasan.",
+   q:"¿Qué posición tiene cada uno? ¿El segundo responde al argumento del primero? ¿Cómo debería seguir el debate?",
+   og:"Que los estudiantes preparen y realicen exposiciones orales y debates con argumentación fundamentada, respetando los turnos y escuchando la posición del otro.",
+   ob:["Planificar una exposición oral con introducción, desarrollo y cierre, y con apoyos visuales.", "Seleccionar y citar fuentes para fundamentar lo que se dice.", "Participar en un debate formal con roles, turnos y refutaciones.", "Evaluar exposiciones y debates con criterios compartidos."],
+   de:["Se mira un fragmento de un debate o de una exposición, en video o transcripto, y se anota qué hace bien quien habla y qué no.", "En grupos preparan una exposición de cinco minutos sobre un tema de interés del curso, con un guion y un apoyo visual.", "Organización de un debate formal: moderador, dos equipos y tiempos para la presentación, la réplica y el cierre; cada equipo prepara argumentos y posibles refutaciones.", "Realización del debate; el resto del curso toma notas con una grilla."],
+   ci:["Devolución con una grilla de oralidad: claridad, fundamentos, respeto de los turnos y uso del tiempo.", "Autoevaluación de cada orador.", "Registro en la carpeta."],
+   cr:"Expone y debate con argumentos fundamentados, respetando los turnos y escuchando al otro.",
+   nap:["Entrevistas, debates y exposiciones"], fig:["len144-debate"]},
+  {a:["12"], k:/^literatura argentina/,
+   f:"Mi vieja dice que en los noventa el barrio era otro. Yo me acuerdo de poco: del ruido de la fábrica cuando cerró y de mi viejo en casa, a la mañana, mirando la tele.",
+   q:"¿Quién habla y desde qué momento? ¿Qué época de la Argentina aparece? ¿Cómo se cuenta la historia del país desde una familia?",
+   og:"Que los estudiantes lean obras de la literatura argentina contemporánea en relación con su contexto, y analicen cómo construyen la memoria, las identidades y las voces de distintos sujetos.",
+   ob:["Relacionar una obra contemporánea con su contexto histórico y social.", "Analizar cómo la literatura construye la memoria y las identidades.", "Reconocer la voz narrativa y los registros que usa el texto.", "Escribir un relato de no ficción breve a partir de lo leído."],
+   de:["Lectura de un cuento o de capítulos de una novela argentina contemporánea elegida por el docente; se marca desde dónde y desde cuándo se narra.", "Se arma una ficha de contexto: año, qué pasaba en el país en ese momento y qué temas aparecen en la obra.", "En grupos comparan dos obras sobre la memoria, por ejemplo sobre la última dictadura o sobre la crisis de 2001, y cómo cada una cuenta el pasado.", "Cada estudiante conversa con un familiar sobre un hecho del país que vivió y escribe un relato breve de no ficción."],
+   ci:["Lectura de algunos relatos y comparación con las obras leídas.", "Cuadro de síntesis: obra, autor, contexto, tema y voz narrativa.", "Registro en la carpeta."],
+   cr:"Relaciona la obra con su contexto y analiza cómo construye la memoria y las identidades.",
+   nap:["Literatura americana, de los pueblos originarios y argentina", "Construcción de identidades"], fig:["len144-contexto"]},
+  {a:["12"], k:/^ensayo/,
+   f:"Dicen que somos la generación que no lee. Sin embargo, nunca se escribió tanto como ahora: en el celular escribimos todo el día. Tal vez el problema no sea cuánto leemos, sino qué entendemos por leer.",
+   q:"¿Qué idea discute quien escribe? ¿Lo dice como dato o como opinión? ¿Qué hace para convencernos?",
+   og:"Que los estudiantes lean ensayos y notas de opinión reconociendo cómo se construye una mirada personal sobre un tema, y escriban un ensayo breve para publicar en un blog o en una revista escolar.",
+   ob:["Reconocer los rasgos del ensayo: tema, mirada personal, argumentación y estilo.", "Identificar marcas de subjetividad: verbos de opinión, adjetivos valorativos y preguntas retóricas.", "Escribir un ensayo breve con una tesis personal y ejemplos.", "Adecuar el texto al medio de publicación: blog, revista o redes."],
+   de:["Lectura de un ensayo breve de un autor argentino y de una nota de opinión; se comparan el tono, la extensión y la forma de argumentar.", "Se marcan con colores las expresiones que muestran la opinión de quien escribe: adjetivos valorativos, preguntas retóricas e ironía.", "Taller de escritura: cada estudiante elige un tema que le importe, formula una tesis y la sostiene con experiencias, datos y lecturas.", "Revisión entre pares centrada en la claridad de la tesis y en el estilo; segunda versión."],
+   ci:["Publicación de los ensayos en un blog o en una revista del curso.", "Comentario oral: qué ensayo hizo pensar distinto y por qué.", "Registro en la carpeta."],
+   cr:"Escribe un ensayo con una mirada personal fundamentada y un estilo adecuado al medio.",
+   nap:["Ensayo, literatura de ideas", "Escritura de ficción, ensayos"], fig:["len144-argumentacion"]},
+  {a:["12"], k:/^lectura critica de medios/,
+   f:"Caos en el centro: manifestantes cortaron la avenida. / Docentes marcharon por la avenida para reclamar por sus salarios.",
+   q:"¿Cuentan el mismo hecho? ¿Qué palabras eligió cada medio? ¿Qué quiere que pensemos cada uno?",
+   og:"Que los estudiantes lean críticamente noticias, editoriales, publicidades y discursos políticos, reconociendo cómo el lenguaje construye una mirada sobre los hechos.",
+   ob:["Comparar cómo distintos medios presentan un mismo hecho.", "Reconocer marcas de subjetividad: elección de palabras, adjetivos valorativos, verbos de decir y fuentes citadas.", "Analizar los recursos persuasivos de la publicidad y del discurso político.", "Escribir el análisis de una pieza de los medios, con argumentos."],
+   de:["Se buscan dos o tres notas de medios distintos sobre un mismo hecho reciente y se comparan títulos, fotos, fuentes y lugar en la portada.", "En parejas subrayan adjetivos valorativos y verbos de decir («denunció», «aseguró», «admitió») y discuten qué efecto tienen.", "Análisis de una publicidad: a quién se dirige, qué promete, qué imagen usa y qué no dice.", "Lectura de un fragmento de un discurso político: a quién le habla, cómo construye el «nosotros» y al adversario.", "Escritura de un análisis breve y argumentado de una pieza elegida."],
+   ci:["Puesta en común: ¿existe la noticia objetiva? Se anotan las conclusiones del grupo.", "Se arma una guía de preguntas para leer los medios con mirada crítica.", "Registro en la carpeta."],
+   cr:"Reconoce cómo los medios construyen los hechos y analiza las marcas de subjetividad.",
+   nap:["Lectura crítica de editoriales", "Aserción y posibilidad"], fig:["len144-titulares"]}
+];
+
+/* La clase de Lengua con lo propio del tema */
+function sugerenciasV112(ctx){
+  const o = sugerenciasV112V144(ctx);
+  try {
+    if (!o || state.modo !== "clase" || !len144()) return o;
+    const T = lenTema144(); if (!T) return o;
+    o.objgen = T.og;
+    o.objetivos = toList(T.ob);
+    o.inicio = toList([`Se lee en voz alta este fragmento, escrito para la clase: ${lbComillas(T.f)} Se pregunta: ${T.q}`, "Las respuestas se anotan en el pizarrón como anticipaciones, para retomarlas después de leer el texto completo."]);
+    o.desarrollo = toList(T.de);
+    o.cierre = toList(["Se retoman las anticipaciones anotadas al inicio y se comparan con lo que se leyó y se trabajó.", ...T.ci]);
+    o.pregunta_g = T.q.split("?")[0].trim() + "?";
+    /* Ticket y ficha: vuelven al fragmento del inicio */
+    const q1 = o.pregunta_g;
+    if (o.ticket){ const L = o.ticket.split("\n"); L[0] = `Volvé a la pregunta del inicio: «${q1}» ¿Qué responderías ahora?`; o.ticket = L.join("\n"); }
+    if (o.ficha) o.ficha = o.ficha.split("\n").map(l => /^(Observá la situación|Pensá en la situación|Observá la imagen)/.test(l) ? `Releé el fragmento del inicio, ${lbComillas(T.f)}, y respondé: ${T.q}` : l).join("\n");
+    /* Criterios: el del tema en lugar del genérico; «Produce textos coherentes…» solo si la clase trabaja la escritura y la normativa */
+    const txt = norm([T.og, ...T.ob, ...T.de, ...T.ci].join(" ")), conTextos = /(coheren|cohesi|normativ|ortograf|puntuaci)/.test(txt);
+    const generico = c => /^usa correctamente los conceptos y el vocabulario especifico/.test(norm(c)), textos = c => /^produce textos coherentes/.test(norm(c));
+    const deObjetivo = c => /^lee comprensivamente textos vinculados|^reconoce en los textos los rasgos|^produce un texto breve vinculado|^revisa y reescribe las propias/.test(norm(c));
+    const cr = [sinPunto(T.cr), ...itemsLista(o.criterios || "").filter(c => !generico(c) && !deObjetivo(c) && (conTextos || !textos(c)))];
+    /* un criterio para cada objetivo del tema que no tenga uno, como en las otras materias */
+    const temaR = raicesCoh(`${ctx.tema || ""} ${val("nombre")} ${nombreMateria(ctx.materia)}`);
+    T.ob.filter(x => !objetivoCubierto(x, cr, temaR)).map(criterioDeObjetivo).filter(Boolean).forEach(c => { if (!cr.some(k => norm(k) === norm(c))) cr.push(sinPunto(c)); });
+    o.criterios = toList([...new Set(cr)].slice(0, 8).map(lbPunto));
+    const fila = `${sinPunto(T.cr)} | Lo hace sin ayuda y con precisión, y lo explica con sus palabras | Lo hace correctamente | Lo hace en parte o con ayuda | Todavía no lo logra; necesita un ejemplo guiado`;
+    const limpiar = (v, rub) => v ? v.split("\n").map(l => generico(l) ? (rub ? fila : sinPunto(T.cr)) : l).filter(l => conTextos || !textos(l)).join("\n") : v;
+    o.rubrica = limpiar(o.rubrica, true); o.cotejo = limpiar(o.cotejo); o.escala = limpiar(o.escala);
+  } catch (e) { registrarError("sugLen144", e, "aviso"); }
+  return o;
+}
+
+function napSugeridos(materia, anio, pesos, max, anual){
+  const R = napSugeridosV144(materia, anio, pesos, max, anual);
+  try {
+    if (anual || materia !== "lengua" || !len144()) return R;
+    const T = lenTema144(), D = T && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras de Lengua */
+const c144 = (x, y, w, h, f, b, L, o) => hisCaja(x, y, w, h, f, b, L, o || {fs:14, b1:1});
+const t144 = (o, t) => ftT(400, 34, t, {a:"middle", fs:22, b:true}) + o;
+const pie144 = (o, t) => ftSvg(o + ftT(400, 452, t, {a:"middle", fs:15, b:true, c:FT_SUAVE}) + NF.pie());
+const tabla144 = (x0, y0, cols, filas, hh, rh) => {
+  /* cols: [[ancho, título, fondo, borde]], filas: [[celda, ...]] */
+  let o = "", x = x0;
+  cols.forEach(([w, t, f, b]) => { if (t) o += c144(x, y0, w - 6, hh, f, b, [t], {fs:15, b:true}); x += w; });
+  filas.forEach((r, i) => { let xx = x0; r.forEach((c, j) => { const w = cols[j][0], L = Array.isArray(c) ? c : [c]; o += c144(xx, y0 + hh + 6 + i * (rh + 6), w - 6, rh, j === 0 ? HIS_CLARO.gris : "#ffffff", j === 0 ? FT_SUAVE : "#c9d1cd", L, {fs:13, b:j === 0}); xx += w; }); });
+  return o;
+};
+const FIG144 = [
+  {id:"len144-oral", mat:"lengua", t:"Contar en voz alta y escribir: qué cambia", k:/produccion oral|oralidad/, svg:() => {
+    let o = c144(30, 70, 360, 210, HIS_CLARO.azul, FT_AZUL, ["Cuando lo contamos", "la voz sube, baja y hace pausas", "los gestos y la mirada ayudan", "quien escucha puede preguntar", "se repite para que no se pierda", "fórmulas: «dicen que», «cuentan que»"]);
+    o += c144(410, 70, 360, 210, HIS_CLARO.verde, FT_VERDE, ["Cuando lo escribimos", "la puntuación marca las pausas", "los párrafos ordenan la historia", "el lector no puede preguntar", "se puede releer y corregir", "las voces van con raya o con comillas"]);
+    o += c144(110, 310, 580, 96, HIS_CLARO.naranja, FT_NARANJA, ["Discurso referido", "Estilo directo: Mi abuela dijo: «Yo escuché el silbido».", "Estilo indirecto: Mi abuela dijo que ella había escuchado el silbido."]);
+    return pie144(t144(o, "Contar en voz alta y escribir no es lo mismo"), "Al escribir, las palabras y los signos tienen que hacer lo que hacían la voz y los gestos."); }},
+  {id:"len144-literario", mat:"lengua", t:"Texto literario y texto no literario: cuadro comparativo", k:/textos literarios y no literarios/, svg:() => {
+    const o = tabla144(30, 66, [[170, "", "", ""], [300, "Texto literario", HIS_CLARO.naranja, FT_NARANJA], [300, "Texto no literario", HIS_CLARO.azul, FT_AZUL]], [
+      ["Para qué", "emocionar, hacer imaginar", "informar, explicar, convencer"],
+      ["Lenguaje", "metáforas, imágenes, ritmo", "palabras precisas, datos"],
+      ["Dónde circula", "libros de cuentos y poemas", "enciclopedias, manuales, diarios"],
+      ["¿Puede inventar?", "sí: construye un mundo", "no: lo que dice se puede comprobar"],
+      ["Ejemplo", "«el lapacho se enciende de rosa»", "«florece a fines del invierno»"]], 40, 52);
+    return pie144(t144(o, "Dos textos sobre el mismo lapacho"), "El tema puede ser el mismo: lo que cambia es para qué se escribe y cómo."); }},
+  {id:"len144-escritura", mat:"lengua", t:"El proceso de escritura: planificar, escribir, revisar y corregir", k:/produccion escrita/, svg:() => {
+    const P = [["Planificar", "¿para quién?", "¿para qué?", "¿qué va en cada parte?", HIS_CLARO.azul, FT_AZUL], ["Escribir el borrador", "ordenar en párrafos", "usar conectores", "sin miedo a tachar", HIS_CLARO.verde, FT_VERDE], ["Revisar", "¿se entiende?", "¿falta algo?", "¿se repiten palabras?", HIS_CLARO.naranja, FT_NARANJA], ["Corregir y pasar", "en limpio", "ortografía, tildes", "y puntuación", HIS_CLARO.gris, FT_SUAVE]];
+    let o = "";
+    P.forEach(([t, a, b, c, f, bo], i) => { const x = 22 + i * 192; o += c144(x, 120, 172, 120, f, bo, [t, a, b, c]); if (i < 3) o += ftFlecha(x + 174, 180, x + 190, 180, FT_TINTA, 2.5); });
+    o += `<path d="M 490 244 C 470 320, 300 320, 300 252" fill="none" stroke="${FT_NARANJA}" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M300 244 l-7 12 h14z" fill="${FT_NARANJA}"/>`;
+    o += ftT(395, 330, "se vuelve al borrador las veces que haga falta", {a:"middle", fs:14, c:FT_NARANJA, b:true});
+    o += c144(170, 356, 460, 58, "#ffffff", FT_SUAVE, ["Revisión entre pares", "un compañero lee el borrador con una lista de cotejo"]);
+    return pie144(t144(o, "Escribir es un proceso, no sale de una vez"), "El borrador no es la versión final: se planifica, se escribe, se revisa y se corrige."); }},
+  {id:"len144-tildes", mat:"lengua", t:"Reglas de tildación: agudas, graves y esdrújulas", k:/ortografia/, svg:() => {
+    let o = tabla144(20, 60, [[150, "", "", ""], [210, "Agudas", HIS_CLARO.azul, FT_AZUL], [210, "Graves", HIS_CLARO.verde, FT_VERDE], [210, "Esdrújulas", HIS_CLARO.naranja, FT_NARANJA]], [
+      ["La fuerza cae en", "la última sílaba", "la penúltima sílaba", "la antepenúltima"],
+      ["Llevan tilde", ["si terminan en", "n, s o vocal"], ["si no terminan en", "n, s ni vocal"], "siempre"],
+      ["Con tilde", "camión, café, compás", "árbol, lápiz, fácil", "música, sábado"],
+      ["Sin tilde", "reloj, papel, comer", "casa, mesa, examen", "—"]], 38, 46);
+    o += c144(110, 320, 580, 84, HIS_CLARO.rojo, FT_ROJO, ["La coma también cambia el sentido", "«Vamos a comer, abuela.»: la invitamos a comer.", "«Vamos a comer abuela.»: ¡la abuela es la comida!"]);
+    return pie144(t144(o, "¿Cuándo lleva tilde una palabra?"), "Primero se busca la sílaba más fuerte; después se mira cómo termina la palabra."); }},
+  {id:"len144-generos", mat:"lengua", t:"Narrativa, poesía y teatro: cuadro comparativo", k:/narrativa, poesia y teatro/, svg:() => {
+    const o = tabla144(20, 66, [[150, "", "", ""], [210, "Narrativa", HIS_CLARO.azul, FT_AZUL], [210, "Poesía", HIS_CLARO.naranja, FT_NARANJA], [210, "Teatro", HIS_CLARO.verde, FT_VERDE]], [
+      ["Quién habla", "un narrador cuenta", "un yo poético expresa", "hablan los personajes"],
+      ["Cómo se escribe", "en prosa, con párrafos", "en versos y estrofas", ["parlamentos y", "acotaciones"]],
+      ["Qué predomina", "acciones en el tiempo", "imágenes, ritmo y rima", "un conflicto en escena"],
+      ["Ejemplos", "cuento, novela, leyenda", "poema, copla, canción", "obra de teatro, sainete"]], 40, 56);
+    return pie144(t144(o, "Tres maneras de contar y de decir"), "Una misma historia cambia de forma según el género en que se escribe."); }},
+  {id:"len144-noticia", mat:"lengua", t:"La noticia: pirámide invertida y preguntas básicas", k:/periodisticos/, svg:() => {
+    let o = "";
+    const B = [["Título", "atrae y resume", 70, 400, "#c7dcef"], ["Copete", "lo más importante: qué, quién, cuándo, dónde", 120, 340, "#d9e7f4"], ["Cuerpo", "detalles, causas y testimonios", 190, 260, "#e6eef8"], ["Contexto", "datos de fondo", 260, 180, "#f0f4f9"]];
+    B.forEach(([t, d, y, w, f], i) => { const h = i === 0 ? 50 : 70, cx = 250; o += `<polygon points="${cx - w / 2},${y} ${cx + w / 2},${y} ${cx + w / 2 - 40},${y + h} ${cx - w / 2 + 40},${y + h}" fill="${f}" stroke="${FT_AZUL}" stroke-width="1.5"/>` + ftT(cx, y + h / 2 - 2, t, {a:"middle", fs:15, b:true}) + ftT(cx, y + h / 2 + 16, d, {a:"middle", fs:12, c:FT_SUAVE}); });
+    o += ftFlecha(470, 80, 470, 320, FT_SUAVE, 2) + ftT(482, 200, "de lo más", {fs:12, c:FT_SUAVE}) + ftT(482, 216, "a lo menos", {fs:12, c:FT_SUAVE}) + ftT(482, 232, "importante", {fs:12, c:FT_SUAVE});
+    ["¿Qué pasó?", "¿A quiénes?", "¿Cuándo?", "¿Dónde?", "¿Cómo?", "¿Por qué?"].forEach((q, i) => { o += c144(590, 70 + i * 44, 170, 36, HIS_CLARO.naranja, FT_NARANJA, [q], {fs:15, b:true}); });
+    o += c144(110, 352, 580, 60, "#ffffff", FT_SUAVE, ["Hecho u opinión", "«Faltó el agua tres días» es un hecho; «la empresa no hace nada» es una opinión."], {fs:13, b1:1});
+    return pie144(t144(o, "Cómo se arma una noticia"), "Si se corta el final, la noticia se sigue entendiendo: lo importante va primero."); }},
+  {id:"len144-oracion", mat:"lengua", t:"La oración simple: sujeto, predicado, núcleos y modificadores", k:/morfologia|sintaxis/, svg:() => {
+    let o = "";
+    const W = [["El", 66, "md", "artículo"], ["viejo", 126, "md", "adjetivo"], ["colectivo", 220, "núcleo", "sustantivo"], ["amarillo", 326, "md", "adjetivo"], ["frenó", 432, "núcleo", "verbo"], ["de golpe", 530, "circ. de modo", ""], ["frente a la escuela", 676, "circ. de lugar", ""]];
+    W.forEach(([w, x, f, c]) => { o += ftT(x, 190, w, {a:"middle", fs:21, b:/núcleo/.test(f)}) + ftT(x, 150, f, {a:"middle", fs:13, c:/núcleo/.test(f) ? FT_ROJO : FT_AZUL, b:true}) + (c ? ftT(x, 222, c, {a:"middle", fs:12, c:FT_SUAVE}) : ""); });
+    o += `<path d="M40 245 v12 h338 v-12" fill="none" stroke="${FT_VERDE}" stroke-width="2.5"/><path d="M392 245 v12 h378 v-12" fill="none" stroke="${FT_NARANJA}" stroke-width="2.5"/>`;
+    o += ftT(209, 282, "Sujeto: ¿quién frenó?", {a:"middle", fs:16, b:true, c:FT_VERDE}) + ftT(581, 282, "Predicado: ¿qué hizo?", {a:"middle", fs:16, b:true, c:FT_NARANJA});
+    o += c144(60, 320, 320, 86, HIS_CLARO.verde, FT_VERDE, ["Concordancia", "el colectivo frenó / los colectivos", "frenaron: el núcleo y el verbo van juntos"]);
+    o += c144(420, 320, 320, 86, HIS_CLARO.azul, FT_AZUL, ["Registro", "«el cole», «el colectivo»: la misma", "cosa, para situaciones distintas"]);
+    return pie144(t144(o, "El viejo colectivo amarillo frenó de golpe frente a la escuela"), "Para encontrar el sujeto se le pregunta al verbo «¿quién?»."); }},
+  {id:"len144-narrador", mat:"lengua", t:"El narrador y los géneros narrativos", k:/analisis critico de textos literarios/, svg:() => {
+    let o = ftT(400, 70, "¿Quién cuenta la historia?", {a:"middle", fs:17, b:true});
+    o += c144(20, 84, 245, 120, HIS_CLARO.azul, FT_AZUL, ["Protagonista", "primera persona: cuenta", "lo que le pasa a él", "«Cuando abrí el cuaderno…»"]);
+    o += c144(278, 84, 245, 120, HIS_CLARO.verde, FT_VERDE, ["Testigo", "primera persona: cuenta", "lo que vio que le pasó a otro", "«Mi primo abrió el cuaderno…»"]);
+    o += c144(536, 84, 245, 120, HIS_CLARO.naranja, FT_NARANJA, ["Omnisciente", "tercera persona: sabe", "lo que piensan todos", "«Lucía abrió el cuaderno…»"]);
+    o += ftT(400, 240, "¿Qué mundo construye el relato?", {a:"middle", fs:17, b:true});
+    [["Realista", "todo podría", "pasar de verdad"], ["Maravilloso", "la magia es", "normal"], ["Fantástico", "lo imposible", "irrumpe y hace dudar"], ["Policial", "un enigma que", "se razona"], ["Ciencia ficción", "lo imposible se", "explica con ciencia"]].forEach(([t, a, b], i) => { o += c144(20 + i * 153, 256, 145, 96, "#ffffff", FT_SUAVE, [t, a, b], {fs:13, b1:1}); });
+    return pie144(t144(o, "Narrador y género: dos preguntas para leer un relato"), "Cambiar el narrador cambia lo que sabemos; cambiar el género cambia lo que es posible."); }},
+  {id:"len144-argumentacion", mat:"lengua", t:"La estructura argumentativa: tesis, argumentos, contraargumento y conclusión", k:/argumentaci|argumentativos|ensayo/, svg:() => {
+    let o = c144(250, 62, 300, 62, HIS_CLARO.azul, FT_AZUL, ["Tesis", "lo que se sostiene"]);
+    [["Ejemplo", "un caso concreto"], ["Dato", "cifras comprobables"], ["Cita de autoridad", "lo dice alguien que sabe"], ["Comparación", "con algo parecido"]].forEach(([t, d], i) => { const x = 24 + i * 192; o += c144(x, 160, 176, 62, HIS_CLARO.verde, FT_VERDE, [t, d]) + ftFlecha(400, 126, x + 88, 156, FT_SUAVE, 1.5); });
+    o += `<rect x="352" y="139" width="96" height="16" fill="#ffffff"/>` + ftT(400, 151, "argumentos", {a:"middle", fs:13, c:FT_VERDE, b:true});
+    o += c144(60, 252, 320, 74, HIS_CLARO.rojo, FT_ROJO, ["Contraargumento", "lo que diría quien piensa distinto"]);
+    o += ftFlecha(384, 289, 416, 289, FT_TINTA, 2.5);
+    o += c144(420, 252, 320, 74, HIS_CLARO.naranja, FT_NARANJA, ["Refutación", "«Es cierto que…, pero…»"]);
+    o += c144(250, 350, 300, 62, HIS_CLARO.gris, FT_SUAVE, ["Conclusión", "retoma la tesis"]);
+    return pie144(t144(o, "Cómo se arma un texto que quiere convencer"), "Reconocer la posición contraria y responderla hace más fuerte la propia."); }},
+  {id:"len144-nota", mat:"lengua", t:"Partes de la nota formal", k:/produccion de textos complejos/, svg:() => {
+    let o = `<rect x="40" y="58" width="440" height="370" rx="6" fill="#ffffff" stroke="${FT_SUAVE}" stroke-width="1.5"/>`;
+    const L = [[90, "San Miguel de Tucumán, 15 de abril de 2027", "end", "Lugar y fecha"], [130, "Al señor encargado del kiosco", "start", "Destinatario"], [170, "De mi mayor consideración:", "start", "Saludo"], [214, "Me dirijo a usted para presentarme…", "start", "Cuerpo: quién soy,"], [244, "", "start", "qué pido y por qué"], [330, "Saludo a usted atentamente.", "start", "Despedida"], [400, "Firma y aclaración", "end", "Firma"]];
+    L.forEach(([y, t, a, et]) => {
+      if (t) o += ftT(a === "end" ? 460 : 62, y, t, {a, fs:14, it:/Me dirijo/.test(t)});
+      o += ftT(530, y, et, {fs:14, b:!/qué pido/.test(et), c:FT_AZUL});
+    });
+    [232, 256, 280, 304].forEach(y => { o += NF.l(62, y, 450, y, "#c9d1cd", 2); });
+    o += NF.l(320, 384, 460, 384, FT_SUAVE, 1);
+    return pie144(t144(o, "Una nota formal tiene partes fijas"), "El registro formal muestra respeto por quien lee: se trata de usted y no se usan abreviaturas."); }},
+  {id:"len144-compuesta", mat:"lengua", t:"La oración compuesta y los conectores", k:/oracion compuesta/, svg:() => {
+    let o = c144(40, 64, 330, 50, HIS_CLARO.azul, FT_AZUL, ["Llovió toda la noche."], {fs:16}) + c144(430, 64, 330, 50, HIS_CLARO.verde, FT_VERDE, ["El río no creció."], {fs:16});
+    o += ftFlecha(205, 118, 330, 146, FT_SUAVE, 1.5) + ftFlecha(595, 118, 470, 146, FT_SUAVE, 1.5);
+    o += c144(120, 150, 560, 54, "#ffffff", FT_TINTA, ["Llovió toda la noche, pero el río no creció."], {fs:18, b:true});
+    o += ftT(240, 226, "proposición 1", {a:"middle", fs:13, c:FT_AZUL, b:true}) + ftT(400, 226, "coordinante", {a:"middle", fs:13, c:FT_ROJO, b:true}) + ftT(560, 226, "proposición 2", {a:"middle", fs:13, c:FT_VERDE, b:true});
+    [["Suma", "y, e, ni"], ["Oposición", "pero, sino, aunque"], ["Opción", "o, u"], ["Causa", "porque, ya que"], ["Consecuencia", "por eso, entonces"], ["Tiempo", "cuando, mientras"]].forEach(([t, d], i) => { const x = 30 + (i % 3) * 250, y = 254 + Math.floor(i / 3) * 76; o += c144(x, y, 236, 64, HIS_CLARO.naranja, FT_NARANJA, [t, d]); });
+    return pie144(t144(o, "Dos acciones en una oración: ¿qué las une?"), "Cada conector marca una relación distinta entre las ideas: elegirlo bien cambia el sentido."); }},
+  {id:"len144-tiempo", mat:"lengua", t:"El tiempo del relato: orden, salto atrás y elipsis", k:/^literatura$|el relato y la poesia/, svg:() => {
+    let o = ftT(40, 76, "Historia: los hechos en el orden en que pasaron", {fs:15, b:true});
+    o += NF.l(60, 140, 740, 140, FT_TINTA, 3);
+    [[110, "el abuelo trabaja", "en la zafra"], [290, "último día de zafra:", "guarda el machete"], [470, "pasan los años", ""], [650, "cada mayo", "lo afila"]].forEach(([x, a, b], i) => { o += `<circle cx="${x}" cy="140" r="8" fill="${i === 2 ? "#ffffff" : FT_AZUL}" stroke="${FT_AZUL}" stroke-width="2"/>` + ftT(x, 170, a, {a:"middle", fs:13}) + (b ? ftT(x, 186, b, {a:"middle", fs:13}) : ""); });
+    o += `<path d="M380 120 Q470 80 560 120" fill="none" stroke="${FT_NARANJA}" stroke-width="2.5" stroke-dasharray="6 5"/>` + ftT(470, 92, "elipsis: no se cuentan", {a:"middle", fs:13, c:FT_NARANJA, b:true});
+    o += ftT(290, 116, "el relato empieza acá", {a:"middle", fs:13, c:FT_ROJO, b:true});
+    o += c144(30, 230, 236, 120, HIS_CLARO.azul, FT_AZUL, ["Orden lineal", "se cuenta del principio", "al final, como pasó"]);
+    o += c144(282, 230, 236, 120, HIS_CLARO.verde, FT_VERDE, ["Salto atrás", "el relato vuelve a un", "momento anterior", "(analepsis)"]);
+    o += c144(534, 230, 236, 120, HIS_CLARO.naranja, FT_NARANJA, ["Elipsis", "se saltea un tiempo", "y el lector lo completa"]);
+    return pie144(t144(o, "El orden de la historia y el orden del relato"), "Un microrrelato cuenta mucho con poco: lo que se calla también es parte del texto."); }},
+  {id:"len144-cohesion", mat:"lengua", t:"Recursos de cohesión: pronombres, relativos, elipsis y conectores", k:/reflexion sobre la lengua|cohesion/, svg:() => {
+    let o = c144(20, 62, 370, 150, HIS_CLARO.rojo, FT_ROJO, ["Con repeticiones", "Juan fue al ingenio. Juan vio la caña.", "La caña estaba quemada. Juan habló", "con el capataz. El capataz le dijo a", "Juan que la caña se quemó a la noche."], {fs:13, b1:1});
+    o += ftFlecha(394, 137, 406, 137, FT_TINTA, 2.5);
+    o += c144(410, 62, 370, 150, HIS_CLARO.verde, FT_VERDE, ["Con recursos de cohesión", "Juan fue al ingenio, donde vio la caña", "quemada. Habló con el capataz y este", "le explicó que el fuego había empezado", "a la noche. Por eso no hubo cosecha."], {fs:13, b1:1});
+    [["Relativos", "donde, que, quien", "→ el ingenio"], ["Pronombres", "este, él, lo, le", "→ el capataz"], ["Elipsis", "(Juan) habló…", "el sujeto se omite"], ["Conectores", "por eso, sin embargo,", "además, entonces"]].forEach(([t, a, b], i) => { o += c144(20 + i * 192, 240, 180, 96, "#ffffff", FT_SUAVE, [t, a, b]); });
+    o += c144(140, 360, 520, 48, HIS_CLARO.gris, FT_SUAVE, ["Coherencia: un tema, información que avanza y nada que se contradiga"], {fs:14});
+    return pie144(t144(o, "El mismo texto, sin repetir"), "La cohesión une las oraciones; la coherencia hace que el texto tenga sentido como un todo."); }},
+  {id:"len144-movimientos", mat:"lengua", t:"Movimientos de la literatura latinoamericana (línea de tiempo)", k:/latinoamericana/, svg:() => {
+    const X = a => 50 + (a - 1880) * 6.6;
+    let o = NF.l(40, 380, 770, 380, FT_TINTA, 2.5);
+    [1880, 1900, 1920, 1940, 1960, 1980, 2000].forEach(a => { o += NF.l(X(a), 374, X(a), 386, FT_TINTA, 2) + ftT(X(a), 404, String(a), {a:"middle", fs:13, c:FT_SUAVE}); });
+    const M = [[1888, 70, "Modernismo, 1888-1915", ["Rubén Darío"], HIS_CLARO.azul, FT_AZUL], [1920, 70, "Vanguardias, años 20", ["Huidobro, Vallejo, Girondo"], HIS_CLARO.violeta, FT_VIOLETA], [1920, 170, "Regionalismo, 1920-1940", ["Rivera, Gallegos"], HIS_CLARO.verde, FT_VERDE], [1960, 70, "Boom, años 60", ["Cortázar, García Márquez,", "Vargas Llosa, Fuentes", "realismo mágico"], HIS_CLARO.naranja, FT_NARANJA], [1980, 270, "Posboom, años 80", ["Isabel Allende, Skármeta"], HIS_CLARO.rojo, FT_ROJO]];
+    M.forEach(([a, y, t, au, f, bo]) => {
+      const w = 196, x = Math.min(X(a), 770 - w), h = 34 + au.length * 16;
+      o += NF.l(X(a), y + h, X(a), 380, bo, 1.5) + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${f}" stroke="${bo}" stroke-width="2"/>`;
+      o += ftT(x + 10, y + 22, t, {fs:15, b:true, c:bo});
+      au.forEach((l, i) => { o += ftT(x + 10, y + 40 + i * 16, l, {fs:13, it:/realismo/.test(l), c:/realismo/.test(l) ? bo : FT_TINTA}); });
+    });
+    return pie144(t144(o, "Algunos movimientos de la literatura latinoamericana"), "Las fechas son aproximadas: los movimientos se superponen y cada autor tiene su recorrido."); }},
+  {id:"len144-informe", mat:"lengua", t:"Partes del informe y de la monografía, y cómo citar", k:/expositivos y academicos|informe|monografia/, svg:() => {
+    let o = "";
+    [["Portada", "título, autor, curso, fecha"], ["Índice", "partes y páginas"], ["Introducción", "tema, objetivo y organización"], ["Desarrollo", "subtítulos, explicaciones y citas"], ["Conclusión", "responde a la introducción"], ["Bibliografía", "todas las fuentes, en APA"]].forEach(([t, d], i) => { o += c144(30, 60 + i * 60, 330, 52, i % 2 ? "#ffffff" : HIS_CLARO.azul, FT_AZUL, [t, d], {fs:13, b1:1}); });
+    o += c144(390, 60, 380, 112, HIS_CLARO.verde, FT_VERDE, ["Cita directa", "se copia entre comillas, con página:", "«La caña debe molerse en pocas", "horas» (Pérez, 2020, p. 14)."], {fs:13, b1:1});
+    o += c144(390, 184, 380, 94, HIS_CLARO.naranja, FT_NARANJA, ["Cita indirecta", "se dice con otras palabras:", "Según Pérez (2020), la caña…"], {fs:13, b1:1});
+    o += c144(390, 290, 380, 110, HIS_CLARO.gris, FT_SUAVE, ["En la bibliografía", "Pérez, A. (2020). La zafra en", "Tucumán. Editorial del Norte."], {fs:13, b1:1});
+    return pie144(t144(o, "Cómo se organiza un informe y cómo se cita"), "Citar dice de dónde sale cada idea: es honestidad con quien lee y con quien escribió."); }},
+  {id:"len144-debate", mat:"lengua", t:"Cómo se organiza un debate", k:/oralidad|debate/, svg:() => {
+    let o = c144(290, 60, 220, 64, HIS_CLARO.gris, FT_SUAVE, ["Moderador", "da la palabra y controla el tiempo"], {fs:12, b1:1});
+    o += c144(30, 150, 280, 90, HIS_CLARO.azul, FT_AZUL, ["Equipo A", "sostiene una tesis", "con argumentos y fuentes"]);
+    o += c144(490, 150, 280, 90, HIS_CLARO.rojo, FT_ROJO, ["Equipo B", "sostiene la tesis contraria", "y refuta los argumentos"]);
+    o += ftFlecha(330, 195, 470, 195, FT_TINTA, 2) + ftFlecha(470, 205, 330, 205, FT_TINTA, 2);
+    [["1. Presentación", "cada equipo expone"], ["2. Réplica", "responde al otro"], ["3. Preguntas", "del público"], ["4. Cierre", "síntesis de cada equipo"]].forEach(([t, d], i) => { const x = 22 + i * 192; o += c144(x, 280, 176, 62, HIS_CLARO.naranja, FT_NARANJA, [t, d]); if (i < 3) o += ftFlecha(x + 178, 311, x + 190, 311, FT_TINTA, 2.5); });
+    o += ftT(400, 380, "Público: toma notas con una grilla (claridad, fundamentos, respeto de los turnos)", {a:"middle", fs:14, c:FT_SUAVE});
+    return pie144(t144(o, "Un debate tiene reglas: roles, turnos y tiempos"), "Debatir no es ganar a los gritos: es escuchar al otro y responderle con fundamentos."); }},
+  {id:"len144-contexto", mat:"lengua", t:"Leer una obra en su contexto", k:/literatura argentina/, svg:() => {
+    let o = c144(300, 196, 200, 80, HIS_CLARO.naranja, FT_NARANJA, ["La obra", "¿qué cuenta y cómo?"], {fs:15, b1:1});
+    const C = [[40, 70, "Autor", "quién escribe y desde dónde", HIS_CLARO.azul, FT_AZUL], [520, 70, "Época", "qué pasaba en el país", HIS_CLARO.verde, FT_VERDE], [40, 320, "Tema", "memoria, identidad, familia, trabajo", HIS_CLARO.violeta, FT_VIOLETA], [520, 320, "Lector de hoy", "qué nos dice ahora", HIS_CLARO.rojo, FT_ROJO]];
+    C.forEach(([x, y, t, d, f, b]) => { o += c144(x, y, 240, 80, f, b, [t, d], {fs:13, b1:1}) + ftFlecha(x + 120 + (x < 400 ? 60 : -60), y + (y < 200 ? 84 : -4), x < 400 ? 300 : 500, y < 200 ? 200 : 272, b, 2); });
+    return pie144(t144(o, "Una obra se entiende mejor en su contexto"), "La literatura no copia la historia: la mira desde una voz, un lugar y un momento."); }},
+  {id:"len144-titulares", mat:"lengua", t:"Un mismo hecho, dos titulares: subjetividad en los medios", k:/medios/, svg:() => {
+    let o = c144(30, 66, 360, 120, "#ffffff", FT_TINTA, ["Medio A", "«Caos en el centro:", "manifestantes cortaron", "la avenida»"], {fs:16, b1:1});
+    o += c144(410, 66, 360, 120, "#ffffff", FT_TINTA, ["Medio B", "«Docentes marcharon por", "la avenida para reclamar", "por sus salarios»"], {fs:16, b1:1});
+    o += c144(30, 198, 360, 62, HIS_CLARO.rojo, FT_ROJO, ["«caos», «cortaron»", "el foco está en la molestia"], {fs:13, b1:1});
+    o += c144(410, 198, 360, 62, HIS_CLARO.verde, FT_VERDE, ["«docentes», «reclamar»", "el foco está en quiénes y por qué"], {fs:13, b1:1});
+    [["Palabras", "valorativas"], ["Verbos de decir", "denunció, admitió"], ["Fuentes", "a quién se cita"], ["Imagen", "qué foto se elige"]].forEach(([t, d], i) => { o += c144(30 + i * 188, 290, 176, 64, HIS_CLARO.azul, FT_AZUL, [t, d]); });
+    o += ftT(400, 386, "Preguntas para leer cualquier nota: ¿quién habla?, ¿qué palabras elige?, ¿qué deja afuera?", {a:"middle", fs:14, c:FT_SUAVE});
+    return pie144(t144(o, "Un mismo hecho, dos titulares"), "Ningún titular es neutro: elegir las palabras ya es una forma de mirar el hecho."); }}
+];
+
+/* En Lengua, las figuras de Lengua del tema (antes «Reflexión sobre la lengua» traía la reflexión de la luz) */
+function figurasTema(){
+  const L = figurasTemaV144();
+  try {
+    if (len144()){
+      const T = lenTema144();
+      if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean);
+      return L.filter(f => f.mat === "lengua");
+    }
+    return L.filter(f => !/^len144-/.test(f.id));
+  } catch (e) { logSilencioso(e); return L; }
+}
+/* Lengua no usa fórmulas */
+function fxDelTema(){
+  const L = fxDelTemaV144();
+  try { return len144() ? [] : L; } catch (e) { logSilencioso(e); return L; }
+}
+function initV144(){
+  try {
+    FIG144.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV144", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
