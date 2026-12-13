@@ -1793,6 +1793,13 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-13-mejoras145", fecha:"2026-12-13", items:[
+    "En Historia, cada uno de los 22 temas trae su propia clase: una fuente o una situación para empezar (el Acta de la Independencia de 1816, el preámbulo de 1853, el diario de Colón, la Ciudad Sagrada de Quilmes, el traslado de Tucumán desde Ibatín, el cierre de los ingenios en 1966, el alegato del Juicio a las Juntas, entre otras), objetivos, actividades, cierre y un criterio de evaluación del tema. Antes todos los temas empezaban con la misma consigna de «una imagen o un fragmento de fuente».",
+    "Los NAP de Historia se eligen tema por tema; por ejemplo, «Argentina en el siglo XIX» ya no sugiere el de industrialización sustitutiva ni «Sociedad feudal» el de parentesco.",
+    "Todos los temas de Historia tienen figura: se usan las líneas de tiempo y esquemas que ya estaban, y se suman once nuevas (tiempo histórico y fuentes, primeras sociedades, Atenas y Roma, sociedad feudal, expansión europea, el espacio colonial de Potosí, la doble revolución, democracias y dictaduras, imperialismo, Guerra Fría y memoria, verdad y justicia).",
+    "Corrección: en temas como «Modelo agroexportador e inmigración» el texto decía «el modelo agroexportador e la inmigración»; ahora dice «y la inmigración».",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
   {id:"2026-12-13-mejoras144", fecha:"2026-12-13", items:[
     "En Lengua y Literatura, cada uno de los 21 temas trae su propia clase: un fragmento escrito para empezar (una leyenda del lugar, dos textos sobre el lapacho, una carta de lector por el colectivo, dos titulares de un mismo hecho, entre otros), objetivos, actividades, cierre y un criterio de evaluación del tema. Antes once temas empezaban con la misma presentación del texto y todos repetían las mismas actividades.",
     "Los NAP de Lengua se eligen tema por tema; por ejemplo, «Análisis crítico de textos literarios» ya no sugiere el de escucha crítica.",
@@ -4922,7 +4929,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13412,7 +13419,7 @@ function taSingular(w0){
   return n.slice(0, -1);
 }
 /* {txt, pl, f}: el tema listo para insertarlo en una oración («las leyes de Newton») */
-function temaInfo(t){
+function temaInfoV145(t){
   let s = String(t || "").trim().replace(/\s+/g, " ").replace(/\.$/, "");
   if (!s) return {txt:s, pl:false, f:false};
   if (/^[«"“]/.test(s)) return {txt:s, pl:false, f:false};
@@ -13993,7 +14000,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "144 (13/12/2026)";
+const LAPACHO_VERSION = "145 (13/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -37475,8 +37482,8 @@ function legado144(tema){
   try { return legado143(tema) || (!!state.leg144 && state.leg144 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV144(); f.r144 = 1; f.leg144 = state.leg144 || ""; return f; }
-function aplicar(saved){
+function fotoV145(){ const f = fotoV144(); f.r144 = 1; f.leg144 = state.leg144 || ""; return f; }
+function aplicarV145(saved){
   state.leg144 = saved && saved.v ? (saved.r144 ? (saved.leg144 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV144(saved);
 }
@@ -37688,7 +37695,7 @@ const LEN144 = [
 ];
 
 /* La clase de Lengua con lo propio del tema */
-function sugerenciasV112(ctx){
+function sugerenciasV112V145(ctx){
   const o = sugerenciasV112V144(ctx);
   try {
     if (!o || state.modo !== "clase" || !len144()) return o;
@@ -37719,7 +37726,7 @@ function sugerenciasV112(ctx){
   return o;
 }
 
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV145(materia, anio, pesos, max, anual){
   const R = napSugeridosV144(materia, anio, pesos, max, anual);
   try {
     if (anual || materia !== "lengua" || !len144()) return R;
@@ -37890,7 +37897,7 @@ const FIG144 = [
 ];
 
 /* En Lengua, las figuras de Lengua del tema (antes «Reflexión sobre la lengua» traía la reflexión de la luz) */
-function figurasTema(){
+function figurasTemaV145(){
   const L = figurasTemaV144();
   try {
     if (len144()){
@@ -37912,5 +37919,416 @@ function initV144(){
     if (typeof ftRender === "function") ftRender();
   } catch (e) { registrarError("initV144", e, "aviso"); }
 }
+/* ============================================================
+   Versión 145: Historia tema por tema.
+   Cada tema trae una fuente o situación de inicio propia (con anclajes en Tucumán cuando los hay), objetivos,
+   actividades y cierre, NAP que corresponden al tema y sus figuras. Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado145(tema){
+  try { return legado144(tema) || (!!state.leg145 && state.leg145 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV145(); f.r145 = 1; f.leg145 = state.leg145 || ""; return f; }
+function aplicar(saved){
+  state.leg145 = saved && saved.v ? (saved.r145 ? (saved.leg145 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV145(saved);
+}
+function his145(){ try { return mat136(val("materia")) === "historia" && !legado145(val("tema")); } catch (e) { return false; } }
+function hisTema145(){
+  try { const a = anio143(), tn = temaN143(val("tema")); return HIS145.find(x => x.a.includes(a) && x.k.test(tn)) || null; }
+  catch (e) { logSilencioso(e); return null; }
+}
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* «el modelo agroexportador e la inmigración»: la «e» va solo delante de «i» o «hi»; si la parte siguiente lleva artículo, vuelve a ser «y» */
+function temaInfo(t){
+  const r = temaInfoV145(t);
+  try { if (r && r.txt && !legado145(val("tema"))) r.txt = r.txt.replace(/ e (?=(el|la|los|las|un|una) )/g, " y "); } catch (e) { logSilencioso(e); }
+  return r;
+}
+
+/* {a: años, k: tema, f: fuente o situación, fu: de dónde sale, q: preguntas, og, ob, de, ci, cr, nap, fig} */
+const HIS145 = [
+  {a:["7"], k:/^historia$/,
+   f:"La casa donde se declaró la independencia en 1816 se demolió casi entera en 1903; solo se conservó el salón de la jura. La fachada que hoy se ve en la calle Congreso se reconstruyó en 1943 a partir de una fotografía tomada en 1869.",
+   fu:"situación escrita para la clase a partir de la historia del Museo Casa Histórica de la Independencia",
+   q:"¿La Casa Histórica que visitamos es la misma de 1816? ¿Cómo sabemos cómo era? ¿Qué cambió y qué se conservó?",
+   og:"Que los estudiantes expliquen la historia como una interpretación del pasado hecha con fuentes, y usen el tiempo histórico y las periodizaciones para ordenar hechos.",
+   ob:["Distinguir fuentes primarias y secundarias, y preguntar a cada una quién la produjo, cuándo y para qué.", "Ubicar hechos en una línea de tiempo usando siglos, décadas y las referencias antes y después de Cristo.", "Reconocer cambios y continuidades entre el pasado y el presente en un caso cercano.", "Explicar por qué existen distintas periodizaciones e interpretaciones sobre un mismo pasado."],
+   de:["Se observan dos imágenes de la Casa Histórica (la fotografía de 1869 y una actual) y se anotan en dos columnas los cambios y las continuidades.", "Se clasifican en grupos distintas fuentes (la fotografía, el acta de 1816, una página del manual, un relato de un guía del museo) en primarias y secundarias, y se responde para cada una: quién la produjo, cuándo y con qué intención.", "Cada grupo arma una línea de tiempo con hechos de la historia de la casa y de la ciudad (traslado desde Ibatín en 1685, 1816, 1869, 1903, 1943) y calcula en qué siglo ocurrió cada uno.", "El docente presenta la periodización tradicional (Antigüedad, Edad Media, Moderna y Contemporánea) y se discute quién la armó y desde dónde: ¿sirve igual para la historia de América?", "Debate breve: ¿quiénes son los protagonistas de la historia? Los estudiantes justifican su respuesta con lo trabajado."],
+   ci:["Cada estudiante escribe una pregunta que le haría a una fuente de su propia familia (una foto, una carta, un objeto).", "Se pega en la carpeta la línea de tiempo corregida con las referencias de siglos."],
+   cr:"Ubica hechos en el tiempo histórico usando siglos y periodizaciones.",
+   nap:[], fig:["his145-tiempo"]},
+  {a:["7"], k:/^primeras sociedades/,
+   f:"En la Cueva de las Manos, en Santa Cruz, hay cientos de manos pintadas en la roca hace unos 9000 años por grupos de cazadores-recolectores. En el valle de Tafí, en Tucumán, se levantaron menhires hace unos 2000 años, cerca de aldeas de agricultores con corrales y terrazas de cultivo.",
+   fu:"situación escrita para la clase",
+   q:"¿Qué diferencias imaginan entre la vida de quienes pintaron las manos y la de quienes levantaron los menhires? ¿Por qué unos se movían y otros se quedaban en un lugar?",
+   og:"Que los estudiantes expliquen el paso del nomadismo al sedentarismo como un proceso largo, relacionando la agricultura con el excedente económico, la división del trabajo y la aparición de desigualdades.",
+   ob:["Caracterizar la vida de los cazadores-recolectores nómadas: obtención de alimentos, herramientas y organización del grupo.", "Explicar cómo la agricultura y la domesticación de animales favorecieron el sedentarismo.", "Relacionar el excedente económico con la división del trabajo y la diferenciación social.", "Reconocer en sitios arqueológicos cercanos (como los menhires de Tafí) evidencias de sociedades agrícolas."],
+   de:["Se proyectan imágenes de la Cueva de las Manos y de los menhires del Parque de los Menhires; en parejas anotan qué nos dicen esas evidencias sobre la forma de vida de cada grupo.", "Lectura guiada de un texto sobre cazadores-recolectores y primeros agricultores; se completa un cuadro comparativo: alimentación, vivienda, herramientas, movilidad y organización.", "Con la figura del esquema, se reconstruye la cadena agricultura, excedente, división del trabajo y jerarquías, explicando cada paso con un ejemplo.", "Se discute qué es una cultura y qué es una sociedad, y por qué el sedentarismo cambió la relación con la tierra.", "Debate guiado: ¿la agricultura mejoró la vida de todos? Cada grupo fundamenta su postura con datos del texto."],
+   ci:["Cada estudiante explica con sus palabras qué es el excedente y quiénes podían dedicarse a otras tareas gracias a él.", "Se agrega al cuadro un ejemplo de la región: las aldeas de Tafí."],
+   cr:"Explica cómo el excedente agrícola permitió la división del trabajo.",
+   nap:["División del trabajo", "Diferenciación social"], fig:["his145-neolitico"]},
+  {a:["7"], k:/^sociedades de la antiguedad clasica/,
+   f:"«Tenemos un régimen de gobierno que se llama democracia, porque no se gobierna para unos pocos sino para la mayoría.» En la Atenas que elogiaba Pericles, sin embargo, no votaban las mujeres, ni los extranjeros, ni las personas esclavizadas.",
+   fu:"versión adaptada del discurso fúnebre de Pericles según Tucídides, Historia de la guerra del Peloponeso, siglo V a. C.",
+   q:"¿Era una democracia para todos? ¿Quiénes decidían en Atenas y quiénes quedaban afuera? ¿Qué diferencia hay con nuestra democracia?",
+   og:"Que los estudiantes analicen la democracia ateniense, la República y el Imperio romano como formas de organizar el poder, reconociendo quiénes participaban.",
+   ob:["Caracterizar la democracia ateniense: quiénes eran ciudadanos, cómo se decidía y quiénes quedaban excluidos.", "Comparar la República y el Imperio romano según quién gobernaba y cómo se tomaban las decisiones.", "Explicar el papel de la esclavitud en la economía de Grecia y de Roma.", "Identificar causas internas y externas de la crisis del Imperio romano de Occidente."],
+   de:["Se analiza la fuente del inicio: quién habla, cuándo, para quién y qué deja afuera; se subrayan las palabras que definen la democracia.", "En grupos completan un cuadro comparativo entre la democracia ateniense, la República romana y el Imperio romano: quién gobierna, quiénes participan, quiénes no y cómo se decide.", "Lectura de un texto sobre la esclavitud en las sociedades de la antigüedad clásica, Grecia y Roma: de dónde venían las personas esclavizadas y qué trabajos hacían.", "Se ordenan en una línea de tiempo hechos clave (reformas de Clístenes en Atenas, fin de la monarquía en Roma, Augusto, caída de Roma en el 476) y se calcula cuántos siglos separan cada uno.", "Debate: ¿podemos llamar democracia a la ateniense? Cada grupo argumenta con datos del cuadro."],
+   ci:["Se completa en el pizarrón la columna «nuestra democracia» del cuadro comparativo.", "Cada estudiante anota una causa de la crisis del Imperio romano y la explica en dos renglones."],
+   cr:"Compara la democracia ateniense, la República y el Imperio romano según quiénes participaban.",
+   nap:["Estado, democracia representativa", "Diferenciación social"], fig:["his145-antiguedad"]},
+  {a:["7"], k:/^sociedad feudal/,
+   f:"Pedro vive en una aldea cerca del castillo. Tres días por semana trabaja las tierras del señor; el resto, su propia parcela, de la que entrega una parte de la cosecha. Paga por usar el molino y el horno del señor, y no puede irse de la aldea sin permiso. Los domingos va a la iglesia, que también cobra el diezmo.",
+   fu:"situación escrita para la clase, basada en las obligaciones de un campesino en la Europa feudal del siglo XI",
+   q:"¿Por qué Pedro trabaja para otro? ¿Qué recibe a cambio? ¿Podría cambiar su situación?",
+   og:"Que los estudiantes expliquen la sociedad feudal a partir de las relaciones entre señores y campesinos, y la comparen con las sociedades bizantina y musulmana.",
+   ob:["Explicar la transición hacia el feudalismo después de la caída del Imperio romano de Occidente.", "Describir las relaciones entre señores y campesinos: servidumbre, tributos y protección.", "Comparar la sociedad cristiana feudal con las sociedades bizantina y musulmana.", "Identificar las causas de la crisis del feudalismo y del resurgimiento urbano."],
+   de:["A partir de la situación de Pedro, los estudiantes hacen una lista de las obligaciones del campesino y de lo que recibe del señor; se introduce el concepto de servidumbre.", "Con la figura de la sociedad feudal, se explica quiénes rezaban, quiénes combatían y quiénes trabajaban, y cómo se justificaba esa desigualdad.", "Lectura de un texto sobre la vida cotidiana en el feudo y en el castillo; cada grupo dibuja un plano del feudo con sus partes.", "En grupos comparan la sociedad cristiana con las sociedades bizantina y musulmana: ciudades, comercio, religión y saberes.", "Se analiza la crisis del siglo XIV (peste, hambrunas, revueltas) y el crecimiento de las ciudades y la burguesía; se argumenta qué cambió para los campesinos."],
+   ci:["Cada estudiante escribe una carta breve de Pedro contando su semana, usando tres conceptos de la clase.", "Se completa en el pizarrón una tabla de causas de la crisis del feudalismo."],
+   cr:"Explica las relaciones entre señores y campesinos en la sociedad feudal.",
+   nap:["Diferenciación social", "División del trabajo"], fig:["his145-feudal"]},
+  {a:["8"], k:/^sociedades americanas originarias/,
+   f:"En los Valles Calchaquíes, la Ciudad Sagrada de Quilmes llegó a reunir miles de habitantes, con terrazas de cultivo, viviendas de piedra y un pucará en lo alto del cerro. Resistieron a los españoles más de un siglo; en 1667 los sobrevivientes fueron trasladados a pie hasta las cercanías de Buenos Aires.",
+   fu:"situación escrita para la clase a partir de la historia de la Ciudad Sagrada de Quilmes",
+   q:"¿Cómo se organizaba una sociedad de varios miles de personas en un valle de altura? ¿Por qué creen que resistieron tanto tiempo? ¿Por qué hay una ciudad Quilmes en Buenos Aires?",
+   og:"Que los estudiantes caractericen las sociedades americanas originarias según su organización del trabajo, sus jerarquías y su religión, en casos como Chavín, los incas, los diaguitas y los quilmes.",
+   ob:["Diferenciar cazadores-recolectores, sociedades agrícolas, jefaturas y estados o imperios.", "Explicar cómo el Imperio inca organizaba el trabajo y el excedente: ayllu, mita y reciprocidad.", "Describir la organización de los diaguitas y de los quilmes en los valles del noroeste.", "Reconocer la legitimación religiosa del poder en sociedades como Chavín y los incas."],
+   de:["Se ubican en un mapa del noroeste los Valles Calchaquíes, Quilmes, Tafí y el Camino del Inca; se relaciona el relieve con las formas de cultivo en terrazas.", "En grupos leen textos breves sobre Chavín, los incas, los diaguitas y los quilmes, y completan un cuadro: cómo obtenían alimentos, quién gobernaba, cómo se repartía el trabajo y qué papel tenía la religión.", "Con el cuadro se clasifican las sociedades en cazadores-recolectores, jefaturas e imperios, y se discute qué cambió cuando apareció el excedente.", "Se explica la mita incaica como trabajo por turnos para el Estado, y se la compara con la reciprocidad dentro del ayllu.", "Se analiza la resistencia calchaquí y el traslado de los quilmes: los estudiantes argumentan por qué es parte de la historia de Tucumán."],
+   ci:["Cada grupo explica a otro una de las sociedades del cuadro con un dibujo o un esquema.", "Se anota en la carpeta qué pueblos originarios viven hoy en Tucumán (por ejemplo, la comunidad india de Quilmes y los diaguitas de Amaicha)."],
+   cr:"Caracteriza sociedades originarias americanas según su organización del trabajo.",
+   nap:["Sociedades originarias americanas", "División del trabajo"], fig:["h-originarios"]},
+  {a:["8"], k:/^contacto entre sociedades americanas y europa/,
+   f:"«Ellos deben ser buenos servidores y de buen ingenio, que veo que muy presto dicen todo lo que les decía, y creo que ligeramente se harían cristianos.»",
+   fu:"Diario de Cristóbal Colón, octubre de 1492",
+   q:"¿Cómo mira Colón a las personas que encuentra? ¿Qué quería de ellas? ¿Qué habrán pensado ellas de los recién llegados?",
+   og:"Que los estudiantes expliquen la expansión europea de los siglos XV y XVI y analicen el contacto con América desde las miradas de europeos y americanos.",
+   ob:["Explicar las causas de la expansión ultramarina europea: comercio, técnicas de navegación y fortalecimiento del poder real.", "Caracterizar el Estado moderno y el absolutismo: ejército, impuestos, burocracia y poder del rey.", "Relacionar la Reforma y la Contrarreforma con la evangelización en América.", "Analizar fuentes del contacto distinguiendo el punto de vista de quien escribe."],
+   de:["Se analiza el fragmento del diario de Colón: quién escribe, para quién (los reyes que financian el viaje) y qué palabras muestran lo que buscaba.", "Lectura de un texto sobre el Estado moderno y el absolutismo; en grupos completan un esquema con los recursos del rey (ejército, impuestos, funcionarios) y para qué los usaba.", "Con un mapa de las rutas de Portugal y Castilla, se explica por qué se buscaba un camino hacia Asia y qué técnicas lo hicieron posible.", "Se presenta la Reforma de Lutero y la respuesta católica, y se discute por qué la Corona de Castilla puso tanto empeño en evangelizar América.", "Se lee una versión de la visión de los vencidos (los relatos nahuas recogidos por Sahagún) y se compara con el diario de Colón: cada grupo argumenta qué cambia según quién cuenta."],
+   ci:["Se completa en el pizarrón un cuadro de doble entrada: qué buscaban los europeos y qué perdieron los pueblos americanos.", "Cada estudiante escribe el 12 de octubre desde la mirada de una persona taína."],
+   cr:"Explica las causas de la expansión europea de los siglos XV y XVI.",
+   nap:["Expansión ultramarina europea", "Conquista y colonización europea"], fig:["his145-contacto"]},
+  {a:["8"], k:/^dominacion colonial americana/,
+   f:"San Miguel de Tucumán se fundó en 1565 en Ibatín, al pie del cerro. En 1685 la ciudad se trasladó al sitio actual, más cerca del camino que iba de Potosí a Buenos Aires. Por ese camino pasaban mulas, carretas, tejidos y la plata de las minas.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué una ciudad se muda entera? ¿Qué tenía que ver Tucumán con unas minas de plata que estaban a más de mil kilómetros?",
+   og:"Que los estudiantes expliquen el sistema colonial español a partir de la minería de Potosí, el monopolio comercial y el trabajo forzado, y reconozcan las rebeliones indígenas.",
+   ob:["Explicar el funcionamiento del espacio colonial organizado alrededor de la minería de Potosí.", "Describir la ciudad colonial: traza, cabildo, iglesia y grupos sociales.", "Analizar las formas de trabajo forzado (mita, encomienda y esclavitud) y sus consecuencias en la población originaria.", "Reconocer las rebeliones indígenas y el papel de la Iglesia en la sociedad colonial."],
+   de:["Con el esquema del circuito de Potosí, los estudiantes ubican qué aportaba cada región (Tucumán, Córdoba, Buenos Aires) y explican por qué Tucumán se trasladó en 1685.", "Se observa un plano de una ciudad colonial (traza en damero, plaza, cabildo, iglesia, solares) y se lo compara con el centro de San Miguel de Tucumán hoy.", "Lectura de fuentes sobre la mita minera de Potosí y la encomienda; en grupos responden quién trabajaba, para quién y en qué condiciones.", "Se presenta la sociedad de castas y la llegada de personas africanas esclavizadas; se discute cómo se justificaba la desigualdad.", "Se analiza la rebelión de Túpac Amaru II (1780) y los Grandes Alzamientos Calchaquíes; cada grupo fundamenta qué reclamaban."],
+   ci:["Se completa un mapa conceptual del sistema colonial con las palabras: minería, monopolio, mita, encomienda, cabildo e Iglesia.", "Cada estudiante explica en tres renglones por qué Potosí es parte de la historia de Tucumán."],
+   cr:"Explica el sistema colonial español a partir de la minería de Potosí.",
+   nap:["Sistema colonial español", "Conquista y colonización europea"], fig:["his145-potosi", "h-originarios"]},
+  {a:["8"], k:/^cambios de los siglos xviii y xix/,
+   f:"«Los hombres nacen y permanecen libres e iguales en derechos. Las distinciones sociales solo pueden fundarse en la utilidad común.»",
+   fu:"Declaración de los Derechos del Hombre y del Ciudadano, artículo 1, Francia, 1789",
+   q:"¿Contra quién se escribió esta frase? ¿Qué significaba en una sociedad donde nobles y clero tenían privilegios? ¿Se cumplió para todos?",
+   og:"Que los estudiantes expliquen la Revolución Industrial y la Revolución Francesa, y las relacionen con las Reformas Borbónicas y el Virreinato del Río de la Plata.",
+   ob:["Explicar los cambios en la producción que trajo la Revolución Industrial y los conflictos sociales que generó.", "Reconocer las ideas de la Ilustración y su relación con la Revolución Francesa.", "Analizar las innovaciones políticas y sociales de la Revolución Francesa a partir de fuentes.", "Relacionar las Reformas Borbónicas con la creación del Virreinato del Río de la Plata en 1776."],
+   de:["Se analiza el artículo 1 de la Declaración: qué derechos proclama, contra qué orden se escribe y quiénes quedaron afuera (mujeres, personas esclavizadas en las colonias).", "Con la figura de la doble revolución, se explican los cambios en la producción (máquina de vapor, fábricas, obreros) y en la política (soberanía popular, derechos).", "En grupos leen textos breves de Montesquieu y Rousseau y anotan qué idea de gobierno proponen.", "Se explican las Reformas Borbónicas y la creación del Virreinato del Río de la Plata (1776), y se ubica en un mapa la nueva capital, Buenos Aires.", "Debate: ¿qué tienen que ver las revoluciones europeas con lo que pasaría en el Río de la Plata en 1810? Cada grupo argumenta su respuesta."],
+   ci:["Se completa un cuadro de dos columnas: cambios económicos y cambios políticos de la época.", "Cada estudiante elige un artículo de la Declaración y explica si hoy se cumple en su barrio."],
+   cr:"Explica los cambios que produjeron la Revolución Industrial y la Revolución Francesa.",
+   nap:["Revolución Francesa", "Revolución Industrial", "Sistema colonial español"], fig:["his145-revoluciones"]},
+  {a:["8"], k:/^independencias americanas/,
+   f:"«… es voluntad unánime e indubitable de estas Provincias romper los violentos vínculos que las ligaban a los reyes de España, recuperar los derechos de que fueron despojadas, e investirse del alto carácter de una nación libre e independiente del rey Fernando VII, sus sucesores y metrópoli.»",
+   fu:"Acta de la Independencia, San Miguel de Tucumán, 9 de julio de 1816",
+   q:"¿Por qué se reunieron en Tucumán y no en Buenos Aires? ¿Qué quiere decir «recuperar los derechos de que fueron despojadas»? ¿Qué pasó entre 1810 y 1816?",
+   og:"Que los estudiantes expliquen las revoluciones de 1810 y los procesos independentistas americanos como procesos multicausales, y reconozcan los conflictos entre caudillos y proyectos de organización nacional que siguieron a la independencia.",
+   ob:["Explicar las causas externas e internas de la Revolución de Mayo.", "Ubicar en una línea de tiempo los hechos principales entre 1810 y 1820, incluido el Congreso de Tucumán.", "Analizar el Acta de la Independencia como fuente: quién la firma, a quién se dirige y qué decide.", "Comparar los proyectos de organización nacional en disputa después de 1820."],
+   de:["Se analiza el Acta de la Independencia: quiénes la firmaron, qué provincias estaban representadas y cuáles no, y por qué el Congreso se reunió en Tucumán.", "Con el esquema de causas de la Revolución de Mayo, se distinguen causas externas e internas y se discute cuál pesó más.", "En grupos arman una línea de tiempo 1810-1820 con las expediciones al Alto Perú, la batalla de Tucumán (1812), el Congreso (1816) y el cruce de los Andes (1817).", "Se compara el proceso del Río de la Plata con otro proceso independentista americano (México o el norte de América del Sur).", "Se presentan las posturas de unitarios y federales y el papel de los caudillos; cada grupo argumenta qué proyecto defendería y por qué."],
+   ci:["Cada estudiante responde en tres renglones por qué la independencia se declaró en 1816 y no en 1810.", "Se completa el esquema de síntesis en el pizarrón con causas, hechos y consecuencias."],
+   cr:"Explica las causas de las revoluciones de 1810 distinguiendo causas externas e internas.",
+   nap:["Independencias hispanoamericanas", "Primeros intentos de organización"], fig:["h-indep", "h-esq-mayo", "h-mayo"]},
+  {a:["9"], k:/^modernizacion latinoamericana/,
+   f:"«… con el objeto de constituir la unión nacional, afianzar la justicia, consolidar la paz interior, proveer a la defensa común, promover el bienestar general, y asegurar los beneficios de la libertad, para nosotros, para nuestra posteridad, y para todos los hombres del mundo que quieran habitar en el suelo argentino…»",
+   fu:"Preámbulo de la Constitución Nacional, 1853",
+   q:"¿A quiénes invita el preámbulo a vivir en la Argentina? ¿Por qué un país querría atraer gente de otros lugares? ¿Quiénes votaban en esa época?",
+   og:"Que los estudiantes expliquen la modernización latinoamericana en el caso argentino (1853-1916): la Constitución, el modelo agroexportador, la inmigración y la Ley Sáenz Peña.",
+   ob:["Analizar la Constitución de 1853 como base de la organización del Estado nacional.", "Explicar el funcionamiento del modelo agroexportador y el papel del Estado liberal.", "Relacionar la inmigración masiva con los cambios sociales y los nuevos conflictos.", "Explicar la Ley Sáenz Peña (1912) y sus efectos en la ampliación de la ciudadanía."],
+   de:["Se presenta la modernización latinoamericana de fines del siglo XIX y se analiza el caso argentino a partir del preámbulo: qué objetivos se propone la Constitución y por qué invita a «todos los hombres del mundo».", "Con el esquema del modelo agroexportador se explica qué exportaba la Argentina, qué importaba y qué papel cumplían los ferrocarriles; se relaciona con la llegada del tren a Tucumán en 1876 y el crecimiento de los ingenios.", "Lectura de datos de los censos de 1869, 1895 y 1914 sobre población e inmigrantes; los grupos explican qué cambió.", "Se presentan los conflictos de la época (huelgas, Ley de Residencia, conventillos) y la crisis del régimen oligárquico.", "Se analiza la Ley Sáenz Peña (voto secreto y obligatorio para los varones argentinos); debate: ¿fue una democracia plena? Cada grupo argumenta qué efectos tuvo en la ampliación de la ciudadanía y quiénes quedaban afuera."],
+   ci:["Se completa una línea de tiempo 1853-1916 con la Constitución, la federalización de Buenos Aires, la Ley Sáenz Peña y la elección de Yrigoyen.", "Cada estudiante anota quiénes seguían sin votar en 1916."],
+   cr:"Explica el funcionamiento del modelo agroexportador argentino.",
+   nap:["Construcción del Estado argentino", "Economía agroexportadora", "Reconfiguración social", "Crisis del régimen oligárquico"], fig:["h-estado", "h-esq-agro", "h-agro"]},
+  {a:["9"], k:/^conflictos internacionales y transformaciones sociales/,
+   f:"En 1940 un joven de Monteros deja la zafra y viaja en tren a Buenos Aires. Consigue trabajo en una fábrica textil de Avellaneda, vive en una pensión y se afilia al sindicato. El 17 de octubre de 1945 cruza el Riachuelo con sus compañeros y camina hasta la Plaza de Mayo.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué alguien dejaría Tucumán para trabajar en Buenos Aires en esos años? ¿Por qué había fábricas nuevas? ¿Por qué marcharon a la plaza?",
+   og:"Que los estudiantes expliquen cómo la crisis de 1929 y la Segunda Guerra Mundial impulsaron la industrialización y la migración interna, y analicen el Estado Benefactor peronista.",
+   ob:["Explicar los efectos de la crisis de 1929 en la economía agroexportadora argentina.", "Relacionar la industrialización por sustitución de importaciones con la migración interna.", "Caracterizar el Estado Benefactor y las políticas sociales del peronismo.", "Analizar el 17 de octubre de 1945 desde fuentes con distintos puntos de vista."],
+   de:["A partir de la situación del inicio, los estudiantes ubican en un mapa el recorrido del migrante y anotan qué lo empujó a irse y qué lo atrajo de Buenos Aires.", "Con el esquema de la sustitución de importaciones se explica la cadena: crisis de 1929, caída de exportaciones, fábricas locales y migración interna.", "Lectura de un texto sobre la Segunda Guerra Mundial y sus efectos en el comercio argentino.", "Se comparan dos fuentes sobre el 17 de octubre de 1945 (una crónica favorable y una crítica); cada grupo identifica el punto de vista de cada autor.", "Se analizan derechos del período (aguinaldo, vacaciones pagas, voto femenino de 1947) y se debate qué significaba el Estado Benefactor; cada grupo argumenta con datos."],
+   ci:["Se completa una línea de tiempo 1929-1955 con la crisis, la guerra, el 17 de octubre y las presidencias de Perón.", "Cada estudiante escribe qué derecho de esa época sigue vigente hoy."],
+   cr:"Explica la relación entre la crisis de 1929, la industrialización y la migración interna.",
+   nap:["Producción, distribución, consumo", "Estado argentino, esfera pública", "Transformaciones de los años veinte"], fig:["h-esq-d30", "h-d30", "h-peronismo"]},
+  {a:["9"], k:/^democracias y dictaduras/,
+   f:"Golpes de Estado en el Cono Sur: Brasil, 1964. Argentina, 1966. Chile, 11 de septiembre de 1973. Uruguay, junio de 1973. Argentina, 24 de marzo de 1976. En 1975 las dictaduras de la región coordinaron la persecución de opositores en lo que se conoció como Plan Cóndor.",
+   fu:"cronología preparada para la clase",
+   q:"¿Por qué hubo tantos golpes en tan pocos años y en países vecinos? ¿Qué tenía que ver lo que pasaba en el mundo? ¿Qué significa que se coordinaran?",
+   og:"Que los estudiantes analicen la alternancia entre democracias y dictaduras en América Latina en el siglo XX, en relación con las revoluciones y la Guerra Fría.",
+   ob:["Explicar las causas y los cambios de la Revolución Mexicana (1910) y de la Revolución Cubana (1959).", "Relacionar la Guerra Fría con la ola de dictaduras militares en el Cono Sur.", "Caracterizar el terrorismo de Estado y la coordinación represiva del Plan Cóndor.", "Comparar el funcionamiento de un gobierno democrático y de una dictadura."],
+   de:["Se ubican en un mapa de América del Sur los golpes de la cronología del inicio y se arma una línea de tiempo con colores para democracias y dictaduras.", "En grupos leen textos breves sobre la Revolución Mexicana y la Revolución Cubana y completan un cuadro: causas, actores, cambios y repercusión en América Latina.", "Se explica la Guerra Fría y la Doctrina de Seguridad Nacional: por qué Estados Unidos apoyó a gobiernos militares.", "Se define terrorismo de Estado y se analizan testimonios del informe Nunca Más; se presenta el Plan Cóndor.", "Con un cuadro comparativo entre democracia y dictadura (división de poderes, elecciones, libertad de prensa, derechos), cada grupo argumenta por qué la democracia es un valor."],
+   ci:["Cada estudiante completa la frase «En una dictadura no hay…» con tres ejemplos de la clase.", "Se suma la línea de tiempo coloreada a la carpeta."],
+   cr:"Relaciona la Guerra Fría con las dictaduras latinoamericanas.",
+   nap:["Derechos, deberes, vulneraciones", "Estado argentino, esfera pública", "Identidad, memoria colectiva"], fig:["his145-golpes", "h-dictadura"]},
+  {a:["9"], k:/^argentina y (la )?construccion democratica/,
+   f:"«Con la democracia no solo se vota, sino que también se come, se educa y se cura.» El 10 de diciembre de 1983 Raúl Alfonsín asumió la presidencia después de siete años de dictadura.",
+   fu:"frase de la campaña de Raúl Alfonsín, 1983",
+   q:"¿Qué esperaba la gente de la democracia en 1983? ¿Se cumplió esa promesa? ¿Qué cosas siguen pendientes?",
+   og:"Que los estudiantes expliquen la transición democrática y los cambios de la Argentina entre 1983 y 2001: el alfonsinismo, las reformas neoliberales y las crisis económicas.",
+   ob:["Caracterizar la transición democrática y el gobierno de Alfonsín, incluido el Juicio a las Juntas de 1985.", "Explicar la hiperinflación de 1989 y las reformas neoliberales de los años noventa.", "Analizar la crisis de 2001 y sus consecuencias sociales.", "Reconocer los cambios en las relaciones entre el Estado y los sindicatos, y en la vida cotidiana y la cultura."],
+   de:["Se analiza la frase del inicio y se arma con el grupo una lista de lo que se esperaba de la democracia; queda en el pizarrón.", "Con la línea de tiempo 1983-2001 se ubican el Juicio a las Juntas, la hiperinflación, la convertibilidad, las privatizaciones y la crisis de diciembre de 2001.", "En grupos leen fuentes sobre las privatizaciones y el desempleo en los años noventa; se averigua qué pasó en esos años con los talleres ferroviarios de Tafí Viejo.", "Se analizan las relaciones entre el gobierno y los sindicatos en cada etapa (paros generales, flexibilización laboral).", "Debate: ¿la democracia cumplió la promesa de 1983? Cada grupo argumenta con datos de la clase."],
+   ci:["Se vuelve a la lista del inicio y se marca qué se cumplió, qué no y qué cambió.", "Cada estudiante entrevista a un adulto sobre la crisis de 2001 para la próxima clase."],
+   cr:"Explica los cambios políticos y económicos de la Argentina entre 1983 y 2001.",
+   nap:["Estado argentino, esfera pública", "Producción, distribución, consumo", "Estratificación social"], fig:["h-democracia"]},
+  {a:["10", "11", "12"], k:/^argentina en el siglo xix/,
+   f:"«En América gobernar es poblar.» Juan Bautista Alberdi escribió esta frase en 1852, poco después de la batalla de Caseros, en un libro que serviría de base para la Constitución de 1853.",
+   fu:"Juan Bautista Alberdi, Bases y puntos de partida para la organización política de la República Argentina, 1852",
+   q:"¿Por qué Alberdi pensaba que hacía falta poblar? ¿Estaba vacío el territorio? ¿Qué hacía falta para que existiera un Estado nacional?",
+   og:"Que los estudiantes expliquen la construcción del Estado nacional argentino en el siglo XIX, sus atributos y los actores que quedaron excluidos.",
+   ob:["Explicar los conflictos entre unitarios y federales y el papel de las provincias y de Buenos Aires.", "Identificar los atributos del Estado nacional: territorio, ejército, moneda, leyes y administración.", "Ubicar en el tiempo los hechos clave de la organización nacional entre 1852 y 1880.", "Analizar las campañas militares sobre territorios indígenas como parte de la expansión del Estado."],
+   de:["Se analiza la frase de Alberdi: qué proyecto de país supone, quiénes cuentan como población y quiénes no.", "Con la línea de tiempo 1820-1880 se ubican Caseros, la Constitución de 1853, Pavón, las presidencias de Mitre, Sarmiento y Avellaneda, la llegada del tren a Tucumán en 1876 y la federalización de Buenos Aires en 1880.", "En grupos completan un cuadro con los atributos del Estado (territorio, ejército, moneda, leyes, educación) y una medida del período que construyó cada uno.", "Se leen fuentes sobre la Conquista del Desierto y la Guerra del Paraguay; cada grupo identifica el punto de vista del autor.", "Se debate qué significó la consolidación del Estado para las provincias del interior y para los pueblos indígenas; cada grupo fundamenta su postura."],
+   ci:["Se completa el esquema de los atributos del Estado en el pizarrón.", "Cada estudiante responde: ¿el Estado nacional se construyó con todos o contra algunos? Fundamentá en tres renglones."],
+   cr:"Explica cómo se construyó el Estado nacional argentino a partir de sus atributos.",
+   nap:["Nociones temporales", "Problemas sociales desde la multicausalidad"], fig:["h-estado", "h-federal"]},
+  {a:["10", "11", "12"], k:/^modelo agroexportador/,
+   f:"En el censo de 1914, casi uno de cada tres habitantes de la Argentina había nacido en otro país; en la ciudad de Buenos Aires, casi la mitad de la población era extranjera. Muchos vivían en conventillos: una pieza por familia, un baño para todo el patio.",
+   fu:"datos del Tercer Censo Nacional, 1914",
+   q:"¿Por qué venía tanta gente a la Argentina? ¿De dónde venía? ¿Qué encontraba al llegar? ¿Tienen antepasados inmigrantes?",
+   og:"Que los estudiantes expliquen el modelo agroexportador argentino (1880-1930) y relacionen la inmigración masiva con los cambios sociales de la época.",
+   ob:["Explicar el funcionamiento del modelo agroexportador y la división internacional del trabajo.", "Analizar datos censales sobre la inmigración y su distribución en el territorio.", "Describir las condiciones de vida de los inmigrantes y los conflictos obreros de la época.", "Reconocer las particularidades de economías regionales como la azucarera de Tucumán."],
+   de:["Se analizan los datos del censo de 1914 en un gráfico de barras: población nativa y extranjera en el país y en Buenos Aires.", "Con el esquema del modelo agroexportador se explica qué exportaba la Argentina, qué importaba y por qué llegaban inmigrantes; se discute qué pasa si los compradores dejan de comprar.", "Lectura de fuentes sobre los conventillos y la huelga de inquilinos de 1907; los grupos identifican problemas y reclamos.", "Se compara la economía de la pampa húmeda con la azucarera de Tucumán: mano de obra, mercado (interno o externo) y papel del ferrocarril.", "Cada grupo argumenta si el modelo benefició a todos o solo a algunos sectores."],
+   ci:["Se arma en la carpeta un mapa con las regiones del modelo y sus productos.", "Cada estudiante pregunta en su casa si tiene antepasados inmigrantes y de dónde vinieron."],
+   cr:"Relaciona la inmigración masiva con los cambios sociales de la época.",
+   nap:["Economías primario-exportadoras", "Lectura crítica de fuentes"], fig:["h-esq-agro", "h-agro"]},
+  {a:["10", "11", "12"], k:/^revolucion industrial/,
+   f:"En 1914, casi toda África estaba repartida entre potencias europeas. Solo dos países, Etiopía y Liberia, eran independientes. Las fronteras de muchas colonias se habían dibujado en Europa, en la Conferencia de Berlín de 1884-1885, sin que asistiera ningún africano.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué las potencias europeas querían territorios en África y en Asia? ¿Qué tiene que ver esto con las fábricas inglesas? ¿Por qué hay fronteras rectas en el mapa de África?",
+   og:"Que los estudiantes relacionen la Revolución Industrial con la expansión imperialista de fines del siglo XIX y expliquen el reparto colonial de África y Asia.",
+   ob:["Explicar los cambios técnicos, económicos y sociales de la Revolución Industrial.", "Relacionar la segunda Revolución Industrial con la búsqueda de materias primas, mercados y colonias.", "Analizar el reparto de África y Asia y las justificaciones del imperialismo.", "Reconocer la competencia entre potencias como una de las causas de la Primera Guerra Mundial."],
+   de:["Se compara un mapa de África de 1880 con uno de 1914 y se anota qué potencia dominaba cada región.", "Lectura guiada sobre la Revolución Industrial: máquina de vapor, fábricas, ferrocarril, nuevas clases sociales y condiciones de trabajo.", "Con el esquema del imperialismo se explica la cadena: industria que necesita materias primas y mercados, competencia entre potencias, reparto colonial.", "Se analiza una fuente de la época que justifica la dominación (la idea de «la carga del hombre blanco») y se identifica el punto de vista del autor.", "Debate: ¿cómo se relaciona la competencia imperialista con la Primera Guerra Mundial? Cada grupo argumenta con datos."],
+   ci:["Cada estudiante explica en tres renglones la relación entre una fábrica de Manchester y una mina en África.", "Se completa la línea de tiempo 1870-1914 en la carpeta."],
+   cr:"Relaciona la Revolución Industrial con la expansión imperialista.",
+   nap:["Expansión imperialista", "Problemas sociales desde la multicausalidad"], fig:["his145-imperialismo", "h-mundo"]},
+  {a:["10", "11", "12"], k:/^siglo xx/,
+   f:"El jueves 24 de octubre de 1929 las acciones de la Bolsa de Nueva York se derrumbaron. En pocos meses cerraron bancos y fábricas en Estados Unidos y en Europa, y los países que vendían materias primas, como la Argentina, vieron caer el precio de sus exportaciones.",
+   fu:"situación escrita para la clase",
+   q:"¿Cómo puede una crisis en Nueva York llegar a un campo de la Argentina? ¿Qué pasa con los trabajadores cuando cierran las fábricas? ¿Qué tiene que ver con una guerra diez años después?",
+   og:"Que los estudiantes expliquen las dos guerras mundiales y la crisis de 1929 como procesos encadenados, y caractericen los totalitarismos.",
+   ob:["Explicar las causas y consecuencias de la Primera Guerra Mundial.", "Analizar la crisis de 1929 y las respuestas de los Estados: keynesianismo y proteccionismo.", "Caracterizar los totalitarismos (fascismo, nazismo y estalinismo) y su relación con la crisis.", "Explicar las consecuencias de la Segunda Guerra Mundial, incluido el Holocausto."],
+   de:["Se arma con el grupo una cadena de consecuencias de la crisis de 1929 a partir de la situación del inicio, de Nueva York al campo argentino.", "Con la línea de tiempo 1870-1945 se ubican la Primera Guerra Mundial, la Revolución Rusa, la crisis de 1929, el ascenso del nazismo y la Segunda Guerra Mundial.", "En grupos leen textos breves sobre fascismo, nazismo y estalinismo, y completan un cuadro: partido único, líder, propaganda, persecución de opositores.", "Se analiza el New Deal como ejemplo de keynesianismo: qué hacía el Estado para salir de la crisis.", "Se trabaja con testimonios del Holocausto y se discute por qué se recuerda; cada grupo fundamenta qué enseñanza deja."],
+   ci:["Se completa el esquema que une la crisis de 1929 con los totalitarismos y la guerra.", "Cada estudiante escribe una pregunta que le haría a una persona que vivió la Segunda Guerra Mundial."],
+   cr:"Explica la crisis de 1929 y las guerras mundiales como procesos relacionados.",
+   nap:["Crisis de 1929", "Expansión imperialista"], fig:["h-mundo", "h-esq-d30"]},
+  {a:["10", "11", "12"], k:/^argentina entre 1916 y 1955/,
+   f:"En 1916 votaron por primera vez los varones con voto secreto y obligatorio, y ganó Hipólito Yrigoyen. En 1930 un golpe de Estado lo derrocó. En 1947 la Ley 13.010 reconoció el voto de las mujeres, que votaron por primera vez en 1951. En 1955 otro golpe derrocó a Perón.",
+   fu:"cronología preparada para la clase",
+   q:"¿Quiénes podían votar en 1916, en 1930 y en 1951? ¿Por qué la democracia se interrumpió dos veces? ¿Qué cambió en la vida de las mujeres con el voto?",
+   og:"Que los estudiantes expliquen la Argentina entre 1916 y 1955 como una etapa de ampliación de la ciudadanía y de golpes de Estado.",
+   ob:["Caracterizar los gobiernos radicales (1916-1930) y los conflictos sociales de la época.", "Explicar el golpe de 1930 y el fraude de la década infame.", "Analizar el peronismo: industrialización, derechos sociales, voto femenino y conflictos políticos.", "Relacionar la ampliación de la ciudadanía con las interrupciones del orden democrático."],
+   de:["Se construye con el grupo una línea de tiempo de la Argentina entre 1916 y 1955 a partir de la cronología del inicio, marcando con colores gobiernos elegidos y golpes de Estado.", "Lectura de fuentes sobre la Semana Trágica (1919) y la Patagonia rebelde; los grupos identifican actores y reclamos.", "Se analiza la década infame: golpe de 1930, fraude patriótico y pacto Roca-Runciman.", "Se trabaja el peronismo con fuentes de distinto signo (un discurso, una caricatura opositora) y se identifica el punto de vista de cada una.", "Se analiza la Ley 13.010 del voto femenino y el papel de Eva Perón; debate: ¿qué significa ampliar la ciudadanía? Cada grupo argumenta."],
+   ci:["Se completa en el pizarrón un cuadro de quiénes podían votar en 1912, 1930 y 1951.", "Cada estudiante explica un cambio y una continuidad del período."],
+   cr:"Explica la ampliación de la ciudadanía entre 1916 y 1955.",
+   nap:["Economías primario-exportadoras", "Populismos latinoamericanos", "Industrialización sustitutiva"], fig:["h-radical", "h-peronismo"]},
+  {a:["10", "11", "12"], k:/^guerra fria/,
+   f:"En agosto de 1961 apareció de un día para el otro un muro que partía Berlín en dos. Del otro lado quedaron vecinos, parientes y lugares de trabajo. El muro duró 28 años, hasta el 9 de noviembre de 1989. En esos mismos años, decenas de países de África y Asia se independizaron: solo en 1960 lo hicieron diecisiete países africanos.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué se levantó un muro en una ciudad? ¿Quiénes estaban enfrentados? ¿Por qué se la llama «fría» si hubo guerras en muchos lugares?",
+   og:"Que los estudiantes expliquen la Guerra Fría como enfrentamiento entre dos bloques, con sus repercusiones en América Latina, y analicen la descolonización de Asia y África.",
+   ob:["Caracterizar los dos bloques de la Guerra Fría: sistemas económicos, alianzas militares y zonas de influencia.", "Explicar conflictos de la Guerra Fría como la crisis de los misiles de 1962.", "Analizar la Revolución Cubana y su repercusión en América Latina.", "Explicar los procesos de descolonización de Asia y África y el surgimiento del Tercer Mundo."],
+   de:["Se ubica Berlín en un mapa de Europa de 1961 y se marcan los dos bloques; los estudiantes explican por qué una ciudad quedó dividida.", "Con el esquema de los bloques se completa un cuadro: capitalismo y socialismo, OTAN y Pacto de Varsovia, líderes y zonas de influencia.", "Se analiza la crisis de los misiles de 1962 como el momento de mayor riesgo nuclear.", "Lectura sobre la Revolución Cubana (1959) y la respuesta de Estados Unidos en América Latina (Alianza para el Progreso, apoyo a gobiernos militares).", "En grupos estudian la independencia de la India (1947) y la de Argelia (1962), y argumentan por qué fueron distintas."],
+   ci:["Se completa un mapa del mundo con colores para los dos bloques y los países no alineados.", "Cada estudiante explica en tres renglones por qué la Guerra Fría llegó a América Latina."],
+   cr:"Caracteriza los bloques enfrentados en la Guerra Fría.",
+   nap:["Guerra Fría", "Problemas sociales desde la multicausalidad"], fig:["his145-guerrafria"]},
+  {a:["10", "11", "12"], k:/^argentina entre 1955 y 1983/,
+   f:"El 22 de agosto de 1966 el gobierno de Onganía intervino siete ingenios tucumanos. Hacia 1968 ya habían cerrado once. Pueblos enteros como Santa Lucía o Lastenia vieron desaparecer su fuente de trabajo, y decenas de miles de tucumanos tuvieron que emigrar.",
+   fu:"situación escrita para la clase a partir de Bravo (coord.), 2022",
+   q:"¿Qué pasa con un pueblo cuando cierra la fábrica que le daba trabajo? ¿Quién tomó esa decisión y sin qué controles? ¿Cómo respondieron los trabajadores?",
+   og:"Que los estudiantes expliquen la inestabilidad política de la Argentina entre 1955 y 1983, con el cierre de los ingenios tucumanos como caso.",
+   ob:["Explicar la proscripción del peronismo y la alternancia entre gobiernos civiles débiles y golpes militares.", "Analizar el cierre de los ingenios tucumanos (1966-1968) y sus consecuencias sociales.", "Reconocer la movilización social y la violencia política entre 1969 y 1976.", "Caracterizar la última dictadura militar y el terrorismo de Estado."],
+   de:["Con la línea de tiempo de la Argentina entre 1955 y 1983 se ubican el golpe de 1955, los gobiernos de Frondizi e Illia, la dictadura de Onganía, el Cordobazo (1969) y el retorno de Perón (1973).", "Con el esquema de actores del cierre de ingenios, los grupos identifican qué decidió cada uno y qué intereses tenía.", "Se leen testimonios de trabajadores y vecinos de los pueblos azucareros; los grupos anotan consecuencias: desempleo, migración, cierre de escuelas y comercios.", "Se explica la violencia política de los años setenta y el Operativo Independencia (1975) en Tucumán como antecedente del terrorismo de Estado.", "Se caracteriza la última dictadura (1976-1983): plan económico, represión y desaparición de personas; cada grupo fundamenta por qué se habla de terrorismo de Estado."],
+   ci:["Se vuelve a la pregunta del inicio y cada grupo responde qué pasó con un pueblo azucarero.", "Se completa la línea de tiempo con los golpes de 1955, 1966 y 1976."],
+   cr:"Explica la inestabilidad política argentina entre 1955 y 1983.",
+   nap:["Inestabilidad política argentina", "Terrorismo de Estado"], fig:["h-prosc", "h-esq-ingenios", "h-ingenios", "h-dictadura"]},
+  {a:["10", "11", "12"], k:/^recuperacion democratica/,
+   f:"El 10 de diciembre de 1983 asumió Raúl Alfonsín. En 2001, después de dos años de recesión, el país atravesó una de sus peores crisis: el corralito, cinco presidentes en dos semanas y más de la mitad de la población bajo la línea de pobreza en 2002. Desde 1983, sin embargo, ningún golpe interrumpió la democracia.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué la democracia resistió crisis tan graves? ¿Qué cambió desde 1983? ¿Qué recuerdan en sus familias de 2001?",
+   og:"Que los estudiantes expliquen la recuperación democrática de 1983 y las transformaciones de la Argentina reciente, con la crisis de 2001 como punto de quiebre.",
+   ob:["Caracterizar la transición democrática y el Juicio a las Juntas de 1985.", "Explicar las reformas neoliberales de los años noventa y sus efectos sociales.", "Analizar la crisis de 2001 y la recuperación posterior.", "Reconocer los nuevos derechos ampliados en la Argentina reciente."],
+   de:["Se ubican en la línea de tiempo 1983-2015 los hechos del inicio y otros como la Guerra de Malvinas como antecedente, la hiperinflación de 1989 y la convertibilidad.", "En grupos leen fuentes sobre las privatizaciones y el desempleo de los años noventa, y relacionan los datos con la crisis de 2001.", "Se analizan testimonios de la crisis de 2001 (cacerolazos, piquetes, clubes del trueque) y se identifican actores y reclamos.", "Se presentan leyes de ampliación de derechos de la Argentina reciente (como la Asignación Universal por Hijo o el matrimonio igualitario) y se discute qué cambiaron.", "Debate: ¿por qué la democracia resistió? Cada grupo argumenta con datos de la clase."],
+   ci:["Se completa la línea de tiempo con los principales hechos del período.", "Cada estudiante comparte lo que le contaron en su casa sobre 2001 y lo relaciona con lo trabajado."],
+   cr:"Explica las transformaciones de la Argentina reciente usando datos y testimonios.",
+   nap:["Transformaciones de la Argentina entre 1983", "Guerra de Malvinas y transición"], fig:["h-democracia", "h-reciente"]},
+  {a:["10", "11", "12"], k:/^memoria, verdad y justicia/,
+   f:"«Señores jueces: quiero renunciar expresamente a toda pretensión de originalidad para cerrar esta requisitoria. Quiero utilizar una frase que no me pertenece, porque pertenece ya a todo el pueblo argentino. Señores jueces: Nunca más.»",
+   fu:"alegato del fiscal Julio César Strassera en el Juicio a las Juntas, 18 de septiembre de 1985",
+   q:"¿Por qué se juzgó a los comandantes de la dictadura? ¿Qué significa «Nunca más»? ¿Por qué el 24 de marzo es el Día de la Memoria por la Verdad y la Justicia?",
+   og:"Que los estudiantes expliquen el proceso de memoria, verdad y justicia sobre el terrorismo de Estado en la Argentina y reconozcan los sitios de memoria de Tucumán.",
+   ob:["Explicar qué fue el terrorismo de Estado y por qué se considera un crimen de lesa humanidad.", "Ubicar en el tiempo las etapas de la justicia: CONADEP, Juicio a las Juntas, leyes de impunidad, indultos y reapertura de los juicios.", "Reconocer el papel de los organismos de derechos humanos, como Madres y Abuelas de Plaza de Mayo.", "Identificar sitios de memoria de Tucumán, como la Escuelita de Famaillá, y su función."],
+   de:["Se analiza el fragmento del alegato: quién habla, ante quién, en qué año y qué pide. Se explica por qué el terrorismo de Estado se considera un crimen de lesa humanidad, que no prescribe.", "Con la línea de tiempo de la justicia se ubican la CONADEP (1983), el Juicio a las Juntas (1985), las leyes de Punto Final y Obediencia Debida (1986-1987), los indultos (1989-1990), la anulación de las leyes (2003) y la reapertura de los juicios.", "En grupos leen fragmentos del informe Nunca Más y testimonios de Madres y Abuelas de Plaza de Mayo; cada grupo explica qué buscaban y cómo se organizaron.", "Se presenta el Operativo Independencia (1975) y la Escuelita de Famaillá como sitio de memoria; se discute por qué Tucumán tiene un lugar especial en esta historia.", "Cada grupo argumenta por qué memoria, verdad y justicia son tres palabras distintas y qué agrega cada una."],
+   ci:["Se arma entre todos una propuesta para el acto del 24 de marzo en la escuela.", "Cada estudiante escribe qué significa para él o ella «Nunca más»."],
+   cr:"Ubica en el tiempo las etapas del proceso de memoria, verdad y justicia.",
+   nap:["Terrorismo de Estado", "Guerra de Malvinas y transición", "Lectura crítica de fuentes"], fig:["his145-memoria", "h-dictadura"]}
+];
+
+/* La clase de Historia con la fuente y las actividades del tema */
+function sugerenciasV112(ctx){
+  const o = sugerenciasV112V145(ctx);
+  try {
+    if (!o || state.modo !== "clase" || !his145()) return o;
+    const T = hisTema145(); if (!T) return o;
+    o.objgen = T.og;
+    o.objetivos = toList(T.ob);
+    o.inicio = toList([`${/^«/.test(T.f) ? "Se lee en voz alta esta fuente" : "Se presenta esta situación"}: ${lbComillas(T.f.replace(/^«|»$/g, ""))} (${T.fu}). Se pregunta: ${T.q}`, "Las respuestas se anotan en el pizarrón como hipótesis, para retomarlas al final de la clase."]);
+    o.desarrollo = toList(T.de);
+    o.cierre = toList(["Se retoman las hipótesis anotadas al inicio y se revisan con lo que se leyó y se trabajó.", ...T.ci]);
+    o.pregunta_g = T.q.split("?")[0].trim() + "?";
+    const q1 = o.pregunta_g;
+    if (o.ticket){ const L = o.ticket.split("\n"); L[0] = `Volvé a la pregunta del inicio: «${q1}» ¿Qué responderías ahora?`; o.ticket = L.join("\n"); }
+    if (o.ficha) o.ficha = o.ficha.split("\n").map(l => /^(Observá la situación|Pensá en la situación|Observá la imagen)/.test(l) ? `Releé la fuente del inicio (${T.fu}) y respondé: ${T.q}` : l).join("\n");
+    /* Criterios: el del tema en lugar del genérico, y uno por cada objetivo del tema en lugar de los de la plantilla */
+    const generico = c => /^usa correctamente los conceptos y el vocabulario especifico/.test(norm(c));
+    const dePlantilla = c => /^identifica los actores sociales que intervinieron en|^analiza fuentes historicas relacionadas con|^ubica en el tiempo y en el espacio los procesos vinculados|^explica causas y consecuencias de/.test(norm(c));
+    const cr = [sinPunto(T.cr), ...itemsLista(o.criterios || "").filter(c => !generico(c) && !dePlantilla(c))];
+    const temaR = raicesCoh(`${ctx.tema || ""} ${val("nombre")} ${nombreMateria(ctx.materia)}`);
+    T.ob.filter(x => !objetivoCubierto(x, cr, temaR)).map(criterioDeObjetivo).filter(Boolean).forEach(c => { if (!cr.some(k => norm(k) === norm(c))) cr.push(sinPunto(c)); });
+    o.criterios = toList([...new Set(cr)].slice(0, 8).map(lbPunto));
+    const fila = `${sinPunto(T.cr)} | Lo hace sin ayuda y con precisión, y lo explica con sus palabras | Lo hace correctamente | Lo hace en parte o con ayuda | Todavía no lo logra; necesita un ejemplo guiado`;
+    const limpiar = (v, rub) => v ? v.split("\n").map(l => generico(l) ? (rub ? fila : sinPunto(T.cr)) : l).filter(l => !dePlantilla(l)).join("\n") : v;
+    o.rubrica = limpiar(o.rubrica, true); o.cotejo = limpiar(o.cotejo); o.escala = limpiar(o.escala);
+  } catch (e) { registrarError("sugHis145", e, "aviso"); }
+  return o;
+}
+
+function napSugeridos(materia, anio, pesos, max, anual){
+  const R = napSugeridosV145(materia, anio, pesos, max, anual);
+  try {
+    if (anual || materia !== "historia" || !his145()) return R;
+    const T = hisTema145(), D = T && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras de Historia nuevas (historia mundial y tiempo histórico) */
+const c145 = (x, y, w, h, f, b, L, o) => hisCaja(x, y, w, h, f, b, L, o || {fs:14, b1:1});
+const t145 = (o, t) => ftT(400, 34, t, {a:"middle", fs:22, b:true}) + o;
+const pie145 = (o, t) => ftSvg(o + ftT(400, 470, t, {a:"middle", fs:14, b:true, c:FT_SUAVE}) + ftT(40, 492, "Esquema de Lapacho.", {fs:12, c:FT_SUAVE}));
+const FIG145 = [
+  {id:"his145-tiempo", mat:"historia", t:"Tiempo histórico: siglos, antes y después de Cristo, y fuentes", k:/^historia$/, svg:() => {
+    let o = `<line x1="50" y1="140" x2="750" y2="140" stroke="${FT_TINTA}" stroke-width="3"/><path d="M766 140 l-16 -8 v16z" fill="${FT_TINTA}"/>`;
+    [[90, "3000 a. C.", "escritura"], [250, "500 a. C.", "Atenas"], [400, "año 1", ""], [520, "1565", "Ibatín"], [610, "1816", "Independencia"], [700, "hoy", ""]].forEach(([x, a, h], i) => {
+      o += `<circle cx="${x}" cy="140" r="8" fill="${i === 2 ? FT_ROJO : FT_AZUL}"/>` + ftT(x, 118, a, {a:"middle", fs:14, b:true}) + (h ? ftT(x, 168, h, {a:"middle", fs:13, c:FT_SUAVE}) : "");
+    });
+    o += ftT(230, 200, "antes de Cristo (a. C.): se cuenta hacia atrás", {a:"middle", fs:13, c:FT_ROJO}) + ftT(580, 200, "después de Cristo (d. C.)", {a:"middle", fs:13, c:FT_ROJO});
+    o += c145(30, 222, 740, 50, HIS_CLARO.naranja, FT_NARANJA, ["Siglo = 100 años. El año 1816 está en el siglo XIX (del 1801 al 1900)."], {fs:15});
+    o += c145(30, 290, 360, 160, HIS_CLARO.azul, FT_AZUL, ["Fuentes primarias", "producidas en la época:", "el acta de 1816, una carta,", "una foto de 1869, un objeto"]);
+    o += c145(410, 290, 360, 160, HIS_CLARO.verde, FT_VERDE, ["Fuentes secundarias", "escritas después, por quien", "estudia el pasado: el manual,", "un libro de historia, un documental"]);
+    return ftSvg(t145(o, "¿Cuándo pasó y cómo lo sabemos?") + ftT(40, 482, "Esquema de Lapacho. Las distancias no son proporcionales al tiempo. A toda fuente se le pregunta: quién, cuándo y para qué.", {fs:12, c:FT_SUAVE})); }},
+  {id:"his145-neolitico", mat:"historia", t:"De la caza y la recolección a la agricultura: excedente y división del trabajo", k:/primeras sociedades/, svg:() => {
+    const P = [["Cazadores y", "recolectores", "nómadas", HIS_CLARO.gris, FT_SUAVE], ["Agricultura y", "domesticación", "de animales", HIS_CLARO.verde, FT_VERDE], ["Sedentarismo:", "aldeas y", "graneros", HIS_CLARO.verde, FT_VERDE], ["Excedente:", "se produce más", "de lo que se come", HIS_CLARO.naranja, FT_NARANJA]];
+    let o = "";
+    P.forEach(([a, b, c, f, bo], i) => { const x = 22 + i * 194; o += c145(x, 80, 172, 110, f, bo, [a, b, c]); if (i < 3) o += ftFlecha(x + 174, 135, x + 192, 135, FT_TINTA, 2.5); });
+    o += ftFlecha(606, 194, 520, 252, FT_TINTA, 2.5) + ftFlecha(670, 194, 670, 252, FT_TINTA, 2.5);
+    o += c145(380, 256, 220, 96, HIS_CLARO.azul, FT_AZUL, ["División del trabajo", "artesanos, sacerdotes,", "guerreros, agricultores"]);
+    o += c145(610, 256, 170, 96, HIS_CLARO.rojo, FT_ROJO, ["Desigualdad", "quién controla", "el excedente"]);
+    o += c145(22, 256, 340, 150, "#ffffff", FT_SUAVE, ["En la región", "Cueva de las Manos (Santa Cruz):", "cazadores-recolectores, hace unos 9000 años", "Menhires de Tafí (Tucumán):", "aldeas agrícolas, hace unos 2000 años"]);
+    return pie145(t145(o, "Un cambio que llevó miles de años"), "La agricultura no apareció de golpe ni en todos los lugares al mismo tiempo."); }},
+  {id:"his145-antiguedad", mat:"historia", t:"Atenas y Roma: quién gobernaba y quién quedaba afuera", k:/antiguedad clasica/, svg:() => {
+    const C = [[30, "Atenas (siglo V a. C.)", "Democracia", ["Asamblea de ciudadanos", "varones atenienses adultos", "Afuera: mujeres, extranjeros,", "personas esclavizadas"], HIS_CLARO.azul, FT_AZUL], [285, "Roma (509-27 a. C.)", "República", ["Senado y magistrados", "elegidos; patricios y plebeyos", "Afuera: mujeres y", "personas esclavizadas"], HIS_CLARO.verde, FT_VERDE], [540, "Roma (27 a. C.-476)", "Imperio", ["El emperador concentra", "el poder; el Senado pierde", "peso. Crisis: invasiones,", "gastos y caída del 476"], HIS_CLARO.naranja, FT_NARANJA]];
+    let o = "";
+    C.forEach(([x, a, b, L, f, bo]) => { o += ftT(x + 115, 78, a, {a:"middle", fs:15, b:true, c:bo}) + c145(x, 90, 230, 60, f, bo, [b], {fs:20, b:true}) + c145(x, 160, 230, 150, "#ffffff", bo, L, {fs:14}); });
+    o += c145(30, 330, 740, 100, HIS_CLARO.gris, FT_SUAVE, ["En las tres formas de gobierno, el trabajo de las personas esclavizadas", "sostenía la economía: campos, minas, casas y talleres."], {fs:16});
+    return pie145(t145(o, "¿Quiénes decidían en la Antigüedad clásica?"), "Comparar quiénes participaban ayuda a entender qué significaba la palabra democracia."); }},
+  {id:"his145-feudal", mat:"historia", t:"La sociedad feudal: señores, campesinos y obligaciones", k:/sociedad feudal/, svg:() => {
+    let o = `<polygon points="400,60 560,200 240,200" fill="${HIS_CLARO.violeta}" stroke="${FT_VIOLETA}" stroke-width="2"/>`;
+    o += ftT(400, 150, "Rey y nobles", {a:"middle", fs:16, b:true}) + ftT(400, 172, "«los que combaten»", {a:"middle", fs:13, c:FT_SUAVE});
+    o += `<polygon points="240,206 560,206 640,290 160,290" fill="${HIS_CLARO.azul}" stroke="${FT_AZUL}" stroke-width="2"/>` + ftT(400, 244, "Clero", {a:"middle", fs:16, b:true}) + ftT(400, 266, "«los que rezan»: cobra el diezmo", {a:"middle", fs:13, c:FT_SUAVE});
+    o += `<polygon points="160,296 640,296 730,400 70,400" fill="${HIS_CLARO.verde}" stroke="${FT_VERDE}" stroke-width="2"/>` + ftT(400, 340, "Campesinos y siervos: «los que trabajan»", {a:"middle", fs:16, b:true}) + ftT(400, 366, "trabajan las tierras del señor, pagan tributos y no pueden irse del feudo", {a:"middle", fs:13, c:FT_SUAVE});
+    o += c145(590, 70, 190, 110, "#ffffff", FT_SUAVE, ["El señor da", "tierra y protección", "a cambio de trabajo,", "tributos y obediencia"], {fs:13});
+    o += c145(20, 70, 200, 110, "#ffffff", FT_SUAVE, ["Vasallaje:", "un noble jura", "fidelidad a otro", "y recibe un feudo"], {fs:13});
+    return pie145(t145(o, "Una sociedad de órdenes"), "Se nacía en un orden y era muy difícil salir de él: la desigualdad se justificaba como voluntad de Dios."); }},
+  {id:"his145-contacto", mat:"historia", t:"La expansión europea del siglo XV: causas y consecuencias", k:/contacto entre sociedades/, svg:() => {
+    let o = "";
+    [["Estado moderno", "el rey reúne ejército,", "impuestos y funcionarios", HIS_CLARO.azul, FT_AZUL], ["Comercio", "buscar oro, plata y", "especias sin pasar por Oriente", HIS_CLARO.naranja, FT_NARANJA], ["Técnicas", "brújula, carabela,", "cartografía", HIS_CLARO.gris, FT_SUAVE], ["Religión", "Reforma y Contrarreforma:", "evangelizar nuevas tierras", HIS_CLARO.violeta, FT_VIOLETA]].forEach(([a, b, c, f, bo], i) => { o += c145(20 + i * 192, 70, 180, 100, f, bo, [a, b, c], {fs:13, b1:1}); o += ftFlecha(110 + i * 192, 172, 400, 222, FT_TINTA, 2); });
+    o += c145(230, 226, 340, 64, HIS_CLARO.rojo, FT_ROJO, ["1492: llegada de Colón a América"], {fs:18, b:true});
+    o += ftFlecha(320, 292, 200, 330, FT_TINTA, 2.5) + ftFlecha(480, 292, 600, 330, FT_TINTA, 2.5);
+    o += c145(30, 334, 340, 110, HIS_CLARO.azul, FT_AZUL, ["Para Europa", "metales preciosos, nuevos alimentos", "(papa, maíz, tomate), imperios", "coloniales"], {fs:13, b1:1});
+    o += c145(430, 334, 340, 110, HIS_CLARO.rojo, FT_ROJO, ["Para los pueblos americanos", "conquista, trabajo forzado,", "epidemias y una caída enorme", "de la población"], {fs:13, b1:1});
+    return pie145(t145(o, "¿Por qué Europa salió al océano?"), "El mismo hecho tiene consecuencias muy distintas según de qué lado del océano se lo mire."); }},
+  {id:"his145-potosi", mat:"historia", t:"El espacio colonial: de Potosí a Buenos Aires, pasando por Tucumán", k:/dominacion colonial/, svg:() => {
+    let o = c145(40, 80, 210, 110, HIS_CLARO.gris, FT_SUAVE, ["Potosí", "minas de plata", "trabajo de la mita"], {fs:15, b1:1});
+    o += c145(300, 190, 200, 110, HIS_CLARO.verde, FT_VERDE, ["Tucumán", "mulas, carretas,", "tejidos y cueros"], {fs:15, b1:1});
+    o += c145(550, 300, 210, 110, HIS_CLARO.azul, FT_AZUL, ["Buenos Aires", "puerto: comercio", "legal y contrabando"], {fs:15, b1:1});
+    o += c145(560, 80, 200, 90, HIS_CLARO.naranja, FT_NARANJA, ["España", "monopolio comercial"], {fs:15, b1:1});
+    o += ftFlecha(300, 230, 254, 170, FT_VERDE, 3) + ftT(220, 228, "abastece", {a:"middle", fs:13, c:FT_VERDE, b:true});
+    o += ftFlecha(500, 270, 548, 320, FT_AZUL, 3) + ftFlecha(252, 110, 556, 115, FT_NARANJA, 3) + ftT(400, 100, "la plata viaja por Lima hacia España", {a:"middle", fs:13, c:FT_NARANJA, b:true});
+    o += c145(40, 320, 440, 110, "#ffffff", FT_SUAVE, ["San Miguel de Tucumán", "1565: se funda en Ibatín", "1685: se traslada al sitio actual,", "sobre el camino al Alto Perú"], {fs:14, b1:1});
+    return pie145(t145(o, "Todo giraba alrededor de la plata"), "Las ciudades del actual noroeste argentino crecieron abasteciendo a la minería de Potosí."); }},
+  {id:"his145-revoluciones", mat:"historia", t:"La doble revolución y el Río de la Plata (fines del siglo XVIII)", k:/siglos xviii y xix/, svg:() => {
+    let o = c145(30, 70, 350, 150, HIS_CLARO.azul, FT_AZUL, ["Revolución Industrial (Inglaterra)", "máquina de vapor y fábricas", "obreros y burguesía industrial", "busca materias primas y mercados"]);
+    o += c145(420, 70, 350, 150, HIS_CLARO.rojo, FT_ROJO, ["Revolución Francesa (1789)", "fin de los privilegios", "soberanía del pueblo", "Declaración de los Derechos"]);
+    o += c145(240, 232, 320, 56, HIS_CLARO.gris, FT_SUAVE, ["Ilustración: razón, libertad, división de poderes"], {fs:14});
+    o += ftFlecha(120, 222, 200, 300, FT_TINTA, 2.5) + ftFlecha(680, 222, 600, 300, FT_TINTA, 2.5);
+    o += c145(170, 304, 460, 120, HIS_CLARO.verde, FT_VERDE, ["En el Río de la Plata", "Reformas Borbónicas: más control y más impuestos", "1776: Virreinato del Río de la Plata, capital Buenos Aires", "ideas nuevas que llegan con libros y barcos"]);
+    return pie145(t145(o, "Dos revoluciones que cambiaron el mundo"), "Los cambios en Europa llegaron al Río de la Plata por el comercio, las ideas y las guerras."); }},
+  {id:"his145-golpes", mat:"historia", t:"Democracias y dictaduras en América Latina (1910-1990)", k:/democracias y dictaduras/, svg:() => {
+    const X = a => 60 + (a - 1910) * 680 / 80;
+    let o = `<line x1="50" y1="250" x2="750" y2="250" stroke="${FT_TINTA}" stroke-width="3"/>`;
+    [1910, 1930, 1950, 1970, 1990].forEach(a => { o += `<line x1="${X(a)}" y1="244" x2="${X(a)}" y2="256" stroke="${FT_TINTA}" stroke-width="2"/>` + ftT(X(a), 276, String(a), {a:"middle", fs:13, c:FT_SUAVE}); });
+    [[1910, "Revolución Mexicana"], [1959, "Revolución Cubana"]].forEach(([a, t], i) => { o += `<circle cx="${X(a)}" cy="250" r="8" fill="${FT_VERDE}"/>` + ftT(i ? X(a) : X(a) - 10, 150 + i * 30, t, {a:i ? "middle" : "start", fs:14, b:true, c:FT_VERDE}) + `<line x1="${X(a)}" y1="${158 + i * 30}" x2="${X(a)}" y2="240" stroke="${FT_VERDE}" stroke-width="1.5"/>`; });
+    [[1964, 1985, "Brasil"], [1966, 1973, "Argentina"], [1973, 1990, "Chile"], [1973, 1985, "Uruguay"], [1976, 1983, "Argentina"]].forEach(([a, z, t], i) => { o += `<rect x="${X(a)}" y="${292 + i * 28}" width="${X(z) - X(a)}" height="20" rx="4" fill="${HIS_CLARO.rojo}" stroke="${FT_ROJO}"/>` + ftT(X(a) - 8, 307 + i * 28, `${t} ${a}-${z}`, {a:"end", fs:13, b:true, c:FT_ROJO}); });
+    o += c145(30, 70, 300, 56, HIS_CLARO.azul, FT_AZUL, ["1947-1991: Guerra Fría"], {fs:15, b:true});
+    o += ftT(540, 100, "1975: Plan Cóndor, coordinación represiva", {a:"middle", fs:14, b:true, c:FT_ROJO});
+    return pie145(t145(o, "Revoluciones y golpes en el siglo XX"), "Las franjas rojas marcan cuánto duró cada dictadura en el Cono Sur."); }},
+  {id:"his145-imperialismo", mat:"historia", t:"De la fábrica a la colonia: la lógica del imperialismo", k:/revolucion industrial/, svg:() => {
+    const P = [["Industria", "más fábricas y", "más producción", HIS_CLARO.azul, FT_AZUL], ["Necesita", "materias primas", "y mercados", HIS_CLARO.naranja, FT_NARANJA], ["Competencia", "entre potencias", "industriales", HIS_CLARO.gris, FT_SUAVE], ["Reparto", "colonial de", "África y Asia", HIS_CLARO.rojo, FT_ROJO]];
+    let o = "";
+    P.forEach(([a, b, c, f, bo], i) => { const x = 22 + i * 194; o += c145(x, 80, 172, 110, f, bo, [a, b, c]); if (i < 3) o += ftFlecha(x + 174, 135, x + 192, 135, FT_TINTA, 2.5); });
+    o += c145(30, 220, 360, 150, HIS_CLARO.verde, FT_VERDE, ["África en 1914", "Gran Bretaña y Francia, las mayores", "Alemania, Bélgica, Italia, Portugal, España", "independientes: solo Etiopía y Liberia"], {fs:14, b1:1});
+    o += c145(410, 220, 360, 150, HIS_CLARO.violeta, FT_VIOLETA, ["Consecuencias", "fronteras trazadas en Europa", "trabajo forzado y saqueo", "rivalidades que llevan a la guerra de 1914"], {fs:14, b1:1});
+    o += ftT(400, 410, "Conferencia de Berlín (1884-1885): se reparte África sin ningún africano en la mesa.", {a:"middle", fs:14, b:true});
+    return pie145(t145(o, "¿Por qué las potencias querían colonias?"), "La segunda Revolución Industrial y el imperialismo son parte del mismo proceso."); }},
+  {id:"his145-guerrafria", mat:"historia", t:"Guerra Fría: dos bloques y el Tercer Mundo", k:/guerra fria/, svg:() => {
+    let o = c145(30, 70, 340, 180, HIS_CLARO.azul, FT_AZUL, ["Bloque occidental", "Estados Unidos", "capitalismo y mercado", "alianza militar: OTAN (1949)", "Plan Marshall"]);
+    o += c145(430, 70, 340, 180, HIS_CLARO.rojo, FT_ROJO, ["Bloque oriental", "Unión Soviética", "socialismo y economía planificada", "alianza militar: Pacto de Varsovia (1955)", "Muro de Berlín (1961-1989)"]);
+    o += ftFlecha(376, 145, 424, 145, FT_TINTA, 2.5) + ftFlecha(424, 175, 376, 175, FT_TINTA, 2.5);
+    o += c145(30, 270, 740, 70, HIS_CLARO.gris, FT_SUAVE, ["No se enfrentan directamente: carrera armamentista y nuclear, guerras en otros países", "(Corea, Vietnam), crisis de los misiles en Cuba (1962)"], {fs:14});
+    o += c145(30, 356, 740, 90, HIS_CLARO.verde, FT_VERDE, ["Descolonización y Tercer Mundo", "India (1947), Argelia (1962), «año de África» (1960): nuevos países que buscan", "no alinearse con ningún bloque"], {fs:14, b1:1});
+    return ftSvg(t145(o, "Un mundo partido en dos (1947-1991)") + ftT(40, 482, "Esquema de Lapacho.", {fs:12, c:FT_SUAVE})); }},
+  {id:"his145-memoria", mat:"historia", t:"Memoria, verdad y justicia: una línea de tiempo", k:/memoria, verdad y justicia/, svg:() => {
+    const F = [["1975", "Operativo Independencia en Tucumán", FT_ROJO], ["1976", "golpe de Estado", FT_ROJO], ["1983", "CONADEP", FT_VERDE], ["1985", "Juicio a las Juntas", FT_VERDE], ["1986-87", "leyes de Punto Final y Obediencia Debida", FT_NARANJA], ["1989-90", "indultos", FT_NARANJA], ["2003", "el Congreso anula las leyes", FT_VERDE], ["2006", "se reabren los juicios", FT_VERDE]];
+    const x0 = 70, dx = 660 / (F.length - 1), eje = 250;
+    let o = `<line x1="40" y1="${eje}" x2="760" y2="${eje}" stroke="${FT_TINTA}" stroke-width="3"/>`;
+    F.forEach(([a, h, c], i) => {
+      const x = x0 + i * dx, arriba = i % 2 === 0, L = hisWrap(h, 17).slice(0, 3);
+      o += `<circle cx="${x}" cy="${eje}" r="8" fill="${c}"/>`;
+      if (arriba){ o += `<line x1="${x}" y1="${eje - 8}" x2="${x}" y2="${eje - 36}" stroke="${c}" stroke-width="2"/>` + ftT(x, eje - 46, a, {a:"middle", fs:15, b:true, c}) + L.map((t, j) => ftT(x, eje - 112 + j * 18 + (3 - L.length) * 18, t, {a:"middle", fs:13})).join(""); }
+      else { o += `<line x1="${x}" y1="${eje + 8}" x2="${x}" y2="${eje + 36}" stroke="${c}" stroke-width="2"/>` + ftT(x, eje + 56, a, {a:"middle", fs:15, b:true, c}) + L.map((t, j) => ftT(x, eje + 78 + j * 18, t, {a:"middle", fs:13})).join(""); }
+    });
+    o += ftT(400, 400, "Madres y Abuelas de Plaza de Mayo sostuvieron el reclamo en todas las etapas.", {a:"middle", fs:14, b:true});
+    o += ftT(400, 424, "En Tucumán, la Escuelita de Famaillá es hoy un sitio de memoria.", {a:"middle", fs:14, c:FT_SUAVE});
+    return pie145(t145(o, "Nunca más: un camino de casi cuarenta años"), "Verde: avances de verdad y justicia. Naranja: leyes e indultos que los frenaron."); }}
+];
+
+/* En Historia, las figuras del tema (antes casi ningún tema del diseño curricular tenía figura) */
+function figurasTema(){
+  const L = figurasTemaV145();
+  try {
+    if (his145()){
+      const T = hisTema145();
+      if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean);
+      return L;
+    }
+    return L.filter(f => !/^his145-/.test(f.id));
+  } catch (e) { logSilencioso(e); return L; }
+}
+function initV145(){
+  try {
+    FIG145.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV145", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
