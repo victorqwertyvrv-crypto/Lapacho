@@ -1793,6 +1793,15 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-13-mejoras146", fecha:"2026-12-13", items:[
+    "En Formación Ética y Ciudadana, cada uno de los 22 temas trae su propia clase: una situación cercana o un artículo para empezar (el voto a los 16, un mensaje que divide al curso, el artículo 1 de la Constitución, el 14 bis, una foto falsa que circula por los grupos, un comedor de barrio que se volvió asociación civil, entre otras), objetivos, actividades, cierre y un criterio de evaluación del tema. Antes todos empezaban con «Se presenta una situación o noticia vinculada con…».",
+    "Varias clases de Ética piden buscar el dato más reciente (el último informe del INDEC, el padrón de la última elección) para trabajar con la actualidad.",
+    "Ética de 7.º a 9.º ya tiene NAP: se suman los del Ciclo Básico, resumidos como en las otras áreas. De 10.º a 12.º los NAP se eligen tema por tema.",
+    "Figuras nuevas de Ética: tipos de normas, identidad, derechos humanos, formas de participación, protección integral de la niñez, mediación, prejuicio y discriminación, garantías constitucionales, la Constitución y sus reformas, árbol de problemas, lectura crítica de medios, proyecto de vida, trabajo registrado y organizaciones sociales.",
+    "Las figuras y fórmulas de Física ya no aparecen en otras materias: «Trabajo, derechos y ciudadanía» (Ética) y «Trabajo, consumo y estilos de vida» (Sociología) traían la energía mecánica, y «Circuitos de circulación del arte» (Artística) y «Agentes económicos y circuito económico» (Economía), el circuito eléctrico y la ley de Ohm.",
+    "Correcciones de redacción en todas las materias: «la opinión pública», «las uniones químicas» y «la gestión de residuos» (antes «el opinión», «los uniones» y «el gestión»), y «el Estado, la Constitución» con mayúscula en las materias sociales.",
+    "Las planificaciones que ya tenías guardadas conservan lo que traían."
+  ]},
   {id:"2026-12-13-mejoras145", fecha:"2026-12-13", items:[
     "En Historia, cada uno de los 22 temas trae su propia clase: una fuente o una situación para empezar (el Acta de la Independencia de 1816, el preámbulo de 1853, el diario de Colón, la Ciudad Sagrada de Quilmes, el traslado de Tucumán desde Ibatín, el cierre de los ingenios en 1966, el alegato del Juicio a las Juntas, entre otras), objetivos, actividades, cierre y un criterio de evaluación del tema. Antes todos los temas empezaban con la misma consigna de «una imagen o un fragmento de fuente».",
     "Los NAP de Historia se eligen tema por tema; por ejemplo, «Argentina en el siglo XIX» ya no sugiere el de industrialización sustitutiva ni «Sociedad feudal» el de parentesco.",
@@ -4929,7 +4938,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", r146:1, leg146:state.leg146 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -13396,7 +13405,7 @@ const TA_PROPIO = new Set(["tucuman","argentina","america","europa","asia","afri
 const TA_HIST = new Set(["revolucion","guerra","independencia","conquista","constitucion","organizacion","declaracion","batalla","congreso","asamblea","campana","generacion","decada","reforma","renacimiento","ilustracion","edad","imperio","virreinato","republica","confederacion","semana","primera","segunda","pacto","tratado","plan","era","noche","proceso","crisis","dia","sistema","via","cordillera","rio","mar","oceano","golfo","sierra","valle","llanura","meseta","puna","banco","fondo","organizacion","naciones","union","mercado","tratado"]);
 const TA_NO_INF = new Set(["lugar","mar","hogar","azucar","nectar","altar","collar","militar","solar","polar","lunar","celular","molecular","nuclear","par","bar","poder","deber","placer","mujer","taller","cancer","alfiler","crater","caracter","eter","ser","saber","porvenir","elixir","nadir","zafir","bienestar","malestar","pilar","radar","dolar","yogur","amanecer","atardecer","quehacer","menester","lagar","telar","palomar","avatar","escolar","familiar","popular","regular","circular","vulgar","titular","similar","particular","angular"]);
 const TA_ART = /^(el|la|los|las|un|una|unos|unas|lo|del|al|mi|mis|tu|tus|su|sus|nuestro|nuestra|nuestros|nuestras|este|esta|estos|estas|ese|esa|esos|esas|aquel|aquella|todo|toda|todos|todas)\s/i;
-function taGenero(w0){
+function taGeneroV146(w0){
   const w = norm(w0).replace(/[^a-zñ]/g, "");
   if (!w) return "m";
   if (TA_MASC.has(w) || /sistema$|grama$|tema$/.test(w)) return "m";
@@ -14000,7 +14009,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "145 (13/12/2026)";
+const LAPACHO_VERSION = "146 (13/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -37494,7 +37503,7 @@ function lenTema144(){
 }
 
 /* «Textos literarios y no literarios»: la parte que empieza con «no» no lleva artículo */
-function taParte(p){
+function taParteV146(p){
   try {
     if (/^no\s/i.test(p) && !legado144(val("tema"))) return {txt:p.charAt(0).toLowerCase() + p.slice(1), pl:/s$/.test(p.split(" ")[1] || ""), f:false};
   } catch (e) { logSilencioso(e); }
@@ -37909,7 +37918,7 @@ function figurasTemaV145(){
   } catch (e) { logSilencioso(e); return L; }
 }
 /* Lengua no usa fórmulas */
-function fxDelTema(){
+function fxDelTemaV146(){
   const L = fxDelTemaV144();
   try { return len144() ? [] : L; } catch (e) { logSilencioso(e); return L; }
 }
@@ -37928,8 +37937,8 @@ function legado145(tema){
   try { return legado144(tema) || (!!state.leg145 && state.leg145 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV145(); f.r145 = 1; f.leg145 = state.leg145 || ""; return f; }
-function aplicar(saved){
+function fotoV146(){ const f = fotoV145(); f.r145 = 1; f.leg145 = state.leg145 || ""; return f; }
+function aplicarV146(saved){
   state.leg145 = saved && saved.v ? (saved.r145 ? (saved.leg145 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV145(saved);
 }
@@ -38171,7 +38180,7 @@ const HIS145 = [
 ];
 
 /* La clase de Historia con la fuente y las actividades del tema */
-function sugerenciasV112(ctx){
+function sugerenciasV112V146(ctx){
   const o = sugerenciasV112V145(ctx);
   try {
     if (!o || state.modo !== "clase" || !his145()) return o;
@@ -38199,7 +38208,7 @@ function sugerenciasV112(ctx){
   return o;
 }
 
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV146(materia, anio, pesos, max, anual){
   const R = napSugeridosV145(materia, anio, pesos, max, anual);
   try {
     if (anual || materia !== "historia" || !his145()) return R;
@@ -38313,7 +38322,7 @@ const FIG145 = [
 ];
 
 /* En Historia, las figuras del tema (antes casi ningún tema del diseño curricular tenía figura) */
-function figurasTema(){
+function figurasTemaV146(){
   const L = figurasTemaV145();
   try {
     if (his145()){
@@ -38330,5 +38339,466 @@ function initV145(){
     if (typeof ftRender === "function") ftRender();
   } catch (e) { registrarError("initV145", e, "aviso"); }
 }
+/* ============================================================
+   Versión 146: Formación Ética y Ciudadana tema por tema.
+   Cada tema trae una situación o un artículo para empezar, objetivos, actividades y cierre, NAP y figuras propios.
+   Se suman los NAP del Ciclo Básico (antes 7.º a 9.º no tenían) y se quitan de Ética las figuras y fórmulas de Física.
+   Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado146(tema){
+  try { return legado145(tema) || (!!state.leg146 && state.leg146 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV146(); f.r146 = 1; f.leg146 = state.leg146 || ""; return f; }
+function aplicar(saved){
+  state.leg146 = saved && saved.v ? (saved.r146 ? (saved.leg146 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV146(saved);
+}
+function eti146(){ try { return mat136(val("materia")) === "etica" && !legado146(val("tema")); } catch (e) { return false; } }
+function etiTema146(){
+  try { const a = anio143(), tn = temaN143(val("tema")); return ETI146.find(x => x.a.includes(a) && x.k.test(tn)) || null; }
+  catch (e) { logSilencioso(e); return null; }
+}
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* Género: las palabras en -ión son femeninas («la opinión», «la región»), salvo ion, catión, anión, avión, camión y pocas más */
+const TA_ION_M146 = new Set(["ion", "cation", "anion", "avion", "camion", "sarampion", "gorrion", "aluvion", "alcion", "zwitterion"]);
+function taGenero(w0){
+  try {
+    const w = norm(w0).replace(/[^a-zñ]/g, "");
+    if (/ion$/.test(w) && !/(cion|sion|xion)$/.test(w) && !TA_ION_M146.has(w) && !legado146(val("tema"))) return "f";
+  } catch (e) { logSilencioso(e); }
+  return taGeneroV146(w0);
+}
+/* En las ciencias sociales, «Estado» y «Constitución» como instituciones van con mayúscula («el Estado, la Constitución») */
+function taParte(p){
+  const r = taParteV146(p);
+  try {
+    if (r && r.txt && /^(Estado|Constitución)\b/.test(p) && /^(etica|historia|geografia|sociologia|economia)$/.test(String(mat136(val("materia")) || "")) && !legado146(val("tema")))
+      r.txt = r.txt.replace(/^(el|la) (estado|constitución)\b/, (m, a, w) => `${a} ${w.charAt(0).toUpperCase()}${w.slice(1)}`);
+  } catch (e) { logSilencioso(e); }
+  return r;
+}
+
+/* {a: años, k: tema, f: situación o fuente, fu: de dónde sale, q: preguntas, og, ob, de, ci, cr, nap, fig} */
+const ETI146 = [
+  {a:["7"], k:/^valores, normas y convivencia/,
+   f:"En el recreo, un grupo de 1.º año ocupa siempre la única mesa de ping-pong. Cuando otros piden jugar, contestan: «Llegamos primero». El acuerdo de convivencia de la escuela no dice nada sobre la mesa.",
+   fu:"situación escrita para la clase",
+   q:"¿Está bien lo que hacen si ninguna norma lo prohíbe? ¿Qué valores están en juego? ¿Cómo lo resolverían?",
+   og:"Que los estudiantes distingan valores y normas en situaciones de la vida escolar, y participen en la construcción de acuerdos de convivencia justos.",
+   ob:["Distinguir valores, normas morales, normas sociales y normas jurídicas a partir de ejemplos cotidianos.", "Reconocer los valores en juego en una situación de conflicto escolar.", "Analizar el acuerdo de convivencia de la escuela: quién lo hizo, qué dice y qué falta.", "Proponer una norma de convivencia justa y fundamentarla con argumentos."],
+   de:["A partir de la situación de la mesa de ping-pong, los estudiantes anotan qué valores aparecen (justicia, solidaridad, respeto) y qué haría falta para resolverlo.", "Con la figura de los tipos de normas, se clasifican en grupos diez ejemplos: saludar al entrar, no copiarse, usar el cinturón de seguridad, respetar el turno, no discriminar, entre otros.", "Se lee el acuerdo de convivencia de la escuela y se responde: ¿quién lo escribió?, ¿qué normas tiene?, ¿qué sanción prevé?, ¿qué situaciones no contempla?", "Cada grupo redacta una norma de convivencia para el uso de los espacios compartidos del recreo y la fundamenta con un valor.", "Debate con turnos de palabra: se comparan las propuestas y se argumenta cuál es más justa."],
+   ci:["Se vota una de las propuestas para elevarla al consejo de convivencia o a preceptoría.", "Cada estudiante escribe qué diferencia hay entre una norma y un valor, con un ejemplo propio."],
+   cr:"Distingue valores y tipos de normas en situaciones de la vida escolar.",
+   nap:["Reflexión ética sobre situaciones", "Distinción entre normas"], fig:["et146-normas"]},
+  {a:["7"], k:/^identidad y dignidad humana/,
+   f:"«Todos los seres humanos nacen libres e iguales en dignidad y derechos y, dotados como están de razón y conciencia, deben comportarse fraternalmente los unos con los otros.»",
+   fu:"Declaración Universal de Derechos Humanos, artículo 1, 1948",
+   q:"¿Qué es la dignidad? ¿Se pierde si alguien se burla de nosotros? ¿Qué nos hace ser quienes somos?",
+   og:"Que los estudiantes reconozcan la dignidad humana como fundamento de los derechos, y reflexionen sobre la construcción de su identidad personal y colectiva.",
+   ob:["Explicar el concepto de dignidad humana a partir del artículo 1 de la Declaración Universal.", "Reconocer qué aspectos de la identidad se reciben y cuáles se eligen o construyen.", "Explicar el derecho a la identidad y la tarea de Abuelas de Plaza de Mayo.", "Identificar situaciones cotidianas que afectan la dignidad de las personas, como las burlas y el acoso."],
+   de:["Se lee el artículo 1 de la Declaración Universal y se subrayan las palabras clave: libres, iguales, dignidad, derechos. Entre todos se escribe una definición de dignidad humana.", "Cada estudiante completa la figura de la identidad con lo que recibió (nombre, familia, lugar de nacimiento) y lo que elige o construye (gustos, amistades, proyectos).", "Se presenta el derecho a la identidad: el DNI, el nombre propio y la búsqueda de Abuelas de Plaza de Mayo de los nietos apropiados durante la dictadura.", "En grupos analizan casos breves de burlas por el aspecto, el origen o la forma de hablar, y responden qué derecho se vulnera y cómo se podría actuar.", "Se argumenta por qué la dignidad no depende de lo que una persona tiene, hace o parece."],
+   ci:["Cada estudiante escribe en tres renglones qué parte de su identidad elige y cuál recibió.", "Se acuerda una frase del curso sobre la dignidad para la cartelera."],
+   cr:"Explica el concepto de dignidad humana como fundamento de los derechos.",
+   nap:["Derechos humanos como construcción", "Identidades"], fig:["et146-identidad"]},
+  {a:["7"], k:/^derechos humanos$/,
+   f:"El 10 de diciembre de 1948, después de la Segunda Guerra Mundial y del Holocausto, la Asamblea General de las Naciones Unidas aprobó la Declaración Universal de Derechos Humanos. En 1994 la Argentina le dio jerarquía constitucional, junto con otros tratados.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué hizo falta escribir los derechos humanos después de una guerra? ¿Valen para todas las personas? ¿Qué pasa cuando no se respetan?",
+   og:"Que los estudiantes expliquen los derechos humanos como una construcción histórica, reconozcan sus características y analicen situaciones en que se respetan o se vulneran.",
+   ob:["Explicar por qué se aprobó la Declaración Universal de Derechos Humanos en 1948.", "Reconocer las características de los derechos humanos: universales, inalienables, indivisibles e interdependientes.", "Identificar en noticias situaciones de respeto o vulneración de derechos humanos.", "Reconocer el papel del Estado como garante de los derechos humanos."],
+   de:["Se ubica en una línea de tiempo la Segunda Guerra Mundial, el Holocausto y la Declaración de 1948, y se discute por qué los derechos humanos se escribieron en ese momento.", "Con la figura de los derechos humanos, se explica cada característica con un ejemplo: universales (de todas las personas), inalienables (no se venden ni se pierden), indivisibles e interdependientes.", "En grupos leen artículos seleccionados de la Declaración (educación, salud, trabajo, libertad de expresión) y los reescriben con sus palabras.", "Cada grupo analiza una noticia y señala qué derecho se respeta o se vulnera, quién es responsable y qué podría hacer el Estado.", "Debate: ¿alcanza con que los derechos estén escritos? Cada grupo argumenta con ejemplos."],
+   ci:["Se arma en el pizarrón un cuadro con los derechos de las noticias analizadas y el responsable de garantizarlos.", "Cada estudiante elige un artículo de la Declaración y explica por qué le parece importante."],
+   cr:"Explica los derechos humanos como una construcción histórica y reconoce sus características.",
+   nap:["Derechos humanos como construcción", "Memoria del terrorismo de Estado"], fig:["et146-ddhh"]},
+  {a:["7"], k:/^participacion democratica/,
+   f:"En la escuela se va a elegir el centro de estudiantes. Una lista promete «más recreos», otra «arreglar los baños y organizar un torneo». Algunos chicos de 1.º año dicen que no van a votar porque «total, deciden los de quinto».",
+   fu:"situación escrita para la clase",
+   q:"¿Sirve participar si uno es de los más chicos? ¿Qué propuesta se puede cumplir? ¿Qué otras formas de participar hay además de votar?",
+   og:"Que los estudiantes reconozcan formas de participación democrática en la escuela y en la comunidad, y ensayen el diálogo, la argumentación y la toma de decisiones colectivas.",
+   ob:["Reconocer formas de participación en la escuela: centro de estudiantes, delegados de curso y consejo de convivencia.", "Distinguir propuestas posibles de promesas que no se pueden cumplir.", "Participar en una asamblea de curso respetando turnos y argumentando posiciones.", "Explicar por qué la participación es un derecho y una responsabilidad en una democracia."],
+   de:["Se analizan las dos listas de la situación: qué proponen, si se puede cumplir, quién tendría que intervenir y qué falta saber.", "Se presenta la Ley 26.877 de centros de estudiantes y la figura de la participación; se ubican las formas de participar en la escuela y fuera de ella.", "En grupos preparan una propuesta concreta para mejorar algo de la escuela, con quién decide, qué se necesita y en cuánto tiempo.", "Se organiza una asamblea de curso con coordinador, secretario y turnos de palabra; cada grupo presenta y argumenta su propuesta.", "Se vota y se discute qué pasa con quienes quedaron en minoría: ¿la democracia es solo votar?"],
+   ci:["Se elige un delegado o una delegada para llevar la propuesta ganadora.", "Cada estudiante escribe una forma de participación democrática que podría ejercer este año."],
+   cr:"Reconoce formas de participación democrática en la escuela.",
+   nap:["Participación ciudadana y en la escuela", "Democracia como forma"], fig:["et146-participacion"]},
+  {a:["8"], k:/^ciudadania democratica/,
+   f:"Desde 2012, en la Argentina pueden votar los jóvenes de 16 y 17 años. Para ellos el voto es optativo; desde los 18 es obligatorio.",
+   fu:"situación escrita para la clase a partir de la Ley 26.774",
+   q:"¿Qué es ser ciudadano? ¿Empieza el día que uno vota por primera vez? ¿Por qué el voto es optativo a los 16?",
+   og:"Que los estudiantes expliquen la ciudadanía democrática como ejercicio de derechos y deberes, y analicen el voto y otras formas de participación ciudadana.",
+   ob:["Explicar qué es la ciudadanía y cómo se amplió a lo largo de la historia argentina.", "Caracterizar el voto en la Argentina: universal, secreto y obligatorio, y optativo entre los 16 y los 17 años.", "Distinguir derechos y deberes ciudadanos a partir de la Constitución Nacional.", "Reconocer formas de participación ciudadana además del voto."],
+   de:["Se analiza la situación del voto joven: qué cambió con la Ley 26.774 y qué piensan los estudiantes de votar a los 16. Se busca en la página de la Cámara Nacional Electoral cuántos jóvenes de 16 y 17 años había en el padrón de la última elección.", "Se arma una línea de tiempo de la ampliación de la ciudadanía: Ley Sáenz Peña (1912), voto femenino (1947), voto joven (2012).", "En grupos leen artículos de la Constitución sobre derechos (14) y deberes (21) y completan un cuadro de derechos y deberes ciudadanos.", "Con la figura de la participación, se ubican otras formas de ejercer la ciudadanía: iniciativa popular, consulta popular, peticiones, organizaciones.", "Debate: ¿el voto debería ser obligatorio? Cada grupo argumenta su postura."],
+   ci:["Se completa el cuadro de derechos y deberes con un ejemplo de la vida cotidiana para cada uno.", "Cada estudiante responde: ¿qué haría con su voto a los 16?"],
+   cr:"Explica la ciudadanía democrática como ejercicio de derechos y deberes.",
+   nap:["Participación ciudadana y en la escuela", "Democracia como forma", "Derechos, deberes y garantías"], fig:["et146-participacion"]},
+  {a:["8"], k:/^derechos de ninos y adolescentes/,
+   f:"Durante casi un siglo, la Ley de Patronato de 1919 trató a los chicos pobres como «menores» a tutelar: un juez podía decidir su vida sin escucharlos. En 2005, la Ley 26.061 de Protección Integral los reconoció como sujetos de derechos, con derecho a opinar y a ser oídos.",
+   fu:"situación escrita para la clase",
+   q:"¿Qué cambia entre ser «un menor» y ser «sujeto de derechos»? ¿Qué derechos tienen ustedes hoy? ¿A quién recurren si no se cumplen?",
+   og:"Que los estudiantes expliquen sus derechos como niños, niñas y adolescentes, el paradigma de la protección integral y los organismos a los que pueden recurrir.",
+   ob:["Explicar el paso del paradigma del patronato al de la protección integral.", "Reconocer los derechos de la Convención sobre los Derechos del Niño y de la Ley 26.061.", "Analizar situaciones en que se vulneran derechos de adolescentes, como el trabajo infantil.", "Identificar organismos y adultos a los que se puede recurrir para proteger un derecho."],
+   de:["Con la figura del cambio de paradigma, se compara la Ley de Patronato con la Ley 26.061: cómo se nombra a los chicos, quién decide y si se los escucha.", "En grupos leen artículos de la Convención sobre los Derechos del Niño (1989) y de la Ley 26.061, y los reescriben en lenguaje adolescente.", "Se analizan casos: un chico de 13 años que trabaja en la cosecha, una chica a la que no le dejan opinar sobre con quién vivir, un estudiante que no puede ir a la escuela; cada grupo identifica el derecho vulnerado.", "Se presenta la prohibición del trabajo infantil antes de los 16 años y se discute por qué existe.", "Cada grupo arma un mapa de recursos: a qué adulto, organismo o línea de ayuda se puede recurrir (por ejemplo, la línea 102, donde funcione)."],
+   ci:["Se arma un afiche del curso con los derechos de niños y adolescentes y los lugares donde pedir ayuda.", "Cada estudiante escribe un derecho que siente que se cumple y uno que no."],
+   cr:"Reconoce sus derechos como adolescente y los organismos a los que puede recurrir.",
+   nap:["Derechos de niñas, niños y adolescentes", "Derechos humanos como construcción"], fig:["et146-ninez"]},
+  {a:["8"], k:/^resolucion de conflictos/,
+   f:"Dos compañeras dejaron de hablarse por un mensaje que circuló en el grupo del curso. Una dice que fue una broma; la otra, que la humilló. El curso se dividió en dos bandos y ya nadie quiere hacer trabajos en grupo con «las del otro lado».",
+   fu:"situación escrita para la clase",
+   q:"¿Qué pasó y qué siente cada una? ¿Quién debería intervenir? ¿Se puede resolver sin que nadie «pierda»?",
+   og:"Que los estudiantes analicen conflictos de la vida escolar y practiquen formas pacíficas de resolución, como la negociación y la mediación.",
+   ob:["Reconocer los elementos de un conflicto: partes, intereses, posiciones y emociones.", "Distinguir negociación, mediación y arbitraje como formas pacíficas de resolución.", "Aplicar los pasos de la mediación en un caso simulado.", "Analizar el uso responsable de las redes sociales y el ciberacoso."],
+   de:["Se analiza la situación del mensaje: los estudiantes identifican las partes, qué quiere cada una (posición) y qué necesita (interés), y qué emociones aparecen.", "Con la figura de la resolución de conflictos, se distinguen negociación (las partes solas), mediación (un tercero que ayuda) y arbitraje (un tercero que decide).", "En tríos simulan una mediación: dos estudiantes representan a las partes y uno media, siguiendo los pasos de la figura.", "Se lee la Ley 26.892 de convivencia escolar y se discute qué dice sobre los conflictos y las sanciones.", "Debate sobre el ciberacoso: ¿una broma en el grupo puede ser una agresión? Cada grupo argumenta con ejemplos."],
+   ci:["Cada trío cuenta qué acuerdo logró en la mediación y qué le costó.", "Se suma al acuerdo de convivencia del curso una norma sobre el grupo de mensajes."],
+   cr:"Distingue formas pacíficas de resolución de conflictos y aplica los pasos de la mediación.",
+   nap:["Diálogo argumentativo", "Reflexión ética sobre situaciones"], fig:["et146-conflictos"]},
+  {a:["8"], k:/^participacion social y diversidad/,
+   f:"En una escuela de Tafí Viejo, un estudiante que habla quechua en su casa dejó de hacerlo en el recreo porque se reían de él. Otra escuela de los Valles Calchaquíes organiza cada año una jornada donde las familias enseñan su lengua, sus comidas y sus juegos.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué alguien escondería su lengua? ¿Qué hace cada escuela con la diversidad? ¿Qué podemos hacer nosotros?",
+   og:"Que los estudiantes reconozcan la diversidad cultural, de género y de creencias como un valor, analicen prejuicios y discriminación, y propongan acciones de participación social.",
+   ob:["Distinguir prejuicio, estereotipo y discriminación con ejemplos de la vida cotidiana.", "Reconocer la diversidad cultural, lingüística, de género y de creencias de la comunidad.", "Explicar qué establece la Ley 23.592 contra los actos discriminatorios.", "Diseñar una acción de participación social que promueva el respeto por la diversidad en la escuela."],
+   de:["Se comparan las dos escuelas de la situación: qué hace cada una con la diversidad y qué consecuencias tiene para los estudiantes.", "Con la figura de la cadena prejuicio, estereotipo y discriminación, los grupos analizan frases escuchadas en la escuela o en las redes y las ubican en la cadena.", "Se presenta la Ley 23.592 contra los actos discriminatorios y se discute qué situaciones abarca.", "En grupos relevan la diversidad del curso: lenguas, lugares de origen de las familias, religiones, comidas y músicas.", "Cada grupo diseña una acción de participación social para valorar la diversidad en la escuela (una jornada, una cartelera, una radio escolar) y la argumenta."],
+   ci:["Se elige una de las acciones para llevarla a cabo en el trimestre.", "Cada estudiante escribe un prejuicio que escuchó y cómo lo desarmaría."],
+   cr:"Distingue prejuicio, estereotipo y discriminación en situaciones concretas.",
+   nap:["Identidades", "Participación ciudadana y en la escuela"], fig:["et146-diversidad"]},
+  {a:["9"], k:/^constitucion nacional/,
+   f:"«La Nación Argentina adopta para su gobierno la forma representativa republicana federal, según la establece la presente Constitución.»",
+   fu:"Constitución Nacional, artículo 1",
+   q:"¿Qué quiere decir cada una de esas tres palabras? ¿Cómo se nota en la vida de Tucumán que el país es federal? ¿Quién controla al presidente?",
+   og:"Que los estudiantes expliquen la forma de gobierno que establece la Constitución Nacional, su estructura y su historia, y la relacionen con situaciones cotidianas.",
+   ob:["Explicar la forma de gobierno representativa, republicana y federal del artículo 1.", "Distinguir la parte dogmática (derechos y garantías) de la parte orgánica (autoridades) de la Constitución.", "Ubicar en el tiempo la sanción de 1853 y las reformas, en especial la de 1994.", "Reconocer la división de poderes y los controles entre ellos."],
+   de:["Se analiza el artículo 1 palabra por palabra: representativa (elegimos representantes), republicana (división de poderes, publicidad de los actos, periodicidad) y federal (Nación, provincias y municipios).", "Con la figura de la Constitución, se recorre el índice del texto y se ubican la parte dogmática y la parte orgánica.", "Se arma una línea de tiempo con la sanción de 1853 y las reformas de 1860, 1866, 1898, 1957 y 1994; se presentan los cambios de 1994 (tratados de derechos humanos, nuevos derechos, mecanismos de participación).", "Con la figura de la división de poderes, los grupos buscan una noticia de cada poder y explican qué hizo y quién lo controla.", "Se compara la Constitución Nacional con la de Tucumán y se debate qué significa que el país sea federal; cada grupo argumenta con un ejemplo."],
+   ci:["Cada estudiante explica con un ejemplo una de las tres palabras del artículo 1.", "Se completa el esquema de la división de poderes en la carpeta."],
+   cr:"Explica la forma de gobierno representativa, republicana y federal.",
+   nap:["Constitución Nacional:", "Derechos, deberes y garantías"], fig:["et146-constitucion", "e-poderes", "e-federal"]},
+  {a:["9"], k:/^garantias constitucionales/,
+   f:"«Ningún habitante de la Nación puede ser penado sin juicio previo fundado en ley anterior al hecho del proceso, ni juzgado por comisiones especiales, o sacado de los jueces designados por la ley antes del hecho de la causa.»",
+   fu:"Constitución Nacional, artículo 18",
+   q:"¿Por qué hace falta un juicio antes de castigar a alguien? ¿Qué pasaría si no existiera esta garantía? ¿Para qué sirven las garantías si ya tenemos derechos?",
+   og:"Que los estudiantes distingan derechos y garantías constitucionales, y expliquen cómo el amparo, el hábeas corpus y el hábeas data protegen a las personas frente a abusos.",
+   ob:["Distinguir un derecho de una garantía constitucional.", "Explicar el debido proceso y la defensa en juicio del artículo 18.", "Reconocer el amparo, el hábeas corpus y el hábeas data del artículo 43 y cuándo se usan.", "Analizar casos en los que una garantía protege un derecho vulnerado."],
+   de:["Se analiza el artículo 18: qué prohíbe, a quién protege y por qué es importante que la ley sea anterior al hecho.", "Con la figura de las garantías constitucionales, se explica la diferencia entre derecho (lo que tengo) y garantía (la herramienta para que se cumpla).", "En grupos estudian el amparo, el hábeas corpus y el hábeas data del artículo 43 y preparan una explicación breve con un ejemplo de cada uno.", "Se analizan casos: una persona detenida sin orden, un hospital que niega un tratamiento, una base de datos con información falsa; cada grupo indica qué garantía usaría.", "Se discute por qué durante la última dictadura se suspendieron las garantías y qué consecuencias tuvo; cada grupo argumenta su respuesta."],
+   ci:["Se completa en el pizarrón un cuadro: garantía, qué protege y un ejemplo.", "Cada estudiante explica con sus palabras la diferencia entre derecho y garantía."],
+   cr:"Distingue derechos y garantías constitucionales con ejemplos.",
+   nap:["Derechos, deberes y garantías", "Constitución Nacional:"], fig:["et146-garantias"]},
+  {a:["9"], k:/^memoria historica/,
+   f:"«Esta Constitución mantendrá su imperio aun cuando se interrumpiere su observancia por actos de fuerza contra el orden institucional y el sistema democrático. Estos actos serán insanablemente nulos.»",
+   fu:"Constitución Nacional, artículo 36, incorporado en 1994",
+   q:"¿Por qué en 1994 se escribió este artículo? ¿Qué había pasado antes? ¿Para qué sirve recordar?",
+   og:"Que los estudiantes expliquen la memoria histórica como construcción colectiva sobre el terrorismo de Estado, y valoren la democracia y la defensa de los derechos humanos.",
+   ob:["Explicar qué fue el terrorismo de Estado en la Argentina entre 1976 y 1983.", "Reconocer el papel de los organismos de derechos humanos en la construcción de la memoria.", "Identificar sitios y marcas de memoria en Tucumán.", "Relacionar el artículo 36 de la Constitución con la defensa del orden democrático."],
+   de:["Se analiza el artículo 36: qué protege, qué considera nulo y por qué se incorporó en 1994.", "Se explica qué fue el terrorismo de Estado en la Argentina entre 1976 y 1983: secuestros, centros clandestinos, desaparición de personas y apropiación de bebés. Con la línea de tiempo de memoria, verdad y justicia se ubican el golpe de 1976, la CONADEP, el Juicio a las Juntas y la reapertura de los juicios.", "En grupos leen testimonios del informe Nunca Más y de Madres y Abuelas de Plaza de Mayo, y explican qué buscaban y cómo se organizaron.", "Se presentan sitios de memoria de Tucumán, como la Escuelita de Famaillá, y se discute qué significa marcar un lugar.", "Cada grupo argumenta por qué la memoria histórica es una tarea de toda la sociedad y no solo de las víctimas."],
+   ci:["Se arma una propuesta del curso para el 24 de marzo.", "Cada estudiante escribe una pregunta para hacerle a un adulto que vivió la dictadura."],
+   cr:"Explica qué fue el terrorismo de Estado y por qué se construye memoria histórica.",
+   nap:["Memoria del terrorismo de Estado", "Democracia como forma"], fig:["his145-memoria", "h-dictadura"]},
+  {a:["9"], k:/^participacion ciudadana/,
+   f:"«Los ciudadanos tienen el derecho de iniciativa para presentar proyectos de ley en la Cámara de Diputados.» Con la reforma de 1994, la Constitución sumó la iniciativa popular y la consulta popular a las formas de participación ciudadana.",
+   fu:"Constitución Nacional, artículo 39 (primer párrafo)",
+   q:"¿Un grupo de vecinos puede presentar una ley? ¿Qué hace falta? ¿Qué otras formas de participar hay además de votar cada dos años?",
+   og:"Que los estudiantes expliquen las formas de participación ciudadana que prevé la Constitución y otras prácticas comunitarias, y elaboren una propuesta para un problema local.",
+   ob:["Distinguir democracia representativa y mecanismos de democracia semidirecta.", "Explicar la iniciativa popular y la consulta popular de los artículos 39 y 40.", "Reconocer prácticas de participación en el barrio: centros vecinales, cooperativas y organizaciones.", "Elaborar un proyecto de participación ciudadana sobre un problema del barrio."],
+   de:["Se analiza el artículo 39 y se presenta el 40: quién puede presentar un proyecto, qué se necesita y qué temas no se pueden proponer.", "Con la figura de la participación, se distingue la democracia representativa (elegimos representantes) de los mecanismos de democracia semidirecta (iniciativa y consulta popular), y se ubican las prácticas comunitarias.", "En grupos relevan un problema del barrio (basura, iluminación, transporte) y los actores que pueden resolverlo.", "Cada grupo redacta un proyecto de participación ciudadana breve: problema, propuesta, a quién se dirige y cómo se juntarían apoyos.", "Se presentan los proyectos y se debate cuál es más viable; cada grupo argumenta."],
+   ci:["Se elige un proyecto para presentarlo al centro vecinal o al municipio.", "Cada estudiante escribe una forma de participación ciudadana que podría ejercer antes de los 16 años."],
+   cr:"Explica los mecanismos de participación ciudadana previstos en la Constitución.",
+   nap:["Participación ciudadana y en la escuela", "Constitución Nacional:"], fig:["et146-participacion"]},
+  {a:["9"], k:/^democracia y derechos humanos/,
+   f:"Entre 1930 y 1983 hubo seis golpes de Estado en la Argentina. Desde el 10 de diciembre de 1983, todos los gobiernos fueron elegidos por el voto. Ese día se celebra también el Día Internacional de los Derechos Humanos.",
+   fu:"situación escrita para la clase",
+   q:"¿Es casualidad que se recuerden las dos cosas el mismo día? ¿Puede haber democracia sin derechos humanos? ¿Y derechos humanos sin democracia?",
+   og:"Que los estudiantes relacionen la democracia como forma de gobierno y de vida con la vigencia de los derechos humanos, a partir de la historia argentina reciente.",
+   ob:["Explicar la democracia como forma de gobierno y como forma de vida.", "Relacionar las interrupciones democráticas con la vulneración de los derechos humanos.", "Reconocer los derechos humanos como límite al poder del Estado.", "Argumentar por qué la democracia necesita la participación y el respeto de las minorías."],
+   de:["Se analiza la coincidencia del 10 de diciembre: por qué es el Día de los Derechos Humanos (1948) y por qué asumió Alfonsín ese día (1983).", "Se arma una línea de tiempo con los golpes de 1930, 1943, 1955, 1962, 1966 y 1976, y los períodos democráticos.", "Con la figura de los derechos humanos, se discute qué derechos se suspendieron en cada dictadura y cuáles se recuperaron en democracia.", "En grupos comparan una democracia y una dictadura: elecciones, división de poderes, libertad de prensa, derechos y garantías.", "Debate: ¿la democracia es solo votar? Cada grupo argumenta qué otras cosas hacen falta, como el respeto de las minorías."],
+   ci:["Se completa el cuadro comparativo entre democracia y dictadura.", "Cada estudiante escribe qué haría para cuidar la democracia y los derechos humanos en su escuela."],
+   cr:"Relaciona la democracia con la vigencia de los derechos humanos.",
+   nap:["Democracia como forma", "Memoria del terrorismo de Estado"], fig:["et146-ddhh", "his145-golpes"]},
+  {a:["10", "11", "12"], k:/^derechos humanos y ciudadania/,
+   f:"En 1994 la reforma constitucional dio jerarquía constitucional a once declaraciones y tratados de derechos humanos, entre ellos la Declaración Universal y la Convención Americana. Desde entonces, una persona puede reclamar ante la Comisión Interamericana si la justicia argentina no protege sus derechos.",
+   fu:"situación escrita para la clase a partir del artículo 75, inciso 22, de la Constitución",
+   q:"¿Qué cambia que un tratado tenga jerarquía constitucional? ¿Por qué un país aceptaría que un organismo internacional revise lo que hace?",
+   og:"Que los estudiantes expliquen el sistema de protección de los derechos humanos como construcción histórica, y analicen su situación actual y los mecanismos de acceso a la justicia.",
+   ob:["Explicar el sistema de protección de los derechos humanos como construcción histórica, vinculada al Holocausto y al terrorismo de Estado.", "Reconocer los tratados con jerarquía constitucional del artículo 75, inciso 22.", "Analizar vulneraciones actuales de derechos y las políticas públicas que responden a ellas.", "Identificar mecanismos de acceso a la justicia en el país y en el sistema interamericano."],
+   de:["Se ubican en una línea de tiempo el Holocausto, la Declaración Universal (1948), la Convención Americana (1969), el terrorismo de Estado y la reforma de 1994.", "Con la figura de los derechos humanos, se explica qué significa que un tratado tenga jerarquía constitucional y quién debe cumplirlo.", "En grupos analizan informes o noticias sobre vulneraciones actuales (acceso a la salud, violencia institucional, trabajo infantil) y la política pública que responde.", "Se presentan los mecanismos de acceso a la justicia: defensorías, amparo y la Comisión Interamericana de Derechos Humanos.", "Debate: ¿los derechos humanos son solo un tema del pasado? Cada grupo argumenta con casos actuales y desarrolla su postura sobre la ciudadanía."],
+   ci:["Se arma un mapa de dónde acudir ante la vulneración de un derecho.", "Cada estudiante escribe un derecho humano que hoy considera pendiente en su comunidad."],
+   cr:"Explica el sistema de protección de los derechos humanos como construcción histórica.",
+   nap:["Sistema de protección", "Situación actual", "Acceso a la justicia"], fig:["et146-ddhh"]},
+  {a:["10", "11", "12"], k:/^participacion juvenil y democracia/,
+   f:"«No somos el futuro, somos el presente.» Con esa consigna, estudiantes secundarios de distintas provincias organizaron en los últimos años marchas y campañas por el boleto estudiantil, la educación sexual integral y el cuidado del ambiente.",
+   fu:"situación escrita para la clase",
+   q:"¿Qué significa esa consigna? ¿Las organizaciones juveniles cambian algo? ¿Por qué a veces se desconfía de la participación de los jóvenes?",
+   og:"Que los estudiantes analicen la participación juvenil en la vida democrática, sus formas y sus obstáculos, y diseñen una práctica de participación propia.",
+   ob:["Reconocer formas de participación juvenil: centros de estudiantes, organizaciones, colectivos y redes.", "Analizar los modelos de juventud que construyen los medios y su efecto en la participación.", "Explicar el voto joven y otras formas de participación ciudadana previstas en la Constitución.", "Diseñar una práctica de participación sobre un problema que afecte a los jóvenes."],
+   de:["Se analiza la consigna del inicio y se recopilan ejemplos de participación juvenil conocidos por el grupo.", "En grupos analizan cómo aparecen los jóvenes en noticias y publicidades: qué estereotipos se repiten y cómo influyen en la participación.", "Con la figura de la participación, se ubican el voto joven (Ley 26.774), los centros de estudiantes (Ley 26.877) y los mecanismos de democracia semidirecta.", "Cada grupo elige un problema que afecta a los jóvenes de su comunidad y diseña una práctica de participación: objetivo, aliados, acciones y cómo difundirla.", "Se presentan las propuestas y se argumenta cuál tiene más posibilidades de lograr cambios en la democracia local."],
+   ci:["Se elige una propuesta para llevar al centro de estudiantes.", "Cada estudiante escribe si la consigna del inicio lo representa y por qué."],
+   cr:"Analiza formas de participación juvenil y sus obstáculos.",
+   nap:["Participación ciudadana prevista", "Formas de ser adolescente"], fig:["et146-participacion"]},
+  {a:["10", "11", "12"], k:/^identidades y diversidad/,
+   f:"En la Argentina hay más de treinta pueblos indígenas reconocidos y se hablan lenguas como el quechua, el guaraní, el wichí y el qom. En 2010 se aprobó el matrimonio igualitario y en 2012 la Ley de Identidad de Género, que permite cambiar el nombre y el sexo en el DNI según la identidad autopercibida.",
+   fu:"situación escrita para la clase",
+   q:"¿Qué tienen en común estas leyes? ¿Por qué hizo falta reconocer por ley algo que ya existía? ¿Qué identidades conviven en nuestra escuela?",
+   og:"Que los estudiantes analicen la diversidad étnica, cultural, de género y sexual como parte de la ciudadanía, y reconozcan estereotipos y discriminaciones que la afectan.",
+   ob:["Reconocer la diversidad étnica, cultural y lingüística de la Argentina y la ciudadanía intercultural.", "Analizar diferencias de género y diversidad sexual superando estereotipos.", "Explicar leyes que reconocen identidades, como la Ley de Identidad de Género.", "Identificar prácticas discriminatorias en la escuela y en los medios, y proponer formas de desarmarlas."],
+   de:["Se ubican en un mapa los pueblos indígenas de la Argentina, en especial los del noroeste (diaguitas, quilmes, kollas), y se discute qué es la ciudadanía intercultural.", "Se analizan las leyes del inicio y la Ley 26.150 de Educación Sexual Integral: qué reconocen y qué cambió en la vida de las personas.", "Con la figura de la cadena prejuicio, estereotipo y discriminación, los grupos analizan publicidades y mensajes de redes sociales.", "En grupos escriben historias de vida breves sobre identidades diversas (una migrante boliviana, un joven wichí, una persona trans) y discuten qué derechos están en juego.", "Debate: ¿la diversidad es un problema o una riqueza? Cada grupo argumenta su postura."],
+   ci:["Se acuerda una acción contra la discriminación en la escuela.", "Cada estudiante escribe un estereotipo que le gustaría desarmar."],
+   cr:"Reconoce la diversidad de identidades como parte de la ciudadanía.",
+   nap:["Diversidades étnicas", "Diferencias de género"], fig:["et146-diversidad", "et146-identidad"]},
+  {a:["10", "11", "12"], k:/^estado, constitucion y division de poderes/,
+   f:"El Congreso sanciona una ley; el Poder Ejecutivo la promulga o la veta; un juez la declara inconstitucional en un caso concreto. Cada poder del Estado tiene funciones propias y puede frenar a los otros.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué no hay un solo poder que decida todo? ¿Qué pasaría si el presidente pudiera cerrar el Congreso? ¿Qué es el Estado: el gobierno, el país o algo más?",
+   og:"Que los estudiantes expliquen el Estado, la Constitución y la división de poderes como formas de organizar y limitar el poder político.",
+   ob:["Distinguir Estado, gobierno y nación.", "Explicar la división de poderes y los controles recíprocos entre ellos.", "Analizar la construcción y la legitimación del poder político.", "Reconocer la organización federal: Nación, provincias y municipios."],
+   de:["Se analiza el recorrido de una ley en la situación del inicio y se ubica cada paso en la figura de la división de poderes.", "Lectura guiada de un texto sobre el Estado: territorio, población, gobierno y soberanía; se distingue Estado, gobierno y nación con ejemplos.", "En grupos buscan noticias sobre los tres poderes del Estado y explican qué función cumplió cada uno y qué control ejerció.", "Con la figura de la organización federal, se comparan la Constitución Nacional y la de Tucumán: qué decide la Nación, qué la provincia y qué el municipio.", "Se discute qué hace legítimo al poder (las elecciones, la ley, el consenso) y cada grupo argumenta con un ejemplo."],
+   ci:["Se completa un cuadro de los tres poderes: quién lo ejerce, cómo se elige, qué hace y quién lo controla.", "Cada estudiante explica con sus palabras la diferencia entre Estado y gobierno."],
+   cr:"Explica la división de poderes y los controles entre ellos.",
+   nap:["Construcción y legitimación", "Concepciones de lo político"], fig:["e-poderes", "e-federal", "et146-constitucion"]},
+  {a:["10", "11", "12"], k:/^problematicas sociales contemporaneas/,
+   f:"Según los datos oficiales, en el segundo semestre de 2023 cerca de cuatro de cada diez personas en la Argentina vivían por debajo de la línea de pobreza, y entre los menores de 14 años la proporción superaba la mitad.",
+   fu:"situación escrita para la clase a partir de datos de la Encuesta Permanente de Hogares (INDEC)",
+   q:"¿Qué significa estar bajo la línea de pobreza? ¿Por qué afecta más a los chicos? ¿Es un problema individual o de toda la sociedad?",
+   og:"Que los estudiantes analicen problemáticas sociales contemporáneas desde la multicausalidad, identificando actores, intereses, derechos vulnerados y políticas públicas.",
+   ob:["Analizar una problemática social con datos y fuentes diversas.", "Identificar causas, consecuencias, actores e intereses en una problemática social.", "Reconocer los derechos vulnerados y las políticas públicas que intentan responder.", "Elaborar una propuesta fundamentada frente a una problemática de la comunidad."],
+   de:["Se analizan los datos del inicio: qué mide la línea de pobreza, de dónde salen los datos y qué otras fuentes los confirman o discuten. Se busca el último informe publicado por el INDEC y se compara con el de 2023: ¿subió o bajó?, ¿por qué?", "Con la figura del árbol de problemas, se completa entre todos el caso de la pobreza infantil: causas (raíces), problema (tronco) y consecuencias (ramas).", "Cada grupo elige otra problemática social contemporánea (violencia de género, consumos problemáticos, desempleo juvenil, acceso a la vivienda) y arma su propio árbol con datos.", "Los grupos identifican actores, intereses y derechos vulnerados, y buscan una política pública que responda.", "Cada grupo presenta una propuesta y la argumenta frente al curso."],
+   ci:["Se arma una muestra de los árboles de problemas en el aula.", "Cada estudiante escribe qué problemática le preocupa más de su barrio y por qué."],
+   cr:"Analiza una problemática social desde la multicausalidad.",
+   nap:["Situación actual", "Concepciones de lo político"], fig:["et146-problema"]},
+  {a:["10", "11", "12"], k:/^medios de comunicacion y opinion publica/,
+   f:"Una foto de una inundación circula por grupos de mensajes con el texto «Así está hoy Yerba Buena». Miles de personas la comparten. Al día siguiente se descubre que la foto era de otra ciudad y de hace cinco años.",
+   fu:"situación escrita para la clase",
+   q:"¿Por qué la gente la compartió sin verificar? ¿Quién gana con una noticia falsa? ¿Cómo se forma lo que «todos piensan» sobre un tema?",
+   og:"Que los estudiantes analicen críticamente cómo los medios de comunicación y las redes sociales intervienen en la formación de la opinión pública.",
+   ob:["Explicar qué es la opinión pública y cómo se forma.", "Analizar críticamente mensajes de medios y redes: quién habla, qué dice, qué omite y con qué intención.", "Verificar información con pasos concretos antes de compartirla.", "Reconocer la libertad de expresión y el derecho a la información como derechos humanos."],
+   de:["Se analiza el caso de la foto: cómo circuló, quién la creó, por qué se creyó y qué consecuencias tuvo.", "Con la figura de la lectura crítica de medios, los grupos analizan una misma noticia en tres medios distintos: titular, fuentes, imágenes y palabras elegidas.", "Se presentan pasos para verificar información (buscar la fuente, la fecha, otras versiones, la imagen original) y se aplican a publicaciones reales.", "Se discute el concepto de opinión pública y el papel de los algoritmos en lo que vemos en las redes.", "Debate: ¿la libertad de expresión tiene límites? Cada grupo argumenta su postura."],
+   ci:["Se arma una guía del curso para verificar información antes de compartirla.", "Cada estudiante revisa una publicación que compartió y analiza si la verificó."],
+   cr:"Analiza críticamente mensajes de los medios de comunicación.",
+   nap:["Formas de ser adolescente", "Concepciones de lo político"], fig:["et146-medios"]},
+  {a:["10", "11", "12"], k:/^etica y proyecto de vida/,
+   f:"Martina está en quinto año. Quiere estudiar Enfermería en la universidad, pero su familia necesita que trabaje. Un tío le ofrece empleo en su negocio, sin registrar, «hasta que se acomoden las cosas».",
+   fu:"situación escrita para la clase",
+   q:"¿Qué haría Martina en su lugar? ¿Qué valores están en juego en su decisión? ¿Hay una sola respuesta correcta?",
+   og:"Que los estudiantes reflexionen éticamente sobre decisiones personales y colectivas, y elaboren un primer esbozo de su proyecto de vida.",
+   ob:["Reconocer los valores, deseos y condicionamientos que intervienen en una decisión.", "Distinguir decisiones personales y responsabilidades frente a otros.", "Analizar dilemas éticos argumentando distintas posiciones.", "Elaborar un esbozo de proyecto de vida con metas, pasos y recursos."],
+   de:["Se analiza el dilema de Martina: qué opciones tiene, qué valores están en juego (responsabilidad familiar, desarrollo personal, derechos laborales) y qué consecuencias tendría cada opción.", "En grupos argumentan distintas posiciones frente al dilema y escuchan las de los otros, sin buscar una única respuesta.", "Se presentan recursos reales para estudiar y trabajar: becas, carreras cortas, horarios nocturnos, derechos de los trabajadores registrados.", "Con la figura del proyecto de vida, cada estudiante completa su esquema: qué quiero, qué tengo, qué me falta, qué pasos daré y quién me puede ayudar.", "Puesta en común voluntaria: algunos comparten sus esquemas y el grupo sugiere recursos."],
+   ci:["Cada estudiante guarda su esquema para revisarlo a fin de año.", "Se escribe una carta breve a uno mismo dentro de cinco años."],
+   cr:"Analiza dilemas éticos reconociendo los valores en juego.",
+   nap:["Formas de ser adolescente", "Situación actual"], fig:["et146-proyecto"]},
+  {a:["10", "11", "12"], k:/^trabajo, derechos y ciudadania/,
+   f:"«El trabajo en sus diversas formas gozará de la protección de las leyes, las que asegurarán al trabajador: condiciones dignas y equitativas de labor; jornada limitada; descanso y vacaciones pagados; retribución justa; salario mínimo vital móvil; igual remuneración por igual tarea…»",
+   fu:"Constitución Nacional, artículo 14 bis, incorporado en 1957",
+   q:"¿Qué derechos de este artículo conocen en sus familias? ¿Se cumplen para todos los que trabajan? ¿Qué pasa con quienes trabajan sin registrar?",
+   og:"Que los estudiantes reconozcan el trabajo como derecho y como parte de la ciudadanía, analizando los derechos laborales, el trabajo registrado y el no registrado.",
+   ob:["Explicar los derechos laborales del artículo 14 bis de la Constitución.", "Distinguir el trabajo registrado del no registrado y sus consecuencias.", "Leer un recibo de sueldo e identificar aportes, descuentos y derechos.", "Reconocer el papel de los sindicatos y de la negociación colectiva."],
+   de:["Se analiza el artículo 14 bis: los estudiantes subrayan los derechos y anotan cuáles conocen por experiencias de sus familias.", "Con la figura del trabajo registrado y no registrado, se comparan los derechos de cada situación: obra social, aportes jubilatorios, vacaciones, aguinaldo, indemnización.", "En grupos leen un recibo de sueldo de ejemplo e identifican el salario bruto, los descuentos y los aportes.", "Se presentan los sindicatos, las paritarias y la prohibición del trabajo infantil, y se relaciona con la zafra en Tucumán.", "Debate: ¿por qué hay trabajo no registrado? Cada grupo argumenta qué deberían hacer el Estado, las empresas y los trabajadores."],
+   ci:["Se completa un cuadro de derechos laborales y dónde reclamar si no se cumplen.", "Cada estudiante entrevista a un adulto sobre su primer trabajo para la próxima clase."],
+   cr:"Explica los derechos laborales y distingue el trabajo registrado del no registrado.",
+   nap:["Situación actual", "Acceso a la justicia"], fig:["et146-trabajo"]},
+  {a:["10", "11", "12"], k:/^participacion politica y organizaciones sociales/,
+   f:"En un barrio de San Miguel de Tucumán, un comedor comunitario empezó con una olla en la casa de una vecina. Hoy es una asociación civil que da apoyo escolar, gestiona un merendero y reclamó al municipio por la red de agua. Algunas de sus integrantes militan en partidos políticos; otras, no.",
+   fu:"situación escrita para la clase",
+   q:"¿Eso es hacer política? ¿Qué diferencia hay entre un partido político, un sindicato y una organización social? ¿Por qué la gente se organiza?",
+   og:"Que los estudiantes reconozcan distintas formas de participación política y de organización social, y analicen sus fines, sus modos de acción y su papel en la democracia.",
+   ob:["Distinguir partidos políticos, sindicatos, organizaciones sociales, cooperativas y movimientos sociales.", "Explicar la función de los partidos políticos en la democracia según el artículo 38 de la Constitución.", "Analizar cómo una organización social se vincula con el Estado: demandas, gestión y control.", "Reconocer la participación política más allá de las elecciones."],
+   de:["Se analiza el caso del comedor: cómo empezó, qué hace hoy, con quién se relaciona y qué reclama.", "Con la figura de las organizaciones, se comparan partidos políticos, sindicatos, organizaciones sociales y cooperativas: fines, integrantes y formas de acción.", "Se lee el artículo 38 de la Constitución sobre los partidos políticos y se discute por qué son instituciones fundamentales del sistema democrático.", "En grupos investigan una organización social de su barrio o de la provincia y preparan una presentación: qué hace, cómo se organiza y qué logró.", "Debate: ¿participar en una organización social es hacer política? Cada grupo argumenta su postura."],
+   ci:["Se arma un mapa de las organizaciones sociales del barrio de la escuela.", "Cada estudiante escribe en qué organización le gustaría participar y por qué."],
+   cr:"Distingue partidos políticos y organizaciones sociales por sus fines y formas de acción.",
+   nap:["Concepciones de lo político", "Participación ciudadana prevista"], fig:["et146-organizaciones"]}
+];
+
+/* NAP de Formación Ética y Ciudadana, Ciclo Básico: la app no los tenía (7.º a 9.º salía sin NAP). Enunciados resumidos, como en las otras áreas. */
+const NAP_FE_CB146 = [
+  ["Reflexión ética", [
+    "Reflexión ética sobre situaciones de la vida cotidiana: valores, normas y principios en juego. | etica valores normas dilema",
+    "Distinción entre normas morales, sociales y jurídicas, y construcción de acuerdos de convivencia. | normas convivencia acuerdos",
+    "Diálogo argumentativo para la resolución de conflictos y la toma de decisiones. | conflicto dialogo argumentacion mediacion"]],
+  ["Derechos humanos", [
+    "Derechos humanos como construcción histórica: dignidad, igualdad y no discriminación. | derechos humanos dignidad",
+    "Derechos de niñas, niños y adolescentes: Convención sobre los Derechos del Niño y Ley 26.061. | ninos adolescentes convencion",
+    "Memoria del terrorismo de Estado y defensa de los derechos humanos en la Argentina. | memoria dictadura terrorismo",
+    "Identidades personales y colectivas; diversidad cultural, de género y sexual; prejuicio y discriminación. | identidad diversidad discriminacion"]],
+  ["Ciudadanía, derechos y participación", [
+    "Constitución Nacional: forma de gobierno representativa, republicana y federal, y división de poderes. | constitucion poderes federal",
+    "Derechos, deberes y garantías constitucionales; mecanismos de protección. | garantias amparo derechos deberes",
+    "Participación ciudadana y en la escuela: centros de estudiantes, consejos de convivencia y democracia semidirecta. | participacion centro estudiantes",
+    "Democracia como forma de gobierno y de vida; interrupciones del orden constitucional. | democracia golpe ciudadania"]]
+];
+
+/* La clase de Ética con la situación y las actividades del tema */
+function sugerenciasV112(ctx){
+  const o = sugerenciasV112V146(ctx);
+  try {
+    if (!o || state.modo !== "clase" || !eti146()) return o;
+    const T = etiTema146(); if (!T) return o;
+    o.objgen = T.og;
+    o.objetivos = toList(T.ob);
+    o.inicio = toList([`${/^«/.test(T.f) ? "Se lee en voz alta esta fuente" : "Se presenta esta situación"}: ${lbComillas(T.f.replace(/^«|»$/g, ""))} (${T.fu}). Se pregunta: ${T.q}`, "Las respuestas se anotan en el pizarrón, para retomarlas al final de la clase."]);
+    /* el debate del tema se hace con turnos y escuchando a los demás, como pide el criterio general de Ética */
+    const iD = T.de.map((d, i) => /argument|debate/i.test(d) ? i : -1).filter(i => i >= 0).pop();
+    o.desarrollo = toList(T.de.map((d, i) => i === iD ? d.replace(/\.$/, ", respetando los turnos y escuchando las posiciones de los demás.") : d));
+    o.cierre = toList(["Se retoman las respuestas anotadas al inicio y se revisan con lo que se trabajó en la clase.", ...T.ci]);
+    o.pregunta_g = T.q.split("?")[0].trim() + "?";
+    const q1 = o.pregunta_g;
+    if (o.ticket){ const L = o.ticket.split("\n"); L[0] = `Volvé a la pregunta del inicio: «${q1}» ¿Qué responderías ahora?`; o.ticket = L.join("\n"); }
+    if (o.ficha) o.ficha = o.ficha.split("\n").map(l => /^(Observá la situación|Pensá en la situación|Observá la imagen)/.test(l) ? `Releé la situación del inicio y respondé: ${T.q}` : l).filter(l => !/^Leé la fuente que te da tu docente/.test(l) || /^«/.test(T.f)).join("\n");
+    const generico = c => /^usa correctamente los conceptos y el vocabulario especifico/.test(norm(c));
+    const dePlantilla = c => /^reconoce los derechos, valores y normas involucrados en situaciones vinculadas|^analiza casos concretos relacionados con|^elabora propuestas de participacion vinculadas con/.test(norm(c));
+    const cr = [sinPunto(T.cr), ...itemsLista(o.criterios || "").filter(c => !generico(c) && !dePlantilla(c))];
+    const temaR = raicesCoh(`${ctx.tema || ""} ${val("nombre")} ${nombreMateria(ctx.materia)}`);
+    T.ob.filter(x => !objetivoCubierto(x, cr, temaR)).map(criterioDeObjetivo).filter(Boolean).forEach(c => { if (!cr.some(k => norm(k) === norm(c))) cr.push(sinPunto(c)); });
+    o.criterios = toList([...new Set(cr)].slice(0, 8).map(lbPunto));
+    const fila = `${sinPunto(T.cr)} | Lo hace sin ayuda y con precisión, y lo explica con sus palabras | Lo hace correctamente | Lo hace en parte o con ayuda | Todavía no lo logra; necesita un ejemplo guiado`;
+    const limpiar = (v, rub) => v ? v.split("\n").map(l => generico(l) ? (rub ? fila : sinPunto(T.cr)) : l).filter(l => !dePlantilla(l)).join("\n") : v;
+    o.rubrica = limpiar(o.rubrica, true); o.cotejo = limpiar(o.cotejo); o.escala = limpiar(o.escala);
+  } catch (e) { registrarError("sugEti146", e, "aviso"); }
+  return o;
+}
+
+function napSugeridos(materia, anio, pesos, max, anual){
+  const R = napSugeridosV146(materia, anio, pesos, max, anual);
+  try {
+    if (anual || materia !== "etica" || !eti146()) return R;
+    const T = etiTema146(), D = T && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras de Ética */
+const c146 = (x, y, w, h, f, b, L, o) => hisCaja(x, y, w, h, f, b, L, o || {fs:14, b1:1});
+const t146 = (o, t) => ftT(400, 34, t, {a:"middle", fs:22, b:true}) + o;
+const pie146 = (o, t) => ftSvg(o + ftT(400, 470, t, {a:"middle", fs:14, b:true, c:FT_SUAVE}) + ftT(40, 492, "Esquema de Lapacho.", {fs:12, c:FT_SUAVE}));
+const fila146 = (P, y, h) => { let o = ""; const w = (760 - (P.length - 1) * 22) / P.length; P.forEach(([L, f, b], i) => { const x = 20 + i * (w + 22); o += c146(x, y, w, h, f, b, L); if (i < P.length - 1) o += ftFlecha(x + w + 2, y + h / 2, x + w + 20, y + h / 2, FT_TINTA, 2.5); }); return o; };
+const FIG146 = [
+  {id:"et146-normas", mat:"etica", t:"Valores y normas: morales, sociales y jurídicas", k:/valores, normas/, svg:() => {
+    let o = c146(200, 62, 400, 70, HIS_CLARO.naranja, FT_NARANJA, ["Valores", "lo que consideramos valioso: justicia, respeto, solidaridad"], {fs:14, b1:1});
+    o += ftFlecha(400, 134, 400, 160, FT_TINTA, 2.5) + ftT(420, 152, "se expresan en", {fs:13, c:FT_SUAVE});
+    [["Normas morales", "las dicta la conciencia", "no mentir, ayudar", "sanción: culpa, remordimiento", HIS_CLARO.azul, FT_AZUL], ["Normas sociales", "las fija la costumbre", "saludar, respetar el turno", "sanción: rechazo del grupo", HIS_CLARO.verde, FT_VERDE], ["Normas jurídicas", "las dicta el Estado", "leyes, Constitución, reglamentos", "sanción: multa, pena", HIS_CLARO.violeta, FT_VIOLETA]].forEach(([a, b, c, d, f, bo], i) => { o += c146(20 + i * 262, 166, 240, 150, f, bo, [a, b, c, d]); });
+    o += c146(120, 336, 560, 90, "#ffffff", FT_SUAVE, ["En la escuela", "el acuerdo de convivencia es una norma que", "se construye entre todos y se puede revisar"]);
+    return pie146(t146(o, "No todas las normas son iguales"), "Una norma justa se puede fundamentar con un valor."); }},
+  {id:"et146-identidad", mat:"etica", t:"La identidad: lo que recibimos y lo que construimos", k:/identidad/, svg:() => {
+    let o = `<circle cx="400" cy="230" r="78" fill="${HIS_CLARO.naranja}" stroke="${FT_NARANJA}" stroke-width="2"/>` + ftT(400, 224, "Identidad", {a:"middle", fs:20, b:true}) + ftT(400, 248, "quién soy", {a:"middle", fs:14, c:FT_SUAVE});
+    o += c146(30, 80, 270, 260, HIS_CLARO.azul, FT_AZUL, ["Lo que recibo", "nombre y apellido", "familia e historia", "lugar de nacimiento", "lengua materna", "nacionalidad"]);
+    o += c146(500, 80, 270, 260, HIS_CLARO.verde, FT_VERDE, ["Lo que construyo", "gustos y elecciones", "amistades", "creencias e ideas", "proyectos", "grupos a los que pertenezco"]);
+    o += ftFlecha(302, 230, 320, 230, FT_TINTA, 2.5) + ftFlecha(498, 230, 480, 230, FT_TINTA, 2.5);
+    o += c146(130, 360, 540, 76, HIS_CLARO.gris, FT_SUAVE, ["Derecho a la identidad", "nombre, DNI y conocer la propia historia (Abuelas de Plaza de Mayo)"]);
+    return pie146(t146(o, "Nadie es igual a nadie, y todos tenemos la misma dignidad"), "La identidad cambia con el tiempo; la dignidad no depende de nada."); }},
+  {id:"et146-ddhh", mat:"etica", t:"Derechos humanos: características y protección", k:/derechos humanos/, svg:() => {
+    let o = fila146([[["1948", "Declaración", "Universal"], HIS_CLARO.azul, FT_AZUL], [["1969", "Convención", "Americana"], HIS_CLARO.azul, FT_AZUL], [["1989", "Convención sobre los", "Derechos del Niño"], HIS_CLARO.azul, FT_AZUL], [["1994", "jerarquía constitucional", "(art. 75, inc. 22)"], HIS_CLARO.verde, FT_VERDE]], 66, 92);
+    [["Universales", "de todas las personas, sin excepción"], ["Inalienables", "no se venden, no se pierden"], ["Indivisibles", "no se elige cumplir unos y otros no"], ["Interdependientes", "uno necesita de los otros"]].forEach(([a, b], i) => { o += c146(20 + (i % 2) * 390, 186 + Math.floor(i / 2) * 92, 370, 80, HIS_CLARO.naranja, FT_NARANJA, [a, b]); });
+    o += c146(120, 380, 560, 60, HIS_CLARO.gris, FT_SUAVE, ["El Estado es el garante: debe respetarlos, protegerlos y hacerlos cumplir."], {fs:15});
+    return pie146(t146(o, "Los derechos humanos se conquistaron en la historia"), "Se escribieron después del Holocausto, para que no se repita."); }},
+  {id:"et146-participacion", mat:"etica", t:"Formas de participación: en la escuela, en la comunidad y en el Estado", k:/participacion|ciudadania democratica/, svg:() => {
+    const C = [["En la escuela", ["delegados de curso", "centro de estudiantes (Ley 26.877)", "consejo de convivencia", "asamblea de curso"], HIS_CLARO.verde, FT_VERDE], ["En la comunidad", ["centros vecinales", "clubes y cooperativas", "organizaciones sociales", "campañas y voluntariado"], HIS_CLARO.naranja, FT_NARANJA], ["Ante el Estado", ["voto: optativo a los 16 y 17", "iniciativa popular (art. 39)", "consulta popular (art. 40)", "peticiones y audiencias"], HIS_CLARO.azul, FT_AZUL]];
+    let o = "";
+    C.forEach(([t, L, f, b], i) => { o += c146(20 + i * 262, 70, 240, 60, f, b, [t], {fs:17, b:true}) + c146(20 + i * 262, 140, 240, 200, "#ffffff", b, L, {fs:14}); });
+    o += c146(120, 362, 560, 70, HIS_CLARO.gris, FT_SUAVE, ["Participar es un derecho y una responsabilidad:", "se aprende participando"], {fs:15});
+    return pie146(t146(o, "Votar no es la única forma de participar"), "La democracia se sostiene con participación todos los días, no solo en las elecciones."); }},
+  {id:"et146-ninez", mat:"etica", t:"Del patronato a la protección integral de niños y adolescentes", k:/ninos y adolescentes/, svg:() => {
+    let o = c146(30, 70, 340, 260, HIS_CLARO.gris, FT_SUAVE, ["Ley de Patronato (1919)", "los llama «menores»", "son objeto de tutela", "decide el juez", "no se los escucha", "se los separa de la familia por ser pobres"]);
+    o += c146(430, 70, 340, 260, HIS_CLARO.verde, FT_VERDE, ["Ley 26.061 (2005)", "niños, niñas y adolescentes", "son sujetos de derechos", "corresponsabilidad: familia, Estado, comunidad", "derecho a opinar y ser oídos", "la pobreza no justifica separar a la familia"]);
+    o += ftFlecha(374, 200, 426, 200, FT_TINTA, 3);
+    o += c146(130, 350, 540, 80, HIS_CLARO.azul, FT_AZUL, ["Convención sobre los Derechos del Niño (1989)", "con jerarquía constitucional desde 1994"]);
+    return pie146(t146(o, "Un cambio de mirada"), "Si un derecho no se cumple, se puede pedir ayuda a la escuela, a un adulto de confianza o a una línea de ayuda."); }},
+  {id:"et146-conflictos", mat:"etica", t:"Formas pacíficas de resolver conflictos y pasos de la mediación", k:/resolucion de conflictos/, svg:() => {
+    let o = "";
+    [["Negociación", "las partes dialogan solas", "y buscan un acuerdo", HIS_CLARO.verde, FT_VERDE], ["Mediación", "un tercero neutral ayuda", "a que lleguen a un acuerdo", HIS_CLARO.azul, FT_AZUL], ["Arbitraje", "un tercero escucha", "y decide por ellas", HIS_CLARO.naranja, FT_NARANJA]].forEach(([a, b, c, f, bo], i) => { o += c146(20 + i * 262, 66, 240, 100, f, bo, [a, b, c]); });
+    o += ftT(400, 206, "Pasos de la mediación", {a:"middle", fs:17, b:true});
+    o += fila146([[["1. Presentar", "reglas: respeto", "y confidencialidad"], "#ffffff", FT_AZUL], [["2. Escuchar", "cada parte cuenta", "sin interrupciones"], "#ffffff", FT_AZUL], [["3. Entender", "qué quiere y qué", "necesita cada una"], "#ffffff", FT_AZUL], [["4. Buscar", "opciones entre", "las dos partes"], "#ffffff", FT_AZUL], [["5. Acordar", "por escrito y", "revisar después"], "#ffffff", FT_AZUL]], 222, 110);
+    o += ftT(400, 378, "En un conflicto hay posiciones (lo que pido) e intereses (lo que necesito).", {a:"middle", fs:15, b:true});
+    o += ftT(400, 404, "Los acuerdos duraderos se apoyan en los intereses.", {a:"middle", fs:14, c:FT_SUAVE});
+    return pie146(t146(o, "Un conflicto no es una pelea: se puede resolver"), "La mediación no busca un ganador sino un acuerdo que las dos partes acepten."); }},
+  {id:"et146-diversidad", mat:"etica", t:"De la diversidad a la discriminación: prejuicio y estereotipo", k:/diversidad/, svg:() => {
+    let o = fila146([[["Prejuicio", "juicio previo, sin", "conocer a la persona"], HIS_CLARO.naranja, FT_NARANJA], [["Estereotipo", "imagen simplificada", "de todo un grupo"], HIS_CLARO.rojo, FT_ROJO], [["Discriminación", "trato desigual que", "vulnera derechos"], HIS_CLARO.violeta, FT_VIOLETA]], 76, 110);
+    o += c146(20, 220, 370, 160, HIS_CLARO.verde, FT_VERDE, ["Diversidad", "culturas, lenguas y orígenes", "creencias", "géneros y orientaciones sexuales", "formas de ser joven"]);
+    o += c146(410, 220, 370, 160, HIS_CLARO.azul, FT_AZUL, ["Leyes que protegen", "Ley 23.592 contra la discriminación", "Ley 26.150 de Educación Sexual Integral", "Ley 26.743 de Identidad de Género", "pueblos indígenas: art. 75, inc. 17"]);
+    o += ftT(400, 412, "La diversidad es un hecho; la discriminación, una decisión que se puede cambiar.", {a:"middle", fs:15, b:true});
+    return pie146(t146(o, "Somos diversos"), "Para desarmar un prejuicio, primero hay que poder nombrarlo."); }},
+  {id:"et146-garantias", mat:"etica", t:"Derechos y garantías constitucionales", k:/garantias/, svg:() => {
+    let o = c146(30, 66, 330, 90, HIS_CLARO.azul, FT_AZUL, ["Derecho", "lo que la Constitución reconoce:", "trabajar, aprender, expresarse"]);
+    o += c146(440, 66, 330, 90, HIS_CLARO.verde, FT_VERDE, ["Garantía", "la herramienta para que", "el derecho se cumpla"]);
+    o += ftFlecha(362, 111, 438, 111, FT_TINTA, 3);
+    [["Debido proceso (art. 18)", "juicio previo, defensa,", "nadie declara contra sí mismo"], ["Amparo (art. 43)", "frente a un acto u omisión", "que lesiona un derecho"], ["Hábeas corpus (art. 43)", "frente a una detención", "ilegal o arbitraria"], ["Hábeas data (art. 43)", "para conocer y corregir", "datos personales"]].forEach(([a, b, c], i) => { o += c146(20 + (i % 2) * 390, 180 + Math.floor(i / 2) * 110, 370, 96, i ? HIS_CLARO.naranja : HIS_CLARO.gris, i ? FT_NARANJA : FT_SUAVE, [a, b, c]); });
+    o += ftT(400, 426, "Las garantías limitan el poder del Estado frente a las personas.", {a:"middle", fs:15, b:true});
+    return pie146(t146(o, "Tener derechos y poder defenderlos"), "Sin garantías, los derechos quedan solo en el papel."); }},
+  {id:"et146-constitucion", mat:"etica", t:"La Constitución Nacional: estructura y reformas", k:/constitucion/, svg:() => {
+    let o = c146(30, 66, 360, 170, HIS_CLARO.azul, FT_AZUL, ["Parte dogmática", "declaraciones, derechos y garantías", "(arts. 1 a 43)", "nuevos derechos y garantías de 1994:", "ambiente, consumidores, amparo"]);
+    o += c146(410, 66, 360, 170, HIS_CLARO.verde, FT_VERDE, ["Parte orgánica", "autoridades de la Nación:", "Poder Legislativo, Ejecutivo y Judicial", "gobiernos de provincia", "(arts. 44 a 129)"]);
+    const R = [[1853, "sanción"], [1860, "Buenos Aires se incorpora"], [1866, ""], [1898, ""], [1957, "art. 14 bis"], [1994, "tratados de DD. HH."]];
+    const X = a => 80 + (a - 1853) * 620 / 141;
+    o += `<line x1="40" y1="330" x2="760" y2="330" stroke="${FT_TINTA}" stroke-width="3"/>`;
+    R.forEach(([a, t], i) => { o += `<circle cx="${X(a)}" cy="330" r="8" fill="${i ? FT_NARANJA : FT_AZUL}"/>` + ftT(X(a), i % 2 ? 368 : 306, String(a), {a:"middle", fs:14, b:true}) + (t ? ftT(X(a), i % 2 ? 388 : 286, t, {a:"middle", fs:12, c:FT_SUAVE}) : ""); });
+    o += ftT(400, 424, "Representativa, republicana y federal (art. 1)", {a:"middle", fs:16, b:true});
+    return pie146(t146(o, "La ley más importante del país"), "Las distancias en la línea son proporcionales al tiempo."); }},
+  {id:"et146-problema", mat:"etica", t:"El árbol de problemas: causas, problema y consecuencias", k:/problematicas sociales/, svg:() => {
+    let o = c146(140, 62, 520, 96, HIS_CLARO.naranja, FT_NARANJA, ["Consecuencias (las ramas)", "abandono escolar, problemas de salud,", "menos oportunidades de trabajo"]);
+    o += `<rect x="370" y="162" width="60" height="40" fill="${HIS_CLARO.gris}" stroke="${FT_SUAVE}"/>`;
+    o += c146(200, 204, 400, 70, HIS_CLARO.rojo, FT_ROJO, ["Problema (el tronco)", "pobreza infantil"], {fs:16, b1:1});
+    o += `<rect x="370" y="276" width="60" height="30" fill="${HIS_CLARO.gris}" stroke="${FT_SUAVE}"/>`;
+    o += c146(140, 308, 520, 96, HIS_CLARO.verde, FT_VERDE, ["Causas (las raíces)", "desempleo y trabajo no registrado de los adultos,", "inflación, acceso desigual a servicios"]);
+    o += c146(20, 180, 160, 110, "#ffffff", FT_AZUL, ["Actores", "¿quiénes", "intervienen?"], {fs:13, b1:1}) + c146(620, 180, 160, 110, "#ffffff", FT_AZUL, ["Propuestas", "¿qué política", "pública?"], {fs:13, b1:1});
+    o += ftT(400, 430, "Los problemas sociales tienen varias causas: por eso no hay una sola solución.", {a:"middle", fs:14, b:true});
+    return pie146(t146(o, "Un problema social se analiza desde la raíz"), "Ejemplo del inicio; cada grupo arma el árbol de su propia problemática."); }},
+  {id:"et146-medios", mat:"etica", t:"Leer los medios con preguntas: quién dice qué, cómo y para qué", k:/medios de comunicacion/, svg:() => {
+    let o = "";
+    [["¿Quién habla?", "medio, autor, cuenta"], ["¿Qué dice?", "y qué deja afuera"], ["¿Cómo lo dice?", "palabras, imagen, titular"], ["¿Para qué?", "informar, vender, convencer"]].forEach(([a, b], i) => { o += c146(20 + i * 192, 66, 176, 84, HIS_CLARO.azul, FT_AZUL, [a, b]); });
+    o += ftT(400, 192, "Antes de compartir: verificar", {a:"middle", fs:17, b:true});
+    o += fila146([[["Fuente", "¿de dónde salió?"], "#ffffff", FT_VERDE], [["Fecha", "¿es de hoy?"], "#ffffff", FT_VERDE], [["Otras versiones", "¿lo dicen otros medios?"], "#ffffff", FT_VERDE], [["Imagen", "¿es la original?"], "#ffffff", FT_VERDE]], 208, 84);
+    o += c146(120, 320, 560, 100, HIS_CLARO.naranja, FT_NARANJA, ["Opinión pública", "lo que una sociedad cree sobre un tema; la forman los medios,", "las redes y sus algoritmos, y también las conversaciones"]);
+    return pie146(t146(o, "Ningún mensaje es neutral"), "Libertad de expresión y derecho a la información: dos derechos que se cuidan juntos."); }},
+  {id:"et146-proyecto", mat:"etica", t:"Esquema para pensar un proyecto de vida", k:/proyecto de vida/, svg:() => {
+    let o = fila146([[["¿Qué quiero?", "metas y deseos"], HIS_CLARO.naranja, FT_NARANJA], [["¿Qué tengo?", "saberes, apoyos,", "recursos"], HIS_CLARO.verde, FT_VERDE], [["¿Qué me falta?", "obstáculos y", "condicionamientos"], HIS_CLARO.rojo, FT_ROJO], [["¿Qué pasos daré?", "este año, en dos", "años, en cinco"], HIS_CLARO.azul, FT_AZUL]], 80, 120);
+    o += c146(120, 230, 560, 90, HIS_CLARO.violeta, FT_VIOLETA, ["Valores en juego", "¿qué es importante para mí? ¿a quién afecta lo que decido?"]);
+    o += c146(120, 340, 560, 80, HIS_CLARO.gris, FT_SUAVE, ["¿Quién me puede ayudar?", "familia, escuela, becas, orientación vocacional"]);
+    return pie146(t146(o, "Mi proyecto, por ahora"), "Un proyecto de vida no es un plan cerrado: se revisa y se cambia."); }},
+  {id:"et146-trabajo", mat:"etica", t:"Trabajo registrado y no registrado: qué derechos tiene cada uno", k:/trabajo, derechos/, svg:() => {
+    const F = ["Obra social", "Aportes para la jubilación", "Vacaciones pagas", "Aguinaldo", "Seguro por accidente (ART)", "Indemnización por despido"];
+    let o = c146(260, 62, 250, 46, HIS_CLARO.verde, FT_VERDE, ["Registrado"], {fs:16, b:true}) + c146(530, 62, 250, 46, HIS_CLARO.rojo, FT_ROJO, ["No registrado"], {fs:16, b:true});
+    F.forEach((t, i) => { const y = 116 + i * 46; o += c146(20, y, 230, 40, HIS_CLARO.gris, FT_SUAVE, [t], {fs:14}) + c146(260, y, 250, 40, "#ffffff", FT_VERDE, ["sí"], {fs:15, b:true}) + c146(530, y, 250, 40, "#ffffff", FT_ROJO, ["no"], {fs:15, b:true}); });
+    o += ftT(400, 412, "Art. 14 bis: jornada limitada, salario mínimo, igual remuneración por igual tarea.", {a:"middle", fs:14, b:true});
+    o += ftT(400, 436, "Trabajo infantil: prohibido antes de los 16 años.", {a:"middle", fs:14, c:FT_SUAVE});
+    return pie146(t146(o, "El mismo trabajo, distintos derechos"), "Sin registro, los derechos no desaparecen pero no se cumplen: se pueden reclamar."); }},
+  {id:"et146-organizaciones", mat:"etica", t:"Partidos, sindicatos y organizaciones sociales", k:/organizaciones sociales/, svg:() => {
+    const C = [["Partidos políticos", ["buscan gobernar", "presentan candidatos", "art. 38 de la Constitución"], HIS_CLARO.azul, FT_AZUL], ["Sindicatos", ["defienden derechos", "de trabajadores", "negocian salarios"], HIS_CLARO.naranja, FT_NARANJA], ["Organizaciones sociales", ["comedores, ONG,", "asociaciones vecinales", "reclaman y gestionan"], HIS_CLARO.verde, FT_VERDE], ["Cooperativas", ["trabajo o servicios", "en común", "decisiones democráticas"], HIS_CLARO.violeta, FT_VIOLETA]];
+    let o = "";
+    C.forEach(([t, L, f, b], i) => { o += c146(20 + i * 192, 70, 176, 56, f, b, hisWrap(t, 16), {fs:15, b:true}) + c146(20 + i * 192, 134, 176, 120, "#ffffff", b, L, {fs:13}); });
+    o += ftFlecha(400, 262, 400, 300, FT_TINTA, 2.5);
+    o += c146(150, 304, 500, 66, HIS_CLARO.gris, FT_SUAVE, ["Estado", "recibe demandas, sanciona leyes, ejecuta políticas"], {fs:15, b1:1});
+    o += ftT(400, 410, "Hacer política no es solo votar: también es organizarse para cambiar algo.", {a:"middle", fs:15, b:true});
+    return pie146(t146(o, "Formas de organizarse"), "Cada organización tiene fines y formas de acción distintas."); }}
+];
+
+/* En Ética, las figuras de Ética del tema (antes «Trabajo, derechos y ciudadanía» traía la energía mecánica de Física) */
+/* Materias sin figuras ni fórmulas de Física: antes «Circuitos de circulación del arte» o «Agentes económicos y circuito económico» traían el circuito eléctrico y la ley de Ohm */
+const SIN_FISICA146 = /^(etica|artistica|sociologia|economia|filosofia|psicologia|comunicacion|ingles|educacion_fisica|taller|lengua|historia)$/;
+const FIG_FISICA146 = new Set(["arquimedes", "atomo", "caida", "calor", "cargas", "circuito", "dcl", "energia", "espectro", "fases", "iman", "lentes", "luz", "mru", "mruv", "onda", "palanca", "plano", "seriepar", "sonido", "termometro", "tiro"]);
+const esFisica146 = f => FIG_FISICA146.has(f.id) || /^f13\d-/.test(f.id);
+function sinFisica146(){ try { return SIN_FISICA146.test(String(mat136(val("materia")) || "")) && !legado146(val("tema")); } catch (e) { return false; } }
+function figurasTema(){
+  const L0 = figurasTemaV146();
+  const L = sinFisica146() ? L0.filter(f => !esFisica146(f)) : L0;
+  try {
+    if (eti146()){
+      const T = etiTema146();
+      if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean);
+      return L.filter(f => !/^(fis|f\d|energia)/.test(f.id) && (!f.mat || f.mat === "etica"));
+    }
+    return L.filter(f => !/^et146-/.test(f.id));
+  } catch (e) { logSilencioso(e); return L; }
+}
+/* Ética no usa fórmulas */
+function fxDelTema(){
+  const L = fxDelTemaV146();
+  try { return eti146() || sinFisica146() ? [] : L; } catch (e) { logSilencioso(e); return L; }
+}
+function initV146(){
+  try {
+    FIG146.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    if (NAP_AREAS.fe && !NAP_AREAS.fe.cb1){
+      NAP_AREAS.fe.cb1 = NAP_FE_CB146; NAP_AREAS.fe.cb2 = NAP_FE_CB146;
+      NAP_AREAS.fe.fcb = ["NAP Formación Ética y Ciudadana, Ciclo Básico (Ministerio de Educación de la Nación)", "https://www.educ.ar/recursos/150199/coleccion-ncleos-de-aprendizajes-prioritarios-nap"];
+    }
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV146", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); initV146(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
