@@ -1793,6 +1793,13 @@ function sugerenciasProyecto(ctx, g, t, L){
    Registro de actualizaciones (se revisa cada tres meses)
    ============================================================ */
 const NOVEDADES = [
+  {id:"2026-12-13-mejoras151", fecha:"2026-12-13", items:[
+    "Informática y Psicología, tema por tema: cada uno de los 18 temas trae su propia clase, con una situación para empezar que conecta con la vida de los estudiantes (una estafa por WhatsApp, un chatbot que se equivoca, un test de personalidad de redes, una escena de «Intensamente 2»), objetivos, actividades, cierre y criterios de evaluación coherentes entre sí.",
+    "Cada tema de Informática y Psicología tiene su figura para proyectar o imprimir: diagrama de flujo con su programa en Python, base de datos, camino de un mensaje por internet, efecto Stroop, experimento de Asch y más.",
+    "Informática suma los NAP de Educación Digital, Programación y Robótica (Res. CFE 343/18), en síntesis, y sugiere los que corresponden a cada tema.",
+    "Los recursos de cada clase son los que la clase realmente usa.",
+    "Las planificaciones guardadas antes conservan lo que tenían."
+  ]},
   {id:"2026-12-13-mejoras150", fecha:"2026-12-13", items:[
     "En Educación Física, cada uno de los 21 temas trae su propia clase: una situación para empezar en ronda (el calor del verano tucumano, Simone Biles en París 2024, el VAR, la subida al cerro San Javier, los Juegos Evita, las rutinas de las redes), una entrada en calor pensada para el tema, actividades, cierre, criterios y recursos.",
     "Los temas «Cooperación y trabajo en equipo» y «Acondicionamiento físico», que no sugerían NAP, ahora los tienen.",
@@ -4960,7 +4967,7 @@ function save(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });
   const imgs = state.images.map(({png, ...rest}) => rest);
-  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", r146:1, leg146:state.leg146 || "", r147:1, leg147:state.leg147 || "", r148:1, leg148:state.leg148 || "", r149:1, leg149:state.leg149 || "", r150:1, leg150:state.leg150 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
+  const base = {r131:1, leg131:state.leg131 || "", r132:1, leg132:state.leg132 || "", r136:1, leg136:state.leg136 || "", r137:1, leg137:state.leg137 || "", r139:1, leg139:state.leg139 || "", r141:1, leg141:state.leg141 || "", r142:1, leg142:state.leg142 || "", r143:1, leg143:state.leg143 || "", r144:1, leg144:state.leg144 || "", r145:1, leg145:state.leg145 || "", r146:1, leg146:state.leg146 || "", r147:1, leg147:state.leg147 || "", r148:1, leg148:state.leg148 || "", r149:1, leg149:state.leg149 || "", r150:1, leg150:state.leg150 || "", r151:1, leg151:state.leg151 || "", v, ped:state.ped || null, edited:state.edited, sel:state.saberesSel, recursos:state.recursos, modo:state.modo, integra:state.integra, planea:state.planea, plNombre:state.plNombre, plTema:state.plTema, planId:state.planId, key:state.saberesKey, accent:state.accent, docFont:state.docFont, example:state.example};
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({...base, images:imgs}));
     $("status").textContent = textoGuardado131();
@@ -14031,7 +14038,7 @@ function modeloSuplenteV113(sinTec){ return modeloSuplente2(sinTec); }
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "150 (13/12/2026)";
+const LAPACHO_VERSION = "151 (13/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -40107,8 +40114,8 @@ function legado150(tema){
   try { return legado149(tema) || (!!state.leg150 && state.leg150 === claveLeg131(val("materia"), val("anio"), tema)); }
   catch (e) { logSilencioso(e); return false; }
 }
-function foto(){ const f = fotoV150(); f.r150 = 1; f.leg150 = state.leg150 || ""; return f; }
-function aplicar(saved){
+function fotoV151(){ const f = fotoV150(); f.r150 = 1; f.leg150 = state.leg150 || ""; return f; }
+function aplicarV151(saved){
   state.leg150 = saved && saved.v ? (saved.r150 ? (saved.leg150 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV150(saved);
 }
@@ -40354,7 +40361,7 @@ const EF150 = [
 ];
 
 /* Sugerencias: en Educación Física, la situación del tema, la entrada en calor, objetivos, actividades, cierre y criterios */
-function sugerenciasV112(ctx){
+function sugerenciasV112V151(ctx){
   const o = sugerenciasV112V150(ctx);
   try {
     if (!o || state.modo !== "clase") return o;
@@ -40382,7 +40389,7 @@ function sugerenciasV112(ctx){
   return o;
 }
 
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV151(materia, anio, pesos, max, anual){
   const R = napSugeridosV150(materia, anio, pesos, max, anual);
   try {
     if (anual || materia !== "educacion_fisica" || !ef150()) return R;
@@ -40513,7 +40520,7 @@ const FIG150 = [
 ];
 
 /* Educación Física: las figuras del tema */
-function figurasTema(){
+function figurasTemaV151(){
   const L = figurasTemaV150();
   try {
     if (ef150()){ const T = efTema150(); if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean); }
@@ -40526,5 +40533,424 @@ function initV150(){
     if (typeof ftRender === "function") ftRender();
   } catch (e) { registrarError("initV150", e, "aviso"); }
 }
+/* ============================================================
+   Versión 151: Informática y Psicología tema por tema.
+   Cada tema trae una situación para empezar, objetivos, actividades, cierre, figura y recursos propios.
+   Informática suma los NAP de Educación Digital, Programación y Robótica (Res. CFE 343/18), resumidos.
+   Las planificaciones guardadas antes conservan lo que tenían.
+   ============================================================ */
+function legado151(tema){
+  try { return legado150(tema) || (!!state.leg151 && state.leg151 === claveLeg131(val("materia"), val("anio"), tema)); }
+  catch (e) { logSilencioso(e); return false; }
+}
+function foto(){ const f = fotoV151(); f.r151 = 1; f.leg151 = state.leg151 || ""; return f; }
+function aplicar(saved){
+  state.leg151 = saved && saved.v ? (saved.r151 ? (saved.leg151 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  return aplicarV151(saved);
+}
+function mat151(){ try { const m = mat136(val("materia")); return (m === "informatica" || m === "psicologia") && !legado151(val("tema")) ? m : ""; } catch (e) { return ""; } }
+function tema151(){
+  try { const m = mat151(); if (!m) return null; const a = anio143(), tn = temaN143(val("tema")); return (m === "informatica" ? INF151 : PSI151).find(x => x.a.includes(a) && x.k.test(tn)) || null; }
+  catch (e) { logSilencioso(e); return null; }
+}
 
-try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); initV146(); initV148(); initV149(); initV150(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
+/* NAP de Educación Digital, Programación y Robótica (Res. CFE 343/18), resumidos para el Ciclo Orientado */
+const NAP_ED_CO151 = [
+  ["Sistemas y redes", [
+    "Funcionamiento de los sistemas informáticos: componentes físicos y lógicos, almacenamiento y procesamiento de la información. | hardware software sistema operativo almacenamiento",
+    "Redes e internet: cómo circula la información, servicios en la nube y seguridad. | redes internet nube servidor"]],
+  ["Programación y pensamiento computacional", [
+    "Resolución de problemas con estrategias del pensamiento computacional: descomposición, patrones, abstracción y algoritmos. | algoritmo descomposicion abstraccion",
+    "Diseño, escritura, prueba y depuración de programas con variables, condicionales, repeticiones y funciones. | programa variables condicional bucle depuracion",
+    "Desarrollo de proyectos de software en equipo, con etapas, roles y documentación. | proyecto software requisitos prueba"]],
+  ["Datos", [
+    "Organización, consulta y análisis de datos con planillas y bases de datos. | datos tabla base consulta planilla",
+    "Uso de datos y sistemas automatizados en la sociedad: sesgos, privacidad y toma de decisiones. | inteligencia artificial sesgo privacidad"]],
+  ["Ciudadanía digital", [
+    "Participación responsable y segura en entornos digitales: identidad, huella digital, privacidad y cuidado propio y de los otros. | huella digital privacidad contraseña ciberacoso",
+    "Análisis crítico de la información y de las tecnologías digitales y sus efectos sociales. | informacion falsa critica"]]
+];
+
+/* {a, k, v, f, fu, q, og, ob, de, ci, cr, nap, fig, rec} */
+const INF151 = [
+  {a:["10"], k:/^sistemas informaticos/, v:"Se presenta esta situación",
+   f:"Un celular de tres años anda cada vez más lento. La familia piensa cambiarlo, pero el técnico del barrio dice que el problema no es el aparato: tiene la memoria llena de fotos repetidas y doce aplicaciones que arrancan solas.",
+   fu:"situación cotidiana", q:"¿Qué parte del sistema está fallando: el aparato o los programas? ¿Cómo se podría comprobar?",
+   og:"Que los estudiantes expliquen cómo funciona un sistema informático, distinguiendo hardware y software, y las funciones de entrada, proceso, salida y almacenamiento.",
+   ob:["Distinguir hardware y software en un dispositivo real.", "Identificar entrada, proceso, salida y almacenamiento en un sistema informático.", "Diagnosticar una falla frecuente usando la información del propio sistema operativo.", "Proponer acciones de mantenimiento fundamentadas."],
+   de:["Con la figura del sistema informático, se distinguen hardware (procesador, memoria RAM, almacenamiento, pantalla) y software (sistema operativo y aplicaciones).", "En grupos identifican entrada, proceso, salida y almacenamiento en tres sistemas informáticos: un celular, un cajero automático y una impresora.", "Cada grupo revisa la información del sistema operativo de un celular o una computadora: espacio ocupado, memoria en uso y aplicaciones que arrancan solas.", "Con esos datos, se diagnostica la falla del caso inicial y se distingue lo que depende del hardware y lo que depende del software.", "Cada grupo propone acciones de mantenimiento (liberar espacio, desinstalar, actualizar) y fundamenta por qué conviene antes que cambiar el aparato."],
+   ci:["Se arma una lista del curso con acciones de mantenimiento.", "Cada estudiante anota cuánto espacio libre tiene su celular o la computadora que usa."],
+   cr:"Distingue hardware y software y diagnostica una falla con datos del sistema.",
+   nap:["Funcionamiento de los sistemas informáticos"], fig:["inf151-sistema"],
+   rec:["Computadoras o celulares, uno por grupo", "Planilla para registrar el diagnóstico"]},
+  {a:["10"], k:/^pensamiento computacional/, v:"Se presenta este desafío",
+   f:"La receta de las empanadas tucumanas de una abuela dice: «se hace el relleno, se arma el repulgue y al horno». Un robot de cocina no entendería nada: necesita cada paso, en orden y sin dudas.",
+   fu:"desafío para la clase", q:"¿Qué le falta a la receta para que una máquina pueda seguirla? ¿Qué es un algoritmo?",
+   og:"Que los estudiantes resuelvan problemas con las estrategias del pensamiento computacional: descomposición, patrones, abstracción y algoritmos.",
+   ob:["Descomponer un problema en partes más simples.", "Reconocer patrones que se repiten en una tarea.", "Escribir un algoritmo preciso que un compañero pueda seguir sin dudas.", "Justificar cuál de dos algoritmos para el mismo problema es más claro."],
+   de:["Con la figura del pensamiento computacional, se presentan sus cuatro estrategias: descomposición, patrones, abstracción y algoritmo.", "En grupos descomponen la receta de empanadas en partes (masa, relleno, armado, cocción) y escriben cada paso sin ambigüedad.", "Juego del robot: un estudiante sigue al pie de la letra las instrucciones que le dicta otro para dibujar una figura o recorrer el aula; se registran los errores.", "Se reconocen patrones (pasos que se repiten, como «repetir 12 veces: armar una empanada») y se reescribe el algoritmo con repeticiones.", "Cada grupo compara su algoritmo con el de otro grupo y justifica cuál es más claro y más corto; después lo prueban en Scratch o en papel."],
+   ci:["Se muestra el algoritmo mejor resuelto y se marca dónde hay una repetición.", "Cada estudiante escribe el algoritmo de una tarea de su día, en cinco pasos."],
+   cr:"Reescribe un algoritmo usando repeticiones.",
+   nap:["Resolución de problemas con estrategias"], fig:["inf151-pc"],
+   rec:["Hojas para escribir los algoritmos", "Computadoras con Scratch o el algoritmo en papel"]},
+  {a:["10"], k:/^ciudadania digital/, v:"Se presenta esta situación",
+   f:"A una vecina le llegó un mensaje de WhatsApp de un número desconocido: «Hola, te escribo del sorteo, pasame el código de seis números que te llegó por SMS». Lo pasó y perdió su cuenta; desde ahí le pidieron plata a todos sus contactos.",
+   fu:"estafa frecuente en la Argentina", q:"¿Qué hizo mal la vecina? ¿Qué podría haber hecho para evitarlo?",
+   og:"Que los estudiantes participen de los entornos digitales de manera segura y responsable, cuidando su identidad, su huella digital y la de los otros.",
+   ob:["Identificar estrategias de engaño en mensajes y publicaciones.", "Configurar medidas de seguridad: contraseñas robustas y verificación en dos pasos.", "Analizar la propia huella digital y los permisos de las aplicaciones.", "Argumentar qué se puede publicar de otra persona y qué no."],
+   de:["Con la figura de la ciudadanía digital, se presentan la identidad, la huella digital, la privacidad y las estafas más comunes (pedido de códigos, links falsos, premios).", "En grupos analizan cinco mensajes reales de estafas, con los datos tapados, e identifican las señales de engaño.", "Cada estudiante revisa en su celular la verificación en dos pasos de una cuenta y arma una contraseña robusta con el método de la frase.", "Se busca el propio nombre en un buscador y se revisan los permisos de dos aplicaciones para analizar la huella digital.", "Debate: ¿se puede publicar una foto de otra persona sin pedirle permiso? Cada grupo argumenta qué se puede publicar y qué no, con lo trabajado y con la Ley 26.904 de grooming como ejemplo de lo que protege la ley."],
+   ci:["Se arman cinco consejos de ciudadanía digital para compartir con las familias.", "Cada estudiante activa o revisa la verificación en dos pasos en una cuenta propia."],
+   cr:"Identifica señales de engaño y aplica medidas de seguridad en sus cuentas.",
+   nap:["Participación responsable y segura", "Análisis crítico de la información"], fig:["inf151-ciudadania"],
+   rec:["Mensajes de estafas reales, con los datos personales tapados", "Celulares de los estudiantes para revisar la configuración"]},
+  {a:["11"], k:/^programacion/, v:"Se presenta este desafío",
+   f:"La preceptora calcula a mano el promedio de cada estudiante y anota si aprobó. Con 30 estudiantes y 12 materias, tarda una tarde entera y a veces se equivoca.",
+   fu:"situación escolar", q:"¿Qué tendría que hacer un programa para ayudarla? ¿Qué datos necesita y qué decide?",
+   og:"Que los estudiantes escriban, prueben y depuren programas con variables, condicionales y repeticiones para resolver un problema real.",
+   ob:["Usar variables para guardar y operar datos.", "Escribir condicionales que tomen decisiones según los datos.", "Usar repeticiones para procesar una lista de datos.", "Depurar un programa encontrando y corrigiendo errores."],
+   de:["Con la figura del diagrama de flujo, se representa el programa: ingresar notas, calcular el promedio, decidir si aprobó y mostrar el resultado.", "Programación en Python o en Scratch: primero un programa que pide tres notas, usa variables y calcula el promedio.", "Se agrega un condicional: si el promedio es mayor o igual que la nota de aprobación de la escuela, muestra «aprobó»; si no, «a recuperar».", "Se agrega una repetición para procesar la lista completa del curso y contar cuántos aprobaron.", "En parejas se intercambian programas con un error escondido; cada uno lo depura y justifica qué estaba mal y cómo lo encontró."],
+   ci:["Se muestra un programa que funciona y se lee línea por línea.", "Cada estudiante anota un error que cometió y cómo lo resolvió."],
+   cr:"Escribe un programa con variables, condicionales y repeticiones que funciona.",
+   nap:["Diseño, escritura, prueba y depuración"], fig:["inf151-flujo"],
+   rec:["Computadoras con Python o Scratch", "Lista de notas inventadas para probar el programa"]},
+  {a:["11"], k:/^bases de datos/, v:"Se presenta esta situación",
+   f:"La biblioteca de la escuela anota los préstamos en un cuaderno. Nadie sabe cuántos libros hay prestados, quién tiene «Cuentos de la selva» desde marzo ni cuáles son los libros más pedidos.",
+   fu:"situación escolar", q:"¿Qué datos habría que guardar? ¿Cómo se podría saber en un segundo quién tiene ese libro?",
+   og:"Que los estudiantes diseñen y consulten una base de datos sencilla, organizando la información en tablas, campos y registros.",
+   ob:["Distinguir tabla, campo, registro y clave en una base de datos.", "Diseñar las tablas para un problema real.", "Realizar consultas con filtros y ordenamientos.", "Analizar qué datos personales conviene guardar y cuáles no."],
+   de:["Con la figura de la base de datos, se distinguen tabla, campo, registro y clave, con el ejemplo de la biblioteca.", "En grupos diseñan las tablas de bases de datos para la biblioteca: libros, lectores y préstamos, y deciden qué campo es clave en cada una.", "Cargan 15 registros inventados en una planilla de cálculo o en una base de datos sencilla.", "Hacen consultas: libros prestados hoy, préstamos vencidos, libro más pedido; usando filtros y ordenamientos.", "Se analiza qué datos personales de los lectores conviene guardar y cuáles no, y cada grupo justifica su decisión con la Ley 25.326 de protección de datos personales."],
+   ci:["Cada grupo muestra la consulta que respondió la pregunta del inicio.", "Cada estudiante anota otra situación de la escuela que se resolvería con una base de datos."],
+   cr:"Diseña tablas con campos y clave adecuados y las consulta con filtros.",
+   nap:["Organización, consulta y análisis de datos"], fig:["inf151-tabla"],
+   rec:["Computadoras con planilla de cálculo", "Datos inventados de libros y lectores"]},
+  {a:["11"], k:/^desarrollo de aplicaciones/, v:"Se presenta este desafío",
+   f:"En el barrio nadie sabe a qué hora pasa el colectivo. Un grupo de estudiantes propone hacer una aplicación sencilla que muestre los horarios y avise cinco minutos antes.",
+   fu:"desafío para el curso", q:"¿Qué pantallas tendría la aplicación? ¿Qué pasa cuando el usuario toca cada botón?",
+   og:"Que los estudiantes desarrollen una aplicación sencilla partiendo de un prototipo en papel, con interfaz, eventos y pruebas con usuarios.",
+   ob:["Diseñar un prototipo en papel de las pantallas de una aplicación.", "Programar eventos que respondan a las acciones del usuario.", "Registrar las dificultades de un usuario que prueba la aplicación.", "Justificar los cambios de diseño a partir de la prueba."],
+   de:["Con la figura del desarrollo de aplicaciones, se recorren las etapas: idea, prototipo en papel, programación, prueba con usuarios y mejora.", "En grupos dibujan un prototipo en papel de las pantallas: inicio, horarios y aviso, con cada botón.", "Prueba del prototipo: un compañero «usa» la aplicación tocando el papel y el grupo cambia las hojas como si fueran pantallas.", "Se programan las pantallas y los eventos en App Inventor o en Scratch: al tocar un botón, mostrar los horarios.", "Cada grupo prueba su desarrollo de aplicaciones sencillas con un usuario, registra sus dificultades y justifica qué cambios hará."],
+   ci:["Cada grupo muestra su prototipo y el cambio más importante que surgió de la prueba.", "Cada estudiante anota una aplicación que usa y algo que mejoraría de su diseño."],
+   cr:"Diseña y prueba un prototipo con usuarios y lo mejora con fundamentos.",
+   nap:["Diseño, escritura, prueba y depuración", "Desarrollo de proyectos de software"], fig:["inf151-app"],
+   rec:["Hojas y fibrones para el prototipo en papel", "Computadoras con App Inventor o Scratch"]},
+  {a:["12"], k:/^proyecto de desarrollo de software/, v:"Se presenta un pedido",
+   f:"El club de fútbol del barrio quiere dejar las planillas de papel: necesita inscribir a los chicos, registrar las cuotas y avisar los horarios de entrenamiento. Pidió ayuda a la escuela.",
+   fu:"pedido de una institución del barrio", q:"¿Qué necesita el club de verdad? ¿Cómo se organiza un equipo para construir un programa para otros?",
+   og:"Que los estudiantes lleven adelante un proyecto de desarrollo de software para un usuario real, con requisitos, roles, cronograma, pruebas y documentación.",
+   ob:["Relevar los requisitos de un usuario real con una entrevista.", "Organizar el proyecto con roles, tareas y cronograma.", "Construir una primera versión que cumpla los requisitos principales.", "Documentar el proyecto para que otros puedan usarlo y mantenerlo."],
+   de:["Con la figura del ciclo de desarrollo, se recorren las etapas del proyecto de desarrollo de software: requisitos, diseño, construcción, prueba, entrega y mantenimiento.", "Se prepara y se hace una entrevista al referente del club (o al docente que lo representa) para relevar los requisitos.", "Se ordenan los requisitos por prioridad y se reparten roles: análisis, diseño de pantallas, programación, pruebas y documentación.", "Cada equipo arma su cronograma y construye una primera versión con la planilla de cálculo, una base de datos o una aplicación sencilla.", "Se prueba con casos preparados, se documenta cómo usarla y cada equipo justifica qué requisitos cumplió y cuáles quedan para la próxima versión."],
+   ci:["Se presenta la primera versión al referente y se anotan sus comentarios.", "Cada estudiante anota su rol y su próxima tarea en el cronograma."],
+   cr:"Construye una versión que cumple los requisitos principales y la documenta.",
+   nap:["Desarrollo de proyectos de software"], fig:["inf151-ciclo"],
+   rec:["Computadoras", "Guía de entrevista para relevar requisitos", "Planilla del cronograma"]},
+  {a:["12"], k:/^datos, inteligencia artificial/, v:"Se presenta esta situación",
+   f:"Un estudiante le preguntó a un chatbot la fecha de un hecho histórico para un trabajo práctico. La respuesta fue clara, segura y bien redactada, pero la fecha estaba mal.",
+   fu:"situación escolar actual", q:"¿Por qué un programa puede equivocarse con tanta seguridad? ¿De dónde «sabe» lo que sabe?",
+   og:"Que los estudiantes expliquen cómo aprenden los sistemas de inteligencia artificial a partir de datos y analicen sus usos, límites y efectos sociales.",
+   ob:["Explicar que un sistema de inteligencia artificial aprende patrones a partir de datos.", "Identificar sesgos que provienen de los datos de entrenamiento.", "Verificar respuestas de un chatbot con fuentes confiables.", "Argumentar criterios para un uso responsable de la inteligencia artificial en la escuela."],
+   de:["Con la figura de cómo aprende una inteligencia artificial, se recorren datos, entrenamiento, modelo y respuesta, y por qué puede inventar con seguridad.", "Actividad sin computadoras: el curso «entrena» un clasificador de frutas con ejemplos dibujados y descubre qué pasa si todos los ejemplos son de un solo color (sesgo).", "En grupos se le hacen tres preguntas a un chatbot sobre Tucumán y se verifican las respuestas con fuentes confiables.", "Se analizan casos de sesgo en sistemas reales: reconocimiento de rostros, selección de currículums, traducción con estereotipos de género.", "Debate: ¿cuándo está bien usar inteligencia artificial en un trabajo práctico? Cada grupo argumenta criterios y los datos personales que nunca hay que compartir."],
+   ci:["Se acuerdan cinco criterios del curso para usar inteligencia artificial.", "Cada estudiante anota una respuesta del chatbot que tuvo que corregir."],
+   cr:"Verifica respuestas de un chatbot con fuentes y argumenta criterios de uso.",
+   nap:["Uso de datos y sistemas automatizados", "Análisis crítico de la información"], fig:["inf151-ia"],
+   rec:["Computadoras o celulares con acceso a un chatbot, uno por grupo", "Tarjetas con dibujos de frutas para el clasificador", "Fuentes confiables para verificar: enciclopedias y sitios oficiales"]},
+  {a:["12"], k:/^redes, internet/, v:"Se presenta esta situación",
+   f:"Cuando un gran proveedor de servicios en la nube tiene una falla, dejan de andar al mismo tiempo aplicaciones de bancos, juegos y mensajería en muchos países, aunque cada una sea de una empresa distinta.",
+   fu:"situación de actualidad", q:"¿Cómo puede ser que una falla en un lugar apague servicios de todo el mundo? ¿Dónde están guardadas tus fotos?",
+   og:"Que los estudiantes expliquen cómo circula la información en las redes e internet y qué implica usar servicios en la nube.",
+   ob:["Describir el camino de un mensaje por internet: dispositivo, router, proveedor, servidor.", "Distinguir dirección IP, nombre de dominio y servidor.", "Explicar qué es la nube y qué implica guardar datos en ella.", "Comparar ventajas y riesgos de depender de servicios en la nube."],
+   de:["Con la figura de la red, se recorre el camino de un mensaje: celular, router, proveedor de internet, servidores y el celular de destino.", "Juego de roles: un grupo es el DNS, otro los routers y otro el servidor; un «paquete» de papel viaja por el aula con su dirección.", "Se explica la nube: tus fotos están en servidores de una empresa, en otro país; se revisa qué apps del celular guardan datos en la nube.", "En grupos comparan ventajas (acceso desde cualquier lugar, copias de seguridad) y riesgos (caídas, privacidad, dependencia) de las redes, internet y los servicios en la nube.", "Cada grupo argumenta qué datos guardaría solo en su dispositivo y cuáles en la nube."],
+   ci:["Se dibuja entre todos el camino de un mensaje en el pizarrón.", "Cada estudiante revisa qué aplicación de su celular hace copia en la nube."],
+   cr:"Representa en un esquema el recorrido de un paquete por la red.",
+   nap:["Redes e internet"], fig:["inf151-red"],
+   rec:["Tarjetas de papel como «paquetes» con dirección", "Celulares de los estudiantes para revisar la configuración"]}
+];
+
+const PSI151 = [
+  {a:["10"], k:/^la psicologia como ciencia/, v:"Se presenta esta situación",
+   f:"En redes sociales circula un video: «Elegí un color y te digo tu personalidad». Tiene millones de visitas y miles de comentarios que dicen «¡es igualito a mí!».",
+   fu:"contenido de redes sociales", q:"¿Eso es psicología? ¿Cómo distinguimos una explicación científica de una que solo parece acertada?",
+   og:"Que los estudiantes distingan el conocimiento psicológico científico del sentido común y de las pseudociencias, y reconozcan los campos de la psicología.",
+   ob:["Distinguir sentido común, pseudociencia y conocimiento científico en psicología.", "Identificar los pasos de una investigación en psicología.", "Reconocer campos de trabajo de la psicología.", "Argumentar por qué un test de redes no es una evaluación psicológica."],
+   de:["Con la figura de la psicología como ciencia, se comparan sentido común, pseudociencia y conocimiento científico: cómo se obtiene, cómo se prueba y quién lo revisa.", "Se explica el efecto Forer: el docente entrega a todos la misma «descripción personal» y cada uno puntúa cuánto se parece a él; después se revela que era igual para todos.", "Se recorren los pasos de una investigación: pregunta, hipótesis, observación o experimento, análisis y revisión de otros investigadores.", "En grupos investigan un campo de la psicología (clínica, educacional, social, laboral, jurídica, del deporte) y presentan qué hace un psicólogo allí.", "Cada grupo argumenta por qué el test del video no es una evaluación psicológica, usando lo trabajado."],
+   ci:["Se responde la pregunta del inicio con los criterios de la ciencia.", "Cada estudiante anota un contenido de redes que parece psicología y no lo es."],
+   cr:"Aplica criterios científicos para evaluar un contenido de redes.",
+   nap:[], fig:["psi151-ciencia"],
+   rec:["Una misma «descripción personal» impresa para cada estudiante"]},
+  {a:["10"], k:/^procesos psicologicos/, v:"Se propone una prueba",
+   f:"Se proyecta una lista de palabras de colores escritas con tinta de otro color: «ROJO» escrito en verde, «AZUL» en amarillo. Hay que decir en voz alta el color de la tinta, no la palabra. Casi todos se traban.",
+   fu:"efecto Stroop, experimento clásico de la psicología", q:"¿Por qué cuesta tanto? ¿Qué está haciendo el cerebro sin que se lo pidamos?",
+   og:"Que los estudiantes expliquen los procesos psicológicos básicos (percepción, atención, memoria y pensamiento) a partir de experiencias en clase.",
+   ob:["Describir percepción, atención, memoria y pensamiento con ejemplos.", "Registrar los resultados de experiencias breves de atención y memoria.", "Interpretar los resultados con los conceptos de atención automática e interferencia.", "Proponer estrategias de estudio fundamentadas en cómo funcionan la atención y la memoria."],
+   de:["Con la figura de los procesos psicológicos, se presentan percepción, atención, memoria y pensamiento y cómo se relacionan.", "Experiencia del efecto Stroop: se toma el tiempo de leer la lista con colores coincidentes y con colores cruzados, y se comparan los resultados del curso.", "Experiencia de memoria: se muestran 15 palabras durante un minuto; un grupo las repite y otro las agrupa por categorías; se compara cuántas recuerda cada grupo.", "En grupos explican los resultados de las dos experiencias con los conceptos de atención automática, interferencia y organización de la memoria.", "Cada grupo propone tres estrategias de estudio (celular lejos, agrupar, repasar espaciado) y las justifica con lo que observó."],
+   ci:["Se comparte la estrategia de estudio que más convenció.", "Cada estudiante anota cuánto tiempo estudia sin mirar el celular."],
+   cr:"Explica los resultados de una experiencia con los procesos psicológicos.",
+   nap:[], fig:["psi151-stroop", "psi151-procesos"],
+   rec:["Lista del efecto Stroop proyectada o impresa", "Cronómetro", "Lista de 15 palabras para la experiencia de memoria"]},
+  {a:["10"], k:/^emociones y vinculos/, v:"Se proyecta una escena",
+   f:"En la película «Intensamente 2» (2024), Ansiedad toma el control de la mente de Riley la noche antes de un torneo: no la deja dormir, le hace imaginar todo lo que puede salir mal y la aleja de sus amigas.",
+   fu:"película de Pixar", q:"¿Te pasó algo parecido antes de una prueba o un partido? ¿La ansiedad sirve para algo?",
+   og:"Que los estudiantes expliquen qué son las emociones, cómo se expresan en el cuerpo y en los vínculos, y practiquen estrategias de regulación.",
+   ob:["Describir los componentes de una emoción: situación, interpretación, reacción del cuerpo y acción.", "Distinguir emociones básicas y cómo se expresan en el cuerpo.", "Practicar estrategias de regulación emocional.", "Identificar factores de cuidado en los vínculos y espacios de ayuda."],
+   de:["Con la figura de la emoción, se recorren sus componentes: situación, interpretación, reacción del cuerpo y acción, con el ejemplo de la escena.", "En grupos describen cómo se expresa cada emoción básica en el cuerpo (alegría, tristeza, miedo, enojo, asco, sorpresa) y en qué situaciones aparece.", "Se practican estrategias de regulación: respiración 4-4-4, nombrar la emoción, cambiar la interpretación, pedir ayuda.", "Se analiza cómo influyen las emociones en los vínculos: amistades, familia, pareja; qué vínculos cuidan y cuáles lastiman.", "Cada grupo identifica factores de cuidado y espacios de ayuda de la escuela y del barrio, y justifica cuándo conviene recurrir a cada uno."],
+   ci:["Se arma una lista del curso de espacios de ayuda con quién atiende y cuándo.", "Cada estudiante anota una estrategia de regulación que va a probar esta semana."],
+   cr:"Aplica una estrategia de regulación emocional a una situación propia.",
+   nap:[], fig:["psi151-emocion"],
+   rec:["Fragmento de la película «Intensamente 2»", "Lista de espacios de ayuda de la escuela y del barrio, verificada por el docente"]},
+  {a:["11"], k:/^adolescencias/, v:"Se presentan dos testimonios",
+   f:"Una abuela cuenta que a los 15 años ya trabajaba en la cosecha y a los 18 estaba casada. Una chica de hoy cuenta que a los 15 se preocupa por las redes, la escuela y qué va a estudiar.",
+   fu:"testimonios de la vida cotidiana", q:"¿Las dos vivieron la misma adolescencia? ¿Por qué decimos «adolescencias», en plural?",
+   og:"Que los estudiantes analicen las adolescencias como construcción histórica y social, y los cambios en el cuerpo, la identidad, los vínculos y el proyecto de vida.",
+   ob:["Explicar por qué se habla de adolescencias en plural.", "Identificar los cambios de la adolescencia en el cuerpo, la identidad y los vínculos.", "Comparar adolescencias de distintas épocas y lugares con entrevistas.", "Argumentar sobre los derechos de las adolescencias en situaciones concretas."],
+   de:["Con la figura de las adolescencias, se presentan los cambios en el cuerpo, la identidad, los vínculos y el proyecto de vida.", "Se explica por qué se habla de adolescencias en plural: dependen de la época, el lugar, la clase social, el género y la cultura.", "Cada estudiante entrevista a un adulto mayor de su familia sobre cómo fue su adolescencia, con una guía de cinco preguntas.", "En grupos comparan las entrevistas con su propia experiencia: trabajo, estudio, tiempo libre, relaciones, tecnología.", "Debate: ¿qué derechos de las adolescencias se cumplen y cuáles no en su entorno? Cada grupo argumenta con ejemplos."],
+   ci:["Se arma un cuadro del curso con lo que cambió y lo que se mantiene.", "Cada estudiante escribe una frase sobre qué adolescencia quiere vivir."],
+   cr:"Compara adolescencias de distintas épocas con datos de entrevistas.",
+   nap:[], fig:["psi151-adolescencias"],
+   rec:["Guía de entrevista de cinco preguntas"]},
+  {a:["11"], k:/^psicologia social/, v:"Se presenta un experimento",
+   f:"En los años cincuenta, el psicólogo Solomon Asch mostraba tres líneas y preguntaba cuál era igual a la de muestra. La respuesta era obvia, pero cuando seis cómplices daban antes una respuesta equivocada, muchos participantes repetían el error.",
+   fu:"experimento clásico de conformidad", q:"¿Por qué alguien diría algo que ve que es falso? ¿Pasa lo mismo con los retos virales?",
+   og:"Que los estudiantes analicen la influencia del grupo en las conductas individuales: conformidad, presión de grupo, estereotipos y prejuicios.",
+   ob:["Explicar el experimento de Asch y el concepto de conformidad.", "Identificar situaciones de presión de grupo en la vida cotidiana y en las redes.", "Distinguir estereotipo, prejuicio y discriminación.", "Proponer estrategias para sostener una opinión propia frente al grupo."],
+   de:["Con la figura del experimento de Asch, se explica cómo se hizo, qué resultados obtuvo y qué es la conformidad.", "Se recrea una versión breve en clase, con el permiso del grupo: algunos voluntarios acuerdan antes una respuesta equivocada y se observa qué hace el resto; al terminar se explica todo.", "En grupos identifican situaciones de presión de grupo: retos virales, consumo, burlas, forma de vestir; y analizan con la psicología social por qué funcionan.", "Se distinguen estereotipo (idea), prejuicio (actitud) y discriminación (acción) con ejemplos de la escuela.", "Cada grupo propone estrategias para sostener una opinión propia frente al grupo y las justifica."],
+   ci:["Se comparte una estrategia que alguien ya usó.", "Cada estudiante anota un momento en que siguió al grupo sin estar de acuerdo."],
+   cr:"Analiza una situación de presión de grupo con el concepto de conformidad.",
+   nap:[], fig:["psi151-asch"],
+   rec:["Tarjetas con líneas para recrear el experimento"]},
+  {a:["11"], k:/^salud mental/, v:"Se presenta esta situación",
+   f:"Un estudiante de quinto año dejó de ir a jugar al fútbol, duerme poco y contesta mal. Sus amigos piensan que «está raro» y no saben si hablarle, contarle a alguien o esperar.",
+   fu:"situación para analizar", q:"¿Qué podrían hacer los amigos? ¿A quién se le puede pedir ayuda?",
+   og:"Que los estudiantes reconozcan la salud mental como parte de la salud integral, identifiquen factores de riesgo y de cuidado, y sepan a dónde pedir ayuda.",
+   ob:["Explicar la salud mental como parte de la salud integral y como un derecho.", "Identificar factores de riesgo y de cuidado en la vida cotidiana.", "Reconocer señales de alerta en uno mismo y en los otros.", "Elaborar una guía de espacios de ayuda de la escuela y la comunidad."],
+   de:["Con la figura de los factores de cuidado, se presenta la salud mental como parte de la salud integral y como un derecho reconocido por la Ley 26.657 de Salud Mental.", "En grupos clasifican situaciones en factores de riesgo (aislamiento, consumo, violencia) y factores de cuidado (vínculos, actividad física, sueño, proyectos).", "Se analizan señales de alerta y qué hacer: escuchar sin juzgar, no guardar el secreto si hay riesgo, avisar a un adulto de confianza.", "Cada grupo arma una guía de espacios de ayuda: equipo de orientación de la escuela, centro de salud del barrio, líneas gratuitas de la provincia, con horarios y teléfonos verificados.", "Se analiza otra vez el caso del inicio y cada grupo justifica qué harían los amigos y en qué orden."],
+   ci:["Se deja la guía de espacios de ayuda a la vista en el aula.", "Cada estudiante anota un adulto de confianza al que podría recurrir."],
+   cr:"Identifica factores de cuidado y espacios de ayuda para una situación.",
+   nap:[], fig:["psi151-cuidado"],
+   rec:["Lista de espacios de ayuda con teléfonos y horarios, verificada por el docente", "Afiches o cartulinas y fibrones"]},
+  {a:["12"], k:/^personalidad/, v:"Se presenta esta situación",
+   f:"En internet hay tests que te ubican en uno de 16 «tipos de personalidad» con cuatro letras. Mucha gente los pone en su perfil. En la psicología científica, en cambio, el modelo más usado habla de cinco rasgos que todos tenemos en distinto grado.",
+   fu:"situación de redes e investigación psicológica", q:"¿Somos un tipo cerrado o una mezcla? ¿La personalidad se elige, se hereda o se construye?",
+   og:"Que los estudiantes expliquen la personalidad como construcción que combina temperamento y carácter, y analicen críticamente modelos de clasificación.",
+   ob:["Distinguir temperamento, carácter y personalidad.", "Describir el modelo de los cinco grandes rasgos.", "Comparar un modelo de tipos con un modelo de rasgos.", "Argumentar los límites de clasificar a las personas."],
+   de:["Con la figura de la personalidad, se distinguen temperamento (lo heredado), carácter (lo aprendido) y personalidad (la combinación).", "Se presenta el modelo de los cinco grandes rasgos: apertura, responsabilidad, extraversión, amabilidad y estabilidad emocional, cada uno como una escala.", "Cada estudiante se ubica en las cinco escalas de forma privada y reflexiona sobre situaciones en que cambia su conducta.", "En grupos comparan un modelo de tipos (16 tipos) con un modelo de rasgos (cinco escalas): qué explica cada uno y qué deja afuera.", "Debate: ¿sirve clasificar a las personas? Cada grupo argumenta usos y riesgos (en el trabajo, en la escuela, en las redes)."],
+   ci:["Se responde la pregunta del inicio con los conceptos de la clase.", "Cada estudiante anota un rasgo propio que cambió en los últimos años."],
+   cr:"Argumenta con fundamentos los límites de clasificar a las personas.",
+   nap:[], fig:["psi151-rasgos"],
+   rec:["Planilla de las cinco escalas para completar en forma privada"]},
+  {a:["12"], k:/^comunicacion y conflictos/, v:"Se presenta esta situación",
+   f:"Una chica escribe en el grupo de sus amigas: «bueno, hagan lo que quieran». Una lo lee como enojo, otra como cansancio y otra no le da importancia. Al día siguiente, nadie se habla.",
+   fu:"situación cotidiana", q:"¿Qué dijo el mensaje y qué entendió cada una? ¿Cómo se pudo haber evitado el conflicto?",
+   og:"Que los estudiantes analicen la comunicación y los conflictos interpersonales y practiquen estrategias para resolverlos sin violencia.",
+   ob:["Distinguir el contenido y la relación en un mensaje.", "Identificar cómo escala un conflicto interpersonal.", "Practicar el mensaje en primera persona en una situación de conflicto.", "Proponer una mediación fundamentada para un conflicto escolar."],
+   de:["Con la figura de la comunicación, se distinguen el contenido de un mensaje y la relación (el tono, el gesto, el momento), y por qué los mensajes escritos se malinterpretan.", "En grupos analizan el caso del mensaje: qué dijo, qué entendió cada una y cómo escaló el conflicto.", "Se practica el mensaje en primera persona: «Me sentí… cuando… porque… y me gustaría…» frente al mensaje que acusa: «Vos siempre…».", "Juego de roles en tríos: dos personas en conflicto y un mediador que escucha a cada parte, resume y busca acuerdos.", "Cada grupo propone una mediación para un conflicto escolar real (sin nombres) y la fundamenta en lo trabajado sobre comunicación y conflictos interpersonales."],
+   ci:["Cada trío cuenta qué acuerdo logró el mediador.", "Cada estudiante reescribe en primera persona un mensaje que mandó enojado."],
+   cr:"Formula un mensaje en primera persona para un conflicto.",
+   nap:[], fig:["psi151-conflicto"],
+   rec:["Tarjetas con situaciones de conflicto para el juego de roles"]},
+  {a:["12"], k:/^psicologia y mundo del trabajo/, v:"Se presenta esta situación",
+   f:"En su primera entrevista laboral, a un joven le preguntaron: «¿Cuál es tu mayor debilidad?». Se quedó en blanco. Al salir pensó que no sabía bien qué le gustaba hacer ni para qué era bueno.",
+   fu:"situación de los egresados", q:"¿Cómo se conoce uno a sí mismo para elegir un trabajo o un estudio? ¿Qué buscan los que contratan?",
+   og:"Que los estudiantes relacionen la psicología con el mundo del trabajo: orientación vocacional, entrevista laboral, trabajo en equipo y salud en el trabajo.",
+   ob:["Identificar intereses, aptitudes y valores propios para la orientación vocacional.", "Responder preguntas frecuentes de una entrevista laboral con ejemplos propios.", "Analizar factores que cuidan o dañan la salud en el trabajo.", "Comparar opciones de estudio y trabajo del NOA según sus intereses."],
+   de:["Con la figura de la orientación vocacional, se cruzan intereses, aptitudes, valores y oportunidades.", "Cada estudiante completa un cuestionario de intereses y aptitudes y lo comenta con un compañero.", "Juego de roles de entrevista laboral: preguntas frecuentes, cómo hablar de fortalezas y debilidades con ejemplos reales.", "Se analizan factores de la salud en el trabajo: trato, horarios, estrés, desgaste (burnout) y derechos laborales.", "En grupos comparan opciones de estudio y trabajo del NOA (universidades, institutos, oficios) según sus intereses y justifican una elección posible."],
+   ci:["Cada estudiante comparte una fortaleza con un ejemplo.", "Se anota una fecha de las jornadas de puertas abiertas de una universidad o instituto de la provincia."],
+   cr:"Relaciona su perfil vocacional con opciones reales de estudio o trabajo.",
+   nap:[], fig:["psi151-vocacion"],
+   rec:["Cuestionario de intereses y aptitudes", "Oferta de carreras de universidades e institutos de la provincia"]}
+];
+
+/* Sugerencias: en Informática y Psicología, la situación del tema, objetivos, actividades, cierre y criterios */
+function sugerenciasV112(ctx){
+  const o = sugerenciasV112V151(ctx);
+  try {
+    if (!o || state.modo !== "clase" || !mat151()) return o;
+    const T = tema151(); if (!T) return o;
+    o.objgen = T.og;
+    o.objetivos = toList(T.ob);
+    o.inicio = toList([`${T.v || "Se presenta este caso"}: «${T.f.replace(/«/g, "“").replace(/»/g, "”")}» (${T.fu}). Se pregunta: ${T.q}`, "Las respuestas se anotan en el pizarrón, para retomarlas al final de la clase."]);
+    o.desarrollo = toList(T.de);
+    if (T.rec) o.recursos = toList(T.rec);
+    o.cierre = toList(["Se retoman las respuestas anotadas al inicio y se revisan con lo que se trabajó en la clase.", ...T.ci]);
+    o.pregunta_g = T.q.split("?")[0].trim() + "?";
+    if (o.ticket){ const L = o.ticket.split("\n"); L[0] = `Volvé a la pregunta del inicio: «${o.pregunta_g}» ¿Qué responderías ahora?`; o.ticket = L.join("\n"); }
+    if (o.ficha) o.ficha = o.ficha.split("\n").map(l => /^(Observá la situación|Pensá en la situación|Observá la imagen)/.test(l) ? `Volvé a la situación del inicio y respondé: ${T.q}` : l).join("\n");
+    const generico = c => /^usa correctamente los conceptos y el vocabulario especifico/.test(norm(c));
+    const dePlantilla = c => /^disena y prueba soluciones que funcionan|^aplica los conceptos de la psicologia al analisis|^documenta y comunica(r)? el trabajo realizado|^relaciona .* con situaciones de la vida cotidiana y de las adolescencias|^reconoce factores de cuidado y espacios de ayuda$|^explica los conceptos (centrales|informaticos) vinculados con|^analiza casos aplicando los conceptos trabajados|^disena algoritmos para resolver problemas sobre|^programa y prueba soluciones, corrigiendo errores/.test(norm(c));
+    const cr = [sinPunto(T.cr), ...itemsLista(o.criterios || "").filter(c => !generico(c) && !dePlantilla(c))];
+    const parecido = (x, y) => { const rx = raicesCoh(x), ry = raicesCoh(y); return rx.length && rx.filter(k => ry.includes(k)).length >= Math.ceil(rx.length * 0.6); };
+    const deObj = T.ob.map(criterioDeObjetivo).filter(Boolean).map(sinPunto).filter(c => !parecido(c, T.cr));
+    const todos = [cr[0], ...deObj, ...cr.slice(1)].filter((c, i, A) => A.findIndex(k => norm(k) === norm(c)) === i);
+    o.criterios = toList(todos.slice(0, 8).map(lbPunto));
+    const fila = `${sinPunto(T.cr)} | Lo hace sin ayuda y con precisión, y lo explica con sus palabras | Lo hace correctamente | Lo hace en parte o con ayuda | Todavía no lo logra; necesita un ejemplo guiado`;
+    const limpiar = (v, rub) => v ? v.split("\n").map(l => generico(l) || dePlantilla(l.split("|")[0]) ? (rub ? fila : sinPunto(T.cr)) : l).filter((l, i, A) => A.indexOf(l) === i).join("\n") : v;
+    o.rubrica = limpiar(o.rubrica, true); o.cotejo = limpiar(o.cotejo); o.escala = limpiar(o.escala);
+  } catch (e) { registrarError("sugInfPsi151", e, "aviso"); }
+  return o;
+}
+
+function napSugeridos(materia, anio, pesos, max, anual){
+  const R = napSugeridosV151(materia, anio, pesos, max, anual);
+  try {
+    /* las planificaciones de Informática guardadas antes no tenían NAP sugeridos: se conservan así */
+    if (materia === "informatica" && legado151(val("tema"))) return [];
+    if (anual || materia !== "informatica" || !mat151()) return R;
+    const T = tema151(), D = T && napDe(materia, anio);
+    if (!D) return R;
+    const out = [];
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
+  } catch (e) { logSilencioso(e); return R; }
+}
+
+/* Figuras de Informática y Psicología */
+const FIG151 = [
+  {id:"inf151-sistema", mat:"informatica", t:"Sistema informático: hardware, software y funciones", svg:() => {
+    let o = fila148([[["Entrada", "teclado · pantalla táctil", "cámara · micrófono"], HIS_CLARO.azul, FT_AZUL], [["Proceso", "procesador (CPU)", "memoria RAM"], HIS_CLARO.naranja, FT_NARANJA], [["Salida", "pantalla · parlante", "impresora"], HIS_CLARO.verde, FT_VERDE]], 70, 120, true);
+    o += c148(250, 210, 300, 70, HIS_CLARO.violeta, FT_VIOLETA, ["Almacenamiento", "memoria interna · nube"], {fs:15, b1:1}) + ftFlecha(400, 192, 400, 208, FT_TINTA, 2.5);
+    o += c148(30, 306, 360, 114, "#ffffff", FT_AZUL, ["Hardware: lo que se toca", "procesador, memoria, batería,", "pantalla, cables"], {fs:15, b1:1});
+    o += c148(410, 306, 360, 114, "#ffffff", FT_NARANJA, ["Software: las instrucciones", "sistema operativo (Android, Windows)", "y aplicaciones"], {fs:15, b1:1});
+    return pie148(t148(o, "Cómo funciona un dispositivo"), "Muchas «fallas del aparato» son problemas de software o de espacio."); }},
+  {id:"inf151-pc", mat:"informatica", t:"Pensamiento computacional: cuatro estrategias", svg:() => {
+    const P = [["Descomposición", "dividir el problema", "en partes", HIS_CLARO.azul, FT_AZUL], ["Patrones", "reconocer lo que", "se repite", HIS_CLARO.verde, FT_VERDE], ["Abstracción", "quedarse con", "lo importante", HIS_CLARO.violeta, FT_VIOLETA], ["Algoritmo", "pasos ordenados", "y precisos", HIS_CLARO.naranja, FT_NARANJA]];
+    let o = ""; P.forEach(([a, b, c, f, k], i) => { o += c148(20 + i * 195, 70, 180, 110, f, k, [a, b, c], {fs:15, b1:1}); if (i < 3) o += ftFlecha(201 + i * 195, 125, 214 + i * 195, 125, FT_TINTA, 2.5); });
+    o += c148(60, 210, 680, 210, "#ffffff", FT_SUAVE, ["Algoritmo de las empanadas", "1. Preparar el relleno.", "2. Estirar la masa y cortar 12 tapas.", "3. Repetir 12 veces: poner relleno, cerrar, hacer el repulgue.", "4. Hornear 20 minutos a 200 °C."], {fs:15, b1:1});
+    return pie148(t148(o, "Pensar como para una máquina"), "El paso 3 es una repetición: se escribe una vez y se hace 12."); }},
+  {id:"inf151-ciudadania", mat:"informatica", t:"Ciudadanía digital: cuidarse y cuidar a otros", svg:() => {
+    let o = c148(30, 64, 360, 170, HIS_CLARO.rojo, FT_ROJO, ["Señales de estafa", "te piden un código o una clave", "te apuran: «es ahora o nunca»", "premios que no pediste", "links raros o mal escritos"], {fs:15, b1:1});
+    o += c148(410, 64, 360, 170, HIS_CLARO.verde, FT_VERDE, ["Cómo protegerse", "verificación en dos pasos", "contraseña larga (una frase)", "nunca compartir códigos", "revisar permisos de las apps"], {fs:15, b1:1});
+    o += c148(30, 254, 360, 166, HIS_CLARO.azul, FT_AZUL, ["Huella digital", "todo lo que publicás", "y lo que otros publican de vos", "queda y se puede encontrar"], {fs:15, b1:1});
+    o += c148(410, 254, 360, 166, HIS_CLARO.violeta, FT_VIOLETA, ["Cuidar a otros", "pedir permiso antes de subir", "una foto o un audio", "no reenviar lo que lastima"], {fs:15, b1:1});
+    return pie148(t148(o, "Seguros en la red"), "Ningún banco ni aplicación pide el código que te llega por SMS."); }},
+  {id:"inf151-flujo", mat:"informatica", t:"Diagrama de flujo y programa: promedio de notas", svg:() => {
+    let o = `<ellipse cx="190" cy="86" rx="70" ry="22" fill="${HIS_CLARO.gris}" stroke="${FT_GRIS}" stroke-width="2"/>` + ftT(190, 91, "Inicio", {a:"middle", fs:15, b:true});
+    o += `<path d="M100 130 h190 l-20 44 h-190z" fill="${HIS_CLARO.azul}" stroke="${FT_AZUL}" stroke-width="2"/>` + ftT(185, 158, "Ingresar 3 notas", {a:"middle", fs:14});
+    o += c148(100, 196, 180, 44, HIS_CLARO.naranja, FT_NARANJA, ["promedio = suma ÷ 3"], {fs:14});
+    o += `<path d="M190 262 l80 34 l-80 34 l-80 -34z" fill="${HIS_CLARO.violeta}" stroke="${FT_VIOLETA}" stroke-width="2"/>` + ftT(190, 301, "¿promedio ≥ 6?", {a:"middle", fs:13, b:true});
+    o += c148(20, 360, 130, 44, HIS_CLARO.verde, FT_VERDE, ["«aprobó»"], {fs:14}) + c148(230, 360, 140, 44, HIS_CLARO.rojo, FT_ROJO, ["«a recuperar»"], {fs:14});
+    o += ftFlecha(190, 108, 190, 128, FT_TINTA, 2) + ftFlecha(190, 174, 190, 194, FT_TINTA, 2) + ftFlecha(190, 240, 190, 260, FT_TINTA, 2) + ftFlecha(130, 322, 90, 358, FT_TINTA, 2) + ftFlecha(250, 322, 296, 358, FT_TINTA, 2);
+    o += ftT(84, 336, "sí", {fs:13, b:true, c:FT_VERDE}) + ftT(290, 336, "no", {fs:13, b:true, c:FT_ROJO});
+    const C = ["suma = 0", "for i in range(3):", "    nota = float(input(\"Nota: \"))", "    suma = suma + nota", "promedio = suma / 3", "if promedio >= 6:", "    print(\"aprobó\")", "else:", "    print(\"a recuperar\")"];
+    o += `<rect x="420" y="70" width="360" height="300" rx="10" fill="#ffffff" stroke="${FT_SUAVE}" stroke-width="2"/>`;
+    C.forEach((l, i) => { o += `<text x="436" y="${102 + i * 30}" font-family="monospace" font-size="14" fill="${FT_TINTA}" xml:space="preserve">${l.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</text>`; });
+    o += ftT(600, 400, "El mismo algoritmo, escrito en Python", {a:"middle", fs:13, c:FT_SUAVE, it:true});
+    return pie148(t148(o, "Del diagrama al código"), "La nota de aprobación cambia según la escuela: es una variable."); }},
+  {id:"inf151-tabla", mat:"informatica", t:"Base de datos: tablas, campos, registros y clave", svg:() => {
+    const H = ["id_libro (clave)", "título", "autor", "estado"], W = [170, 230, 180, 130]; let x = 45;
+    let o = ftT(45, 84, "Tabla «Libros»", {fs:16, b:true, c:FT_AZUL});
+    H.forEach((h, i) => { o += `<rect x="${x}" y="96" width="${W[i]}" height="36" fill="${i === 0 ? HIS_CLARO.naranja : HIS_CLARO.azul}" stroke="${FT_AZUL}"/>` + ftT(x + 8, 119, h, {fs:14, b:true}); x += W[i]; });
+    [["L001", "Cuentos de la selva", "H. Quiroga", "prestado"], ["L002", "Martín Fierro", "J. Hernández", "disponible"], ["L003", "El Principito", "A. de Saint-Exupéry", "prestado"]].forEach((r, j) => { let xx = 45; r.forEach((c, i) => { o += `<rect x="${xx}" y="${132 + j * 36}" width="${W[i]}" height="36" fill="${j === 1 ? HIS_CLARO.verde : "#ffffff"}" stroke="${FT_GRIS}"/>` + ftT(xx + 8, 155 + j * 36, c, {fs:13}); xx += W[i]; }); });
+    o += ftT(400, 268, "Cada columna es un campo; cada fila, un registro (la fila verde es un registro).", {a:"middle", fs:14, c:FT_TINTA});
+    o += c148(30, 290, 360, 130, HIS_CLARO.gris, FT_GRIS, ["Consulta", "mostrar los libros", "donde estado = «prestado»", "ordenados por título"], {fs:15, b1:1});
+    o += c148(410, 290, 360, 130, "#ffffff", FT_ROJO, ["Datos personales (Ley 25.326)", "guardar solo lo necesario:", "nombre y curso, sí;", "domicilio y DNI, no hace falta"], {fs:15, b1:1});
+    return pie148(t148(o, "La biblioteca, ordenada"), "La clave no se repite: identifica a cada libro."); }},
+  {id:"inf151-app", mat:"informatica", t:"Desarrollo de una aplicación: del papel a la pantalla", svg:() => {
+    let o = fila148([[["Idea", "qué problema", "resuelve"], HIS_CLARO.gris, FT_GRIS], [["Prototipo", "pantallas", "en papel"], HIS_CLARO.azul, FT_AZUL], [["Programar", "pantallas", "y eventos"], HIS_CLARO.naranja, FT_NARANJA], [["Probar", "con un", "usuario real"], HIS_CLARO.verde, FT_VERDE], [["Mejorar", "y volver", "a probar"], HIS_CLARO.violeta, FT_VIOLETA]], 70, 110, true);
+    [["Inicio", "[Ver horarios]", "[Avisarme]"], ["Horarios", "Línea 102", "07:10 · 07:40 · 08:10"], ["Aviso", "Tu colectivo pasa", "en 5 minutos"]].forEach((L, i) => { const x = 120 + i * 210; o += `<rect x="${x}" y="210" width="140" height="200" rx="18" fill="#ffffff" stroke="${FT_TINTA}" stroke-width="3"/>` + ftT(x + 70, 244, L[0], {a:"middle", fs:15, b:true}) + ftT(x + 70, 290, L[1], {a:"middle", fs:13}) + ftT(x + 70, 320, L[2], {a:"middle", fs:12}); if (i < 2) o += ftFlecha(x + 144, 310, x + 206, 310, FT_AZUL, 2.5); });
+    o += ftT(400, 434, "evento: al tocar el botón → cambia la pantalla", {a:"middle", fs:13, c:FT_AZUL, it:true});
+    return pie148(t148(o, "Una app empieza en una hoja"), "Horarios de ejemplo; se cargan los reales del barrio."); }},
+  {id:"inf151-ciclo", mat:"informatica", t:"Ciclo de desarrollo de software y roles del equipo", svg:() => {
+    const P = [["Requisitos", "qué necesita", "el usuario"], ["Diseño", "pantallas y datos"], ["Construcción", "programar"], ["Prueba", "casos preparados"], ["Entrega", "y documentación"], ["Mantenimiento", "corregir y mejorar"]];
+    let o = ""; P.forEach(([a, b, c], i) => { const ang = -Math.PI / 2 + i * Math.PI / 3, x = 400 + Math.cos(ang) * 150 - 80, y = 225 + Math.sin(ang) * 124 - 32; o += c148(x, y, 160, 64, i % 2 ? HIS_CLARO.verde : HIS_CLARO.azul, i % 2 ? FT_VERDE : FT_AZUL, c ? [a, b + " " + c] : [a, b], {fs:14, b1:1}); });
+    o += `<circle cx="400" cy="225" r="54" fill="none" stroke="${FT_TINTA}" stroke-width="2" stroke-dasharray="6 5"/>` + ftT(400, 230, "versión 1, 2, 3…", {a:"middle", fs:13, it:true});
+    o += c148(20, 390, 760, 40, HIS_CLARO.gris, FT_GRIS, ["Roles: análisis · diseño · programación · pruebas · documentación"], {fs:14});
+    return pie148(t148(o, "Un programa para otros se construye en etapas"), "Al terminar, el ciclo vuelve a empezar con lo que pide el usuario."); }},
+  {id:"inf151-ia", mat:"informatica", t:"Cómo aprende una inteligencia artificial", svg:() => {
+    let o = fila148([[["Datos", "millones de textos,", "imágenes o ejemplos"], HIS_CLARO.azul, FT_AZUL], [["Entrenamiento", "busca patrones", "en esos datos"], HIS_CLARO.naranja, FT_NARANJA], [["Modelo", "lo que «aprendió»:", "probabilidades"], HIS_CLARO.violeta, FT_VIOLETA], [["Respuesta", "la opción más", "probable, no la cierta"], HIS_CLARO.verde, FT_VERDE]], 70, 120, true);
+    o += c148(30, 214, 360, 120, HIS_CLARO.rojo, FT_ROJO, ["Sesgo", "si los datos no representan a todos,", "el modelo tampoco"], {fs:15, b1:1});
+    o += c148(410, 214, 360, 120, HIS_CLARO.rojo, FT_ROJO, ["Respuesta inventada", "puede sonar segura", "y estar equivocada"], {fs:15, b1:1});
+    o += c148(110, 350, 580, 70, "#ffffff", FT_SUAVE, ["Verificar con fuentes · no compartir datos personales", "decir cuándo se usó inteligencia artificial"], {fs:15, b1:1});
+    return pie148(t148(o, "Aprender de datos no es entender"), "La calidad de la respuesta depende de la calidad de los datos."); }},
+  {id:"inf151-red", mat:"informatica", t:"El camino de un mensaje por internet", svg:() => {
+    const N = [["Tu celular", "IP privada", 30, HIS_CLARO.azul, FT_AZUL], ["Router", "wifi de la casa", 190, HIS_CLARO.gris, FT_GRIS], ["Proveedor", "de internet", 350, HIS_CLARO.gris, FT_GRIS], ["Servidores", "en la nube", 510, HIS_CLARO.naranja, FT_NARANJA], ["Otro celular", "destino", 670, HIS_CLARO.azul, FT_AZUL]];
+    let o = ""; N.forEach(([a, b, x, f, k], i) => { o += c148(x, 80, 120 + (i === 4 ? -20 : 0), 80, f, k, [a, b], {fs:14, b1:1}); if (i < 4) o += ftFlecha(x + 122, 120, x + 158, 120, FT_TINTA, 2.5); });
+    o += c148(250, 190, 300, 80, HIS_CLARO.violeta, FT_VIOLETA, ["DNS: la guía de teléfonos", "nombre del sitio → dirección IP"], {fs:14, b1:1});
+    o += c148(30, 300, 360, 120, HIS_CLARO.verde, FT_VERDE, ["Ventajas de la nube", "acceso desde cualquier lugar", "copia de seguridad automática"], {fs:15, b1:1});
+    o += c148(410, 300, 360, 120, HIS_CLARO.rojo, FT_ROJO, ["Riesgos de la nube", "si el proveedor falla, todo se cae", "tus datos en manos de una empresa"], {fs:15, b1:1});
+    return pie148(t148(o, "La nube es la computadora de otro"), "El mensaje viaja partido en paquetes que se arman al llegar."); }},
+  {id:"psi151-ciencia", mat:"psicologia", t:"Sentido común, pseudociencia y conocimiento científico", svg:() => {
+    let o = fila148([[["Sentido común", "«a mí me pasó»", "experiencia propia", "no se pone a prueba"], HIS_CLARO.gris, FT_GRIS], [["Pseudociencia", "parece científica", "no se puede refutar", "acierta con frases generales"], HIS_CLARO.rojo, FT_ROJO], [["Ciencia", "pregunta e hipótesis", "datos y método", "la revisan otros"], HIS_CLARO.verde, FT_VERDE]], 70, 160, false);
+    o += c148(60, 260, 680, 70, HIS_CLARO.naranja, FT_NARANJA, ["Efecto Forer: aceptamos como propia una descripción", "que en realidad sirve para cualquiera."], {fs:15, b1:1});
+    o += ftT(400, 360, "Campos: clínica · educacional · social · laboral · jurídica · del deporte", {a:"middle", fs:15, c:FT_TINTA});
+    o += ftT(400, 400, "Un test de redes entretiene; una evaluación psicológica la hace un profesional.", {a:"middle", fs:14, c:FT_SUAVE, it:true});
+    return pie148(t148(o, "No todo lo que suena a psicología lo es"), "La pregunta clave: ¿cómo se comprobó?"); }},
+  {id:"psi151-stroop", mat:"psicologia", t:"Efecto Stroop: la lectura automática interfiere", svg:() => {
+    const A = [["ROJO", FT_ROJO], ["AZUL", FT_AZUL], ["VERDE", FT_VERDE], ["NARANJA", FT_NARANJA]], B = [["ROJO", FT_VERDE], ["AZUL", FT_NARANJA], ["VERDE", FT_ROJO], ["NARANJA", FT_AZUL]];
+    let o = ftT(200, 82, "Coinciden: es fácil", {a:"middle", fs:15, b:true}) + ftT(600, 82, "No coinciden: cuesta", {a:"middle", fs:15, b:true});
+    A.forEach(([w, c], i) => { o += ftT(200, 130 + i * 44, w, {a:"middle", fs:26, b:true, c}); });
+    B.forEach(([w, c], i) => { o += ftT(600, 130 + i * 44, w, {a:"middle", fs:26, b:true, c}); });
+    o += `<line x1="400" y1="70" x2="400" y2="290" stroke="${FT_GRIS}" stroke-width="2"/>`;
+    o += c148(60, 310, 680, 110, HIS_CLARO.gris, FT_GRIS, ["Consigna: decir el color de la tinta, no la palabra.", "Leer es automático; nombrar colores exige atención.", "Cuando chocan, tardamos más y nos equivocamos."], {fs:15, b1:1});
+    return pie148(t148(o, "Probá decir los colores"), "Experimento de J. R. Stroop (1935)."); }},
+  {id:"psi151-procesos", mat:"psicologia", t:"Procesos psicológicos básicos", svg:() => {
+    let o = fila148([[["Percepción", "organiza lo que", "llega a los sentidos"], HIS_CLARO.azul, FT_AZUL], [["Atención", "selecciona", "qué procesar"], HIS_CLARO.naranja, FT_NARANJA], [["Memoria", "guarda", "y recupera"], HIS_CLARO.violeta, FT_VIOLETA], [["Pensamiento", "razona, resuelve", "y decide"], HIS_CLARO.verde, FT_VERDE]], 70, 110, true);
+    o += c148(30, 210, 360, 210, "#ffffff", FT_NARANJA, ["Estudiar con el celular al lado", "cada notificación corta la atención", "volver a concentrarse lleva tiempo", "se recuerda menos de lo leído"], {fs:15, b1:1});
+    o += c148(410, 210, 360, 210, HIS_CLARO.verde, FT_VERDE, ["Estrategias que ayudan", "celular lejos y en silencio", "agrupar y relacionar ideas", "repasar en días distintos", "explicarle a otro lo aprendido"], {fs:15, b1:1});
+    return pie148(t148(o, "Cómo procesamos la información"), "Los cuatro procesos funcionan juntos y al mismo tiempo."); }},
+  {id:"psi151-emocion", mat:"psicologia", t:"Componentes de una emoción y regulación", svg:() => {
+    let o = fila148([[["Situación", "mañana hay torneo"], HIS_CLARO.gris, FT_GRIS], [["Interpretación", "«voy a fallar»"], HIS_CLARO.violeta, FT_VIOLETA], [["Cuerpo", "corazón rápido,", "no duermo"], HIS_CLARO.rojo, FT_ROJO], [["Acción", "me aíslo"], HIS_CLARO.naranja, FT_NARANJA]], 70, 110, true);
+    o += ftT(400, 210, "Dónde se puede intervenir", {a:"middle", fs:16, b:true});
+    o += fila148([[["Nombrar", "«estoy ansiosa»"], HIS_CLARO.verde, FT_VERDE], [["Reinterpretar", "«me preparé»"], HIS_CLARO.verde, FT_VERDE], [["Respirar", "4 tiempos adentro,", "4 sostener, 4 afuera"], HIS_CLARO.verde, FT_VERDE], [["Pedir ayuda", "hablar con alguien", "de confianza"], HIS_CLARO.verde, FT_VERDE]], 226, 110, false);
+    o += ftT(400, 380, "Las emociones no son buenas ni malas: informan. La ansiedad prepara; en exceso, paraliza.", {a:"middle", fs:14, c:FT_TINTA, it:true});
+    return pie148(t148(o, "Una emoción tiene partes"), "Regular no es reprimir: es elegir qué hacer con lo que se siente."); }},
+  {id:"psi151-adolescencias", mat:"psicologia", t:"Adolescencias: cambios y contextos", svg:() => {
+    let o = c148(300, 180, 200, 80, HIS_CLARO.naranja, FT_NARANJA, ["Adolescencias"], {fs:19, b:true});
+    [["Cuerpo", "cambios de la pubertad", 40, 70], ["Identidad", "¿quién soy?", 560, 70], ["Vínculos", "amigos, familia, pareja", 40, 320], ["Proyecto", "estudio, trabajo, deseos", 560, 320]].forEach(([a, b, x, y]) => { o += c148(x, y, 200, 72, HIS_CLARO.azul, FT_AZUL, [a, b], {fs:15, b1:1}) + ftFlecha(x < 300 ? x + 202 : x - 2, y + 36, x < 300 ? 298 : 502, 220, FT_TINTA, 2); });
+    o += ftT(400, 110, "dependen de la época · el lugar · el género", {a:"middle", fs:14, c:FT_SUAVE, it:true}) + ftT(400, 132, "la clase social · la cultura", {a:"middle", fs:14, c:FT_SUAVE, it:true});
+    o += ftT(400, 430, "Por eso se habla en plural: no hay una sola forma de ser adolescente.", {a:"middle", fs:14, c:FT_TINTA});
+    return pie148(t148(o, "Ser adolescente, ayer y hoy"), "La adolescencia como etapa es una construcción histórica."); }},
+  {id:"psi151-asch", mat:"psicologia", t:"Experimento de Asch sobre conformidad", svg:() => {
+    let o = ftT(120, 84, "Muestra", {a:"middle", fs:15, b:true}) + `<line x1="120" y1="100" x2="120" y2="260" stroke="${FT_TINTA}" stroke-width="8"/>`;
+    [[300, 110, "A"], [380, 160, "B"], [460, 130, "C"]].forEach(([x, h, l]) => { o += `<line x1="${x}" y1="${260 - h}" x2="${x}" y2="260" stroke="${l === "B" ? FT_VERDE : FT_TINTA}" stroke-width="8"/>` + ftT(x, 288, l, {a:"middle", fs:18, b:true}); });
+    o += ftT(380, 84, "¿Cuál es igual?", {a:"middle", fs:15, b:true});
+    o += c148(540, 70, 230, 230, HIS_CLARO.naranja, FT_NARANJA, ["Seis cómplices", "dicen «A»", "", "Muchos participantes", "repiten «A» aunque", "ven que es la B"], {fs:15, b1:1});
+    o += c148(30, 320, 360, 100, HIS_CLARO.rojo, FT_ROJO, ["Conformidad", "cambiar lo que se dice", "para no quedar afuera del grupo"], {fs:15, b1:1});
+    o += c148(410, 320, 360, 100, HIS_CLARO.verde, FT_VERDE, ["Con un solo aliado", "que diga la verdad,", "la conformidad baja mucho"], {fs:15, b1:1});
+    return pie148(t148(o, "La presión del grupo"), "Solomon Asch, Estados Unidos, década de 1950."); }},
+  {id:"psi151-cuidado", mat:"psicologia", t:"Salud mental: factores de riesgo, de cuidado y espacios de ayuda", svg:() => {
+    let o = c148(30, 64, 360, 180, HIS_CLARO.rojo, FT_ROJO, ["Factores de riesgo", "aislamiento", "consumo problemático", "violencia o acoso", "dormir poco"], {fs:15, b1:1});
+    o += c148(410, 64, 360, 180, HIS_CLARO.verde, FT_VERDE, ["Factores de cuidado", "vínculos de confianza", "actividad física y sueño", "proyectos y grupos", "pedir ayuda a tiempo"], {fs:15, b1:1});
+    o += fila148([[["Escuchar", "sin juzgar"], HIS_CLARO.azul, FT_AZUL], [["No guardar", "el secreto si hay riesgo"], HIS_CLARO.azul, FT_AZUL], [["Avisar a un", "adulto de confianza"], HIS_CLARO.azul, FT_AZUL]], 262, 70, true);
+    o += c148(60, 350, 680, 70, "#ffffff", FT_SUAVE, ["Espacios de ayuda: equipo de orientación de la escuela · centro de salud", "líneas gratuitas de la provincia (el curso anota los números vigentes)"], {fs:14, b1:1});
+    return pie148(t148(o, "La salud mental también se cuida"), "La Ley 26.657 reconoce la salud mental como un derecho."); }},
+  {id:"psi151-rasgos", mat:"psicologia", t:"Personalidad: temperamento, carácter y cinco grandes rasgos", svg:() => {
+    let o = c148(30, 64, 220, 80, HIS_CLARO.azul, FT_AZUL, ["Temperamento", "lo heredado"], {fs:15, b1:1}) + ftT(275, 110, "+", {a:"middle", fs:28, b:true}) + c148(300, 64, 220, 80, HIS_CLARO.naranja, FT_NARANJA, ["Carácter", "lo aprendido"], {fs:15, b1:1}) + ftT(545, 110, "=", {a:"middle", fs:28, b:true}) + c148(570, 64, 200, 80, HIS_CLARO.violeta, FT_VIOLETA, ["Personalidad"], {fs:16, b:true});
+    const R = [["Apertura", "rutina", "novedad"], ["Responsabilidad", "espontáneo", "organizado"], ["Extraversión", "reservado", "sociable"], ["Amabilidad", "competitivo", "cooperativo"], ["Estabilidad emocional", "reactivo", "sereno"]];
+    R.forEach(([a, b, c], i) => { const y = 176 + i * 50; o += ftT(40, y + 20, a, {fs:15, b:true}) + ftT(250, y + 20, b, {a:"end", fs:13, c:FT_SUAVE}) + `<rect x="262" y="${y + 6}" width="400" height="18" rx="9" fill="${HIS_CLARO.gris}" stroke="${FT_GRIS}"/>` + ftT(672, y + 20, c, {fs:13, c:FT_SUAVE}); });
+    o += ftT(400, 440, "Cada rasgo es una escala: todos estamos en algún punto, no en una caja.", {a:"middle", fs:14, c:FT_TINTA, it:true});
+    return pie148(t148(o, "Rasgos, no etiquetas"), "Modelo de los cinco grandes, el más usado en investigación."); }},
+  {id:"psi151-conflicto", mat:"psicologia", t:"Comunicación: contenido, relación y mensaje en primera persona", svg:() => {
+    let o = c148(30, 64, 360, 140, HIS_CLARO.azul, FT_AZUL, ["Contenido", "lo que se dice:", "«hagan lo que quieran»"], {fs:15, b1:1});
+    o += c148(410, 64, 360, 140, HIS_CLARO.naranja, FT_NARANJA, ["Relación", "cómo se dice: tono, momento,", "en un chat se pierde el gesto"], {fs:15, b1:1});
+    o += c148(30, 224, 360, 110, HIS_CLARO.rojo, FT_ROJO, ["Mensaje que acusa", "«Vos siempre hacés lo mismo»"], {fs:15, b1:1});
+    o += c148(410, 224, 360, 110, HIS_CLARO.verde, FT_VERDE, ["Mensaje en primera persona", "«Me sentí… cuando… porque…", "y me gustaría…»"], {fs:15, b1:1});
+    o += fila148([[["Mediación", "escuchar a cada parte"], HIS_CLARO.gris, FT_GRIS], [["Resumir", "lo que dijo cada una"], HIS_CLARO.gris, FT_GRIS], [["Acordar", "qué hacer distinto"], HIS_CLARO.gris, FT_GRIS]], 350, 70, true);
+    return pie148(t148(o, "Lo que dije y lo que entendiste"), "Todo mensaje tiene un contenido y una relación (Watzlawick)."); }},
+  {id:"psi151-vocacion", mat:"psicologia", t:"Orientación vocacional y salud en el trabajo", svg:() => {
+    let o = `<circle cx="250" cy="160" r="92" fill="${HIS_CLARO.azul}" fill-opacity="0.8" stroke="${FT_AZUL}" stroke-width="2"/><circle cx="380" cy="160" r="92" fill="${HIS_CLARO.naranja}" fill-opacity="0.8" stroke="${FT_NARANJA}" stroke-width="2"/><circle cx="250" cy="270" r="92" fill="${HIS_CLARO.verde}" fill-opacity="0.8" stroke="${FT_VERDE}" stroke-width="2"/><circle cx="380" cy="270" r="92" fill="${HIS_CLARO.violeta}" fill-opacity="0.8" stroke="${FT_VIOLETA}" stroke-width="2"/>`;
+    o += ftT(215, 140, "Intereses", {a:"middle", fs:15, b:true}) + ftT(415, 140, "Aptitudes", {a:"middle", fs:15, b:true}) + ftT(215, 300, "Valores", {a:"middle", fs:15, b:true}) + ftT(400, 300, "Oportunidades", {a:"middle", fs:14, b:true});
+    o += ftT(315, 220, "elección", {a:"middle", fs:14, b:true, c:FT_TINTA});
+    o += c148(500, 70, 270, 170, "#ffffff", FT_AZUL, ["Entrevista laboral", "contar fortalezas con un ejemplo", "una debilidad y qué hacés", "para mejorarla"], {fs:14, b1:1});
+    o += c148(500, 256, 270, 164, HIS_CLARO.rojo, FT_ROJO, ["Salud en el trabajo", "buen trato y horarios", "derechos laborales", "desgaste profesional (burnout,", "reconocido por la OMS)"], {fs:14, b1:1});
+    return pie148(t148(o, "Elegir qué estudiar o en qué trabajar"), "La elección se revisa: muchos cambian de rumbo y está bien."); }}
+];
+
+/* Informática y Psicología: las figuras del tema */
+function figurasTema(){
+  const L = figurasTemaV151();
+  try {
+    if (mat151()){ const T = tema151(); if (T) return T.fig.map(id => FIG_TEMA.find(f => f.id === id)).filter(Boolean); }
+    return L.filter(f => !/^(inf|psi)151-/.test(f.id));
+  } catch (e) { logSilencioso(e); return L; }
+}
+function initV151(){
+  try {
+    FIG151.forEach(f => { f.k = f.k || /^$/; if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
+    /* Informática: NAP de Educación Digital, Programación y Robótica, resumidos para el Ciclo Orientado */
+    if (!NAP_MATERIA.informatica && !NAP_AREAS.ed){
+      NAP_AREAS.ed = {fco:[NAP_SOLO_FUENTE.informatica[0] + ", en síntesis", NAP_SOLO_FUENTE.informatica[1]], co:NAP_ED_CO151};
+      NAP_MATERIA.informatica = {a:"ed"};
+    }
+    if (typeof ftRender === "function") ftRender();
+  } catch (e) { registrarError("initV151", e, "aviso"); }
+}
+
+try { init(); init37(); init371(); init39(); init40(); init41(); init42(); init43(); init44(); init46(); init47(); init48(); init50(); init51(); init52(); init53(); init54(); init55(); init56(); init57(); init58(); init59(); init60(); init61(); init62(); init63(); init64(); init65(); init66(); init67(); init69(); init70(); init71(); init72(); init73(); init74(); init75(); init76(); init77(); init78(); init79(); init81(); init82(); init84(); init85(); init86(); init90(); init91(); init92(); init93(); init94(); init95(); init96(); init97(); init98(); init100(); init102(); init103(); init104(); init105(); init106(); init107(); init108(); init109(); init110(); init111(); init112(); init113(); init114(); init115(); init116(); init119(); init120(); init121(); init123(); init124(); init125(); init128(); init129(); initV131(); initV134(); initV136(); initV137(); initV139(); initV141(); initV142(); initV143(); initV144(); initV145(); initV146(); initV148(); initV149(); initV150(); initV151(); init131(); init132(); init133(); init138(); } finally { ocultarSplash(); }
