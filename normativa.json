@@ -1,0 +1,13 @@
+{
+  "act": "2026-12-13",
+  "leeme": "Fechas, fuentes y listas que Lapacho actualiza sin publicar otra versión. Lo lee complementos/normativa.js. Cada lista suma o reemplaza entradas de la app (por id, o por título en cierre). Los enlaces tienen que empezar con https://. Cambiá act cada vez que edites este archivo.",
+  "revision_normas": "2026-11-09",
+  "capacitaciones_act": "2026-11-29",
+  "cierre": [],
+  "fuentes_cierre": {},
+  "fuentes_calendario": {},
+  "capacitaciones": [],
+  "normas_puntaje": [],
+  "licencias": [],
+  "quitar": {"cierre": [], "capacitaciones": [], "normas_puntaje": [], "licencias": []}
+}

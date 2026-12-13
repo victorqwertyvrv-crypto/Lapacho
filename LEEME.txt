@@ -2,7 +2,9 @@ LAPACHO (PLANIFICADOR DE CLASES) PARA ANDROID
 Archivos para publicar en GitHub Pages e instalar como aplicación.
 
 Qué hay en esta carpeta
-- index.html y app-<código>.js: el planificador completo (funciona sin internet). Se suben siempre juntos.
+- index.html, app-<código>.js, datos-<código>.js y estilo-<código>.css: el planificador completo (funciona
+  sin internet). Se suben siempre juntos.
+- complementos/: el modo simple y la lectura de normativa.json. Subí la carpeta completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.
@@ -11,6 +13,9 @@ Qué hay en esta carpeta
 - version.json: la versión publicada; la app instalada lo consulta para avisar que hay una nueva.
 - noticias.json: las noticias para docentes (paritarias, fechas de cobro, calendario). Si lo cambiás,
   la app publicada muestra las noticias nuevas sin necesidad de subir otro index.html. Subí la fecha de "act".
+- normativa.json: fechas del cierre del año, fuentes del calendario, capacitaciones con puntaje, normas de
+  puntaje y licencias que cambian seguido. Funciona igual que noticias.json: se edita, se sube la fecha de "act"
+  y la app lo toma sin publicar otra versión.
 - ocr/: lectura de texto en fotos sin internet (Tesseract.js 5.1.1 y el modelo en español, unos 10 MB).
   Subí la carpeta completa, con sus subcarpetas core/ y lang/. Si no la subís, la lectura de fotos
   igual funciona, pero necesita internet.
