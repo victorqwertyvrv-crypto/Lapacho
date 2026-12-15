@@ -29,7 +29,9 @@ Qué hace `aligerar.js`:
 - Separa los datos fijos (constantes de puro texto de más de 1,5 KB, salvo `NOVEDADES`) en `datos-<código>.js` y el
   diseño en `estilo-<código>.css`. Si una versión no los cambia, el celular no los vuelve a bajar.
 - Compacta el programa (sin comentarios ni espacios de más; los nombres no se tocan).
-- Suma `complementos/normativa.js` y `complementos/modo-simple.js` después del programa.
+- Suma después del programa los complementos: `normativa.js`, `modo-simple.js`, `carga-sge.js` (cargar las notas en
+  SInIDE-SGE de a una y comparar el orden) e `informe.js` (compartir el informe de problemas desde Diagnóstico).
+- Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
 

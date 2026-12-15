@@ -11,7 +11,8 @@
       colectivo) van a datos-<código>.js y el diseño a estilo-<código>.css. Los dos llevan el código de su contenido
       en el nombre: si una versión nueva no los cambia, el celular no los vuelve a bajar. El programa se publica
       sin comentarios ni espacios de más.
-   4. Suma los complementos propios del repositorio (complementos/*.js), que no dependen de la página fuente.
+   4. Suma los complementos propios del repositorio (complementos/*.js), que no dependen de la página fuente, y
+      marca la página como español de la Argentina (lang="es-AR").
    Uso:  node herramientas/aligerar.js <index.html o su carpeta>
    Necesita: Node y acceso a npm la primera vez (instala terser, acorn y lightningcss en una carpeta temporal). */
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
@@ -22,7 +23,7 @@ const EDITABLES_LET = ['NORMA_REVISION', 'CAPAC_ACT'];
 /* Datos que cambian en casi todas las versiones: quedan en el programa para no obligar a bajar los datos fijos */
 const DATOS_EN_PROGRAMA = new Set(['NOVEDADES', 'LAPACHO_VERSION']);
 const DATOS_MIN = 1500; /* las constantes chicas no valen un movimiento */
-const COMPLEMENTOS = ['complementos/normativa.js', 'complementos/modo-simple.js'];
+const COMPLEMENTOS = ['complementos/normativa.js', 'complementos/modo-simple.js', 'complementos/carga-sge.js', 'complementos/informe.js'];
 /* Nombres de calles y escuelas que contienen «Víctor» o «Valdez» y no son del autor */
 const NOMBRE_PERMITIDO = /(Olegario V[ií]ctor Andrade|Lucio V[ií]ctor Mansilla|Joaquin V[ií]ctor Gonz[aá]lez|V[ií]ctor Mercante|Blas Victorio|Puesto (de )?los Valdez|Salas y Valdez|Juan M\. Valdez)/g;
 /* Ejemplos de la página que usan el apellido del autor: se cambian por otro */
@@ -163,6 +164,8 @@ async function aligerar(destino){
   if (comps.length < COMPLEMENTOS.length) avisos.push('Aviso: faltan complementos junto a index.html: ' + COMPLEMENTOS.filter(c => !comps.includes(c)).join(', '));
   h = h.replace(estilos[0][0], () => `<link rel="stylesheet" href="${nE}">`);
   h = h.replace(ma[0], () => `<script src="${nD}"></script>\n<script src="${nP}"></script>\n` + comps.map(c => `<script src="${c}"></script>`).join('\n'));
+  /* Idioma de la página: español de la Argentina, para que los lectores de pantalla pronuncien como acá */
+  h = h.replace(/<html lang="es">/, '<html lang="es-AR">');
   fs.writeFileSync(ix, h);
 
   const vj = path.join(dir, 'version.json');

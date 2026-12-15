@@ -4,7 +4,8 @@ Archivos para publicar en GitHub Pages e instalar como aplicación.
 Qué hay en esta carpeta
 - index.html, app-<código>.js, datos-<código>.js y estilo-<código>.css: el planificador completo (funciona
   sin internet). Se suben siempre juntos.
-- complementos/: el modo simple y la lectura de normativa.json. Subí la carpeta completa.
+- complementos/: partes que no salen de la página fuente (modo simple, lectura de normativa.json, carga de
+  notas en SInIDE-SGE e informe de problemas). Subí la carpeta completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.
@@ -21,7 +22,7 @@ Qué hay en esta carpeta
   igual funciona, pero necesita internet.
 
 1. Subir los archivos a GitHub (desde Chrome, con «Sitio para computadoras»)
-   - Abrí: https://github.com/victorqwertyvrv-crypto/planificador-docente-/upload/main
+   - Abrí: https://github.com/victorqwertyvrv-crypto/Lapacho/upload/main
    - Arrastrá todos los archivos y la carpeta ocr/ de este paquete (no subas LEEME.txt si no querés).
    - Abajo, tocá «Commit changes».
 
@@ -29,7 +30,7 @@ Qué hay en esta carpeta
    - En el repositorio: Settings > Pages.
    - Source: «Deploy from a branch». Branch: main, carpeta / (root). Save.
    - En uno o dos minutos aparece la dirección:
-     https://victorqwertyvrv-crypto.github.io/planificador-docente-/
+     https://victorqwertyvrv-crypto.github.io/Lapacho/
 
 3. Instalarla en el celular (sin Google Play)
    - Abrí esa dirección con Chrome en el celular.
@@ -44,8 +45,11 @@ Qué hay en esta carpeta
      para cada actualización. Google Play pide una cuenta de desarrollador (pago único de USD 25).
 
 Para actualizar la aplicación
-   - Subí el index.html nuevo (reemplaza al anterior) y en sw.js cambiá la línea VERSION
-     (por ejemplo, poné la fecha del día). Los celulares toman la versión nueva al abrirla con internet.
+   - Armá los archivos con herramientas/construir_android.js (ver herramientas/LEEME.md): genera index.html,
+     app-<código>.js, datos-<código>.js y estilo-<código>.css, y saca los datos personales.
+   - Subí todo junto. Los celulares toman la versión nueva al abrirla con internet.
+   - No cambies la línea VERSION de sw.js en cada actualización: solo si cambia la lista de archivos o la
+     carpeta ocr/. Si la cambiás sin motivo, cada celular vuelve a bajar los 10 MB de lectura de fotos.
 
 Importante sobre los datos
    - El repositorio es público: subí solo estos archivos. Nunca subas planillas, fotos,
