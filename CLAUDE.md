@@ -6,32 +6,39 @@ Funciones principales: planificaciones, «Mi curso» (asistencia, seguimiento de
 
 ## Estructura del repositorio
 
-- `index.html`: página de la aplicación instalada, con el CSS. Unos 400 KB.
+- `index.html`: página de la aplicación instalada. Unos 85 KB desde la versión 148 (antes traía el CSS adentro).
 - `lib/`: jsPDF y pdf.js (con su worker), separados de `index.html` desde la versión 131. Los genera `construir_android.js` desde `node_modules`; llevan la versión de la librería en el nombre.
-- `app-<código>.js`: el programa principal (unos 4 MB), separado de `index.html`. El código del nombre sale del contenido. Siempre se sube junto con `index.html`.
+- `app-<código>.js`: el programa principal (unos 3 MB, sin comentarios), separado de `index.html`. El código del nombre sale del contenido. Siempre se sube junto con `index.html`.
+- `datos-<código>.js` (desde la versión 148): los datos fijos que estaban dentro del programa (escuelas, colectivos, diseños curriculares, biblioteca). Se carga antes del programa. Si una versión no los cambia, el nombre no cambia y el celular no los vuelve a bajar.
+- `estilo-<código>.css` (desde la versión 148): el diseño, que antes iba dentro de `index.html`.
+- `complementos/`: código propio del repositorio que no sale de la página fuente y se carga después del programa. `normativa.js` aplica `normativa.json`; `modo-simple.js` deja elegir qué grupos de herramientas se ven en «Más». Estos sí se editan a mano.
+- `normativa.json` (desde la versión 148): fechas, fuentes y listas que cambian seguido (cierre del año, calendario, capacitaciones con puntaje, normas de puntaje, licencias). Se actualiza sin publicar otra versión; subir la fecha `act` al editarlo. Los enlaces tienen que empezar con `https://`.
 - `sw.js`: service worker. La constante `VERSION` se cambia solo si cambia la lista de archivos o la carpeta `ocr/`.
 - `manifest.json`: nombre, colores (`#1F6B52`), íconos y atajos («Pasar lista», «Modo aula», nueva planificación).
 - `version.json`: versión publicada; la app instalada lo consulta para avisar que hay una nueva.
 - `noticias.json`: noticias para docentes. Si se edita, hay que subir la fecha `act`; no hace falta tocar `index.html`.
 - `lapacho-config.js`: ID de cliente de Google para sincronizar con Drive (permiso `drive.file`). No es secreto.
 - `ocr/`: Tesseract.js y el modelo en español para leer fotos sin internet.
-- `herramientas/construir_android.js`: arma `index.html` y `app-<código>.js` a partir de la página publicada como artifact. Ver `herramientas/LEEME.md`.
+- `herramientas/construir_android.js`: arma `index.html` y `app-<código>.js` a partir de la página publicada como artifact y al final llama a `herramientas/aligerar.js`. Ver `herramientas/LEEME.md`.
+- `herramientas/aligerar.js`: saca del programa los enlaces a la carpeta de Drive del autor y los comentarios, separa datos y diseño, compacta el programa y suma los complementos. Corta la publicación si queda un nombre o un enlace personal conocido.
 - `LEEME.txt`: guía de publicación en GitHub Pages, instalación, APK y configuración de Google Drive.
 - `icon-*.png`: íconos de la app y de los atajos.
 
 ## Cómo se publica
 
 - Se sirve con GitHub Pages desde la rama `main` (`.nojekyll` presente).
-- `index.html`, `app-*.js` y `lib/` son archivos generados: no se editan a mano. La fuente es la página publicada de Lapacho; se reconstruye con `node herramientas/construir_android.js <pagina.html> index.html`.
+- `index.html`, `app-*.js`, `datos-*.js`, `estilo-*.css` y `lib/` son archivos generados: no se editan a mano. La fuente es la página publicada de Lapacho; se reconstruye con `node herramientas/construir_android.js <pagina.html> index.html`.
 - Los commits siguen el formato «Versión N: descripción» (la versión actual está en `version.json`).
-- Al subir una versión nueva, usar `git add -A` para incluir el borrado del `app-*.js` anterior.
+- Al subir una versión nueva, usar `git add -A` para incluir el borrado del `app-*.js`, `datos-*.js` y `estilo-*.css` anteriores.
+- Toda versión nueva se arma con `construir_android.js` (que ya llama a `aligerar.js`). Si se arma sin `aligerar.js`, vuelven los enlaces personales de Drive y el programa pesado.
 - Después de cada mejora, con las pruebas pasadas, abrir el pull request hacia `main` sin preguntar (lo pidió el dueño del repositorio). La fusión la hace él.
 
 ## Reglas importantes
 
 - No hay datos de estudiantes, docentes ni claves en el repositorio, y es público. Nunca agregar planillas, fotos, copias de seguridad ni credenciales.
 - Los datos del docente viven en el navegador (IndexedDB y localStorage), no en el servidor.
-- `version.json`, `noticias.json` y la configuración de Drive no se guardan en caché del service worker (o van primero por la red); no cambiar esa estrategia sin revisar `sw.js`.
+- `version.json`, `noticias.json`, `normativa.json` y la configuración de Drive no se guardan en caché del service worker (o van primero por la red); no cambiar esa estrategia sin revisar `sw.js`.
+- El programa publicado no lleva el nombre del autor ni enlaces a su Drive. `aligerar.js` lo controla; si aparece uno nuevo, sacarlo de la página fuente.
 - No hay sistema de compilación ni pruebas automáticas en el repositorio.
 
 ## Skills
