@@ -16,8 +16,27 @@ Desde la versión 131 (09/12/2026) también saca jsPDF y pdf.js (unos 1,7 MB) a 
 leer uno; el service worker los guarda para usarlos sin internet. Así `index.html` pasa de 2,1 MB a 400 KB y la
 primera apertura es más rápida.
 
+Desde la versión 148 (13/12/2026), al terminar llama a `aligerar.js`, que también se puede correr solo:
+
+    node herramientas/aligerar.js index.html
+
+Qué hace `aligerar.js`:
+- Saca del programa los enlaces a la carpeta «Libros» de Drive del autor (la Biblioteca queda con las fichas, sin
+  abrir archivos de otra cuenta), el apellido del autor en un ejemplo y los comentarios del código. Si después queda
+  un nombre o un enlace personal conocido, corta con un aviso: hay que sacarlo de la página fuente.
+- Pasa `NORMA_REVISION` y `CAPAC_ACT` de `const` a `let`, para que `complementos/normativa.js` las actualice desde
+  `normativa.json`.
+- Separa los datos fijos (constantes de puro texto de más de 1,5 KB, salvo `NOVEDADES`) en `datos-<código>.js` y el
+  diseño en `estilo-<código>.css`. Si una versión no los cambia, el celular no los vuelve a bajar.
+- Compacta el programa (sin comentarios ni espacios de más; los nombres no se tocan).
+- Suma después del programa los complementos: `normativa.js`, `modo-simple.js`, `carga-sge.js` (cargar las notas en
+  SInIDE-SGE de a una y comparar el orden) e `informe.js` (compartir el informe de problemas desde Diagnóstico).
+- Marca la página como español de la Argentina (`lang="es-AR"`).
+
+La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
+
 Para publicar una versión nueva:
-1. Armar `index.html` (y `app-<código>.js` y `lib/`) con el comando de arriba.
+1. Armar `index.html` (y `app-<código>.js`, `datos-<código>.js`, `estilo-<código>.css` y `lib/`) con el comando de arriba.
 2. Subir los dos a la rama `main` (`git add -A` incluye el borrado del programa anterior). El service worker pide primero la red, así que los celulares con internet toman la versión
    nueva la próxima vez que abren la app; no hace falta tocar nada más.
 3. Cambiar `VERSION` en `sw.js` solo si cambia la lista de archivos o la carpeta `ocr/`.

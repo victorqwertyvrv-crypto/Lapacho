@@ -2,7 +2,8 @@
    Uso:  node herramientas/construir_android.js <pagina-del-artifact.html> <salida/index.html>
    Pasos: (1) abre la página con Chromium, (2) usa su propia función «descargarSinConexion» para incluir jsPDF y pdf.js,
    (3) le suma el manifest, el ícono, el archivo de configuración y el registro del service worker y
-   (4) saca el programa principal a app-<código>.js (borra el de la versión anterior).
+   (4) saca el programa principal a app-<código>.js (borra el de la versión anterior) y
+   (5) desde la versión 148, pasa todo por aligerar.js (ver ese archivo).
    Necesita: Node, Playwright con Chromium (ya instalado en el entorno de Claude) y acceso a npm. */
 const { execSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
@@ -63,4 +64,6 @@ try { playwright = require('playwright'); } catch (e) { playwright = require('/o
   const ver = (src.match(/const LAPACHO_VERSION = "(\d+)/) || [])[1];
   if (ver) fs.writeFileSync(path.join(dir, 'version.json'), JSON.stringify({version: ver, app: nombre}) + '\n');
   fs.writeFileSync(salida, s); console.log('index.html listo:', s.length, 'caracteres; programa en', nombre, cod.length, 'caracteres');
+  /* Desde la versión 148: sin datos personales, datos fijos y diseño aparte, programa compacto y complementos (ver aligerar.js) */
+  await require('./aligerar.js')(path.resolve(salida));
 })().catch(e => { console.error(e); process.exit(3); });

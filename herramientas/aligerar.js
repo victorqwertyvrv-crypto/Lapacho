@@ -1,0 +1,184 @@
+/* Lapacho: último paso de la publicación. Lo llama construir_android.js; también se puede correr solo sobre una
+   carpeta recién armada:  node herramientas/aligerar.js <carpeta-con-index.html>
+   Qué hace, en este orden:
+   1. Datos personales: saca del programa publicado los enlaces a la carpeta «Libros» de Drive del autor
+      (la Biblioteca queda con las fichas y la referencia, sin abrir archivos de otra cuenta) y borra los
+      comentarios del código, que nombran al autor. Si después queda un nombre o un enlace personal conocido,
+      la publicación se corta con un aviso.
+   2. Normativa aparte: las fechas de revisión (NORMA_REVISION, CAPAC_ACT) pasan de const a let, para que
+      complementos/normativa.js las actualice desde normativa.json sin volver a publicar la app.
+   3. Más liviana: los datos fijos (constantes de puro texto, como el directorio de escuelas o las líneas de
+      colectivo) van a datos-<código>.js y el diseño a estilo-<código>.css. Los dos llevan el código de su contenido
+      en el nombre: si una versión nueva no los cambia, el celular no los vuelve a bajar. El programa se publica
+      sin comentarios ni espacios de más.
+   4. Suma los complementos propios del repositorio (complementos/*.js), que no dependen de la página fuente, y
+      marca la página como español de la Argentina (lang="es-AR").
+   Uso:  node herramientas/aligerar.js <index.html o su carpeta>
+   Necesita: Node y acceso a npm la primera vez (instala terser, acorn y lightningcss en una carpeta temporal). */
+const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
+const { execSync } = require('child_process');
+
+/* Constantes que normativa.json puede actualizar y que por eso no pueden ser const */
+const EDITABLES_LET = ['NORMA_REVISION', 'CAPAC_ACT'];
+/* Datos que cambian en casi todas las versiones: quedan en el programa para no obligar a bajar los datos fijos */
+const DATOS_EN_PROGRAMA = new Set(['NOVEDADES', 'LAPACHO_VERSION']);
+const DATOS_MIN = 1500; /* las constantes chicas no valen un movimiento */
+const COMPLEMENTOS = ['complementos/normativa.js', 'complementos/modo-simple.js', 'complementos/carga-sge.js', 'complementos/informe.js'];
+/* Nombres de calles y escuelas que contienen «Víctor» o «Valdez» y no son del autor */
+const NOMBRE_PERMITIDO = /(Olegario V[ií]ctor Andrade|Lucio V[ií]ctor Mansilla|Joaquin V[ií]ctor Gonz[aá]lez|V[ií]ctor Mercante|Blas Victorio|Puesto (de )?los Valdez|Salas y Valdez|Juan M\. Valdez)/g;
+/* Ejemplos de la página que usan el apellido del autor: se cambian por otro */
+const EJEMPLOS = [[/Prof\. Valdez/g, 'Prof. Ruiz']];
+
+function modulos(){
+  const probar = () => ({terser: require('terser'), acorn: require('acorn'), lightningcss: require('lightningcss')});
+  try { return probar(); } catch (e) {}
+  const dir = path.join(os.tmpdir(), 'lapacho-aligerar-mod');
+  fs.mkdirSync(dir, {recursive: true});
+  const req = n => require(path.join(dir, 'node_modules', n));
+  try { return {terser: req('terser'), acorn: req('acorn'), lightningcss: req('lightningcss')}; } catch (e) {}
+  execSync('npm init -y >/dev/null && npm install --silent --no-audit --no-fund terser@5 acorn@8 lightningcss@1', {cwd: dir, stdio: 'inherit', shell: '/bin/sh'});
+  return {terser: req('terser'), acorn: req('acorn'), lightningcss: req('lightningcss')};
+}
+
+const hash = t => crypto.createHash('sha256').update(t).digest('hex').slice(0, 10);
+const esIdDrive = v => typeof v === 'string' && /^[A-Za-z0-9_-]{25,60}$/.test(v) && /[0-9]/.test(v) && /[A-Za-z]/.test(v);
+const enlaceDrive = /https:\/\/drive\.google\.com\/(?:drive\/folders|file\/d)\/[A-Za-z0-9_-]{20,}/;
+
+function esPuro(n){
+  switch (n.type){
+    case 'Literal': return !n.regex;
+    case 'TemplateLiteral': return n.expressions.length === 0;
+    case 'ArrayExpression': return n.elements.every(e => e === null || esPuro(e));
+    case 'ObjectExpression': return n.properties.every(p => p.type === 'Property' && !p.computed && p.kind === 'init' && !p.method && !p.shorthand && esPuro(p.value));
+    case 'UnaryExpression': return (n.operator === '-' || n.operator === '+') && n.argument.type === 'Literal';
+    default: return false;
+  }
+}
+
+/* Recorre el árbol sin depender de acorn-walk */
+function recorrer(n, f){
+  if (!n || typeof n.type !== 'string') return;
+  f(n);
+  for (const k in n){
+    if (k === 'loc' || k === 'start' || k === 'end') continue;
+    const v = n[k];
+    if (Array.isArray(v)) v.forEach(x => x && typeof x.type === 'string' && recorrer(x, f));
+    else if (v && typeof v.type === 'string') recorrer(v, f);
+  }
+}
+
+function aplicar(src, cambios){
+  cambios.sort((a, b) => b.ini - a.ini);
+  let s = src, ultimo = Infinity;
+  for (const c of cambios){ if (c.fin > ultimo) throw new Error('Cambios superpuestos en el programa'); s = s.slice(0, c.ini) + c.txt + s.slice(c.fin); ultimo = c.ini; }
+  return s;
+}
+
+/* 1 y 2: datos personales y constantes editables, sobre el programa tal como sale de la página fuente */
+function limpiar(cod, acorn, avisos){
+  const ast = acorn.parse(cod, {ecmaVersion: 'latest'});
+  const cambios = [];
+  let carpeta = 0, archivos = 0, mapas = 0;
+  recorrer(ast, n => {
+    /* const BIB_DRIVE = "https://drive.google.com/drive/folders/…": la carpeta del autor pasa a ser «Mi unidad» de quien use la app */
+    if (n.type === 'VariableDeclarator' && n.id.type === 'Identifier' && n.init && n.init.type === 'Literal' && typeof n.init.value === 'string' && /drive\.google\.com\/drive\/folders\//.test(n.init.value)){
+      cambios.push({ini: n.init.start, fin: n.init.end, txt: '"https://drive.google.com/drive/my-drive"'}); carpeta++;
+    }
+    /* url:"https://drive.google.com/file/d/…" en las fichas: sin enlace, la ficha no muestra «Abrir en Drive» */
+    if (n.type === 'Property' && !n.computed && n.value.type === 'Literal' && typeof n.value.value === 'string' && enlaceDrive.test(n.value.value)){
+      cambios.push({ini: n.value.start, fin: n.value.end, txt: '""'}); archivos++;
+    }
+    /* Objetos que solo guardan identificadores de archivos de Drive (los libros que se sumaron después) */
+    if (n.type === 'VariableDeclarator' && n.init && n.init.type === 'ObjectExpression' && n.init.properties.length >= 3 &&
+        n.init.properties.every(p => p.type === 'Property' && p.value.type === 'Literal' && esIdDrive(p.value.value))){
+      cambios.push({ini: n.init.start, fin: n.init.end, txt: '{}'}); mapas++;
+    }
+  });
+  for (const st of ast.body){
+    if (st.type === 'VariableDeclaration' && st.kind === 'const' && st.declarations.length === 1 && EDITABLES_LET.includes(st.declarations[0].id.name)){
+      cambios.push({ini: st.start, fin: st.start + 5, txt: 'let'});
+    }
+  }
+  avisos.push(`Datos personales: ${carpeta} carpeta, ${archivos} archivos y ${mapas} listas de archivos de Drive quitados.`);
+  return aplicar(cod, cambios);
+}
+
+/* 3: separa las constantes de puro texto (datos fijos) del programa */
+function separarDatos(cod, acorn){
+  const ast = acorn.parse(cod, {ecmaVersion: 'latest'});
+  const datos = [], cambios = [];
+  for (const st of ast.body){
+    if (st.type !== 'VariableDeclaration' || st.declarations.length !== 1) continue;
+    const d = st.declarations[0];
+    if (d.id.type !== 'Identifier' || !d.init || DATOS_EN_PROGRAMA.has(d.id.name)) continue;
+    if (!esPuro(d.init) || st.end - st.start < DATOS_MIN) continue;
+    datos.push(cod.slice(st.start, st.end).replace(/;?\s*$/, ';'));
+    cambios.push({ini: st.start, fin: st.end, txt: ''});
+  }
+  return {programa: aplicar(cod, cambios), datos: datos.join('\n')};
+}
+
+function revisarNombre(textos){
+  const malos = [];
+  for (const [archivo, t] of textos){
+    const sin = t.replace(NOMBRE_PERMITIDO, '');
+    for (const re of [/V[ií]ctor\b/g, /\bValdez\b/g, /drive\.google\.com\/drive\/folders\/[A-Za-z0-9_-]{20,}/g, /drive\.google\.com\/file\/d\/[A-Za-z0-9_-]{20,}/g]){
+      let m; while ((m = re.exec(sin))) malos.push(`${archivo}: «${sin.slice(Math.max(0, m.index - 50), m.index + 60).replace(/\s+/g, ' ')}»`);
+    }
+  }
+  if (malos.length) throw new Error('El programa publicado todavía tiene datos personales. Sacalos de la página fuente o sumalos a la lista permitida si no son tuyos:\n' + malos.slice(0, 10).join('\n'));
+}
+
+async function aligerar(destino){
+  const {terser, acorn, lightningcss} = modulos();
+  const ix = /\.html?$/.test(destino) ? path.resolve(destino) : path.join(destino, 'index.html'), dir = path.dirname(ix);
+  let h = fs.readFileSync(ix, 'utf8');
+  if (/<script src="datos-[0-9a-f]+\.js">/.test(h) || /<link rel="stylesheet" href="estilo-/.test(h)) throw new Error('Este index.html ya pasó por aligerar.js. Armalo de nuevo con construir_android.js.');
+  const ma = h.match(/<script src="(app-[0-9a-f]+\.js)"><\/script>/);
+  if (!ma) throw new Error('No se encontró el programa (app-<código>.js) en index.html');
+  const avisos = [];
+  const original = fs.readFileSync(path.join(dir, ma[1]), 'utf8');
+
+  let cod = limpiar(original, acorn, avisos);
+  EJEMPLOS.forEach(([re, otro]) => { cod = cod.replace(re, otro); });
+  const sep = separarDatos(cod, acorn);
+  const fmt = {compress: false, mangle: false, ecma: 2020, format: {comments: false}};
+  const prog = (await terser.minify(sep.programa, fmt)).code;
+  const datos = (await terser.minify(sep.datos, fmt)).code;
+  revisarNombre([['programa', prog], ['datos', datos]]);
+
+  /* El diseño: un solo bloque <style> en la cabecera, que pasa a su propio archivo */
+  const estilos = [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)];
+  if (estilos.length !== 1) throw new Error(`Se esperaba un solo bloque <style> en index.html y hay ${estilos.length}`);
+  const css = lightningcss.transform({filename: 'estilo.css', code: Buffer.from(estilos[0][1]), minify: true, errorRecovery: true});
+  (css.warnings || []).slice(0, 5).forEach(w => avisos.push('CSS: ' + w.message));
+  const cssTxt = css.code.toString();
+
+  const nP = `app-${hash(prog)}.js`, nD = `datos-${hash(datos)}.js`, nE = `estilo-${hash(cssTxt)}.css`;
+  for (const f of fs.readdirSync(dir)) if (/^(app|datos)-[0-9a-f]+\.js$|^estilo-[0-9a-f]+\.css$/.test(f) && ![nP, nD, nE].includes(f)) fs.unlinkSync(path.join(dir, f));
+  fs.writeFileSync(path.join(dir, nP), prog);
+  fs.writeFileSync(path.join(dir, nD), datos);
+  fs.writeFileSync(path.join(dir, nE), cssTxt);
+
+  const comps = COMPLEMENTOS.filter(c => fs.existsSync(path.join(dir, c)));
+  if (comps.length < COMPLEMENTOS.length) avisos.push('Aviso: faltan complementos junto a index.html: ' + COMPLEMENTOS.filter(c => !comps.includes(c)).join(', '));
+  h = h.replace(estilos[0][0], () => `<link rel="stylesheet" href="${nE}">`);
+  h = h.replace(ma[0], () => `<script src="${nD}"></script>\n<script src="${nP}"></script>\n` + comps.map(c => `<script src="${c}"></script>`).join('\n'));
+  /* Idioma de la página: español de la Argentina, para que los lectores de pantalla pronuncien como acá */
+  h = h.replace(/<html lang="es">/, '<html lang="es-AR">');
+  fs.writeFileSync(ix, h);
+
+  const vj = path.join(dir, 'version.json');
+  if (fs.existsSync(vj)){ const v = JSON.parse(fs.readFileSync(vj, 'utf8')); v.app = nP; v.datos = nD; v.estilo = nE; fs.writeFileSync(vj, JSON.stringify(v) + '\n'); }
+  const kb = n => Math.round(n / 1024) + ' KB';
+  console.log(`Aligerado: programa ${kb(original.length)} → ${kb(prog.length)} (${nP}), datos fijos ${kb(datos.length)} (${nD}), diseño ${kb(estilos[0][1].length)} → ${kb(cssTxt.length)} (${nE}), index.html ${kb(h.length)}.`);
+  avisos.forEach(a => console.log(a));
+  return {programa: nP, datos: nD, estilo: nE};
+}
+
+module.exports = aligerar;
+if (require.main === module){
+  const dir = process.argv[2];
+  if (!dir){ console.error('Uso: node herramientas/aligerar.js <index.html o su carpeta>'); process.exit(1); }
+  aligerar(path.resolve(dir)).catch(e => { console.error(e.message || e); process.exit(2); });
+}
