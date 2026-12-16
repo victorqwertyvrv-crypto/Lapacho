@@ -8,8 +8,8 @@ Qué hay en esta carpeta
   notas en SInIDE-SGE, informe de problemas, arreglos para el celular, acto de egresados, letra grande,
   pedidos a la IA, juego de preguntas, preguntas para Google Forms, carteles para el aula, dificultad de un
   texto, ruido del aula, versión accesible, tarjetas A B C D, compartir preguntas o practicarlas por QR y
-  notas ponderadas, recomendar Lapacho o instalarla, aviso de Lapacho abierto en dos ventanas y mapa
-  del aula para tomar lista).
+  notas ponderadas, recomendar Lapacho o instalarla, aviso de Lapacho abierto en dos ventanas, mapa
+  del aula para tomar lista y sopa de letras y crucigrama con las palabras del tema).
   Subí la carpeta completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
