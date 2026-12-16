@@ -30,8 +30,9 @@ Qué hace `aligerar.js`:
   diseño en `estilo-<código>.css`. Si una versión no los cambia, el celular no los vuelve a bajar.
 - Compacta el programa (sin comentarios ni espacios de más; los nombres no se tocan).
 - Suma después del programa los complementos: `normativa.js`, `modo-simple.js`, `carga-sge.js` (cargar las notas en
-  SInIDE-SGE de a una y comparar el orden), `informe.js` (compartir el informe de problemas desde Diagnóstico) y
-  `celular.js` (pestañas en filas, hoja A4 legible en modo oscuro y botones más fáciles de tocar).
+  SInIDE-SGE de a una y comparar el orden), `informe.js` (compartir el informe de problemas desde Diagnóstico),
+  `celular.js` (pestañas en filas, hoja A4 legible en modo oscuro y botones más fáciles de tocar) y `egresados.js`
+  (organizar el acto de egresados: guion, nómina para los diplomas y tareas).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
