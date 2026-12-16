@@ -38,8 +38,9 @@ Qué hace `aligerar.js`:
   preguntas para Google Forms o Classroom), `carteles.js` (carteles A4 con letra grande), `lectura.js` (dificultad de
   un texto, sin conexión), `ruido.js` (medidor de ruido que no graba), `accesible.js` (prueba y ficha en versión
   accesible), `tarjetas.js` (tarjetas A, B, C y D para imprimir), `banco-compartido.js` (compartir el banco de
-  preguntas con colegas y práctica por QR para estudiantes, sin servidor) y `notas-ponderadas.js` (peso de cada
-  evaluación por curso; sin pesos, el promedio es el de siempre).
+  preguntas con colegas y práctica por QR para estudiantes, sin servidor), `notas-ponderadas.js` (peso de cada
+  evaluación por curso; sin pesos, el promedio es el de siempre) y `recomendar.js` (recomendar Lapacho con
+  mensaje, QR y cartel, instalarla y bienvenida para quien llega por el enlace de un colega).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
