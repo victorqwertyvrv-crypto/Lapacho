@@ -32,7 +32,8 @@ Qué hace `aligerar.js`:
 - Suma después del programa los complementos: `normativa.js`, `modo-simple.js`, `carga-sge.js` (cargar las notas en
   SInIDE-SGE de a una y comparar el orden), `informe.js` (compartir el informe de problemas desde Diagnóstico),
   `celular.js` (pestañas en filas, hoja A4 legible en modo oscuro y botones más fáciles de tocar) y `egresados.js`
-  (organizar el acto de egresados: guion, nómina para los diplomas y tareas).
+  (organizar el acto de egresados: guion, nómina para los diplomas y tareas) y `letra-grande.js`
+  (que nada se salga de la pantalla cuando el celular tiene la letra agrandada).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
