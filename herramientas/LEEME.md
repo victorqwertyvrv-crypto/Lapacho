@@ -40,8 +40,9 @@ Qué hace `aligerar.js`:
   accesible), `tarjetas.js` (tarjetas A, B, C y D para imprimir), `banco-compartido.js` (compartir el banco de
   preguntas con colegas y práctica por QR para estudiantes, sin servidor), `notas-ponderadas.js` (peso de cada
   evaluación por curso; sin pesos, el promedio es el de siempre) `recomendar.js` (recomendar Lapacho con
-  mensaje, QR y cartel, instalarla y bienvenida para quien llega por el enlace de un colega) y `otra-ventana.js`
-  (aviso cuando Lapacho está abierto en dos ventanas, para que una no borre lo que se guardó en la otra).
+  mensaje, QR y cartel, instalarla y bienvenida para quien llega por el enlace de un colega), `otra-ventana.js`
+  (aviso cuando Lapacho está abierto en dos ventanas, para que una no borre lo que se guardó en la otra) y
+  `mapa-aula.js` (mapa del aula en Asistencia: tomar lista tocando los bancos, acomodarlos y bajar el mapa en PDF).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
