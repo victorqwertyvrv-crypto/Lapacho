@@ -23,7 +23,7 @@ const EDITABLES_LET = ['NORMA_REVISION', 'CAPAC_ACT'];
 /* Datos que cambian en casi todas las versiones: quedan en el programa para no obligar a bajar los datos fijos */
 const DATOS_EN_PROGRAMA = new Set(['NOVEDADES', 'LAPACHO_VERSION']);
 const DATOS_MIN = 1500; /* las constantes chicas no valen un movimiento */
-const COMPLEMENTOS = ['complementos/normativa.js', 'complementos/modo-simple.js', 'complementos/carga-sge.js', 'complementos/informe.js'];
+const COMPLEMENTOS = ['complementos/normativa.js', 'complementos/modo-simple.js', 'complementos/carga-sge.js', 'complementos/informe.js', 'complementos/celular.js'];
 /* Nombres de calles y escuelas que contienen «Víctor» o «Valdez» y no son del autor */
 const NOMBRE_PERMITIDO = /(Olegario V[ií]ctor Andrade|Lucio V[ií]ctor Mansilla|Joaquin V[ií]ctor Gonz[aá]lez|V[ií]ctor Mercante|Blas Victorio|Puesto (de )?los Valdez|Salas y Valdez|Juan M\. Valdez)/g;
 /* Ejemplos de la página que usan el apellido del autor: se cambian por otro */
