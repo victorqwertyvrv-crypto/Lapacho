@@ -35,7 +35,10 @@ Qué hace `aligerar.js`:
   (organizar el acto de egresados: guion, nómina para los diplomas y tareas), `letra-grande.js`
   (que nada se salga de la pantalla cuando el celular tiene la letra agrandada), `ia-rapida.js` (pedidos a la IA
   de un toque, para pegar en Claude, Gemini o ChatGPT), `preguntas-aula.js` (juego de preguntas por equipos y
-  preguntas para Google Forms o Classroom) y `carteles.js` (carteles A4 con letra grande).
+  preguntas para Google Forms o Classroom), `carteles.js` (carteles A4 con letra grande), `lectura.js` (dificultad de
+  un texto, sin conexión), `ruido.js` (medidor de ruido que no graba), `accesible.js` (prueba y ficha en versión
+  accesible), `tarjetas.js` (tarjetas A, B, C y D para imprimir) y `banco-compartido.js` (compartir el banco de
+  preguntas con colegas y práctica por QR para estudiantes, sin servidor).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.

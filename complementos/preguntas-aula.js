@@ -30,6 +30,7 @@
     const sel = (PRUEBA.sel || []).map(id => l.find(x => x.id === id)).filter(Boolean);
     return {qs: sel.length ? sel : l, todas: !sel.length, total: l.length};
   }
+  window.lpPreguntasElegidas = elegidas;
   const puntos = q => { const n = parseFloat(String(q.pts || "").replace(",", ".")); return n > 0 ? n : 1; };
   const opciones = q => q.tipo === "mc" ? (q.op || []) : q.tipo === "vf" ? ["Verdadero", "Falso"] : [];
   const correcta = q => q.tipo === "mc" ? +q.ok : q.tipo === "vf" ? (q.ok === "F" ? 1 : 0) : -1;
@@ -273,6 +274,8 @@ function crearCuestionario() {
       case "csv": if (!bajar(csv(E.qs), archivo(".csv"), "text/csv;charset=utf-8")) aviso("No se pudo bajar el archivo."); return;
       case "sumar": sumarAlBanco(); return;
       case "pedir": try { window.lpPedidosIA("preguntas"); } catch (err) {} return;
+      case "tarjetas": if (typeof window.lpTarjetas === "function") window.lpTarjetas(); return;
+      case "colegas": case "practica": case "recibir": if (typeof window.lpBancoCompartir === "function") window.lpBancoCompartir(b.dataset.pqa); return;
     }
   }
   function montar(){
@@ -284,6 +287,7 @@ function crearCuestionario() {
       <p class="hint">Usa las preguntas marcadas. Si no marcás ninguna, usa todo el banco.</p>
       <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" data-pqa="jugar">Jugar en el aula</button><button type="button" class="btn btn-sm" data-pqa="forms" aria-expanded="false" aria-controls="lp-pqa-panel">Llevar a Google Forms o Classroom</button><button type="button" class="btn btn-sm" data-pqa="pegar" aria-expanded="false" aria-controls="lp-pqa-panel">Pegar preguntas de la IA</button></div>
       <p class="hint">El juego es para proyectar: los equipos discuten, vos mostrás la respuesta y marcás quién acertó. No hace falta que los estudiantes tengan cuentas ni celulares.</p>
+      <div class="cur-bar lp-pqa-mas"><button type="button" class="btn btn-sm" data-pqa="tarjetas">Tarjetas A, B, C y D</button><button type="button" class="btn btn-sm" data-pqa="practica">Práctica por QR para estudiantes</button><button type="button" class="btn btn-sm" data-pqa="colegas">Compartir con colegas</button><button type="button" class="btn btn-sm" data-pqa="recibir">Abrir preguntas de un colega</button></div>
       <div id="lp-pqa-panel" class="lp-pqa-panel" hidden></div>`;
     det.insertAdjacentElement("afterend", d);
     d.addEventListener("click", clic);
@@ -301,6 +305,9 @@ function crearCuestionario() {
     document.head.appendChild(s);
   }
   montar();
+  /* los botones de la segunda fila dependen de otros complementos: se ocultan si alguno no cargó */
+  function botones(){ document.querySelectorAll("#lp-pqa .lp-pqa-mas [data-pqa]").forEach(b => { const k = b.dataset.pqa, f = k === "tarjetas" ? window.lpTarjetas : window.lpBancoCompartir; b.hidden = typeof f !== "function"; }); }
+  setTimeout(botones, 0); window.addEventListener("load", botones);
   let pendiente = false;
-  new MutationObserver(() => { if (pendiente) return; pendiente = true; requestAnimationFrame(() => { pendiente = false; montar(); }); }).observe($id("preg"), {childList: true, subtree: true});
+  new MutationObserver(() => { if (pendiente) return; pendiente = true; requestAnimationFrame(() => { pendiente = false; montar(); botones(); }); }).observe($id("preg"), {childList: true, subtree: true});
 })();
