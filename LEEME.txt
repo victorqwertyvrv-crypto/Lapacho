@@ -6,8 +6,9 @@ Qué hay en esta carpeta
   sin internet). Se suben siempre juntos.
 - complementos/: partes que no salen de la página fuente (modo simple, lectura de normativa.json, carga de
   notas en SInIDE-SGE, informe de problemas, arreglos para el celular, acto de egresados, letra grande,
-  pedidos a la IA, juego de preguntas, preguntas para Google Forms y carteles para el aula). Subí la carpeta
-  completa.
+  pedidos a la IA, juego de preguntas, preguntas para Google Forms, carteles para el aula, dificultad de un
+  texto, ruido del aula, versión accesible, tarjetas A B C D y compartir preguntas o practicarlas por QR).
+  Subí la carpeta completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.

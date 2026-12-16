@@ -4,6 +4,8 @@
    nivel, preguntas para una prueba, ficha de trabajo, devolución sobre un escrito y una secuencia de clases),
    más otros tres que ofrecen Gemini en Classroom, Khanmigo y Teachy: rúbrica, una actividad en tres niveles
    y el guion de unas diapositivas. Las preguntas pueden salir de un texto pegado, como en Wayground.
+   Desde la versión 153 suma cinco más: disparador para abrir la clase, ejemplos de la vida real,
+   errores frecuentes, vocabulario del tema y un tablero de opciones para que cada estudiante elija.
    Cada pedido se arma con el espacio curricular, el curso, el tema, los contenidos
    y los NAP de la planificación abierta, y se puede editar antes de usarlo.
    Lapacho no manda nada por su cuenta: copia el pedido y abre Claude, Gemini o ChatGPT en otra pestaña,
@@ -47,7 +49,12 @@
     {k: "secuencia", t: "Secuencia de clases", d: "Clases con inicio, desarrollo, cierre y evaluación.", texto: false},
     {k: "rubrica", t: "Rúbrica", d: "Criterios y cuatro niveles de logro, con puntaje.", texto: false},
     {k: "niveles", t: "Una actividad en tres niveles", d: "La misma consigna con más apoyo, para el curso y con más desafío.", texto: "La actividad que querés diferenciar (opcional)"},
-    {k: "diapositivas", t: "Diapositivas para la clase", d: "Guion de una presentación corta, para armar en Slides o PowerPoint.", texto: false}
+    {k: "diapositivas", t: "Diapositivas para la clase", d: "Guion de una presentación corta, para armar en Slides o PowerPoint.", texto: false},
+    {k: "disparador", t: "Disparador para abrir la clase", d: "Una pregunta, un caso o un desafío para empezar.", texto: false},
+    {k: "ejemplos", t: "Ejemplos de la vida real", d: "Situaciones cotidianas y de Tucumán donde aparece el tema.", texto: false},
+    {k: "errores", t: "Errores frecuentes", d: "Las confusiones típicas del tema y cómo trabajarlas.", texto: false},
+    {k: "vocabulario", t: "Vocabulario del tema", d: "Glosario con definiciones simples y una actividad.", texto: "Texto del que sacar las palabras (opcional)"},
+    {k: "tablero", t: "Tablero de opciones", d: "Nueve actividades para que cada estudiante elija cuáles hacer.", texto: false}
   ];
   let P = {k: "preguntas", nivel: "simple", cant: "10", clases: "4", dur: "80", diapos: "8", texto: "", texto2: "", editado: null};
 
@@ -76,6 +83,11 @@
       case "rubrica": return `${h}\n\nArmá una rúbrica para evaluar ${P.texto2 || "el trabajo final"} sobre ${tema(c)} en ${curso(c)}.${c.criterios ? `\nMis criterios de evaluación son:\n${c.criterios}` : ""}\nUsá entre 3 y 5 criterios y cuatro niveles (Logrado, En proceso avanzado, En proceso, Inicial), con una descripción observable de cada nivel. Asigná puntos a cada nivel de modo que el total sea 10, y explicá cómo pasar el puntaje a una nota de 1 a 10. Presentala como tabla.\n\n${cierre}`;
       case "niveles": return `${h}\n\n${P.texto ? "Tomá la actividad que va al final y armala" : `Proponé una actividad sobre ${tema(c)} para ${curso(c)} y armala`} en tres versiones con el mismo propósito: una con más apoyo (consignas cortas, de a una, con un ejemplo resuelto y vocabulario explicado), una para el nivel del curso y una con más desafío (que pida relacionar, justificar o crear). Las tres tienen que poder trabajarse a la vez en la misma clase, sin que se note quién recibe cuál.\n\n${cierre}${P.texto ? `\n\nActividad:\n${P.texto}` : ""}`;
       case "diapositivas": return `${h}\n\nArmá el guion de una presentación de ${P.diapos} diapositivas sobre ${tema(c)} para ${curso(c)}. Para cada diapositiva: título, de 2 a 4 líneas cortas de texto (no párrafos) y una sugerencia de imagen o esquema. Incluí una diapositiva con una pregunta para abrir la clase y una con una actividad para el cierre. Que se pueda proyectar y leer desde el fondo del aula.\n\n${cierre}`;
+      case "disparador": return `${h}\n\nProponé tres disparadores distintos para abrir una clase de ${P.dur} minutos sobre ${tema(c)} en ${curso(c)}: una pregunta que genere debate, una situación o caso cercano a la vida de los estudiantes de Tucumán y un desafío corto o una imagen para observar (describila, no la inventes como si existiera). Para cada uno: qué decir o mostrar, qué respuestas pueden aparecer y cómo usarlas para entrar en el tema. Que cada disparador lleve menos de 10 minutos y no necesite internet.\n\n${cierre}`;
+      case "ejemplos": return `${h}\n\nDame ${P.cant === "15" ? "10" : P.cant === "5" ? "5" : "8"} ejemplos de la vida real donde aparece ${tema(c)}, pensados para estudiantes de ${curso(c)} de Tucumán: situaciones de la casa, el barrio, la escuela, el trabajo, la producción de la provincia (caña de azúcar, limón, arándanos, industria), el clima o la geografía del lugar. Para cada ejemplo: la situación en dos o tres oraciones, qué parte del tema muestra y una pregunta para hacer en clase. Si un dato numérico no es seguro, no lo pongas.\n\n${cierre}`;
+      case "errores": return `${h}\n\nListá los errores y las ideas previas más frecuentes de los estudiantes de ${curso(c)} sobre ${tema(c)}. Para cada uno: cómo se nota en una respuesta o en un ejercicio, por qué suele aparecer, una pregunta o actividad corta para detectarlo al principio de la clase y una forma de trabajarlo sin dejar en evidencia a nadie. Ordenalos del más común al menos común.\n\n${cierre}`;
+      case "vocabulario": return `${h}\n\n${P.texto ? "Tomá el texto que va al final y armá" : "Armá"} un glosario con las ${P.cant === "5" ? "8" : P.cant === "15" ? "15" : "12"} palabras más importantes ${P.texto ? "de ese texto" : `para entender ${tema(c)}`} en ${curso(c)}. Para cada palabra: una definición corta con palabras simples, un ejemplo de uso en una oración y, si ayuda, una palabra de la misma familia. Ordenalas en el orden en que conviene enseñarlas. Al final, proponé una actividad breve para practicar el vocabulario (por ejemplo, unir palabra y definición o completar oraciones).\n\n${cierre}${P.texto ? `\n\nTexto:\n${P.texto}` : ""}`;
+      case "tablero": return `${h}\n\nArmá un tablero de opciones de 3 por 3 (nueve actividades) sobre ${tema(c)} para ${curso(c)}, para que cada estudiante elija tres actividades que formen una línea, como en el ta-te-ti. Que las actividades sean variadas (escribir, dibujar o hacer un esquema, resolver, investigar en el libro o la carpeta, explicar oralmente, crear algo) y de distinta dificultad, y que la del centro sea la más importante del tema. Para cada actividad: una consigna clara y qué tienen que entregar. Que se pueda hacer sin internet y con materiales de la escuela. Al final, sumá una rúbrica breve que sirva para cualquiera de las nueve.\n\n${cierre}`;
       case "secuencia": return `${h}\n\nProponé una secuencia de ${P.clases} clases de ${P.dur} minutos sobre ${tema(c)} para ${curso(c)}, de acuerdo con el Diseño Curricular de Tucumán y los NAP. Para cada clase: propósito, inicio (con recuperación de ideas previas), desarrollo con actividades en las que los estudiantes sean protagonistas, cierre y una forma de evaluación formativa. Al final, una propuesta de evaluación de la secuencia con criterios. Tené en cuenta que en el aula puede no haber internet.\n\n${cierre}`;
     }
     return h;
@@ -105,6 +117,8 @@
     const datos = [c.materia, c.curso, c.tema].filter(Boolean).join(" · ");
     let extra = "";
     if (P.k === "preguntas") extra = sel("cant", "Cantidad", [["5", "5 preguntas"], ["10", "10 preguntas"], ["15", "15 preguntas"]], P.cant);
+    if (P.k === "ejemplos" || P.k === "vocabulario") extra = sel("cant", "Cantidad", P.k === "ejemplos" ? [["5", "5 ejemplos"], ["10", "8 ejemplos"], ["15", "10 ejemplos"]] : [["5", "8 palabras"], ["10", "12 palabras"], ["15", "15 palabras"]], P.cant);
+    if (P.k === "disparador") extra = sel("dur", "Duración de la clase", [["40", "40 minutos"], ["80", "80 minutos"], ["120", "120 minutos"]], P.dur);
     if (P.k === "ficha") extra = sel("dur", "Duración de la clase", [["40", "40 minutos"], ["80", "80 minutos"], ["120", "120 minutos"]], P.dur);
     if (P.k === "secuencia") extra = sel("clases", "Clases", [["3", "3 clases"], ["4", "4 clases"], ["6", "6 clases"], ["8", "8 clases"]], P.clases) + sel("dur", "Duración de cada clase", [["40", "40 minutos"], ["80", "80 minutos"], ["120", "120 minutos"]], P.dur);
     if (P.k === "adaptar") extra = sel("nivel", "Nivel", NIVELES, P.nivel);
@@ -169,9 +183,10 @@
     if (e.type === "change"){ P.editado = null; pintar(); const x = document.getElementById(`lp-iar-${k}`); if (x) x.focus(); }
   }
 
-  function abrir(k){
+  function abrir(k, txt){
     if (sinIA()){ aviso("Activaste «Usar Lapacho sin IA» en Ajustes. Desactivalo para usar los pedidos."); return; }
     if (typeof k === "string" && PEDIDOS.some(x => x.k === k)){ P.k = k; P.editado = null; }
+    if (typeof txt === "string" && txt.trim()) P.texto = txt.trim().slice(0, 12000);
     dialogo(); pintar();
     try { abrirDialogo("lp-iar"); } catch (e) { const d = document.getElementById("lp-iar"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
   }
@@ -193,7 +208,7 @@
   try { if (typeof LP_IC_ID === "object") LP_IC_ID["btn-iarapida"] = "ia"; } catch (e) {}
   try { if (typeof LP_GR_ID === "object") LP_GR_ID["btn-iarapida"] = LP_GR_ID["btn-preg"] || LP_GR_ID["btn-ia"]; } catch (e) {}
   try { if (Array.isArray(HOJA_GRUPOS)){ const g = HOJA_GRUPOS.find(([, ids]) => ids.includes("btn-preg")); if (g && !g[1].includes("btn-iarapida")) g[1].splice(g[1].indexOf("btn-preg") + 1, 0, "btn-iarapida"); } } catch (e) {}
-  try { if (Array.isArray(CT_RUTAS) && !CT_RUTAS.some(r => r.id === "iarapida")) CT_RUTAS.push({id: "iarapida", t: "Pedidos a la IA", d: "Preguntas, ficha, texto adaptado, devolución, secuencia, rúbrica, actividad en tres niveles o diapositivas, para pegar en Claude, Gemini o ChatGPT.", a: () => abrir(), p: [[/pedido\w* (a|para) (la )?ia|prompt\w*|chatgpt|gemini|adaptar (un |el )?texto|texto (mas )?simple|devolucion (de|para|sobre) (un |el )?(escrito|trabajo)|rubrica|diapositivas?|presentacion|tres niveles|diferenciad\w*/, 6]]}); } catch (e) {}
+  try { if (Array.isArray(CT_RUTAS) && !CT_RUTAS.some(r => r.id === "iarapida")) CT_RUTAS.push({id: "iarapida", t: "Pedidos a la IA", d: "Preguntas, ficha, texto adaptado, devolución, secuencia, rúbrica, tres niveles, diapositivas, disparador, ejemplos, errores frecuentes, vocabulario o tablero de opciones, para pegar en Claude, Gemini o ChatGPT.", a: () => abrir(), p: [[/pedido\w* (a|para) (la )?ia|prompt\w*|chatgpt|gemini|adaptar (un |el )?texto|texto (mas )?simple|devolucion (de|para|sobre) (un |el )?(escrito|trabajo)|rubrica|diapositivas?|presentacion|tres niveles|diferenciad\w*|disparador\w*|ejemplos? (de la )?vida (real|cotidiana)|errores (frecuentes|comunes|tipicos)|ideas previas|vocabulario|glosario|tablero de (opciones|eleccion)|menu de actividades/, 6]]}); } catch (e) {}
 
   const ia = document.getElementById("btn-ia");
   if (ia && !document.getElementById("btn-iarapida")){
