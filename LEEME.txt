@@ -5,7 +5,9 @@ Qué hay en esta carpeta
 - index.html, app-<código>.js, datos-<código>.js y estilo-<código>.css: el planificador completo (funciona
   sin internet). Se suben siempre juntos.
 - complementos/: partes que no salen de la página fuente (modo simple, lectura de normativa.json, carga de
-  notas en SInIDE-SGE, informe de problemas, arreglos para el celular, acto de egresados y letra grande). Subí la carpeta completa.
+  notas en SInIDE-SGE, informe de problemas, arreglos para el celular, acto de egresados, letra grande,
+  pedidos a la IA, juego de preguntas, preguntas para Google Forms y carteles para el aula). Subí la carpeta
+  completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.
