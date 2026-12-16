@@ -37,8 +37,9 @@ Qué hace `aligerar.js`:
   de un toque, para pegar en Claude, Gemini o ChatGPT), `preguntas-aula.js` (juego de preguntas por equipos y
   preguntas para Google Forms o Classroom), `carteles.js` (carteles A4 con letra grande), `lectura.js` (dificultad de
   un texto, sin conexión), `ruido.js` (medidor de ruido que no graba), `accesible.js` (prueba y ficha en versión
-  accesible), `tarjetas.js` (tarjetas A, B, C y D para imprimir) y `banco-compartido.js` (compartir el banco de
-  preguntas con colegas y práctica por QR para estudiantes, sin servidor).
+  accesible), `tarjetas.js` (tarjetas A, B, C y D para imprimir), `banco-compartido.js` (compartir el banco de
+  preguntas con colegas y práctica por QR para estudiantes, sin servidor) y `notas-ponderadas.js` (peso de cada
+  evaluación por curso; sin pesos, el promedio es el de siempre).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
