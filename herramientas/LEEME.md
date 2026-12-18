@@ -45,8 +45,9 @@ Qué hace `aligerar.js`:
   `mapa-aula.js` (mapa del aula en Asistencia: tomar lista tocando los bancos, acomodarlos y bajar el mapa en PDF),
   `sopa-crucigrama.js` (sopa de letras y crucigrama con las palabras del tema, en PDF A4 con soluciones),
   `bingo-memotest.js` (bingo con cartones distintos y llamado para proyectar, y memotest en cartas para recortar,
-  con las mismas palabras de la sopa) y `adivina.js` (ahorcado sin horca para proyectar y ficha con letras
-  mezcladas o que faltan, también con esas palabras).
+  con las mismas palabras de la sopa), `adivina.js` (ahorcado sin horca para proyectar y ficha con letras
+  mezcladas o que faltan, también con esas palabras) y `ruleta-temas.js` (juego de preguntas por equipos para
+  proyectar: la ruleta elige el tema y cada acierto gana la flor de ese tema; usa el banco de preguntas).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
