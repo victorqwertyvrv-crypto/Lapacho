@@ -3,7 +3,8 @@
    las palabras del tema (y la pista después de dos puntos para el crucigrama), elige la dificultad y baja un
    PDF A4 con la actividad y, si quiere, una hoja de soluciones. Todo se arma en el teléfono, sin conexión.
    La hoja trae renglones en blanco para el nombre y el curso, que se completan a mano: no pide ni guarda datos
-   de estudiantes. No guarda nada: lo escrito queda en memoria mientras la app está abierta.
+   de estudiantes. No guarda nada: lo escrito queda en memoria mientras la app está abierta y se comparte con
+   «Bingo y memotest».
    Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
 (function(){
   "use strict";
@@ -15,7 +16,9 @@
   const hacerSlug = t => { try { if (typeof slug === "function") return slug(t); } catch (e) {} return String(t || "actividad").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "actividad"; };
   const MAXP = 20, MAXL = 15;
 
-  const S = {tit: "", pal: "", tipo: "sopa", dif: "media", sol: true, sopa: null, cruci: null, ver: false};
+  /* Lo escrito se comparte con «Bingo y memotest», solo en memoria. */
+  const T = window.lpPalabrasTema = window.lpPalabrasTema || {tit: "", pal: ""};
+  const S = {tipo: "sopa", dif: "media", sol: true, sopa: null, cruci: null, ver: false};
 
   /* ---------- palabras ---------- */
   /* Mayúsculas sin tildes, pero la Ñ queda: «Ñandú» → «ÑANDU». Se sacan espacios, guiones y signos. */
@@ -24,7 +27,7 @@
   }
   function leer(){
     const vistos = new Set(), lista = [], largas = [], cortas = [];
-    S.pal.split("\n").forEach(l => {
+    T.pal.split("\n").forEach(l => {
       l = l.trim(); if (!l) return;
       const k = l.indexOf(":"), orig = (k > 0 ? l.slice(0, k) : l).trim(), pista = k > 0 ? l.slice(k + 1).trim() : "";
       const w = limpiar(orig);
@@ -195,6 +198,7 @@
   function cambio(e){
     const k = e.target && e.target.dataset ? e.target.dataset.lpscv : ""; if (!k) return;
     if (k === "sol"){ S.sol = e.target.checked; return; }
+    if (k === "tit" || k === "pal"){ T[k] = e.target.value; return; }
     S[k] = e.target.value;
     if (k === "tipo") $id("lp-sc-dif-f").hidden = S.tipo === "cruci";
   }
@@ -237,7 +241,7 @@
     let J;
     try { J = await cargarJsPDF(); } catch (e) { aviso("No se pudo armar el PDF en este teléfono."); return; }
     const doc = new J({unit: "pt", format: "a4"}), W = 595.28, H = 841.89, M = 44, tinta = [24, 24, 24], suave = [90, 90, 90], verde = [31, 102, 74];
-    const tit = (S.tit || "").trim();
+    const tit = (T.tit || "").trim();
     let pagina = 0;
     const cabeza = (subt, sol) => {
       if (pagina++) doc.addPage();
@@ -319,7 +323,7 @@
 
   function abrir(){
     dialogo();
-    $id("lp-sc-tit").value = S.tit; $id("lp-sc-pal").value = S.pal;
+    $id("lp-sc-tit").value = T.tit; $id("lp-sc-pal").value = T.pal;
     $id("lp-sc-tipo").value = S.tipo; $id("lp-sc-dif").value = S.dif; $id("lp-sc-sol").checked = S.sol;
     $id("lp-sc-dif-f").hidden = S.tipo === "cruci";
     try { abrirDialogo("lp-sc"); } catch (e) { const d = $id("lp-sc"); if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
