@@ -6,8 +6,9 @@
      prácticas por QR muestran la fórmula armada con KaTeX (lib/katex-…, licencia MIT), que se carga solo cuando
      aparece la primera fórmula y anda sin conexión.
    - Al escribir una pregunta del banco aparece la vista previa de la fórmula debajo del enunciado.
-   - En Word, PDF y al copiar como texto, la fórmula pasa a texto legible con símbolos (v = d/t, Eₖ = ½·m·v²,
-     ΔT = T₂ − T₁), porque esos formatos no entienden LaTeX.
+   - En Word y PDF, una fórmula escrita sola en su renglón de la secuencia sale como imagen (figura numerada, con
+     el mismo dibujante de «Fórmula como imagen»). Dentro de una oración, y al copiar como texto, pasa a texto
+     legible con símbolos (v = d/t, ΔT = T₂ − T₁).
    No guarda nada. Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
 (function(){
   "use strict";
@@ -159,9 +160,11 @@
     }
     return o.replace(/ {2,}/g, " ");
   }
+  /* los signos de relación y de suma llevan un espacio a cada lado: «α + β = 90°» */
+  const legible = tex => plano(tex).replace(/ *([=+±≈≤≥≠]) */g, " $1 ").replace(/\s+/g, " ").trim();
   function aTexto(t){
     if (typeof t !== "string" || (t.indexOf("$") < 0 && t.indexOf("\\") < 0) || !tiene(t)) return t;
-    return partes(t).map(p => p.tx != null ? p.tx : plano(p.tex).trim()).join("");
+    return partes(t).map(p => p.tx != null ? p.tx : legible(p.tex)).join("");
   }
   window.lpFormulaTexto = aTexto;
   function convertir(x, prof){
@@ -174,8 +177,66 @@
     return x;
   }
   const modelo = M => M || (typeof modeloActual === "function" ? modeloActual() : M);
-  try { if (typeof pdfDe === "function"){ const o = pdfDe; pdfDe = function(M){ return o.call(this, convertir(modelo(M))); }; } } catch (e) {}
-  try { if (typeof docxArchivos === "function"){ const o = docxArchivos; docxArchivos = function(M){ return o.call(this, convertir(modelo(M))); }; } } catch (e) {}
+
+  /* ---------- Word y PDF: la fórmula escrita sola en su renglón va como imagen ----------
+     En la secuencia (inicio, desarrollo y cierre), un renglón que es solo una fórmula ($$…$$ o $…$) se dibuja con el
+     mismo dibujante de «Fórmula como imagen» y se agrega como figura de ese momento; en el texto queda «Ver la
+     fórmula en la figura N». Las fórmulas dentro de una oración siguen como texto legible. */
+  const SOLA = /^(\s*(?:[-•·*]\s+)?)(?:\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\$(?=[^\s$])([^$\n]*?[^\s$\\])\$)\s*[.,;]?\s*$/;
+  const paraFx = tex => String(tex)
+    .replace(/\\(?:text|mathrm|textrm|mbox|operatorname|mathbf|textbf|mathit)\s*\{([^{}]*)\}/g, "$1")
+    .replace(/\^\s*\{?\s*\\(?:circ|degree)\s*\}?/g, "°")
+    .replace(/\\(?:left|right)\s*(\\[{}]|[()[\]|.])/g, (m, b) => b === "." ? "" : b.replace("\\", ""))
+    .replace(/\\(?:quad|qquad)\b|\\[,;:! ]/g, " ")
+    .replace(/\\(displaystyle|sum|prod|int|infty|leq|le|geq|ge|neq|ne|approx|times|div|to|rightarrow|Rightarrow|degree|partial|nabla|ldots|cdots|propto|equiv|sim)\b/g, (m, c) => c === "prod" ? "Π" : SIMB[c] != null ? SIMB[c] : m)
+    .trim();
+  function conImagenes(M){
+    if (typeof fxImagen !== "function" || !M || !Array.isArray(M.secs)) return M;
+    let hubo = false;
+    const MOM = h => /^inicio/i.test(h) ? "inicio" : /^cierre/i.test(h) ? "cierre" : "desarrollo";
+    const secs = M.secs.map(sec => {
+      if (!sec || !Array.isArray(sec.sub) || !sec.sub.some(x => x && Array.isArray(x.figs))) return sec;
+      return {...sec, sub: sec.sub.map(x => {
+        if (!x || !Array.isArray(x.figs) || typeof x.body !== "string" || !tiene(x.body)) return x;
+        const figs = x.figs.slice();
+        const body = x.body.split("\n").map(l => {
+          const m = SOLA.exec(l); if (!m) return l;
+          const tex = m[2] || m[3] || m[4];
+          try {
+            const img = fxImagen(paraFx(tex), "Fórmula", "", MOM(String(x.h || "")));
+            if (!img || !img.src) return l;
+            /* el pie dice solo «Fórmula»; la versión en texto queda como descripción para lectores de pantalla */
+            img.caption = "Fórmula";
+            img.alt = "Fórmula: " + legible(tex);
+            const f = {img, n: 0, lpFx: true};
+            figs.push(f); hubo = true;
+            return {pre: m[1] || "", f};
+          } catch (e) { return l; }
+        });
+        return {...x, figs, body};
+      })};
+    });
+    if (!hubo) return M;
+    /* las figuras se vuelven a numerar en el orden en que aparecen en el documento */
+    let n = 0;
+    const numerar = L => Array.isArray(L) ? L.map(f => f && f.img ? Object.assign(f.lpFx ? f : {...f}, {n: ++n}) : f) : L;
+    secs.forEach((sec, i) => {
+      if (!sec) return;
+      const s2 = {...sec};
+      if (Array.isArray(sec.figs)) s2.figs = numerar(sec.figs);
+      if (Array.isArray(sec.sub)) s2.sub = sec.sub.map(x => {
+        if (!x || !Array.isArray(x.figs)) return x;
+        const y = {...x, figs: numerar(x.figs)};
+        if (Array.isArray(x.body)) y.body = x.body.map(l => typeof l === "string" ? l : `${l.pre}Ver la fórmula en la figura ${l.f.n}.`).join("\n");
+        return y;
+      });
+      secs[i] = s2;
+    });
+    return {...M, secs};
+  }
+  window.lpFormulasComoImagen = conImagenes;
+  try { if (typeof pdfDe === "function"){ const o = pdfDe; pdfDe = function(M){ return o.call(this, convertir(conImagenes(modelo(M)))); }; } } catch (e) {}
+  try { if (typeof docxArchivos === "function"){ const o = docxArchivos; docxArchivos = function(M){ return o.call(this, convertir(conImagenes(modelo(M)))); }; } } catch (e) {}
   try { if (typeof docText === "function"){ const o = docText; docText = function(M){ const r = o.call(this, M); return typeof r === "string" ? aTexto(r) : r; }; } } catch (e) {}
 
   if (!$id("lp-fx-css")){

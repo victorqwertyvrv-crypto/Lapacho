@@ -144,12 +144,13 @@
   new MutationObserver(() => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; enRecibir(); }); }).observe(document.body, {childList: true, subtree: true});
 
   /* acceso en Herramientas, junto a «Compartir» del banco o a «Recomendar» */
-  const REF = ["btn-recomendar", "btn-qr", "btn-actos"];
+  const REF = ["btn-actos", "btn-recomendar", "btn-qr"];
   try { if (typeof LP_IC_ID === "object") LP_IC_ID["btn-leerqr"] = LP_IC_ID["btn-qr"] || LP_IC_ID["btn-actos"] || "doc"; } catch (e) {}
   try { if (typeof LP_GR_ID === "object"){ const r = REF.find(x => LP_GR_ID[x]); if (r) LP_GR_ID["btn-leerqr"] = LP_GR_ID[r]; } } catch (e) {}
   try { if (Array.isArray(HOJA_GRUPOS)){ const g = HOJA_GRUPOS.find(([, ids]) => REF.some(x => ids.includes(x))); if (g && !g[1].includes("btn-leerqr")){ const r = REF.find(x => g[1].includes(x)); g[1].splice(g[1].indexOf(r) + 1, 0, "btn-leerqr"); } } } catch (e) {}
   try { if (Array.isArray(CT_RUTAS) && !CT_RUTAS.some(r => r.id === "leerqr")) CT_RUTAS.push({id: "leerqr", t: "Leer un QR con la cámara", d: "Abre en Lapacho las preguntas, planificaciones o prácticas que te pasan por QR, sin copiar ni pegar.", a: () => abrir(), p: [[/(leer|escanear|abrir) (un |el )?(codigo )?qr|qr con la camara|camara.*qr/, 6]]}); } catch (e) {}
-  const refBtn = () => REF.map(x => $id(x)).find(b => b && b.getAttribute("role") === "menuitem");
+  /* va en el menú de Herramientas (de ahí sale «Más» en el celular), no en el menú «Copiar» de la hoja */
+  const refBtn = () => REF.map(x => $id(x)).find(b => b && b.getAttribute("role") === "menuitem" && b.closest("#m-herr"));
   if (refBtn() && !$id("btn-leerqr")){
     const m = document.createElement("button");
     m.type = "button"; m.setAttribute("role", "menuitem"); m.id = "btn-leerqr";

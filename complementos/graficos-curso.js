@@ -117,8 +117,10 @@
     if (g1 && A.length){
       const xs = A.map(x => { const [y, m, dd] = x.f.split("-").map(Number); return new Date(y, m - 1, dd, 12).getTime() / 1000; });
       G.graficos.push(new U(Object.assign(base(g1, 200), {
-        scales: {x: {time: true}, y: {range: [0, 100]}},
-        axes: [eje(col, {values: (u, v) => v.map(s => { const f = new Date(s * 1000); return `${f.getDate()}/${f.getMonth() + 1}`; })}), eje(col, {values: (u, v) => v.map(x => x + " %"), size: 50})],
+        /* el eje marca días en que hubo clase (salteando algunos si no entran), no fechas cualquiera */
+        scales: {x: {time: true, range: () => [xs[0] - 129600, xs[xs.length - 1] + 129600]}, y: {range: [0, 100]}},
+        axes: [eje(col, {splits: u => { const k = Math.max(1, Math.ceil(xs.length / Math.max(2, Math.floor(u.width / 58)))); return xs.filter((x, i) => i % k === 0); },
+          values: (u, v) => v.map(s => { const f = new Date(s * 1000); return `${f.getDate()}/${f.getMonth() + 1}`; })}), eje(col, {values: (u, v) => v.map(x => x + " %"), size: 50})],
         series: [{}, {label: "Presentes", stroke: col.acc, width: 2.5, fill: col.acc + "22", points: {show: A.length < 40, size: 6, fill: col.acc}}]
       }), [xs, A.map(x => Math.round(x.pct))], g1));
     }

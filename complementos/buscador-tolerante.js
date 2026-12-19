@@ -26,8 +26,9 @@
         window.lpLib("fuse").then(() => { if (ultimo && ultimo.texto === texto) filtrarHerramientasV45(ultimo.cont, ultimo.texto, ultimo.est); }).catch(() => {});
         return;
       }
-      const lista = items.map((b, i) => ({i, t: sinTilde(b.textContent)}));
-      const r = new window.Fuse(lista, {includeScore: true, ignoreLocation: true, threshold: 0.42, minMatchCharLength: 2, keys: ["t"]}).search(t).slice(0, 5);
+      /* se compara con el nombre de la herramienta, no con su descripción, y quedan solo las que se acercan de verdad */
+      const lista = items.map((b, i) => ({i, t: sinTilde((b.querySelector("b") || b).textContent)}));
+      const r = new window.Fuse(lista, {includeScore: true, ignoreLocation: true, threshold: 0.42, minMatchCharLength: 2, keys: ["t"]}).search(t).filter((x, k, R) => x.score <= 0.5 && x.score <= R[0].score + 0.25).slice(0, 5);
       if (!r.length) return;
       r.forEach(x => { const b = items[x.item.i]; b.hidden = false; b.classList.add("lp-bt-parecida"); });
       /* que se vean aunque estén dentro de un grupo plegado */
@@ -58,7 +59,7 @@
           if (!R || R.herr.length || t.length < 3 || !window.lpLibLista("fuse")) { if (!window.lpLibLista("fuse") && t.length >= 3) window.lpLib("fuse").catch(() => {}); return R; }
           const lista = [];
           document.querySelectorAll(USO_SEL).forEach(b => { const n = usoNombre(b.id); if (n) lista.push({id: b.id, t: sinTilde(n[0]), d: sinTilde(n[1]), n}); });
-          new window.Fuse(lista, opciones).search(t).slice(0, 3).forEach(x => R.herr.push({t: x.item.n[0], d: x.item.n[1], p: 0, n: 0, a: {k: "herr", id: x.item.id}}));
+          new window.Fuse(lista, opciones).search(t).filter((x, k, L) => x.score <= 0.5 && x.score <= L[0].score + 0.25).slice(0, 3).forEach(x => R.herr.push({t: x.item.n[0], d: x.item.n[1], p: 0, n: 0, a: {k: "herr", id: x.item.id}}));
         } catch (e) {}
         return R;
       };
