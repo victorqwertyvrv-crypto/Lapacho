@@ -231,7 +231,11 @@
   }
   function visibles(){
     const off = sinIA();
-    document.querySelectorAll('#btn-iarapida,[data-proxy="btn-iarapida"],.lp-iar-acceso').forEach(x => { if (x.hidden !== off) x.hidden = off; });
+    document.querySelectorAll('#btn-iarapida,[data-proxy="btn-iarapida"],.lp-iar-acceso').forEach(x => {
+      /* solo se destapa lo que tapó este ajuste: así no se pisa el filtro del buscador de herramientas */
+      if (off){ if (!x.hidden){ x.hidden = true; x.dataset.lpIarOff = "1"; } }
+      else if (x.dataset.lpIarOff){ x.hidden = false; delete x.dataset.lpIarOff; }
+    });
   }
   function accesoPreg(){
     const box = document.getElementById("pq-traer"); if (!box || document.querySelector("#preg .lp-iar-acceso")) return;
