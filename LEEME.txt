@@ -10,9 +10,13 @@ Qué hay en esta carpeta
   texto, ruido del aula, versión accesible, tarjetas A B C D, compartir preguntas o practicarlas por QR y
   notas ponderadas, recomendar Lapacho o instalarla, aviso de Lapacho abierto en dos ventanas, mapa
   del aula para tomar lista, sopa de letras y crucigrama, bingo y memotest, adiviná la palabra y abecedario
-  con las palabras del tema, práctica de esas palabras por QR, pedirle esas palabras a la IA, y ruleta de temas con el banco de preguntas).
+  con las palabras del tema, práctica de esas palabras por QR, pedirle esas palabras a la IA, ruleta de temas con el banco de preguntas,
+  fórmulas bien escritas, leer un QR con la cámara, gráficos del curso, mapas mentales, buscador que entiende
+  errores y ordenar arrastrando).
   Subí la carpeta completa.
-- lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
+- lib/: las librerías para armar y leer PDF (jsPDF y pdf.js) y, desde la versión 153, las de fórmulas (KaTeX),
+  lector de QR, gráficos, búsqueda, ordenar arrastrando y mapas mentales, con sus licencias en LICENCIAS.txt.
+  Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.
 - icon-192.png, icon-512.png, icon-maskable-512.png: íconos.

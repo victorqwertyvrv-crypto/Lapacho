@@ -50,7 +50,12 @@ Qué hace `aligerar.js`:
   con reloj y ficha para imprimir), `palabras-qr.js` (un QR para que cada estudiante repase esas palabras en su
   celular, con tarjetas o escribiéndolas; no se guarda ni se envía nada), `palabras-ia.js` (pide esas palabras a
   Claude, Gemini o ChatGPT con el tema de la planificación y ordena la lista al pegarla) y `ruleta-temas.js` (juego de preguntas por equipos para
-  proyectar: la ruleta elige el tema y cada acierto gana la flor de ese tema; usa el banco de preguntas).
+  proyectar: la ruleta elige el tema y cada acierto gana la flor de ese tema; usa el banco de preguntas). Desde la
+  versión 153 se suman `librerias.js` (carga las librerías de `lib/` recién cuando se usan), `formulas.js` (fórmulas
+  entre signos $ con KaTeX, y como texto legible en Word y PDF), `leer-qr.js` (leer un QR con la cámara),
+  `graficos-curso.js` (gráficos de asistencia y notas del curso), `mapa-mental.js` (mapas mentales con markmap),
+  `buscador-tolerante.js` (el buscador de herramientas encuentra parecidas aunque haya errores de tipeo) y
+  `ordenar-arrastrando.js` (orden de las preguntas de la prueba y de los momentos del acto, arrastrando).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.

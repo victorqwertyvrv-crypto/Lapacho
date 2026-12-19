@@ -278,6 +278,8 @@
     guardar(); repintarConFoco(`#lp-egr-nom${i}`);
     aviso(nuevos.length ? `Se sumaron ${nuevos.length} estudiantes de ${c.curso || "ese curso"}.` : "Esos estudiantes ya estaban en la lista.");
   }
+  /* para «Ordenar arrastrando» (ordenar-arrastrando.js): mueve el momento i al lugar j */
+  window.lpEgrMover = (i, j) => { if (i === j || i < 0 || j < 0 || i >= E.orden.length || j >= E.orden.length) return; const [x] = E.orden.splice(i, 1); E.orden.splice(j, 0, x); guardar(); repintarConFoco(`[data-egr-on="${j}"]`); };
   function mover(i, k){ const j = i + k; if (j < 0 || j >= E.orden.length) return; const [x] = E.orden.splice(i, 1); E.orden.splice(j, 0, x); guardar(); repintarConFoco(`[data-egr="${k < 0 ? "subir" : "bajar"}"][data-i="${j}"]`); const b = document.querySelector(`#lp-egr [data-egr="${k < 0 ? "subir" : "bajar"}"][data-i="${j}"]`); if (!b || b.disabled){ const c = document.querySelector(`#lp-egr [data-egr-on="${j}"]`); if (c) c.focus(); } }
 
   async function copiar(t){
