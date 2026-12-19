@@ -9,8 +9,8 @@ Qué hay en esta carpeta
   pedidos a la IA, juego de preguntas, preguntas para Google Forms, carteles para el aula, dificultad de un
   texto, ruido del aula, versión accesible, tarjetas A B C D, compartir preguntas o practicarlas por QR y
   notas ponderadas, recomendar Lapacho o instalarla, aviso de Lapacho abierto en dos ventanas, mapa
-  del aula para tomar lista, sopa de letras y crucigrama, bingo y memotest, y adiviná la palabra con las
-  palabras del tema).
+  del aula para tomar lista, sopa de letras y crucigrama, bingo y memotest, adiviná la palabra y abecedario
+  con las palabras del tema, y ruleta de temas con el banco de preguntas).
   Subí la carpeta completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
