@@ -55,7 +55,12 @@ Qué hace `aligerar.js`:
   entre signos $ con KaTeX, y como texto legible en Word y PDF), `leer-qr.js` (leer un QR con la cámara),
   `graficos-curso.js` (gráficos de asistencia y notas del curso), `mapa-mental.js` (mapas mentales con markmap),
   `buscador-tolerante.js` (el buscador de herramientas encuentra parecidas aunque haya errores de tipeo) y
-  `ordenar-arrastrando.js` (orden de las preguntas de la prueba y de los momentos del acto, arrastrando).
+  `ordenar-arrastrando.js` (orden de las preguntas de la prueba y de los momentos del acto, arrastrando). Después
+  de la 154 se suman `calculadora.js` (cuentas y pasajes de unidades con math.js), `funciones.js` (graficar
+  funciones con function-plot), `simulaciones.js` (caída libre, choques y plano inclinado con matter.js),
+  `tabla-periodica.js` (tabla periódica con los datos de `lib/tabla-periodica-2026-12.json`), `juntar-pdf.js`
+  (un solo PDF con varios, con pdf-lib), `recortar-foto.js` (recortar y girar la foto antes de leer el texto, con
+  Cropper.js) y `festejo.js` (papelitos con canvas-confetti cuando gana un equipo en los juegos).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
