@@ -50,12 +50,15 @@
   window.lpLibLista = nombre => !!(LIBS[nombre] && LIBS[nombre].listo());
 
   /* Acceso de una herramienta nueva en Herramientas, en el menú lateral y en «Contame qué necesitás».
-     o = {id, nombre, sub, refs: [ids de referencia, el primero que exista], ruta: {id, d, p}, abrir} */
+     o = {id, nombre, sub, refs: [ids de referencia, el primero que exista], junto, ruta: {id, d, p}, abrir}
+     junto: una herramienta del grupo donde va la nueva (por ejemplo «btn-ruido» para «En el aula»); sin junto va
+     con «Actos y efemérides», en «Proyectos y eventos». */
   window.lpAcceso = function(o){
     const $id = id => document.getElementById(id);
+    const base = o.junto || "btn-actos";
     try { if (typeof LP_IC_ID === "object") LP_IC_ID[o.id] = LP_IC_ID[o.icono] || LP_IC_ID["btn-carteles"] || LP_IC_ID["btn-actos"] || "doc"; } catch (e) {}
-    try { if (typeof LP_GR_ID === "object" && LP_GR_ID["btn-actos"]) LP_GR_ID[o.id] = LP_GR_ID["btn-actos"]; } catch (e) {}
-    try { if (Array.isArray(HOJA_GRUPOS)){ const g = HOJA_GRUPOS.find(([, ids]) => ids.includes("btn-actos")); if (g && !g[1].includes(o.id)){ const r = o.refs.find(x => g[1].includes(x)); g[1].splice(r ? g[1].indexOf(r) + 1 : g[1].length, 0, o.id); } } } catch (e) {}
+    try { if (typeof LP_GR_ID === "object"){ const gr = LP_GR_ID[base] || o.refs.map(x => LP_GR_ID[x]).find(Boolean) || LP_GR_ID["btn-actos"]; if (gr) LP_GR_ID[o.id] = gr; } } catch (e) {}
+    try { if (Array.isArray(HOJA_GRUPOS)){ const g = HOJA_GRUPOS.find(([, ids]) => ids.includes(base)) || HOJA_GRUPOS.find(([, ids]) => ids.includes("btn-actos")); if (g && !g[1].includes(o.id)){ const r = o.refs.find(x => g[1].includes(x)); g[1].splice(r ? g[1].indexOf(r) + 1 : g[1].length, 0, o.id); } } } catch (e) {}
     try { if (o.ruta && Array.isArray(CT_RUTAS) && !CT_RUTAS.some(r => r.id === o.ruta.id)) CT_RUTAS.push({id: o.ruta.id, t: o.nombre, d: o.ruta.d, a: () => o.abrir(), p: o.ruta.p}); } catch (e) {}
     const ref = () => o.refs.map(x => $id(x)).find(Boolean);
     if (ref() && !$id(o.id)){
