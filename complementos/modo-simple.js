@@ -21,6 +21,8 @@ html:not(.lp-sn-buscando) .sn-i.lp-oculto{display:none}
 .lp-simple p{margin:0 0 8px}
 .lp-simple b{font-weight:600}
 .lp-simple .lp-acc{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}
+.lp-simple .lp-acc:first-child{margin-top:0}
+.lp-simple.lp-solo{padding:0 14px;border:0;background:none}
 .lp-simple .lp-op{display:block;width:100%}
 .lp-simple .lp-op label{display:flex;width:100%;margin:0;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
 .lp-simple .lp-op input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--accent)}
@@ -52,6 +54,8 @@ html:not(.lp-sn-buscando) .sn-i.lp-oculto{display:none}
     const html = bloque(), arriba = eligiendo || (!pref.visto && !pref.ocultos.length);
     if (!B){ B = document.createElement("div"); B.className = "lp-simple"; }
     if (B.dataset.html !== html){ B.innerHTML = html; B.dataset.html = html; }
+    /* cuando solo queda el enlace para elegir, va sin recuadro */
+    B.classList.toggle("lp-solo", html.startsWith('<div class="lp-acc">'));
     /* la propuesta y la elección van arriba, debajo del buscador; el resto, antes de Ajustes */
     const busca = L.querySelector(":scope > .hoja-busca"), aj = L.querySelector(":scope > .hoja-daj");
     if (arriba){ const ref = busca ? busca.nextSibling : L.firstChild; if (B !== ref && B.previousSibling !== busca) L.insertBefore(B, ref); }
