@@ -47,7 +47,8 @@ Qué hace `aligerar.js`:
   `bingo-memotest.js` (bingo con cartones distintos y llamado para proyectar, y memotest en cartas para recortar,
   con las mismas palabras de la sopa), `adivina.js` (ahorcado sin horca para proyectar y ficha con letras
   mezcladas o que faltan, también con esas palabras), `abecedario.js` (una palabra del tema por letra, con su pista: rueda para proyectar
-  con reloj y ficha para imprimir) y `ruleta-temas.js` (juego de preguntas por equipos para
+  con reloj y ficha para imprimir), `palabras-qr.js` (un QR para que cada estudiante repase esas palabras en su
+  celular, con tarjetas o escribiéndolas; no se guarda ni se envía nada) y `ruleta-temas.js` (juego de preguntas por equipos para
   proyectar: la ruleta elige el tema y cada acierto gana la flor de ese tema; usa el banco de preguntas).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
