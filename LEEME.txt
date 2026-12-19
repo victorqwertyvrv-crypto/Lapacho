@@ -10,7 +10,7 @@ Qué hay en esta carpeta
   texto, ruido del aula, versión accesible, tarjetas A B C D, compartir preguntas o practicarlas por QR y
   notas ponderadas, recomendar Lapacho o instalarla, aviso de Lapacho abierto en dos ventanas, mapa
   del aula para tomar lista, sopa de letras y crucigrama, bingo y memotest, adiviná la palabra y abecedario
-  con las palabras del tema, práctica de esas palabras por QR, y ruleta de temas con el banco de preguntas).
+  con las palabras del tema, práctica de esas palabras por QR, pedirle esas palabras a la IA, y ruleta de temas con el banco de preguntas).
   Subí la carpeta completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js). Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.

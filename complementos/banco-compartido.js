@@ -351,6 +351,8 @@
     P.qs = []; P.res = []; P.orden = [];
     if (d && d.open) d.close();
     if (RE_HASH.test(location.hash || "")) quitarHash();
+    /* así, si vuelve a tocar el mismo enlace, se abre de nuevo */
+    ultimo = "";
   }
   window.lpPracticaAbrir = practicar;
 
