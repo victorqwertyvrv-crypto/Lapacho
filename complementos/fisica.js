@@ -85,7 +85,7 @@
       h: ["calc"]},
     {id: "emag", re: /electromagnet|induccion|campo magnetico/,
       f: () => ["\\phi = B \\cdot A", "\\epsilon = -\\frac{\\Delta \\phi}{\\Delta t}"],
-      v: () => "φ es el flujo magnético (Wb), B el campo magnético (T), el área de la espira es A (m²), ε la tensión inducida (V) y Δt el tiempo en que cambia el flujo (s); el signo menos indica que la corriente inducida se opone al cambio (ley de Lenz)",
+      v: () => "φ es el flujo magnético (Wb), B el campo magnético (T), A la superficie de la espira (m²), ε la tensión inducida (V) y Δt el tiempo en que cambia el flujo (s); el signo menos indica que la corriente inducida se opone al cambio (ley de Lenz)",
       p: () => "Una espira de 0,02 m² está en un campo magnético de 0,5 T que se anula en 0,1 segundos. ¿Cuánto vale el flujo al principio? ¿Qué tensión se induce? ¿Qué pasaría si el campo se anulara en la mitad del tiempo?",
       h: ["calc"]},
     {id: "ondas", re: /\bondas?\b|sonido|acustic/,
@@ -103,7 +103,7 @@
       h: ["calc"]},
     {id: "fluidos", re: /fluido|presion|arquimedes|pascal/,
       f: () => ["p = \\frac{F}{A}", "p = \\rho \\cdot g \\cdot h", "E = \\rho \\cdot g \\cdot V_s"],
-      v: () => "p es la presión (Pa), F la fuerza (N), el área es A (m²), ρ la densidad del líquido (kg/m³), g = 9,8 m/s², h la profundidad (m), E el empuje (N) y Vs el volumen sumergido (m³)",
+      v: () => "p es la presión (Pa), F la fuerza (N), A la superficie (m²), ρ la densidad del líquido (kg/m³), g = 9,8 m/s², h la profundidad (m), E el empuje (N) y Vs el volumen sumergido (m³)",
       p: () => "El tanque de agua de una casa está 6 m por encima de la canilla de la cocina. ¿Qué presión tiene el agua en la canilla? (densidad del agua: 1000 kg/m³; g = 9,8 m/s²) ¿Y si el tanque estuviera 3 m más arriba?",
       h: ["calc"]},
     {id: "moderna", re: /fisica moderna|fotoelectric|cuantic|dualidad/,
@@ -137,6 +137,219 @@
       exp: "Experiencia: con un rollo de papel higiénico se arma en el pasillo o en el patio un Sistema Solar a escala (un cuadradito equivale a unos 10 millones de kilómetros: Mercurio a 6 cuadraditos del Sol, la Tierra a 15, Marte a 23, Júpiter a 78 y Neptuno a 450). Antes de desplegarlo, cada grupo anota dónde cree que va a quedar cada planeta; después lo compara con el modelo",
       h: ["calc"]}
   ];
+
+  /* v161: un proyecto propio por tema (modo «Proyecto»): desafío, producto, audiencia, disparador, medición,
+     construcción, prototipo, preguntas de las semanas 3 y 4, y materiales. */
+  const PROY = {
+    cine: {q: "¿A qué velocidad pasan los autos, las motos y las bicis por la calle de la escuela, y cuántos metros recorren en un segundo de distracción?",
+      prod: "Informe con tablas y gráficos sobre la velocidad de los vehículos frente a la escuela y un cartel para la puerta que muestre cuántos metros se recorren en un segundo de distracción a cada velocidad",
+      aud: "las familias y los cursos de primer año, en la salida de la escuela",
+      disp: "se cuenta cuántos metros recorre un auto a 40 km/h mientras alguien mira el celular durante dos segundos y se pregunta si la calle de la escuela es segura para cruzar",
+      med: "Miden en la vereda un tramo de 20 m con cinta métrica y toman con el cronómetro del celular el tiempo que tardan en recorrerlo autos, motos, bicis y peatones; calculan la velocidad en m/s y en km/h y la registran en una tabla",
+      cons: "gráficos de posición en función del tiempo hechos con «Graficar funciones» de Lapacho y diseño del cartel con la distancia recorrida en un segundo de distracción",
+      proto: "Primera versión del cartel con los datos medidos y los cálculos",
+      s3: "¿A qué velocidad pasan los vehículos por la calle de la escuela? ¿Cómo lo medimos y qué tan confiable es la medición?",
+      s4: "¿Cómo mostramos los datos en gráficos y en un cartel que se entienda de un vistazo?",
+      mat: "Cinta métrica de 20 m, cronómetro (sirve el del celular), conos o tizas para marcar el tramo y chalecos reflectivos"},
+    din: {q: "¿Cómo se puede frenar un huevo que cae desde 3 metros sin que se rompa, y qué tiene que ver eso con el cinturón de seguridad y el casco?",
+      prod: "Envase protector para un huevo crudo que cae desde 3 m, probado en una competencia abierta, y un póster que explique por qué el cinturón, el casco y el airbag salvan vidas",
+      aud: "los otros cursos, en una competencia en el patio",
+      disp: "se suelta un huevo crudo desde 1 m sobre una bandeja y otro sobre un almohadón, y se pregunta por qué uno se rompe y el otro no",
+      med: "Prueban distintos materiales (papel, cartón, bolsas, telgopor) soltando un objeto de prueba desde alturas crecientes; miden la altura, la masa del envase y el tiempo de caída, y registran qué diseño amortigua mejor",
+      cons: "envase con materiales reciclados que alargue el tiempo de frenado del huevo, sin superar los 100 g",
+      proto: "Prototipo del envase probado con un objeto de prueba antes del huevo",
+      s3: "¿Qué materiales y formas alargan el tiempo de frenado? ¿Qué muestran nuestras pruebas?",
+      s4: "¿Cómo construimos un envase liviano que proteja el huevo, y cómo lo explicamos con las leyes de Newton?",
+      mat: "Huevos crudos, cartón, papel, bolsas, telgopor, cinta adhesiva, balanza de cocina y cinta métrica"},
+    emec: {q: "¿Desde qué altura hay que soltar una bolita para que complete el rizo de una montaña rusa casera, y por qué nunca vuelve a subir a la misma altura?",
+      prod: "Montaña rusa para bolitas hecha con tubos de cartón o media manguera, con al menos un rizo, y un póster con las transformaciones de la energía y la velocidad calculada y medida en cada tramo",
+      aud: "las familias y los otros cursos, en la muestra de ciencias de la escuela",
+      disp: "se suelta una bolita por una canaleta desde distintas alturas y se pregunta hasta dónde llega del otro lado",
+      med: "Sueltan la bolita desde distintas alturas, miden con el celular (cámara lenta) el tiempo que tarda en recorrer un tramo recto al pie de la rampa, calculan su velocidad y la comparan con la que da la conservación de la energía",
+      cons: "montaña rusa con soporte de cartón y cinta, con la altura de largada y el rizo elegidos a partir de los cálculos",
+      proto: "Primera pista con una bajada y una subida, con la tabla de alturas y velocidades",
+      s3: "¿Cuánta energía se pierde por rozamiento en nuestra pista? ¿Coincide la velocidad medida con la calculada?",
+      s4: "¿Qué altura de largada y qué tamaño de rizo necesita nuestra montaña rusa para que la bolita no se caiga?",
+      mat: "Bolitas, tubos de cartón o media manguera, cartón, cinta adhesiva, cinta métrica y celular con cámara lenta"},
+    trab: {q: "¿Cuánta potencia desarrolla cada uno de nosotros al subir una escalera, y cómo se compara con la de los aparatos de casa?",
+      prod: "Ranking de potencias del curso al subir la escalera de la escuela, comparadas en un afiche con la de una lámpara, una licuadora, un caloventor y un motor de moto",
+      aud: "las familias y los otros cursos, en la muestra de ciencias de la escuela",
+      disp: "dos estudiantes suben la misma escalera, uno caminando y otro corriendo, y se pregunta quién hizo más trabajo y quién desarrolló más potencia",
+      med: "Miden la altura de la escalera (escalón por escalón), la masa de cada voluntario con una balanza y el tiempo de subida con el cronómetro del celular; calculan el trabajo y la potencia de cada uno",
+      cons: "afiche con el ranking, las cuentas de cada caso y la comparación con las potencias que figuran en las etiquetas de los aparatos",
+      proto: "Tabla con las mediciones y los cálculos de trabajo y potencia, revisada por otro equipo",
+      s3: "¿Qué trabajo y qué potencia desarrolla cada voluntario? ¿Qué datos hacen falta y cómo los medimos?",
+      s4: "¿Cómo comparamos nuestras potencias con las de los aparatos de casa en un afiche claro?",
+      mat: "Cinta métrica, balanza de baño, cronómetro (sirve el del celular) y etiquetas de potencia de aparatos de la casa"},
+    calor: {q: "¿Se puede calentar agua o comida solo con el sol de Tucumán y una caja de cartón? ¿Qué materiales guardan mejor el calor?",
+      prod: "Horno solar hecho con una caja de cartón, papel de aluminio y una tapa transparente, probado en el patio, y un informe con las curvas de temperatura de cada diseño",
+      aud: "las familias y los otros cursos, en la feria de ciencias de la escuela",
+      disp: "se dejan al sol del mediodía dos vasos con agua, uno envuelto en papel negro y otro en papel de aluminio, y se pregunta cuál se calienta más y por qué",
+      med: "Registran con un termómetro la temperatura del agua dentro del horno cada 5 minutos durante una hora y la comparan con la de un vaso al sol sin horno; calculan el calor absorbido con Q = m · c · ΔT",
+      cons: "horno solar con aislante en las paredes, interior negro y reflectores de aluminio, ajustado según las mediciones",
+      proto: "Primera versión del horno con su tabla de temperaturas",
+      s3: "¿Cuánto sube la temperatura en nuestro horno y cuánto calor absorbe el agua? ¿Qué diseño funciona mejor?",
+      s4: "¿Qué cambios hacemos al horno (aislante, color, reflectores) para que caliente más?",
+      mat: "Cajas de cartón, papel de aluminio, film transparente o acetato, pintura o cartulina negra, diarios para aislar y termómetros"},
+    term: {q: "¿Cómo puede la llama de una vela mover un barquito? ¿Qué parte del calor se convierte en movimiento y cuánta se pierde?",
+      prod: "Barquitos a vapor «pop-pop» hechos con latas y sorbetes metálicos, probados en una carrera, y un póster que compare su rendimiento con el de un motor de auto y una central térmica",
+      aud: "las familias y los otros cursos, en la muestra de ciencias de la escuela",
+      disp: "se pone una vela encendida debajo de un tubito de metal con agua, en un barquito sobre una bandeja, y se pregunta de dónde sale la energía que lo mueve",
+      med: "Miden cuánto tarda cada barquito en recorrer la bandeja, cuánta parafina se consume (pesando la vela antes y después) y estiman la energía entregada por la vela y la que se convierte en movimiento; calculan el rendimiento",
+      cons: "barquito con caldera de lata o sorbete metálico, con la forma y el tamaño de la caldera elegidos según las pruebas",
+      proto: "Primer barquito que se mueve, con su tabla de tiempos y consumo de vela",
+      s3: "¿Cuánta energía entrega la vela y cuánta llega al movimiento? ¿Por qué el rendimiento es tan bajo?",
+      s4: "¿Qué cambios hacemos a la caldera para que el barquito sea más rápido?",
+      mat: "Latas de aluminio limpias, sorbetes metálicos o caños finos de cobre, velas de té, una bandeja o batea con agua, balanza de cocina y cronómetro"},
+    ener: {q: "¿En qué se gasta la energía eléctrica de nuestra escuela y cuánto se podría ahorrar?",
+      prod: "Informe de consumo de la escuela, con una propuesta de ahorro presentada a la dirección, y carteles junto a las llaves de luz con el consumo de cada aparato",
+      aud: "la dirección y el resto de la comunidad educativa",
+      disp: "se lee la potencia en la etiqueta de un caloventor, una lámpara LED y un proyector, y se pregunta cuál gasta más en una jornada de clases",
+      med: "Recorren la escuela y registran en una planilla cada aparato, su potencia (de la etiqueta) y las horas de uso por día; calculan la energía en kWh por mes y el costo con el precio del kWh de la factura",
+      cons: "informe con tablas y gráficos del consumo por aula y por tipo de aparato, y una propuesta de ahorro con cuánto se ahorraría por mes",
+      proto: "Planilla completa del relevamiento, con los cálculos revisados",
+      s3: "¿Cuánta energía consume cada aparato de la escuela por mes? ¿Qué parte se pierde como calor?",
+      s4: "¿Qué cambios proponemos para ahorrar y cuánto se ahorraría?",
+      mat: "Planilla de relevamiento, calculadora, una factura de luz de ejemplo (sin datos personales) y etiquetas de los aparatos"},
+    soc: {q: "¿Podría nuestra escuela abastecerse con energía solar? ¿Cuántos paneles harían falta, cuánto costarían y en cuántos años se pagarían?",
+      prod: "Propuesta para la dirección y la cooperadora: cuántos paneles solares cubrirían el consumo de la escuela, dónde irían en el techo, cuánto costarían y en cuántos años se recuperaría la inversión",
+      aud: "la dirección, la cooperadora y las familias",
+      disp: "se compara la factura de luz de un mes de la escuela (sin datos personales) con lo que genera un panel solar de 400 W en un día de sol en Tucumán",
+      med: "Estiman el consumo mensual de la escuela con las facturas, averiguan cuántas horas de sol pleno hay en Tucumán en cada estación y calculan cuántos paneles hacen falta; buscan precios actuales de paneles e inversores",
+      cons: "plano del techo con la ubicación de los paneles, cuentas de energía y costos, y una comparación con la matriz energética argentina",
+      proto: "Borrador de la propuesta con las cuentas, revisado por otro equipo",
+      s3: "¿Cuánta energía consume la escuela y cuántos paneles harían falta? ¿Qué pasa en invierno, con menos horas de sol?",
+      s4: "¿Cuánto costaría la instalación y en cuántos años se recuperaría lo invertido?",
+      mat: "Facturas de luz de la escuela (sin datos personales), calculadora, plano o foto aérea del techo y precios de paneles solares"},
+    elec: {q: "¿Cómo se conectan las luces de una casa para que, si una se quema, las demás sigan prendidas, y cuánto cuesta por mes tenerlas encendidas?",
+      prod: "Maqueta de una casa con su instalación eléctrica (luces LED en paralelo, interruptores y un timbre) y un afiche con el consumo mensual y el costo de la iluminación de una casa real",
+      aud: "las familias y los otros cursos, en la muestra de ciencias de la escuela",
+      disp: "se arma frente al grupo una guirnalda de luces en serie, se saca una lamparita y se pregunta por qué en una casa no pasa lo mismo cuando se quema una lámpara",
+      med: "Arman circuitos en serie y en paralelo con pilas, LED y cables; miden con un multímetro (si hay) la tensión y la corriente, y comprueban la ley de Ohm; calculan la potencia y el consumo en kWh de las luces de una casa",
+      cons: "maqueta de cartón con el circuito en paralelo, un interruptor por ambiente y el esquema eléctrico dibujado con sus símbolos",
+      proto: "Esquema eléctrico de la maqueta y circuito de prueba armado en la mesa",
+      s3: "¿Qué diferencia hay entre conectar en serie y en paralelo? ¿Qué muestran nuestras mediciones?",
+      s4: "¿Cómo armamos la instalación de la maqueta y cuánto consume por mes una casa real?",
+      mat: "Pilas de 9 V o portapilas, LED con resistencias, cables, interruptores, un timbre o zumbador, cartón para la maqueta y multímetro (si hay)"},
+    emag: {q: "¿Cómo se convierte el movimiento en electricidad y la electricidad en movimiento? ¿Podemos construir un motor y un generador con materiales simples?",
+      prod: "Motor eléctrico casero que gira con una pila y un imán, y un generador con imán y bobina que prende un LED, con un póster que explique cómo funciona la central de un dique de la provincia",
+      aud: "las familias y los otros cursos, en la muestra de ciencias de la escuela",
+      disp: "se acerca y se aleja un imán de una bobina conectada a un LED (o a un multímetro) y se pregunta de dónde sale la corriente si no hay ninguna pila",
+      med: "Prueban cómo cambia la tensión inducida (con un multímetro o el brillo de un LED) al mover el imán más rápido, con más vueltas de alambre o con imanes más fuertes, y registran los resultados en una tabla",
+      cons: "motor de una vuelta de alambre de cobre esmaltado sobre una pila, y generador con una bobina de muchas vueltas y un imán que se mueve dentro",
+      proto: "Primer motor que gira y bobina de prueba con su tabla de mediciones",
+      s3: "¿De qué depende la tensión que se induce en la bobina? ¿Qué muestran nuestras pruebas?",
+      s4: "¿Cómo construimos un motor que gire y un generador que prenda un LED?",
+      mat: "Alambre de cobre esmaltado, imanes de neodimio, pilas, LED, lija, clips y multímetro (si hay)"},
+    ondas: {q: "¿Cómo podemos construir instrumentos con materiales reciclados que den notas afinadas, y de qué depende que un sonido sea más agudo o más grave?",
+      prod: "Orquesta de instrumentos hechos con materiales reciclados (botellas, tubos, cuerdas, cajas) que toca una canción en un acto, con una ficha de cada instrumento que explique de qué depende su frecuencia",
+      aud: "toda la escuela, en un acto o en la muestra de fin de año",
+      disp: "se soplan botellas con distinta cantidad de agua y se pregunta por qué cada una suena distinto",
+      med: "Miden la frecuencia de cada nota con una aplicación de afinador del celular y la relacionan con el largo del tubo, la cantidad de agua o la tensión de la cuerda; calculan la longitud de onda con v = λ · f; con «Ruido del aula» de Lapacho comparan el volumen de cada instrumento",
+      cons: "instrumentos afinados (al menos una escala) y un arreglo sencillo de una canción conocida",
+      proto: "Primer instrumento afinado con su tabla de frecuencias",
+      s3: "¿De qué depende la frecuencia de cada instrumento? ¿Qué muestran nuestras mediciones con el afinador?",
+      s4: "¿Cómo afinamos nuestros instrumentos para tocar juntos una canción?",
+      mat: "Botellas de vidrio, tubos de PVC o cartón, bandas elásticas, cajas, tanzas, agua y un celular con aplicación de afinador"},
+    optica: {q: "¿Cómo se forma una imagen en una cámara o en el ojo? ¿Podemos construir una cámara y un periscopio que funcionen sin electricidad?",
+      prod: "Cámara oscura y periscopio construidos con cajas de cartón, espejos y una lupa, con un póster que compare la cámara con el ojo humano",
+      aud: "las familias y los otros cursos, en la muestra de ciencias de la escuela",
+      disp: "se oscurece el aula, se hace un agujero chico en una cartulina que tapa la ventana y se pregunta por qué en la pared de enfrente aparece el patio dado vuelta",
+      med: "Miden en la cámara oscura cómo cambia el tamaño de la imagen según la distancia al objeto y al fondo, y con un láser o una linterna comprueban las leyes de la reflexión con espejos y de la refracción con un vaso con agua",
+      cons: "cámara oscura con pantalla de papel manteca y periscopio con dos espejos a 45°, decorados y con instrucciones de uso",
+      proto: "Primera cámara oscura y esquema de rayos del periscopio",
+      s3: "¿Cómo cambia la imagen en la cámara oscura? ¿Qué ángulo necesitan los espejos del periscopio?",
+      s4: "¿Cómo construimos la cámara y el periscopio para que se vea nítido?",
+      mat: "Cajas de cartón, papel manteca, espejos chicos, lupa, cinta, linterna y un vaso con agua"},
+    fluidos: {q: "¿Cómo hace un submarino para hundirse y salir a flote, y cómo levanta un auto un gato hidráulico? ¿Podemos construir los dos con botellas y jeringas?",
+      prod: "Ludión (submarino de botella) y elevador hidráulico con jeringas y mangueras, presentados en la muestra con la explicación de los principios de Pascal y de Arquímedes",
+      aud: "las familias y los otros cursos, en la muestra de ciencias de la escuela",
+      disp: "se aprieta una botella cerrada llena de agua con un sobrecito de kétchup o una pipeta adentro, y se pregunta por qué baja al apretar y sube al soltar",
+      med: "Miden el empuje pesando objetos en el aire y sumergidos (con un dinamómetro o una balanza de cocina), y comparan la fuerza en jeringas de distinto diámetro conectadas por una manguera",
+      cons: "ludión que baja y sube a voluntad y elevador con jeringas que levanta un objeto, con el cálculo de la presión y de la fuerza en cada émbolo",
+      proto: "Primer ludión que funciona y circuito de dos jeringas de prueba",
+      s3: "¿Cuánto empuje recibe cada objeto? ¿Por qué la jeringa chica empuja a la grande con menos fuerza?",
+      s4: "¿Cómo construimos el ludión y el elevador para que funcionen bien en la muestra?",
+      mat: "Botellas de plástico con tapa, pipetas o sobrecitos de kétchup, jeringas de distinto tamaño, manguera fina, balanza de cocina o dinamómetro"},
+    moderna: {q: "¿Dónde y con qué inclinación conviene poner un panel solar en la escuela para que genere más electricidad?",
+      prod: "Informe con mediciones y una propuesta de ubicación e inclinación para un panel solar en la escuela, con un póster que explique el efecto fotoeléctrico",
+      aud: "la dirección y las familias, en la muestra de ciencias de la escuela",
+      disp: "se tapa de a poco la celda de una calculadora solar y se pregunta por qué deja de funcionar aunque haya luz en el aula",
+      med: "Con un panel solar chico (o la celda de una calculadora y un multímetro) miden la tensión según la inclinación, la hora del día, la sombra y el color de la luz (con papel celofán), y registran los datos en tablas",
+      cons: "propuesta con un plano del patio o del techo, la inclinación elegida según las mediciones y la explicación con E = h · f de por qué no toda luz sirve igual",
+      proto: "Tablas de mediciones con sus gráficos, revisadas por otro equipo",
+      s3: "¿Cómo cambia lo que genera el panel según la inclinación, la hora y el color de la luz?",
+      s4: "¿Dónde y con qué inclinación ubicamos el panel, y cómo lo explicamos con el modelo de fotones?",
+      mat: "Panel solar chico o calculadora solar, multímetro (si hay), transportador, papel celofán de colores y linterna"},
+    nuclear: {q: "¿Conviene que la Argentina construya más centrales nucleares? ¿Qué beneficios y qué riesgos tiene la energía nuclear, y para qué más se usa?",
+      prod: "Muestra «Lo nuclear en la Argentina» con paneles sobre Atucha, el reactor RA-10, la medicina nuclear y la gestión de los residuos, y un debate abierto con las familias",
+      aud: "las familias y los otros cursos, en una jornada abierta",
+      disp: "se lee una noticia reciente sobre el reactor RA-10 o la central Atucha y se pregunta qué sabe el grupo de la energía nuclear y qué miedos o dudas tiene",
+      med: "Calculan con E = m · c² la energía de la fisión y la comparan con la de quemar la misma masa de nafta; con fichas de dominó modelizan la reacción en cadena; buscan datos oficiales de la generación nucleoeléctrica en la Argentina",
+      cons: "paneles con datos, esquemas de un reactor y una línea de tiempo de la energía nuclear en el país; preparación de los argumentos para el debate",
+      proto: "Borradores de los paneles con sus fuentes, revisados por otro equipo",
+      s3: "¿Cuánta energía libera la fisión comparada con un combustible? ¿Qué hace el RA-10 y para qué sirve en medicina?",
+      s4: "¿Cómo armamos los paneles de la muestra y qué argumentos llevamos al debate?",
+      mat: "Fichas de dominó, afiches, impresiones de datos oficiales y calculadora"},
+    relat: {q: "¿Por qué el GPS del celular dejaría de funcionar bien si no se tuviera en cuenta la relatividad?",
+      prod: "Podcast o video corto que explique a estudiantes de otros cursos por qué el GPS necesita la relatividad, con el reloj de luz dibujado y las cuentas del atraso de los relojes",
+      aud: "los estudiantes de otros cursos, por los canales de la escuela",
+      disp: "se abre la aplicación de mapas del celular y se pregunta cómo sabe dónde estamos y qué pasaría si sus relojes atrasaran una millonésima de segundo",
+      med: "Calculan cuántos metros de error produce un atraso de una millonésima de segundo en una señal que viaja a la velocidad de la luz, y con la fórmula de la dilatación del tiempo calculan cuánto atrasa un reloj a distintas velocidades",
+      cons: "guion del podcast o del video, con el reloj de luz animado o dibujado y las cuentas explicadas paso a paso",
+      proto: "Guion del podcast revisado por otro equipo",
+      s3: "¿Cuánto error produce un pequeño atraso de los relojes? ¿Qué dice la relatividad sobre el tiempo?",
+      s4: "¿Cómo lo contamos en un podcast o un video que entienda alguien de otro curso?",
+      mat: "Celulares para grabar, hojas y reglas para dibujar el reloj de luz, calculadora"},
+    astro: {q: "¿Cómo se puede saber la hora y la época del año mirando el Sol y las estrellas desde el patio de la escuela?",
+      prod: "Reloj de sol en el patio de la escuela y una noche de observación del cielo para las familias, con un mapa del cielo de Tucumán de esa época del año",
+      aud: "las familias, en una noche de observación en la escuela",
+      disp: "se clava un palo en el patio y se marca su sombra a las 9, a las 12 y a las 15, y se pregunta qué nos dice la sombra sobre el movimiento del Sol",
+      med: "Registran durante varias semanas la dirección y el largo de la sombra del palo al mediodía; arman el Sistema Solar a escala con papel higiénico y calculan cuánto tarda la luz de cada planeta en llegar a la Tierra",
+      cons: "reloj de sol orientado al norte con las horas marcadas, y un mapa del cielo con las constelaciones que se ven desde Tucumán en esa época",
+      proto: "Primera versión del reloj de sol con las marcas de las horas comprobadas",
+      s3: "¿Cómo cambia la sombra a lo largo del día y de las semanas? ¿Qué nos dice del movimiento de la Tierra?",
+      s4: "¿Cómo construimos un reloj de sol que marque bien la hora y preparamos la noche de observación?",
+      mat: "Palo o varilla, tizas, brújula (sirve la del celular), cartón, rollo de papel higiénico y una aplicación de mapa del cielo"}
+  };
+  const proyDe = (L, tn, a) => { const x = L[0]; if (!x) return null; if (x.id === "emec" && /trabajo|potencia/.test(tn)) return PROY.trab; if (x.id === "calor" && a === "10") return PROY.term; return PROY[x.id] || null; };
+  const minus = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const sinPunto = s => String(s).replace(/[.\s]+$/, "");
+
+  function enProyecto(o, L, a, tn){
+    const P = proyDe(L, tn, a);
+    if (!P || !o.producto) return;
+    const viejo = sinPunto(o.producto);
+    const reemplazar = s => String(s).split(viejo).join(P.prod).split(minus(viejo)).join(minus(P.prod));
+    for (const k in o) if (typeof o[k] === "string" && o[k] && k !== "producto") o[k] = reemplazar(o[k]);
+    o.producto = P.prod + ".";
+    if (typeof o.pregunta === "string") o.pregunta = o.pregunta.replace(/^¿Cómo podemos usar lo que aprendemos sobre .+? barrio\?/, P.q).replace(/ante una audiencia de fuera del aula:/, `ante ${P.aud}:`);
+    if (typeof o.fundamentacion === "string") o.fundamentacion = o.fundamentacion.replace(/a partir de una pregunta vinculada con la vida cotidiana de los estudiantes\./, `a partir de una pregunta vinculada con la vida cotidiana de los estudiantes: «${P.q}»`);
+    const editar = (k, f) => { if (typeof o[k] === "string" && o[k]) o[k] = lineas(o[k]).map(f).filter(l => l !== null).join("\n"); };
+    editar("etapa1", l => /^-\s*Situación disparadora vinculada con/.test(l) ? `- Situación disparadora: ${P.disp}. Se presenta el título y el desafío del proyecto.` : l);
+    if (typeof o.etapa4 === "string" && o.etapa4 && !o.etapa4.includes(P.med)){
+      const E = lineas(o.etapa4), k = E.findIndex(l => /^-\s*Búsqueda y análisis de información/.test(l));
+      E.splice(k >= 0 ? k + 1 : 0, 0, `- ${P.med}.`);
+      o.etapa4 = E.join("\n");
+    }
+    editar("etapa5", l => /^-\s*Boceto del producto y acuerdo sobre su formato\.?$/.test(l) ? `- Boceto del producto y acuerdo sobre su formato: ${P.cons}.` : l);
+    editar("intermedios", l => /^-\s*Borrador o prototipo del producto final/.test(l) ? `- ${P.proto}; se revisa con la rúbrica.` : l);
+    if (typeof o.intermedios === "string" && o.intermedios && !/Tabla de mediciones/.test(o.intermedios)){
+      const I = lineas(o.intermedios), k = I.findIndex(l => /^-\s*Síntesis de la información/.test(l));
+      I.splice(k >= 0 ? k + 1 : I.length, 0, "- Tabla de mediciones con sus unidades y los cálculos que usa el producto, corregida con devolución del docente.");
+      o.intermedios = I.join("\n");
+    }
+    editar("difusion", l => /^-\s*Presentación del producto ante una audiencia de fuera del aula/.test(l) ? `- Presentación del producto ante ${P.aud}.` : l);
+    editar("semanal", l => /^Semana 3: ¿Qué preguntas sobre .+ nos faltan responder/.test(l) ? `Semana 3: ${P.s3}` : /^Semana 4: ¿Cómo construimos el producto final\?/.test(l) ? `Semana 4: ${P.s4}` : l);
+    if (typeof o.recursos === "string"){
+      let R = lineas(o.recursos).filter(l => l.trim());
+      R = R.map(l => /^-\s*Materiales para la experiencia\s*$/i.test(l) ? "- " + P.mat : l);
+      if (!R.some(l => l.includes(P.mat))) R.push("- " + P.mat);
+      o.recursos = R.join("\n");
+    }
+    /* en un proyecto, la pregunta guía es la del desafío */
+    o.pregunta_g = P.q;
+  }
 
   const MAX_F = 5;
   const temas = tn => {
@@ -280,10 +493,11 @@
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica" || !ctx.tema) return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
-    if (modo !== "clase" && modo !== "secuencia") return o;
+    if (modo !== "clase" && modo !== "secuencia" && modo !== "proyecto") return o;
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
     const L = temas(tn);
     if (!L.length) return o;
+    if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia") arreglarSim(o, tn);
     if (modo === "clase") enClase(o, L, a, tn); else enSecuencia(o, L, a, tn);
