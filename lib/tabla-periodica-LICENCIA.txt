@@ -1,0 +1,18 @@
+Tabla periódica de Lapacho: licencia de los datos
+
+El archivo tabla-periodica-2026-12.json se armó a partir de Periodic-Table-JSON,
+de Bowserinator y colaboradores:
+https://github.com/Bowserinator/Periodic-Table-JSON
+Ese proyecto toma sus datos de Wikipedia y los publica con la licencia
+Creative Commons Atribución-CompartirIgual 3.0 (CC BY-SA 3.0):
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Cambios hechos para Lapacho: se tradujeron al castellano los nombres de los
+elementos, las categorías y los estados; se dejaron solo los campos que usa la
+tabla (número, símbolo, masa, posición, período, grupo, bloque, estado,
+configuración electrónica, capas, electronegatividad, puntos de fusión y
+ebullición, densidad); se quitó el elemento 119, que no fue descubierto.
+
+Por la cláusula CompartirIgual, este archivo de datos se comparte con la misma
+licencia CC BY-SA 3.0. La licencia alcanza solo a este archivo de datos, no al
+resto de Lapacho. La app muestra la fuente al pie de la tabla.
