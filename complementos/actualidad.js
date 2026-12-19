@@ -1,0 +1,149 @@
+/* Lapacho: conexión con la actualidad en el inicio de la clase (desde la versión 156).
+   Al sugerir una clase (modo «Una clase»), busca en el tema una relación con algo que los estudiantes ven hoy en
+   las noticias, las redes o el barrio (apuestas en línea, dengue, olas de calor, inteligencia artificial,
+   elecciones, el litio del NOA, los 50 años del golpe de 1976…) y la suma al inicio:
+   - si el primer paso del inicio era genérico («se presenta una situación vinculada con…»), lo reemplaza;
+   - si ya tenía un disparador concreto, la suma como segundo paso;
+   - en Matemática, si el inicio ya es un problema concreto, la suma al desarrollo como aplicación;
+   - en el cierre suma volver a esa pregunta y responderla entre todos, para que la clase cierre donde empezó.
+   No afirma noticias con fecha: pide llevar un titular reciente (de un diario de esa semana), así la propuesta
+   sigue siendo actual cualquier año. Algunas relaciones tienen prioridad en su época (dengue a fin de verano,
+   monóxido en invierno, incendios a fines del invierno, olas de calor en verano, zafra de mayo a noviembre).
+   Lo que el docente editó no se toca: la app solo cambia los campos que siguen sugeridos.
+   No guarda nada. Envuelve sugerencias(). Expone window.lpActualidad(tema, materia) para otros complementos.
+   Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
+(function(){
+  "use strict";
+  if (typeof window.sugerencias !== "function") return;
+  const sinTildes = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  /* re: se busca en el tema (sin tildes). no: si también aparece esto, no vale. m: materias donde vale (si falta, todas). mes: meses de prioridad.
+     t: el paso del inicio. q: la pregunta que se retoma al cierre. */
+  /* elecciones presidenciales: 2027 y después cada cuatro años */
+  const proxPresid = y => { let a = 2027; while (a < y) a += 4; return a; };
+  const CAT = [
+    /* Matemática */
+    {re: /porcentaj|descuento|\binteres|aumento/, m: ["matematica", "economia"], t: "se lleva un aviso real de ofertas («30 % de descuento», «2×1», «la segunda unidad al 70 %» o una promo de días de descuentos en línea) y se pregunta: «¿Cuál de estas ofertas conviene de verdad? ¿Cómo lo sabemos?»", q: "¿Cuál de las ofertas convenía?"},
+    {re: /probabilidad|\bazar\b|aleatori|combinatori/, m: ["matematica"], t: "se lleva un titular reciente sobre las apuestas en línea entre adolescentes y se pregunta: «Si las apuestas son un juego de azar, ¿por qué casi siempre gana la casa?»", q: "¿Por qué casi siempre gana la casa?"},
+    {re: /estadistic|grafico|encuesta|promedio|mediana|frecuencia/, m: ["matematica", "informatica", "sociologia", "geografia", "economia"], t: "se muestra un gráfico de una noticia de esa semana (una encuesta, los precios o el clima) y se pregunta: «¿Qué dice este gráfico y qué no dice? ¿Podría estar armado para engañar?»", q: "¿Qué decía el gráfico de la noticia y qué no decía?"},
+    {re: /funcion(es)? lineal|pendiente|ordenada|funcion afin|proporcionalidad directa/, m: ["matematica"], t: "se comparan dos planes de datos móviles o dos tarifas de viaje en aplicación, con un costo fijo y otro por uso, y se pregunta: «¿Desde cuántos gigas o kilómetros conviene uno u otro?»", q: "¿Desde cuándo convenía cada plan?"},
+    {re: /exponencial|crecimiento|potencia/, m: ["matematica"], t: "se muestra cómo se viraliza un video (1 persona lo comparte con 3, esas 3 con 3 más…) y se pregunta: «¿Cuántas personas lo vieron después de diez pasos? ¿Por qué un rumor llega tan rápido a todos?»", q: "¿Cuántas personas lo vieron después de diez pasos?"},
+    {re: /proporcion|regla de tres|razon(es)? y proporc/, m: ["matematica"], t: "se lleva el precio de un mismo producto en dos tamaños (un paquete chico y uno familiar) sacado de un súper o de un catálogo de esa semana, y se pregunta: «¿El grande siempre es más barato por kilo?»", q: "¿El paquete grande era más barato por kilo?"},
+    /* Ciencias naturales */
+    {re: /dengue|mosquito|epidemi|enfermedad(es)? transmisib/, m: ["biologia", "geografia", "etica"], mes: [1, 2, 3, 4, 5], t: "se lleva una noticia reciente sobre el dengue en Tucumán o en el NOA (casos, descacharrado o vacuna) y se pregunta: «¿Por qué cada fin de verano vuelve el dengue? ¿Qué se puede hacer desde la casa?»", q: "¿Por qué vuelve el dengue cada verano y qué se puede hacer?"},
+    {re: /^(la )?celula|organizacion celular|estructura (y organizacion )?celular|tejido/, m: ["biologia"], t: "se lleva una noticia reciente sobre un avance con células (piel cultivada para personas quemadas, células madre o carne hecha en laboratorio) y se pregunta: «¿De qué estamos hechos? ¿Se puede fabricar un pedazo de cuerpo?»", q: "¿De qué estamos hechos y se puede fabricar un tejido?"},
+    {re: /microorganism|bacteri|virus|infecci|antibiotic/, m: ["biologia"], t: "se lleva un titular reciente sobre una enfermedad que circula (dengue, gripe o bacterias resistentes a los antibióticos) y se pregunta: «¿Qué es lo que nos enferma? ¿Se puede ver?»", q: "¿Qué era lo que nos enfermaba y cómo lo explican ahora?"},
+    {re: /inmun|vacuna/, m: ["biologia", "educacion_fisica"], t: "se lleva una noticia reciente sobre vacunación (una campaña, la vacuna contra el dengue o la baja de vacunación en la adolescencia) y se pregunta: «¿Qué le hace una vacuna al cuerpo?»", q: "¿Qué le hace una vacuna al cuerpo?"},
+    {re: /genetic|\badn\b|\bherencia|\bgen(es)?\b|cromosom|mendel/, m: ["biologia", "etica", "historia"], t: "se lee una noticia sobre la restitución de un nieto o una nieta por Abuelas de Plaza de Mayo y se pregunta: «¿Cómo puede un análisis de sangre probar de quién es nieta una persona?»", q: "¿Cómo prueba el ADN un parentesco?"},
+    {re: /alimenta|nutricion|nutrient|dieta|digest/, no: /fotosintesis|ciclo/, t: "se llevan dos envases del kiosco con los octógonos negros del etiquetado frontal y se pregunta: «¿Qué nos avisan estos sellos? ¿Cambian lo que elegimos comprar?»", q: "¿Qué avisaban los sellos de los envases?"},
+    {re: /ecosistema|biodiversidad|yunga|ambiente|ambiental|contaminacion|deforest/, m: ["biologia", "geografia", "quimica", "etica", "tecnologia"], mes: [7, 8, 9, 10], t: "se lleva una noticia reciente sobre incendios en las yungas o la quema de caña en Tucumán y se pregunta: «¿Qué se pierde cuando se quema un monte? ¿A quiénes afecta el humo?»", q: "¿Qué se pierde cuando se quema un monte?"},
+    {re: /clima|calentamiento|efecto invernadero|atmosfera|tiempo meteorol|temperatura/, m: ["biologia", "geografia", "fisica", "quimica"], mes: [11, 12, 1, 2, 3], t: "se lleva el aviso de una alerta por calor extremo del Servicio Meteorológico Nacional y se pregunta: «¿Los veranos de Tucumán son más calurosos que cuando sus abuelos eran chicos? ¿Cómo lo podríamos comprobar?»", q: "¿Los veranos son más calurosos que antes? ¿Cómo lo sabemos?"},
+    {re: /\bagua\b|hidrosfera|ciclo del agua|cuenca|potabil/, m: ["biologia", "geografia", "fisica", "quimica"], t: "se lleva una noticia reciente sobre cortes de agua, crecidas o sequía en Tucumán y se pregunta: «¿De dónde viene el agua que sale de la canilla de casa?»", q: "¿De dónde viene el agua de la canilla?"},
+    {re: /energia|electric|circuito|corriente|potencia electrica|consumo/, m: ["fisica", "quimica", "tecnologia", "biologia"], t: "se lleva una factura de luz (sin datos personales) o una noticia sobre cortes por alto consumo en una ola de calor, y se pregunta: «¿Qué aparato de la casa gasta más? ¿Por qué se corta la luz cuando hace mucho calor?»", q: "¿Qué aparato gastaba más y por qué se corta la luz con calor?"},
+    {re: /movimiento|velocidad|aceleracion|\bmru|cinematica/, m: ["fisica"], t: "se lleva una noticia sobre controles de velocidad en rutas o fotomultas y se pregunta: «¿Cuántos metros recorre un auto a 110 km/h en el segundo que el conductor mira el celular?»", q: "¿Cuántos metros se recorren en un segundo de distracción?"},
+    {re: /vector|desplazamiento|fuerza(s)? resultante/, m: ["fisica", "matematica"], t: "se muestra en una aplicación de mapas el recorrido de un colectivo entre dos barrios de la ciudad, con la distancia que marca la aplicación y la distancia en línea recta, y se pregunta: «¿Por qué no coinciden? ¿Cuál de las dos es el desplazamiento?»", q: "¿Por qué no coincidían el recorrido y la distancia en línea recta?"},
+    {re: /universo|sistema solar|astronom|planeta|gravit|satelit/, t: "se lleva una noticia reciente sobre una misión a la Luna o un satélite argentino (como los SAOCOM) y se pregunta: «¿Por qué un satélite no se cae? ¿Cuánto se tarda en llegar a la Luna?»", q: "¿Por qué el satélite no se cae?"},
+    {re: /sonido|\bondas?\b|acustic/, t: "se pregunta cuántas horas por día usan auriculares y a qué volumen, y se lee la recomendación de la Organización Mundial de la Salud para cuidar la audición: «¿Por qué el volumen alto daña el oído si no duele?»", q: "¿Por qué el volumen alto daña el oído?"},
+    {re: /\bluz\b|optica|\blentes?\b|reflexion de la luz|refraccion/, m: ["fisica", "quimica", "biologia", "artistica", "tecnologia"], t: "se mira una foto sacada con el celular en modo retrato o con un filtro y se pregunta: «¿Qué hace la cámara con la luz? ¿La foto muestra lo que vimos?»", q: "¿Qué hacía la cámara con la luz?"},
+    {re: /combustion|oxidacion|reaccion(es)? quimica|gases/, mes: [5, 6, 7, 8], t: "se lleva una noticia de invierno sobre intoxicaciones con monóxido de carbono por braseros o estufas y se pregunta: «¿Por qué una llama azul es más segura que una amarilla? ¿Por qué hay que dejar una ventana abierta?»", q: "¿Por qué hay que ventilar cuando hay una estufa prendida?"},
+    {re: /litio|bateria|pila|mineral/, t: "se lleva una noticia reciente sobre la extracción de litio en la Puna (Catamarca, Jujuy y Salta) y se pregunta: «¿Qué tiene que ver la batería de un celular con los salares del NOA?»", q: "¿Qué tiene que ver la batería del celular con los salares?"},
+    {re: /plastico|polimer|reciclaj|residuo|basura/, t: "se lleva una noticia reciente sobre microplásticos o sobre el reciclado en San Miguel de Tucumán y se pregunta: «¿Adónde va la botella que tiramos hoy? ¿Cuánto tarda en desaparecer?»", q: "¿Adónde iba la botella que tiramos?"},
+    {re: /solucion(es)?|mezcla|separacion de fases|azucar|soluto/, m: ["quimica"], t: "se lleva una noticia sobre la zafra en Tucumán y se pregunta: «¿Cómo se pasa del jugo de la caña al azúcar del almacén?»", q: "¿Cómo se pasa del jugo de caña al azúcar?", mes: [5, 6, 7, 8, 9, 10, 11]},
+    {re: /acido|\bbases?\b|\bph\b/, m: ["quimica", "biologia"], t: "se lleva un titular reciente sobre bebidas energéticas o gaseosas en adolescentes y se pregunta: «¿Por qué una gaseosa puede dañar los dientes?»", q: "¿Por qué la gaseosa daña los dientes?"},
+    {re: /adiccion|consumo problematico|tabaco|vapeador|alcohol/, t: "se lleva una noticia reciente sobre el uso de vapeadores en adolescentes y se pregunta: «¿Vapear es menos dañino que fumar? ¿Cómo lo sabemos?»", q: "¿Vapear es menos dañino? ¿Qué aprendimos?"},
+    /* Ciencias sociales */
+    {re: /dictadura|golpe de estado|terrorismo de estado|proceso de reorganizacion|1976/, t: y => `se recuerda que pasaron ${y - 1976} años del golpe del 24 de marzo de 1976, se lee el titular de una noticia reciente de Abuelas de Plaza de Mayo y se pregunta: «¿Por qué se sigue hablando de esto ${y - 1976} años después?»`, q: y => `¿Por qué se sigue hablando de la dictadura ${y - 1976} años después?`},
+    {re: /democracia|eleccion|voto|sufragio|partido(s)? politic|ciudadania/, m: ["etica", "historia", "sociologia", "filosofia", "comunicacion", "economia"], t: y => `se recuerda que desde los 16 años se puede votar y que en ${proxPresid(y)} hay elecciones presidenciales, y se pregunta: «¿Quiénes de este curso podrán votar? ¿Qué cambia si los jóvenes no votan?»`, q: "¿Qué cambia si los jóvenes no votan?"},
+    {re: /constitucion|derechos humanos|derechos del nino|discrimin|igualdad/, m: ["etica", "historia", "sociologia", "filosofia", "psicologia", "economia", "geografia"], t: "se lleva una noticia reciente de la provincia sobre un derecho que se reclama (a la salud, a la educación o a no ser discriminado) y se pregunta: «¿Qué derecho está en juego? ¿Quién lo tiene que garantizar?»", q: "¿Qué derecho estaba en juego y quién lo garantiza?"},
+    {re: /independencia|congreso de tucuman|1816|revolucion de mayo|guerras de independencia/, t: "se muestra una foto actual de la Casa Histórica de Tucumán con turistas y se pregunta: «¿Por qué miles de personas viajan hasta acá para ver una casa? ¿Qué pasó adentro?»", q: "¿Por qué la Casa Histórica atrae a tanta gente?"},
+    {re: /revolucion industrial|trabajo|empleo|industria/, m: ["historia", "economia", "sociologia", "geografia", "etica"], t: "se lleva un titular reciente sobre trabajos que cambian con la inteligencia artificial o las aplicaciones de reparto, y se pregunta: «¿Pasó algo parecido cuando llegaron las máquinas a las fábricas?»", q: "¿Qué se parece entre las máquinas de entonces y la inteligencia artificial de hoy?"},
+    {re: /migracion|poblacion|demograf|censo|urbaniz/, m: ["historia", "geografia", "sociologia", "economia", "etica"], t: "se muestran datos del último censo nacional (INDEC) sobre Tucumán y se pregunta: «¿Cuántos de nosotros tenemos familiares que se fueron a vivir a otra provincia o a otro país? ¿Por qué se fueron?»", q: "¿Por qué la gente se va de su lugar?"},
+    {re: /actividad(es)? economica|produccion|agricultur|agroindustri|economias regionales|circuito productivo/, m: ["geografia", "economia", "historia", "sociologia"], mes: [5, 6, 7, 8, 9, 10, 11], t: "se lleva una noticia reciente sobre la zafra azucarera o la cosecha de limón en Tucumán, una de las principales zonas productoras de limón del mundo, y se pregunta: «¿Quiénes trabajan para que el limón llegue a otro país? ¿Qué pasa con el pueblo cuando termina la cosecha?»", q: "¿Quiénes trabajan en la cosecha y qué pasa cuando termina?"},
+    {re: /recursos naturales|mineria|extractiv/, t: "se lleva una noticia reciente sobre la extracción de litio en la Puna y se pregunta: «¿A quién le conviene el litio? ¿Qué pasa con el agua de las comunidades?»", q: "¿A quién le convenía el litio y qué pasaba con el agua?"},
+    {re: /inflacion|precio|mercado|oferta y demanda|canasta|dinero|moneda/, t: "se lleva el valor de la canasta básica del último informe del INDEC y el precio de tres productos del almacén del barrio, y se pregunta: «¿Por qué cambian los precios? ¿Quién los decide?»", q: "¿Por qué cambian los precios y quién los decide?"},
+    {re: /globaliz|comercio internacional|consumo/, t: "se mira la etiqueta de las zapatillas o del celular de alguien del curso y se pregunta: «¿Dónde se fabricó? ¿Por qué tan lejos? ¿Quiénes ganan con eso?»", q: "¿Dónde se fabricó y quiénes ganan con eso?"},
+    /* Lengua, comunicación e informática */
+    {re: /argumentat|opinion|debate|editorial/, m: ["lengua", "comunicacion", "etica", "filosofia"], t: "se lleva un debate que esté circulando esa semana en las redes (celulares en el aula, inteligencia artificial para hacer la tarea o la edad para tener redes) y se pregunta: «¿Quién tiene razón? ¿Qué razones da cada lado?»", q: "¿Qué razones daba cada lado del debate?"},
+    {re: /noticia|periodis|medios de comunicacion|desinformacion|fake/, t: "se muestra una imagen o un video viral de esa semana que haya resultado falso o hecho con inteligencia artificial, y se pregunta: «¿Cómo nos damos cuenta de que algo es falso antes de compartirlo?»", q: "¿Cómo nos damos cuenta de que algo es falso?"},
+    {re: /publicidad|propaganda|persuas/, t: "se miran dos publicidades de influencers que el curso conozca y se pregunta: «¿Esto es una opinión o un aviso pagado? ¿Cómo nos damos cuenta?»", q: "¿Era opinión o aviso pagado?"},
+    {re: /leyenda|\bmitos?\b|terror|fantastic/, m: ["lengua", "comunicacion", "artistica"], t: "se pregunta qué historias de miedo circulan en TikTok o en los grupos del curso y se las compara con una leyenda del NOA (el Familiar de los ingenios o la Salamanca): «¿Por qué seguimos contando historias de miedo?»", q: "¿Por qué seguimos contando historias de miedo?"},
+    {re: /poesia|poema|cancion|lirica|\brimas?\b/, t: "se escucha el fragmento de una canción que el curso esté escuchando esa semana (trap, cumbia o folklore) y se pregunta: «¿Es poesía? ¿Qué recursos usa para que se nos quede pegada?»", q: "¿La canción era poesía? ¿Qué recursos usaba?"},
+    {re: /algoritmo|programacion|inteligencia artificial|datos personales|redes sociales|internet|ciberseguridad|contrasena/, t: "se averigua qué les recomendó TikTok, YouTube o Instagram esa mañana y se pregunta: «¿Cómo sabe la aplicación qué mostrarnos? ¿Qué datos nuestros usa?»", q: "¿Cómo sabe la aplicación qué mostrarnos?"},
+    {re: /ciberacoso|grooming|convivencia|bullying|acoso/, t: "se lee una noticia reciente sobre ciberacoso entre adolescentes, sin nombres, y se pregunta: «¿Qué haría cada uno si pasara en el grupo del curso? ¿A quién se le puede pedir ayuda?»", q: "¿Qué haríamos si pasara en el grupo del curso?"},
+    /* Educación física, artística, tecnología */
+    {re: /deporte|futbol|voley|handball|basquet|atletismo|juego(s)? de conjunto|entrenamiento/, m: ["educacion_fisica"], t: "breve intercambio sobre una jugada o un partido del último Mundial o de un torneo de esa semana: «¿Qué hizo el equipo para defender o atacar juntos? ¿Qué lo hizo funcionar?»", q: "¿Qué hacía funcionar al equipo?"},
+    {re: /salud|habitos|actividad fisica|sedentar|postura/, m: ["educacion_fisica"], t: "breve intercambio sobre cuántas horas por día pasan sentados frente a una pantalla, con la recomendación de la Organización Mundial de la Salud de una hora diaria de actividad física para adolescentes: «¿Llegamos?»", q: "¿Llegamos a la hora diaria de actividad física?"},
+    {re: /material(es)?|artefacto|tecnologia|proceso(s)? productivo|innovacion/, m: ["tecnologia"], t: "se lleva un objeto de uso diario que haya cambiado en los últimos años (un cargador, una zapatilla o un envase) y se pregunta: «¿De qué está hecho? ¿Por qué lo cambiaron?»", q: "¿Por qué cambiaron el objeto?"},
+    {re: /imagen|fotografia|audiovisual|cine|video|arte digital|diseno/, m: ["artistica", "comunicacion", "tecnologia", "informatica"], t: "se muestran dos imágenes, una real y otra hecha con inteligencia artificial, y se pregunta: «¿Cuál es cuál? ¿Una imagen hecha por una máquina es arte?»", q: "¿Una imagen hecha por una máquina es arte?"},
+    {re: /identidad|adolescen|grupo de pares|emocion|autoestima/, m: ["psicologia", "etica", "sociologia", "taller"], t: "se pregunta cuánto se parece lo que muestran en sus redes a cómo se sienten de verdad, y se mira una noticia reciente sobre adolescentes y redes sociales: «¿Las redes muestran quiénes somos?»", q: "¿Las redes muestran quiénes somos?"}
+  ];
+
+  function mesClase(){
+    try { const f = (document.getElementById("fecha") || {}).value; const m = /^\d{4}-(\d{2})/.exec(f || ""); if (m) return +m[1]; } catch (e) {}
+    return new Date().getMonth() + 1;
+  }
+  function buscar(tema, materia){
+    const t = sinTildes(tema);
+    if (!t.trim()) return null;
+    const mes = mesClase();
+    const vale = CAT.filter(x => x.re.test(t) && !(x.no && x.no.test(t)) && (!x.m || !materia || x.m.includes(materia)));
+    if (!vale.length) return null;
+    return vale.find(x => x.mes && x.mes.includes(mes)) || vale.find(x => !x.mes) || vale[0];
+  }
+  function anioClase(){
+    try { const f = (document.getElementById("fecha") || {}).value; const m = /^(\d{4})-/.exec(f || ""); if (m) return +m[1]; } catch (e) {}
+    return new Date().getFullYear();
+  }
+  const txt = (v, y) => typeof v === "function" ? v(y) : v;
+  window.lpActualidad = (tema, materia) => { const x = buscar(tema, materia), y = anioClase(); return x ? {texto: txt(x.t, y), pregunta: txt(x.q, y)} : null; };
+
+  const GENERICO = /^(Se presenta|Se plantea|Se muestra|Breve intercambio)\b[^«]*\bvinculad[oa]s? con\b/i;
+  const sinFin = s => String(s).replace(/[.\s]+$/, "");
+  const items = s => typeof window.itemsLista === "function" ? window.itemsLista(s || "") : String(s || "").split("\n").map(x => x.replace(/^[-•]\s*/, "").trim()).filter(Boolean);
+  const lista = L => typeof window.toList === "function" ? window.toList(L) : L.map(x => "- " + x).join("\n");
+  const punto = x => /[.?!»]$/.test(x) ? x : x + ".";
+
+  function sumar(o, ctx){
+    if (!o || !ctx || !ctx.tema || !o.inicio) return o;
+    let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
+    if (modo !== "clase") return o;
+    const x = window.lpActualidad(ctx.tema, ctx.materia);
+    if (!x) return o;
+    const ini = items(o.inicio);
+    if (/actualidad/i.test([o.inicio, o.desarrollo].join(" "))) return o;
+    const paso = "Conexión con la actualidad: " + x.texto;
+    /* si el disparador del inicio ya trata lo mismo, no se repite */
+    const pal = sinTildes(x.pregunta).split(/[^a-zñ]+/).filter(w => w.length >= 4), ab = sinTildes(ini[0] || "");
+    if (pal.length && pal.filter(w => ab.includes(w)).length >= Math.ceil(pal.length * 0.6)) return o;
+    const g = ini.findIndex(i => GENERICO.test(i));
+    if (g >= 0){
+      ini[g] = paso;
+      /* el paso que seguía hablaba del problema genérico */
+      if (ini[g + 1]) ini[g + 1] = ini[g + 1].replace(/sobre cómo resolverlo/i, "sobre qué responderían y por qué");
+      o.inicio = lista(ini.map(sinFin).map(punto));
+    } else if (ctx.materia === "matematica" && o.desarrollo){
+      /* en Matemática el inicio ya es un problema: la actualidad va como aplicación, para no abrir con dos problemas */
+      const des = items(o.desarrollo), k = des.findIndex(d => /^Preguntas para orientar/i.test(d));
+      des.splice(k >= 0 ? k : des.length, 0, "Aplicación a la actualidad: " + x.texto);
+      o.desarrollo = lista(des.map(sinFin).map(punto));
+    } else {
+      ini.splice(Math.min(1, ini.length), 0, paso);
+      o.inicio = lista(ini.map(sinFin).map(punto));
+    }
+    if (o.cierre){
+      const ci = items(o.cierre);
+      if (!ci.some(i => /actualidad/i.test(i))){
+        ci.splice(Math.max(0, ci.length - 1), 0, `Se vuelve a la pregunta de actualidad («${x.pregunta}»): se responde entre todos con lo aprendido y se compara con lo que se dijo ${g >= 0 || ctx.materia !== "matematica" ? "al empezar" : "en la clase"}`);
+        o.cierre = lista(ci.map(sinFin).map(punto));
+      }
+    }
+    return o;
+  }
+
+  const orig = window.sugerencias;
+  window.sugerencias = function(ctx){
+    const o = orig.apply(this, arguments);
+    try { return sumar(o, ctx); }
+    catch (e) { try { window.registrarError && window.registrarError("actualidad", e, "aviso"); } catch (e2) {} return o; }
+  };
+})();
