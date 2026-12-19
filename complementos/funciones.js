@@ -18,10 +18,10 @@
   const EJ = [
     {n: "MRU", f: ["2 + 3·t"], x: [0, 10], ex: "t (s)", ey: "x (m)", nota: "Posición en un MRU: parte de 2 m y avanza 3 m por segundo."},
     {n: "MRUV", f: ["2·t + 0,75·t²", "2 + 1,5·t"], x: [0, 8], ex: "t (s)", ey: "x (m) y v (m/s)", nota: "Posición (verde) y velocidad (rosa) en un MRUV con v₀ = 2 m/s y a = 1,5 m/s²."},
-    {n: "Caída libre", f: ["80 - 4,9·t²"], x: [0, 4.04], ex: "t (s)", ey: "altura (m)", nota: "Un objeto que cae desde 80 m, sin aire (g = 9,8 m/s²)."},
-    {n: "Recta", f: ["2x + 1", "-x + 4"], x: [-5, 5], ex: "x", ey: "y", nota: "Dos rectas: dónde se cortan es la solución del sistema."},
-    {n: "Parábola", f: ["x² - 4"], x: [-5, 5], ex: "x", ey: "y", nota: "Corta al eje x en -2 y en 2."},
-    {n: "Seno y coseno", f: ["sin(x)", "cos(x)"], x: [-7, 7], ex: "x (rad)", ey: "y", nota: ""}
+    {n: "Caída libre", f: ["80 − 4,9·t²"], x: [0, 4.04], ex: "t (s)", ey: "altura (m)", nota: "Un objeto que cae desde 80 m, sin aire (g = 9,8 m/s²)."},
+    {n: "Recta", f: ["2x + 1", "−x + 4"], x: [-5, 5], ex: "x", ey: "y", nota: "Dos rectas: dónde se cortan es la solución del sistema."},
+    {n: "Parábola", f: ["x² − 4"], x: [-5, 5], ex: "x", ey: "y", nota: "Corta al eje x en −2 y en 2."},
+    {n: "Seno y coseno", f: ["sen(x)", "cos(x)"], x: [-7, 7], ex: "x (rad)", ey: "y", nota: "Seno (verde) y coseno (rosa): repiten su forma cada 2π, unos 6,28 rad."}
   ];
   const F = {f: ["", "", ""], x0: "-5", x1: "5", ex: "x", ey: "y", nota: "", plot: null};
 
@@ -33,6 +33,21 @@
       .replace(/(\d)\s*([a-zA-Z(])/g, "$1*$2").replace(/\)\s*([a-zA-Z0-9(])/g, ")*$1");
     /* «sqrt*(» o «sin*(» por la regla anterior no pasa: las letras no se separan entre sí */
     return s;
+  }
+  /* el eje vertical se ajusta a los valores que toman las funciones en el intervalo (sin esto, una caída desde
+     80 m se veía entre −1,4 y 1,4); si el mínimo queda cerca del cero, el eje arranca en cero */
+  function rangoY(datos, a, b){
+    let lo = Infinity, hi = -Infinity;
+    try {
+      const ev = window.functionPlot.$eval.builtIn;
+      datos.forEach(dd => { for (let k = 0; k <= 240; k++){ const y = ev(dd, "fn", {x: a + (b - a) * k / 240}); if (typeof y === "number" && isFinite(y) && Math.abs(y) < 1e9){ if (y < lo) lo = y; if (y > hi) hi = y; } } });
+    } catch (e) { return undefined; }
+    if (!isFinite(lo) || !isFinite(hi)) return undefined;
+    if (lo > 0 && lo < (hi - lo) * 0.6) lo = 0;
+    if (hi < 0 && -hi < (hi - lo) * 0.6) hi = 0;
+    if (hi - lo < 1e-9){ lo -= 1; hi += 1; }
+    const m = (hi - lo) * 0.08;
+    return [lo - m, hi + m];
   }
   const num = v => { const n = parseFloat(String(v).replace(",", ".")); return isFinite(n) ? n : null; };
 
@@ -54,7 +69,7 @@
         <div class="cur-bar"><button type="button" class="btn btn-primary" data-lpfp="graficar">Graficar</button></div>
         <div id="lp-fp-notas" class="lp-fp-notas" role="status"></div>
         <div id="lp-fp-res"></div>
-        <p class="hint">Se escribe como en la carpeta: 2x + 1, x², 3·t, sqrt(x), sin(x). La variable puede ser x o t. Dibuja con function-plot, una librería libre que trabaja en este teléfono.</p>
+        <p class="hint">Se escribe como en la carpeta: 2x + 1, x², 3·t, √(x), sen(x). La variable puede ser x o t. Dibuja con function-plot, una librería libre que trabaja en este teléfono.</p>
       </div></div>`;
     (document.getElementById("app") || document.body).appendChild(d);
     d.addEventListener("input", e => { const k = e.target.dataset && e.target.dataset.lpfpv; if (!k) return; if (/^f\d$/.test(k)) F.f[+k[1]] = e.target.value; else F[k] = e.target.value; });
@@ -93,8 +108,12 @@
     G.innerHTML = "";
     if (!buenas.length){ N.textContent = `No pude entender ${malas.length > 1 ? "las funciones" : "la función"}. Revisá los paréntesis y la multiplicación (2·x o 2x).`; return; }
     try {
-      F.plot = window.functionPlot({target: G, width: ancho, height: alto, grid: true, xAxis: {domain: [a, b], label: F.ex || "x"}, yAxis: {label: F.ey || "y"}, data: buenas, tip: {xLine: true, yLine: true}});
+      F.plot = window.functionPlot({target: G, width: ancho, height: alto, grid: true, xAxis: {domain: [a, b], label: F.ex || "x"}, yAxis: {label: F.ey || "y", domain: rangoY(buenas, a, b)}, data: buenas, tip: {xLine: true, yLine: true}});
     } catch (e) { N.textContent = "No pude dibujar el gráfico. Revisá lo escrito."; return; }
+    /* los números de los ejes con coma decimal y signo menos tipográfico, como en la carpeta (también al hacer zoom) */
+    const ejes = () => G.querySelectorAll(".tick text").forEach(t => { const v = t.textContent, n = v.replace(/^[-\u2212]/, "\u2212").replace(/(\d)\.(\d)/, "$1,$2"); if (n !== v) t.textContent = n; });
+    ejes();
+    try { if (F.obs) F.obs.disconnect(); F.obs = new MutationObserver(ejes); F.obs.observe(G, {childList: true, subtree: true, characterData: true}); } catch (e) {}
     if (malas.length) N.textContent = `No pude entender: ${malas.join(" · ")}. Las demás están dibujadas.`;
     const pie = $id("lp-fp-pie");
     if (pie) pie.innerHTML = fs.filter(x => !malas.includes(x.t)).map(x => `<span><span class="lp-fp-dot" style="background:${COL[x.i]}"></span>${esc(x.t)}</span>`).join("") + (F.nota ? `<small>${esc(F.nota)}</small>` : "");
@@ -161,6 +180,6 @@
     document.head.appendChild(s);
   }
 
-  window.lpAcceso({id: "btn-funciones", nombre: "Graficar funciones", sub: "Rectas, parábolas, MRU y MRUV para proyectar", refs: ["btn-calc", "btn-mapamental", "btn-carteles", "btn-actos"], abrir,
+  window.lpAcceso({id: "btn-funciones", nombre: "Graficar funciones", sub: "Rectas, parábolas, MRU y MRUV para proyectar", refs: ["btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
     ruta: {id: "funciones", d: "Dibuja funciones para proyectar: rectas, parábolas, MRU y MRUV.", p: [[/grafic(ar|o de) (una )?funci(on|ones)|funcion lineal|funcion cuadratica|parabola|graficar (mru|mruv|recta)|grafico (posicion|velocidad)|x en funcion de t/, 6]]}});
 })();

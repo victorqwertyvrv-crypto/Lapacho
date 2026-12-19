@@ -230,7 +230,7 @@
         <tr><th>Aceleración (cuenta)</th><td>a = g·(sen θ − μ·cos θ) = ${n2(a)} m/s²</td></tr>
         <tr><th>Tiempo</th><td>${n2(fin ? S.info.tf / 1000 : t)} s</td></tr>
         <tr><th>Distancia recorrida</th><td>${n2(s)} m</td></tr>
-        <tr><th>Velocidad</th><td>${fin ? "llegó al final de la rampa" : n2(v) + " m/s"}${!fin && t > 0.2 && desliza ? ` (la cuenta da a·t = ${n2(a * t)} m/s)` : ""}</td></tr></tbody></table>
+        <tr><th>Velocidad</th><td>${fin ? `${n2(a * S.info.tf / 1000)} m/s al llegar al final de la rampa (v = a·t)` : n2(v) + " m/s"}${!fin && t > 0.2 && desliza ? ` (la cuenta da a·t = ${n2(a * t)} m/s)` : ""}</td></tr></tbody></table>
         <p class="hint">La masa del bloque no cambia la aceleración: la fuerza peso y el rozamiento crecen los dos con la masa.</p>`;
     }
     D.innerHTML = h;
@@ -319,6 +319,6 @@
     document.head.appendChild(s);
   }
 
-  window.lpAcceso({id: "btn-sim", nombre: "Simulaciones de física", sub: "Caída libre, choques y plano inclinado para proyectar", refs: ["btn-funciones", "btn-calc", "btn-mapamental", "btn-carteles", "btn-actos"], abrir,
+  window.lpAcceso({id: "btn-sim", nombre: "Simulaciones de física", sub: "Caída libre, choques y plano inclinado para proyectar", refs: ["btn-funciones", "btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
     ruta: {id: "simulaciones", d: "Simulaciones para proyectar: caída libre, choques y plano inclinado, con las cuentas al lado.", p: [[/simulac(ion|iones)|simulador|caida libre|plano inclinado|choques?( elastico| plastico)?|cantidad de movimiento|phet/, 6]]}});
 })();

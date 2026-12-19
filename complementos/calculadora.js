@@ -29,6 +29,16 @@
       .replace(/\bkmh\b/gi, "km/h").replace(/\blitros?\b/gi, "L").replace(/\bmetros?\b/gi, "m").replace(/\bkil[oó]metros?\b/gi, "km")
       .replace(/\bgramos?\b/gi, "g").replace(/\bkilos?\b|\bkilogramos?\b/gi, "kg").replace(/\bjoules?\b/gi, "J").replace(/\bnewtons?\b/gi, "N")
       .replace(/\bcalor[ií]as?\b/gi, "cal").replace(/\bkilocalor[ií]as?\b/gi, "kcal").replace(/\bvatios?\b|\bwatts?\b/gi, "W");
+    s = s.replace(/\b(a[nñ]os?)\b/gi, "year").replace(/\bd[ií]as?\b/gi, "day").replace(/\bsemanas?\b/gi, "week").replace(/\bmes(es)?\b/gi, "month");
+    /* «3 por 4» y «3 x 4» entre números: multiplicar */
+    s = s.replace(/([0-9.)])\s+(?:por|x)\s+(?=[0-9.(])/gi, "$1 * ");
+    /* porcentajes: «12 % de 250» */
+    s = s.replace(/([0-9.]+)\s*%\s*(?:de|del)\s+/gi, "($1/100) * ");
+    /* funciones como en la carpeta: sen, tg y ángulos en grados (30°) */
+    s = s.replace(/\bsen\s*\(/gi, "sin(").replace(/\btg\s*\(/gi, "tan(").replace(/\bra[ií]z\s*\(/gi, "sqrt(")
+      .replace(/([0-9.]+)\s*[°º](?!\s*[CFK]\b)/g, "$1 deg");
+    /* «100 km en 2 h»: si después de «en» viene un número, es una división, no un pasaje de unidad */
+    s = s.replace(/^(.+?)\s+en\s+([0-9.]+\s*[^\s].*)$/i, "($1) / ($2)");
     /* «a» o «en» al final: pasar de unidad */
     s = s.replace(/\s+(?:pasado\s+a|a|en|->|→)\s+([^\s].*)$/i, " to $1");
     return s;
@@ -41,6 +51,7 @@
       .replace(/(?<![.\d])\d{5,}(?=(?:\.\d+)?\b(?! ×))/g, m => m.replace(/\B(?=(\d{3})+(?!\d))/g, " "))
       .replace(/(\d)\.(\d)/g, "$1,$2")
       .replace(/\bdegC\b/g, "°C").replace(/\bdegF\b/g, "°F").replace(/\bminute\b/g, "min")
+      .replace(/\bdays?\b/g, "días").replace(/\bweeks?\b/g, "semanas").replace(/\bmonths?\b/g, "meses").replace(/\byears?\b/g, "años").replace(/\bdeg\b/g, "°")
       .replace(/\s*\/\s*/g, "/").replace(/\^2\b/g, "²").replace(/\^3\b/g, "³")
       .replace(/\btrue\b/g, "verdadero").replace(/\bfalse\b/g, "falso");
     return s;
@@ -141,6 +152,6 @@
     document.head.appendChild(s);
   }
 
-  window.lpAcceso({id: "btn-calc", nombre: "Calculadora con unidades", sub: "Cuentas y pasajes: km/h a m/s, J a cal, °C a K", refs: ["btn-mapamental", "btn-carteles", "btn-actos"], abrir,
+  window.lpAcceso({id: "btn-calc", nombre: "Calculadora con unidades", sub: "Cuentas y pasajes: km/h a m/s, J a cal, °C a K", refs: ["btn-ruido", "btn-dinam", "btn-rutinas"], junto: "btn-ruido", abrir,
     ruta: {id: "calculadora", d: "Hace cuentas con unidades y pasa de una unidad a otra, como en la carpeta.", p: [[/calculadora|pasaje de unidades|pasar (de )?unidades|convertir unidades|conversion(es)? de unidades|km\/h a m\/s|equivalencias?/, 6]]}});
 })();

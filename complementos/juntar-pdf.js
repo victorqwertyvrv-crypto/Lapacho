@@ -77,8 +77,12 @@
       if (!ok) return;
     }
   }
-  async function deLapacho(que){
-    if (J.ocupado) return;
+  /* si se toca otro botón mientras se arma un PDF, espera su turno en lugar de perderse */
+  function deLapacho(que){
+    J.cola = (J.cola || Promise.resolve()).then(() => armarDeLapacho(que)).catch(() => {});
+    return J.cola;
+  }
+  async function armarDeLapacho(que){
     J.ocupado = true; est("Preparando el PDF…");
     try {
       await window.lpLib("pdflib");
@@ -97,6 +101,7 @@
     } catch (e) { J.ocupado = false; lista(); est("No se pudo armar ese PDF. Probá descargarlo con su botón y sumarlo desde «PDF del teléfono».", true); }
   }
   async function juntar(){
+    if (J.cola) await J.cola; /* primero terminan de sumarse los que estaban en camino */
     if (!J.items.length || J.ocupado) return;
     J.ocupado = true; lista(); est("Juntando…");
     try {
@@ -151,6 +156,6 @@
     document.head.appendChild(s);
   }
 
-  window.lpAcceso({id: "btn-juntarpdf", nombre: "Juntar PDFs", sub: "Planificación, prueba y ficha en un solo archivo", refs: ["btn-tabla", "btn-sim", "btn-funciones", "btn-calc", "btn-mapamental", "btn-carteles", "btn-actos"], abrir,
+  window.lpAcceso({id: "btn-juntarpdf", nombre: "Juntar PDFs", sub: "Planificación, prueba y ficha en un solo archivo", refs: ["btn-tarjetas", "btn-lectura", "btn-coher", "btn-preg"], junto: "btn-tarjetas", abrir,
     ruta: {id: "juntarpdf", d: "Arma un solo PDF con la planificación, la prueba, la ficha o PDFs del teléfono.", p: [[/juntar (los )?pdfs?|unir (los )?pdfs?|combinar (los )?pdfs?|un solo pdf|todo en un pdf|pdf (unico|junto)/, 6]]}});
 })();

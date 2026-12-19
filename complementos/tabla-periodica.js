@@ -169,6 +169,6 @@
     document.head.appendChild(s);
   }
 
-  window.lpAcceso({id: "btn-tabla", nombre: "Tabla periódica", sub: "Los 118 elementos con su ficha, para proyectar", refs: ["btn-sim", "btn-funciones", "btn-calc", "btn-mapamental", "btn-carteles", "btn-actos"], abrir,
+  window.lpAcceso({id: "btn-tabla", nombre: "Tabla periódica", sub: "Los 118 elementos con su ficha, para proyectar", refs: ["btn-sim", "btn-funciones", "btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
     ruta: {id: "tablaperiodica", d: "La tabla periódica interactiva con la ficha de cada elemento.", p: [[/tabla periodica|elementos quimicos|configuracion electronica|electronegatividad|masa atomica|numero atomico/, 6]]}});
 })();
