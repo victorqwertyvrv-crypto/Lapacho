@@ -635,6 +635,142 @@
     }
   }
 
+  /* lo que les interesa hoy a los estudiantes: con qué conectar el tema (t), una actividad (act)
+     y algo que circula en redes para comprobar con lo aprendido (red) */
+  const INT = {
+    cine: {t: "la velocidad de un remate o de un pique en un partido de fútbol y los récords de los velocistas",
+      act: "filman con el celular a un compañero que corre 20 m en el patio, miden el tiempo cuadro por cuadro, calculan su velocidad y la comparan con la de un jugador profesional en un pique (unos 9 m/s)"},
+    din: {t: "por qué el arquero retrocede al atajar un tiro fuerte, cómo se impulsa una patineta y por qué el casco de la moto y el cinturón salvan vidas",
+      act: "miran en cámara lenta (muchos celulares graban a 240 cuadros por segundo) un salto en patineta o el pique de una pelota y marcan las fuerzas que actúan en cada momento",
+      red: "que los astronautas flotan porque en el espacio no hay gravedad"},
+    emec: {t: "los saltos de los personajes de los videojuegos, las montañas rusas y los toboganes de agua",
+      act: "graban con el celular en cámara lenta una pelota que rebota, miden la altura de cada rebote contra una pared con cinta métrica y calculan cuánta energía pierde en cada uno",
+      red: "que una moneda que se tira desde un edificio muy alto puede matar a alguien"},
+    calor: {t: "el celular y la consola que se calientan al jugar, el mate y el helado",
+      act: "miden con un termómetro cuánto se enfría en 20 minutos el agua de un vaso común y la de un termo, y explican qué hace el termo para conservar la temperatura",
+      red: "que el agua caliente se congela más rápido que la fría"},
+    ener: {t: "la batería del celular, los cargadores rápidos y el consumo de una consola o una computadora para jugar",
+      act: "leen en la etiqueta del cargador y de la batería del celular la potencia y la capacidad, y calculan cuánto tardaría en cargarse si no hubiera pérdidas",
+      red: "que los aparatos en espera, con la luz roja prendida, no consumen nada"},
+    soc: {t: "los autos eléctricos, el litio de la Puna y la electricidad que consumen la inteligencia artificial y los centros de datos",
+      act: "buscan en una fuente confiable cuánta electricidad usa un centro de datos grande y la comparan con lo que consume una ciudad como San Miguel de Tucumán",
+      red: "que los autos eléctricos no contaminan nada"},
+    elec: {t: "la batería del celular, los cargadores y las luces LED de las habitaciones",
+      act: "con la tarifa de una factura de luz calculan cuánto cuesta por mes cargar el celular todos los días y lo comparan con lo que cuesta un caloventor",
+      red: "que dejar el cargador enchufado sin el celular gasta mucha luz"},
+    emag: {t: "los parlantes, los auriculares inalámbricos, el cargador inalámbrico y las motos eléctricas",
+      act: "desarman un parlante viejo o un auricular roto y reconocen el imán y la bobina que convierten la corriente en sonido",
+      red: "que las pulseras con imanes curan dolores"},
+    ondas: {t: "la música, con los graves del parlante, el autotune, los auriculares con cancelación de ruido y el volumen que daña el oído",
+      act: "con una aplicación que mide decibeles miden el volumen de los auriculares al máximo y lo comparan con el límite recomendado para no dañar el oído (unos 85 dB, y por menos tiempo cuanto más fuerte)",
+      red: "que escuchar música muy fuerte no hace daño si es por poco tiempo"},
+    optica: {t: "las cámaras del celular, los filtros de las redes, los anteojos y las pantallas",
+      act: "con la cámara del celular fotografían un lápiz dentro de un vaso con agua y el arco iris que se forma en un CD, y explican cada imagen"},
+    fluidos: {t: "la natación, el buceo, los frenos hidráulicos de las motos y por qué flotan los barcos",
+      act: "hacen tres agujeros a distintas alturas en una botella llena de agua, filman los chorros y explican con la presión por qué uno llega más lejos que los otros"},
+    moderna: {t: "las cámaras del celular, los sensores de las puertas automáticas, los paneles solares y las computadoras cuánticas que aparecen en las noticias",
+      act: "miran con la cámara del celular el LED de un control remoto mientras aprietan un botón: ven la luz infrarroja que el ojo no ve, y discuten por qué",
+      red: "que las antenas 5G emiten una radiación tan peligrosa como los rayos X"},
+    nuclear: {t: "las series y películas sobre Chernóbil y la bomba atómica, la medicina nuclear y las centrales argentinas",
+      act: "comparan lo que muestra una serie o una película sobre un accidente nuclear con datos de fuentes confiables y separan lo que es cierto de lo dramatizado",
+      red: "que una banana es radiactiva"},
+    relat: {t: "el GPS de las aplicaciones de viajes y de los juegos con mapas, y las películas de viajes en el tiempo como Interestelar",
+      act: "analizan una escena de una película de ciencia ficción (por ejemplo, la del planeta cerca del agujero negro en Interestelar) y discuten qué es física y qué es ficción",
+      red: "que se puede viajar al pasado"},
+    astro: {t: "las fotos del telescopio James Webb, los lanzamientos de cohetes que se transmiten en vivo y las aplicaciones para mirar el cielo",
+      act: "con una aplicación gratuita de mapa del cielo identifican un planeta y una constelación desde el patio o desde su casa, y anotan a qué hora y hacia dónde los vieron",
+      red: "que la Luna llena cambia el comportamiento de las personas"}
+  };
+  function enIntereses(o, L, modo){
+    const x = L.map(y => INT[y.id]).find(Boolean);
+    if (!x) return;
+    const red = L.map(y => INT[y.id] && INT[y.id].red).find(Boolean);
+    if (typeof o.dua_imp === "string" && o.dua_imp) o.dua_imp = lineas(o.dua_imp).map(l =>
+      /^-\s*Vincular .+ con situaciones de la vida cotidiana y con los intereses del grupo\.$/.test(l)
+        ? `- Partir de lo que les interesa: ${x.t}.` + (modo === "clase" ? ` Una actividad posible: ${x.act}.` : "") : l).join("\n");
+    if (red && typeof o.edig === "string" && o.edig && !o.edig.includes("circula en redes")){
+      const E = lineas(o.edig);
+      E.splice(1, 0, `- Buscar un video que circula en redes sobre la idea de ${red} y comprobar con lo aprendido y con fuentes confiables si es cierto.`);
+      o.edig = E.join("\n");
+    }
+    if (modo === "secuencia" && typeof o.sc4_a === "string" && o.sc4_a && !o.sc4_a.includes(x.act)){
+      const S = lineas(o.sc4_a), k = S.findIndex(l => /^-\s*Situación problemática integradora/.test(l));
+      if (k >= 0){ S.splice(k + 1, 0, `- Actividad con algo de su mundo: ${may(x.act)}.`); o.sc4_a = S.join("\n"); }
+    }
+  }
+
+  /* clase 4 de la secuencia: situación problemática integradora concreta; ambiente (eai) y salud (esi) propios del tema */
+  const INTEG = {
+    cine: "un colectivo sale de la parada, acelera durante 10 s hasta llegar a 54 km/h, sigue así 2 minutos y frena en 5 s. Grafican la velocidad en función del tiempo y calculan la distancia que recorre en cada tramo",
+    din: "un auto de 1000 kg que va a 72 km/h frena hasta detenerse en 4 s. Calculan la aceleración, la fuerza de frenado y la fuerza que necesita un pasajero de 60 kg para no seguir de largo, y explican para qué sirve el cinturón",
+    emec: (a, t) => TR(t) ? "un ascensor de 600 kg sube 15 m en 20 s con velocidad constante. Calculan el trabajo que hace el motor, la potencia que desarrolla y cuánto cambiaría si subiera en 10 s (g = 9,8 m/s²)"
+      : "un carrito de montaña rusa de 300 kg parte del reposo a 20 m de altura. Calculan su velocidad abajo y a 5 m de altura, sin rozamiento, y discuten qué cambia si hay rozamiento (g = 9,8 m/s²)",
+    calor: a => a === "7" ? "dejan al sol dos botellas iguales con la misma cantidad de agua, una pintada de negro y otra de blanco; registran la temperatura cada 10 minutos durante media hora, arman una tabla y un gráfico y explican la diferencia"
+      : "para el mate se calienta 1 kg de agua de 20 °C a 80 °C en una pava eléctrica de 2000 W. Calculan el calor necesario (calor específico del agua: 4186 J/(kg·°C)), el tiempo mínimo y explican por qué en la práctica tarda más",
+    ener: "en una central hidroeléctrica el agua cae 50 m y pasan 10 m³ por segundo por las turbinas. Calculan la energía potencial que se transforma cada segundo y, con un rendimiento del 80 %, la potencia eléctrica que se obtiene (g = 9,8 m/s²)",
+    soc: "comparan tres formas de abastecer a 1000 casas que consumen 250 kWh por mes cada una (paneles solares, un parque eólico y una central a gas): la energía necesaria, el espacio que ocupa cada una, el costo aproximado y las emisiones, con datos que buscan en fuentes confiables",
+    elec: "en una habitación hay una lámpara de 10 W, un cargador de 20 W y una computadora de 300 W conectados en paralelo a 220 V. Calculan la corriente de cada aparato y la total, y con la tarifa de una factura, el costo por mes si la computadora funciona 4 horas por día",
+    emag: "explican con la ley de Faraday qué cambios aumentan la tensión que genera un imán que se mueve dentro de una bobina, y calculan qué relación de vueltas necesita un transformador que baja de 220 V a 12 V",
+    ondas: "en un recital, el sonido llega a la última fila, a 170 m del escenario, medio segundo después. Calculan la velocidad del sonido y la longitud de onda de una nota de 440 Hz, y discuten por qué se ponen parlantes a lo largo del predio",
+    optica: "un rayo de luz pasa del aire al agua formando 45° con la normal. Calculan el ángulo de refracción con la ley de Snell (n del agua = 1,33), dibujan la marcha del rayo y explican por qué la pileta parece menos profunda de lo que es",
+    fluidos: "calculan la presión del agua en el fondo de una pileta de 2 m, la fuerza que hay que hacer en un gato hidráulico con émbolos de 2 cm y 20 cm de diámetro para levantar un auto de 1000 kg, y el empuje que recibe un cuerpo de 50 litros sumergido (g = 9,8 m/s²)",
+    moderna: "comparan fotones de luz infrarroja (1000 nm), roja (700 nm), violeta (400 nm) y ultravioleta (300 nm): calculan la frecuencia y la energía de cada uno, deciden cuáles pueden arrancar electrones de un metal que necesita 3,6 · 10⁻¹⁹ J y explican por qué el ultravioleta quema la piel",
+    nuclear: "la fisión de 1 kg de uranio-235 libera unos 8 · 10¹³ J y quemar 1 kg de gas natural, unos 5 · 10⁷ J. Calculan cuántas veces más energía da el uranio y discuten ventajas y riesgos de cada fuente",
+    relat: "una nave viaja a la estrella más cercana, a 4,2 años luz, a 0,9 veces la velocidad de la luz. Calculan cuánto tarda vista desde la Tierra y cuánto tiempo pasa para la tripulación (factor γ ≈ 2,3), y discuten la paradoja de los gemelos",
+    astro: "calculan cuánto tardaría en llegar a Marte, a unos 225 millones de kilómetros en promedio, una sonda que viaja a 40 000 km/h, y cuántos minutos tarda una señal de radio en ir de la Tierra a Marte (300 000 km/s)"
+  };
+  const EAI = {
+    cine: "la movilidad sustentable, comparando el tiempo y las emisiones de ir a la escuela caminando, en bici, en colectivo o en auto",
+    din: "el consumo de combustible al acelerar y frenar de golpe, y el manejo eficiente",
+    emec: "la energía que se pierde por rozamiento y el frenado regenerativo de los autos eléctricos",
+    calor: "la aislación térmica de las casas y el gasto de gas y de electricidad en calefacción y en aire acondicionado durante el verano tucumano",
+    ener: "las lámparas LED y la etiqueta de eficiencia energética de los electrodomésticos",
+    soc: "la quema de caña y la generación de electricidad con el bagazo en los ingenios tucumanos, y la extracción de litio en la Puna",
+    elec: "el consumo de los aparatos en espera y qué hacer con las pilas y baterías usadas",
+    emag: "la generación hidroeléctrica en los diques de la provincia y su efecto sobre los ríos",
+    ondas: "la contaminación sonora en la ciudad, con bocinas, escapes libres y música a todo volumen",
+    optica: "la contaminación lumínica, que impide ver el cielo nocturno y desorienta a aves e insectos",
+    fluidos: "el cuidado del agua, con las pérdidas en las canillas, la presión de la red en los barrios altos y el riego",
+    moderna: "los paneles solares y los residuos electrónicos de celulares y computadoras",
+    nuclear: "la gestión de los residuos radiactivos y las emisiones de una central nuclear comparadas con las de una a gas",
+    astro: "la contaminación lumínica y la basura espacial que rodea la Tierra"
+  };
+  const SAL = {
+    cine: "la velocidad y la distancia de frenado en los siniestros viales, sobre todo en moto",
+    din: "el uso del casco y del cinturón de seguridad",
+    emec: "la seguridad en los juegos y deportes con altura y velocidad, como los toboganes, los trampolines y el skate",
+    ener: "el uso seguro del gas en casa, con buena ventilación, por el riesgo del monóxido de carbono en invierno",
+    soc: "el uso seguro del gas en casa, con buena ventilación, por el riesgo del monóxido de carbono en invierno",
+    emag: "el uso seguro de cargadores y aparatos eléctricos, lejos del agua",
+    calor: "la prevención del golpe de calor y de las quemaduras con agua caliente",
+    elec: "la prevención de accidentes eléctricos en casa, como las zapatillas sobrecargadas y los cables pelados, y para qué sirve el disyuntor",
+    ondas: "el cuidado de la audición con los auriculares y en los boliches",
+    optica: "el cuidado de los ojos, sin mirar el Sol ni un eclipse sin filtro, y el descanso de la vista frente a las pantallas",
+    fluidos: "la seguridad en el agua, en piletas, ríos y diques",
+    moderna: "la protección contra la radiación ultravioleta del sol",
+    nuclear: "la radioprotección en los estudios médicos, como las radiografías y la medicina nuclear",
+    astro: "la observación segura del Sol y de los eclipses"
+  };
+  function enIntegracion(o, L, a, tn, modo){
+    const de = M => L.map(x => val(M[x.id], a, tn)).find(Boolean);
+    const integ = de(INTEG), eai = de(EAI), sal = de(SAL);
+    const mapa = (k, f) => { if (typeof o[k] === "string" && o[k]) o[k] = lineas(o[k]).map(f).join("\n"); };
+    if (modo === "secuencia" && integ) mapa("sc4_a", l => /^-\s*Situación problemática integradora que pone en juego .+\.$/.test(l)
+      ? `- Situación problemática integradora, en grupos: ${integ}.` : l);
+    if (eai) mapa("eai", l => l.replace(/^(-\s*Analizar el impacto ambiental vinculado con .+?): uso de la energía, recursos naturales y residuos\.$/, `$1: ${eai}.`));
+    if (sal) mapa("esi", l => /^-\s*Cuidar el cuerpo y la salud: relacionar .+ con el cuidado del propio cuerpo y la prevención de riesgos\.$/.test(l)
+      ? `- Cuidar el cuerpo y la salud: ${sal}.` : l);
+    /* la sumativa dice qué combina, y retoma una idea previa del comienzo */
+    const idea = L.map(x => (val(IDEAS[x.id], a, tn) || [])[0]).find(Boolean);
+    if (typeof o.sumativa === "string" && o.sumativa && !o.sumativa.includes("La evaluación combina")){
+      const S = lineas(o.sumativa), k = S.findIndex(l => /situación problemática integradora/.test(l));
+      if (k >= 0){
+        S.splice(k + 1, 0, "- La evaluación combina un problema con números (datos, incógnita, fórmula, cuenta con unidades y respuesta), la explicación de un fenómeno cotidiano" + (idea ? ` y la revisión de una de las ideas del comienzo: «${may(idea)}».` : "."));
+        o.sumativa = S.join("\n");
+      }
+    }
+  }
+
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica" || !ctx.tema) return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
@@ -642,7 +778,7 @@
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
     const L = temas(tn);
     if (!L.length) return o;
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
