@@ -554,6 +554,77 @@
     /* una consigna sin números no se «resuelve con unidades» */
     F = F.map(l => l.startsWith(PRE_R) && !/\d/.test(l.slice(PRE_R.length)) ? l.slice(PRE_R.length) : l);
     o.ficha = F.join("\n");
+    enFicha2(o, L, a, tn);
+  }
+
+  /* Ficha del estudiante (desde la versión 173): problemas que faltaban, una pregunta de concepto del tema
+     en lugar de «Explicá… en qué consiste…» y una situación cercana en lugar de «Justificá… cerca de tu casa». */
+  const FICHA2 = {
+    calor: (a, tn) => a === "7" ? [
+      "Un vaso con agua a 80 °C queda sobre la mesa de una cocina que está a 25 °C. ¿Hasta qué temperatura baja el agua? ¿Cuántos grados bajó? ¿Hacia dónde pasó el calor?",
+      "El termómetro marca 12 °C a la mañana y 31 °C a la tarde en San Miguel de Tucumán. ¿Cuántos grados subió la temperatura? Si a la noche baja 9 °C, ¿qué temperatura marca?"
+    ] : a === "9" ? ["¿Cuánto calor hay que darle a 500 g de agua para calentarla de 20 °C a 80 °C? Calor específico del agua: 1 cal/(g·°C)."] : null,
+    emec: (a, tn) => /trabajo|potencia/.test(tn) ? null : [
+      "Se suelta un carrito de 4 kg desde 5 m de altura por una rampa sin rozamiento. Usá g = 10 m/s². ¿Cuánta energía potencial tiene arriba? ¿Con qué velocidad llega abajo?",
+      "Una pelota de 0,5 kg sale pateada a 20 m/s. ¿Qué energía cinética tiene? Si saliera a la mitad de esa velocidad, ¿tendría la mitad de energía? Hacé la cuenta."
+    ],
+    ener: () => [
+      "Una lámpara LED de 10 W entrega 4 J de luz por segundo. ¿Cuánta energía se transforma en calor por segundo? ¿Cuál es su rendimiento?",
+      "Un carrito de 4 kg se suelta desde 5 m de altura (g = 10 m/s²) y llega abajo a 8 m/s. ¿Cuánta energía potencial tenía arriba? ¿Cuánta energía cinética tiene abajo? ¿Cuánta se transformó en calor por el rozamiento?"
+    ]
+  };
+  const CONC = {
+    cine: a => a === "7" ? "Explicá con tus palabras la diferencia entre la distancia recorrida y el desplazamiento, con el ejemplo de tu camino a la escuela."
+      : "Explicá con tus palabras la diferencia entre velocidad y aceleración. ¿Puede un auto ir rápido y no tener aceleración? Da un ejemplo.",
+    din: () => "Explicá con tus palabras por qué un objeto que se mueve puede seguir moviéndose aunque nadie lo empuje. Da un ejemplo de la calle o de un deporte.",
+    emec: (a, tn) => /trabajo|potencia/.test(tn) ? "Explicá con tus palabras la diferencia entre trabajo y potencia, con el ejemplo de alguien que sube una escalera."
+      : "Explicá con tus palabras cómo se transforma la energía de una pelota que cae, desde que la soltás hasta que toca el piso.",
+    calor: () => "Explicá con tus palabras la diferencia entre calor y temperatura, con un ejemplo de la cocina o del mate.",
+    ener: () => "Explicá con tus palabras qué quiere decir que la energía se conserva pero se degrada, con el ejemplo de un celular que se calienta mientras carga.",
+    soc: () => "Explicá con tus palabras la diferencia entre una fuente de energía renovable y una no renovable, con un ejemplo de cada una que se use en Argentina.",
+    elec: () => "Explicá con tus palabras la diferencia entre tensión, corriente y resistencia, comparándolas con el agua que circula por una manguera.",
+    emag: () => "Explicá con tus palabras cómo se puede producir electricidad con un imán y una bobina, y dónde se usa.",
+    ondas: () => "Explicá con tus palabras qué transporta una onda y qué no transporta, con el ejemplo de la ola que hace la hinchada en la cancha.",
+    optica: () => "Explicá con tus palabras la diferencia entre la reflexión y la refracción de la luz, con un ejemplo de cada una.",
+    fluidos: () => "Explicá con tus palabras por qué un barco de acero flota y una piedra chica se hunde.",
+    moderna: () => "Explicá con tus palabras por qué decimos que la luz se comporta a veces como onda y a veces como partícula.",
+    nuclear: () => "Explicá con tus palabras la diferencia entre la fisión y la fusión nuclear, y dónde ocurre cada una.",
+    relat: () => "Explicá con tus palabras por qué el tiempo no pasa igual para todos según cómo se muevan, y por qué no lo notamos en la vida diaria.",
+    astro: () => "Explicá con tus palabras la diferencia entre una estrella, un planeta y una galaxia, con un ejemplo de cada uno."
+  };
+  const CERCA = {
+    cine: "En la puerta de la escuela el límite de velocidad es de 20 km/h. ¿Por qué creés que es tan bajo? Usá lo que aprendiste sobre la distancia que recorre un auto mientras el conductor reacciona.",
+    din: "¿Por qué cuesta más empujar un auto que una moto para que arranquen? Explicalo con lo que aprendiste sobre la masa y la fuerza.",
+    emec: (a, tn) => /trabajo|potencia/.test(tn) ? "Para llegar al quinto piso de un edificio podés usar el ascensor o la escalera. ¿Cambia el trabajo que se hace contra tu peso? ¿Y la potencia, si el ascensor tarda menos?" : "En la plaza hay un tobogán de 2 m de alto. ¿Por qué al bajar no llegás tan rápido como da la cuenta sin rozamiento? ¿Adónde va esa energía?",
+    calor: "¿Por qué el termo mantiene caliente el agua del mate, y por qué las casas con techo de chapa son tan calurosas en verano?",
+    ener: "Mirá la etiqueta de eficiencia energética de una heladera o un aire acondicionado. ¿Qué letra tiene y qué quiere decir?",
+    soc: "¿Qué cambio podrían hacer tu familia o la escuela para gastar menos energía sin perder comodidad? Calculá cuánto se ahorraría.",
+    elec: "¿Por qué no conviene enchufar muchos aparatos en una misma zapatilla? Explicalo con lo que aprendiste sobre la corriente.",
+    emag: "¿Cómo carga un celular con un cargador inalámbrico, sin cable? Explicalo con lo que aprendiste sobre la inducción.",
+    ondas: "¿Por qué escuchar música muy fuerte con auriculares daña el oído? ¿Qué podés hacer para cuidarlo?",
+    optica: "¿Por qué el fondo de una pileta parece menos profundo de lo que es? ¿Qué cuidado hay que tener antes de tirarse?",
+    fluidos: "¿Por qué se tapan los oídos al subir en auto a Tafí del Valle o al bajar al fondo de una pileta honda?",
+    moderna: "¿Por qué hay que usar protector solar aunque el día esté nublado? Explicalo con lo que aprendiste sobre la energía de los fotones.",
+    nuclear: "¿Qué estudios médicos usan sustancias radiactivas, y por qué no son peligrosos si se usan bien?",
+    relat: "Si viajaras en una nave muy rápida y volvieras a la Tierra después de unos años, ¿encontrarías a tus amigos con la misma edad que vos? Explicá por qué.",
+    astro: "¿Por qué la Luna cambia de forma a lo largo del mes? Mirala tres noches distintas y dibujá cómo la ves."
+  };
+  function enFicha2(o, L, a, tn){
+    if (typeof o.ficha !== "string" || !o.ficha || !L.length) return;
+    let F = lineas(o.ficha);
+    /* problemas: con un tema, los dos del tema; con dos temas, uno de cada uno */
+    const slots = L.length > 1 ? L.map(x => { const v = FICHA2[x.id] && FICHA2[x.id](a, tn); return v ? v[0] : null; })
+      : ((FICHA2[L[0].id] && FICHA2[L[0].id](a, tn)) || []);
+    if (slots.some(Boolean)){
+      let i = 0;
+      F = F.map(l => { if (!l.startsWith(PRE_R)) return l; const n = slots[i++]; return n ? PRE_R + n : l; });
+    }
+    const conc = L.map(x => CONC[x.id] && CONC[x.id](a, tn)).filter(Boolean);
+    const k = F.findIndex(l => /^Explicá con tus palabras (en qué consist|qué relación hay entre)/.test(l));
+    if (k >= 0 && conc.length) F.splice(k, 1, ...conc);
+    const c = L.map(x => typeof CERCA[x.id] === "function" ? CERCA[x.id](a, tn) : CERCA[x.id]).find(Boolean);
+    if (c) F = F.map(l => /^Justificá con tus palabras por qué conocer .+ sirve para entender algo que pasa cerca de tu casa o de la escuela\.$/.test(l) ? c : l);
+    o.ficha = F.join("\n");
   }
 
   /* «el docente presenta un ejemplo cotidiano de…» → una situación concreta para anticipar */
