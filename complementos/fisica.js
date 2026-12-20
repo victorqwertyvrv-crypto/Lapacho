@@ -69,6 +69,7 @@
       f: () => ["E_m = E_c + E_p", "\\eta = \\frac{E_{\\text{útil}}}{E_{\\text{total}}}"],
       v: () => "Em es la energía mecánica (J), Ec la cinética y Ep la potencial; η es el rendimiento (sin unidad, se puede expresar en porcentaje), Eútil la energía que se aprovecha y Etotal la que se consume",
       p: () => "Una lámpara LED consume 10 J por segundo y da 4 J de luz; una lámpara incandescente consume 60 J por segundo y da 3 J de luz. ¿Cuál es el rendimiento de cada una? ¿Adónde va el resto de la energía? ¿Cuál conviene y por qué?",
+      g: "¿Por qué una lámpara LED gasta menos electricidad que una incandescente si las dos iluminan parecido?",
       h: ["sim", "calc"]},
     {id: "soc", re: /energia y sociedad|matriz energetica|renovable/,
       f: () => ["E = P \\cdot t"],
@@ -490,6 +491,92 @@
     o.recursos = R.join("\n");
   }
 
+  /* ficha del estudiante: problemas del tema (la página daba los de dinámica en Fluidos, Física moderna, nuclear y relatividad) */
+  const FICHA = {
+    fluidos: [
+      "Un buzo baja a 10 m de profundidad en el dique El Cadillal. ¿Cuánta presión le agrega el agua? (densidad del agua: 1000 kg/m³; g = 9,8 m/s²) ¿Cuántas veces es la presión atmosférica, de unos 101 300 Pa?",
+      "Un bloque de madera de 0,001 m³ flota en el agua con la mitad de su volumen sumergido. ¿Qué empuje recibe? (densidad del agua: 1000 kg/m³; g = 9,8 m/s²) ¿Cuánto pesa el bloque?"
+    ],
+    moderna: [
+      "Un fotón de luz roja tiene una frecuencia de 4,6 · 10¹⁴ Hz. ¿Qué energía tiene? (h = 6,63 · 10⁻³⁴ J·s)",
+      "Para arrancar un electrón de un metal hacen falta 3,6 · 10⁻¹⁹ J. ¿Lo arranca un fotón de luz roja, de 3 · 10⁻¹⁹ J? ¿Y uno de luz violeta, de 5 · 10⁻¹⁹ J? Explicá qué pasa en cada caso."
+    ],
+    nuclear: [
+      "El yodo-131, que se usa en medicina nuclear, tiene un período de semidesintegración de 8 días. Si un hospital recibe 80 mg, ¿cuánto queda a los 8, a los 16 y a los 24 días?",
+      "Un núcleo de uranio-235 tiene 92 protones. ¿Cuántos neutrones tiene? ¿En qué se diferencia del uranio-238?"
+    ],
+    relat: [
+      "Un muón vive 2,2 microsegundos en reposo. Si viaja a 0,99 veces la velocidad de la luz (factor γ ≈ 7,1), ¿cuánto dura su vida para quien lo mide desde la Tierra?",
+      "¿Cuánta energía equivale a la masa de una moneda de 5 g? (c = 3 · 10⁸ m/s) Compará el resultado con lo que consume en un año una casa que gasta 3600 kWh (1 kWh = 3,6 · 10⁶ J)."
+    ],
+    soc: [
+      "Una familia cambia 8 lámparas de 60 W por lámparas LED de 9 W, que quedan prendidas 5 horas por día. ¿Cuántos kWh ahorra en un mes de 30 días?",
+      "Una heladera vieja consume 1,5 kWh por día y una nueva de clase A, 0,8 kWh. ¿Cuántos kWh por año ahorra el cambio? Si el kWh cuesta 150 pesos, ¿cuánto dinero es?"
+    ]
+  };
+  const PRE_R = "Resolvé (datos, incógnita, planteo y resultado con unidades): ";
+  function enFicha(o, L, a, tn){
+    if (typeof o.ficha !== "string" || !o.ficha) return;
+    let F = lineas(o.ficha), visto = false;
+    /* «Explicá con tus palabras…» repetido (Trabajo, energía mecánica y potencia) */
+    F = F.filter(l => { if (/^Explicá con tus palabras en qué consist/.test(l)){ if (visto) return false; visto = true; } return true; });
+    const g = L.map(x => val(x.g, a, tn)).find(Boolean);
+    F = F.map(l => g && /^Observá la situación sobre .+ que presenta tu docente y respondé: ¿qué creés que ocurre\? ¿Por qué\?$/.test(l)
+      ? `Respondé antes de la actividad: «${g}» Explicá por qué lo pensás.`
+      : l.replace("en qué consisten la energía y la sociedad", "qué relación hay entre la energía y la sociedad"));
+    const nuevos = L.map(x => FICHA[x.id]).find(Boolean);
+    if (nuevos){
+      let i = 0;
+      F = F.map(l => l.startsWith(PRE_R) ? (i < nuevos.length ? PRE_R + nuevos[i++] : null) : l).filter(l => l !== null);
+    }
+    /* una consigna sin números no se «resuelve con unidades» */
+    F = F.map(l => l.startsWith(PRE_R) && !/\d/.test(l.slice(PRE_R.length)) ? l.slice(PRE_R.length) : l);
+    o.ficha = F.join("\n");
+  }
+
+  /* «el docente presenta un ejemplo cotidiano de…» → una situación concreta para anticipar */
+  const ANT = {
+    "desplazamiento": "una persona da 10 pasos hacia la puerta y vuelve 4 hacia atrás: ¿cuánto caminó y a qué distancia quedó del lugar donde empezó?",
+    "velocidad": "dos autos van de San Miguel de Tucumán a Famaillá, unos 35 km: uno tarda 30 minutos y el otro 45. ¿Cuál fue más rápido y cuánto más?",
+    "formas de energia": "un celular se enchufa para cargarlo y después se usa para escuchar música con el brillo al máximo: ¿qué formas de energía aparecen desde el enchufe hasta la pantalla y el parlante?",
+    "energia": "una lámpara LED y una incandescente iluminan parecido, pero la incandescente quema al tocarla: ¿adónde va la energía que no se convierte en luz?",
+    "fenomenos acusticos": "la misma voz suena distinta en un aula vacía que en una llena, y en un tinglado se escucha eco: ¿por qué?",
+    "reflexion": "de noche, con la luz del aula prendida, la ventana funciona como un espejo, y de día casi no: ¿por qué?",
+    "corriente": "el caloventor lleva un cable mucho más grueso que el cargador del celular, aunque los dos se enchufan en el mismo tomacorriente: ¿por qué?",
+    "efecto fotoelectrico": "el sol del mediodía quema la piel en poco tiempo y una lámpara muy potente no, aunque ilumine mucho: ¿qué tiene de distinto esa luz?",
+    "fision": "si un núcleo de uranio se parte en dos, ¿la masa de los dos pedazos suma lo mismo que el núcleo entero? ¿De dónde sale la energía?",
+    "nociones basicas": "si vas en un colectivo a 60 km/h y caminás hacia adelante a 5 km/h, ¿a qué velocidad te ve pasar alguien parado en la vereda? ¿Pasa lo mismo con la luz de una linterna prendida dentro del colectivo?",
+    "estrellas": "las estrellas titilan y los planetas no, y en invierno se ven constelaciones distintas que en verano: ¿por qué?",
+    "matriz energetica argentina": "si mañana se apagaran todas las centrales que funcionan con gas, ¿qué parte de las casas del país se quedaría sin luz?",
+    "energias renovables": "un día nublado y sin viento, ¿de dónde saldría la electricidad si toda viniera de paneles solares y molinos?"
+  };
+  function enAnticipar(o){
+    const re = /^(\s*-\s*Situación para anticipar: )el docente presenta un ejemplo cotidiano (?:del|de la|de los|de las) (.+?) y cada estudiante escribe qué cree que va a pasar y por qué, antes de discutirlo en grupo\.$/;
+    for (const k in o){
+      if (!/^sc\d+_a$/.test(k) || typeof o[k] !== "string") continue;
+      o[k] = lineas(o[k]).map(l => {
+        const m = re.exec(l), s = m && ANT[norm(m[2])];
+        return s ? `${m[1]}«${s.charAt(0).toUpperCase()}${s.slice(1)}» Cada estudiante escribe su respuesta y la justifica antes de discutirla en grupo.` : l;
+      }).join("\n");
+    }
+  }
+
+  /* evaluación: plantear el problema es parte de lo que se evalúa cuando el tema tiene fórmulas */
+  function enEvaluacion(o, L, a, tn){
+    if (!L.some(x => (val(x.f, a, tn) || []).length)) return;
+    const CRIT = "Plantea los problemas: anota los datos y la incógnita, elige la fórmula adecuada y hace la cuenta con unidades.";
+    if (typeof o.criterios === "string" && o.criterios && !o.criterios.includes("Plantea los problemas")){
+      const C = lineas(o.criterios), k = C.findIndex(l => /Expresa los resultados con las unidades/.test(l));
+      C.splice(k >= 0 ? k + 1 : C.length, 0, "- " + CRIT);
+      o.criterios = C.join("\n");
+    }
+    if (typeof o.rubrica === "string" && /^Criterio \|/.test(o.rubrica) && !o.rubrica.includes("Plantea los problemas")){
+      const R = lineas(o.rubrica), k = R.findIndex(l => /^Expresa los resultados con las unidades/.test(l));
+      R.splice(k >= 0 ? k + 1 : R.length, 0, "Plantea los problemas con datos, incógnita, fórmula y unidades | Anota datos e incógnita, elige la fórmula, despeja antes de reemplazar y controla si el resultado es razonable | Elige la fórmula adecuada y hace la cuenta con unidades | Elige la fórmula pero se equivoca al despejar o con las unidades | Opera con los números sin plantear el problema");
+      o.rubrica = R.join("\n");
+    }
+  }
+
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica" || !ctx.tema) return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
@@ -497,9 +584,10 @@
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
     const L = temas(tn);
     if (!L.length) return o;
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
-    if (modo === "secuencia") arreglarSim(o, tn);
+    if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
     if (modo === "clase") enClase(o, L, a, tn); else enSecuencia(o, L, a, tn);
     recursos(o, L);
     /* pregunta guía: la del disparador nuevo en la secuencia, o una que se entienda sola si era corta o dependía de una imagen */
