@@ -736,6 +736,66 @@
     o.formativa = F.join("\n");
   }
 
+  /* Síntesis para la carpeta: lo que tiene que quedar escrito (desde la versión 176) */
+  const K = {
+    vel7: ["La distancia recorrida es todo el camino; el desplazamiento es el cambio de posición, desde el punto de partida hasta el de llegada.", "La rapidez media es la distancia recorrida dividida por el tiempo (m/s o km/h); para pasar de km/h a m/s se divide por 3,6.", "La velocidad, además del valor, tiene dirección y sentido."],
+    temp: ["La temperatura indica qué tan caliente está un cuerpo; el calor es la energía que pasa del cuerpo más caliente al más frío.", "En la escala Celsius el agua se congela a 0 °C y hierve a 100 °C; en la escala Kelvin, K = °C + 273.", "Dos cuerpos en contacto llegan al equilibrio térmico: terminan a la misma temperatura."],
+    acel: ["La velocidad indica cuánto cambia la posición en cada segundo (m/s); la aceleración, cuánto cambia la velocidad en cada segundo (m/s²).", "En el MRU la velocidad es constante y la aceleración es cero; en el MRUV la velocidad cambia lo mismo en cada segundo.", "En el gráfico de posición en función del tiempo, la pendiente es la velocidad."],
+    newton: ["Primera ley (inercia): sin fuerza neta, un cuerpo sigue quieto o se mueve en línea recta con velocidad constante.", "Segunda ley: F = m · a; con la misma fuerza, a más masa, menos aceleración.", "Tercera ley: las fuerzas aparecen de a pares, iguales y opuestas, y actúan sobre cuerpos distintos."],
+    dosd: ["En un tiro, el movimiento horizontal es uniforme y el vertical es uniformemente variado, con la aceleración de la gravedad.", "Los dos movimientos ocurren al mismo tiempo y se calculan por separado.", "Segunda ley: F = m · a; con la misma fuerza, a más masa, menos aceleración."],
+    trab: ["El trabajo es W = F · d cuando la fuerza va en la dirección del desplazamiento; se mide en joules (J).", "La potencia es el trabajo hecho en cada segundo, P = W / t; se mide en watts (W).", "Subir la misma escalera corriendo o caminando lleva el mismo trabajo, pero corriendo la potencia es mayor."],
+    emec: ["La energía cinética depende de la masa y de la velocidad al cuadrado: Ec = ½ m · v².", "La energía potencial gravitatoria depende de la altura: Ep = m · g · h.", "Sin rozamiento la energía mecánica (Ec + Ep) se conserva; con rozamiento, una parte se transforma en calor."],
+    dilat: ["Al calentarse, casi todos los materiales se dilatan; por eso las vías y los puentes tienen juntas.", "Entre dos cuerpos a distinta temperatura, el calor pasa del más caliente al más frío hasta que quedan a la misma temperatura (equilibrio térmico).", "El calor necesario para calentar un cuerpo es Q = m · c · ΔT."],
+    acust: ["El sonido es una onda mecánica: necesita un medio y no viaja en el vacío; en el aire va a unos 340 m/s.", "La frecuencia define si un sonido es agudo o grave; la amplitud, si es fuerte o débil.", "El eco es el sonido reflejado; los sonidos muy fuertes dañan el oído."],
+    refl: ["En la reflexión, el ángulo de incidencia es igual al de reflexión, los dos medidos desde la normal.", "En la refracción, la luz cambia de dirección al pasar de un medio a otro porque cambia su velocidad.", "Al pasar del aire al agua o al vidrio, el rayo se acerca a la normal."],
+    circ: ["La tensión (V) impulsa a las cargas, la corriente (A) es la carga que pasa en cada segundo y la resistencia (Ω) se opone a su paso.", "Ley de Ohm: V = I · R.", "En serie, las resistencias se suman y la corriente es la misma en todo el circuito; en paralelo, cada aparato recibe la misma tensión."],
+    transf: ["La energía no se crea ni se destruye: se transforma de una forma en otra.", "En cada transformación una parte se disipa como calor y ya no se puede aprovechar: la energía se degrada.", "El rendimiento es la energía útil dividida por la total; nunca llega al 100 %."],
+    termo: ["El calor y el trabajo son dos formas de transferir energía.", "Una máquina térmica transforma en trabajo solo una parte del calor que recibe; el resto lo libera al ambiente.", "El rendimiento de un motor es el trabajo que entrega dividido por el calor que recibe."],
+    ondul: ["Una onda transporta energía sin transportar materia.", "En toda onda se cumple v = λ · f.", "El sonido es una onda mecánica y necesita un medio; la luz es una onda electromagnética y también viaja en el vacío."],
+    pascal: ["La presión en un líquido aumenta con la profundidad: p = ρ · g · h.", "Principio de Pascal: la presión aplicada a un líquido encerrado se transmite a todo el líquido (prensa y gato hidráulico).", "Principio de Arquímedes: un cuerpo sumergido recibe un empuje hacia arriba igual al peso del líquido que desaloja; flota si el empuje alcanza a igualar su peso."],
+    induc: ["Una corriente eléctrica produce un campo magnético (experiencia de Oersted).", "Cuando cambia el campo magnético dentro de una bobina aparece una tensión inducida (ley de Faraday); con el imán quieto no hay corriente.", "Los generadores de las centrales y los transformadores funcionan por inducción."],
+    fotoel: ["La luz llega en paquetes de energía, los fotones: E = h · f.", "En el efecto fotoeléctrico, un fotón arranca un electrón solo si tiene energía suficiente: importa el color (la frecuencia), no la intensidad.", "La luz se comporta como onda en algunos fenómenos y como partícula en otros."],
+    nucl: ["En la fisión un núcleo pesado se parte en dos más livianos; en la fusión dos núcleos livianos se unen. Las dos liberan energía (E = m · c²).", "Las centrales nucleares usan la fisión; el Sol y las estrellas, la fusión.", "El período de semidesintegración es el tiempo en que se desintegra la mitad de una sustancia radiactiva."],
+    relat: ["La velocidad de la luz es la misma para todos los observadores.", "Por eso el tiempo pasa más lento para lo que se mueve muy rápido (dilatación del tiempo, con el factor γ).", "La masa y la energía son equivalentes: E = m · c²."],
+    estr: ["Las estrellas producen su luz por fusión nuclear; los planetas no tienen luz propia.", "Las distancias del Universo se miden en años luz: la distancia que recorre la luz en un año.", "El Sol es una estrella de la Vía Láctea, una galaxia entre miles de millones."],
+    renov: ["Las fuentes renovables (sol, viento, agua) se reponen; las no renovables (petróleo, gas, carbón, uranio) se agotan.", "Toda fuente tiene ventajas y un impacto en el ambiente.", "La energía eléctrica se paga en kWh: energía = potencia · tiempo."]
+  };
+  const SINT_ID = {
+    cine: a => a === "7" ? K.vel7 : K.acel, din: () => K.newton,
+    emec: (a, tn) => /trabajo|potencia/.test(tn) ? K.trab : K.emec,
+    calor: a => a === "7" ? K.temp : [K.temp[0], K.dilat[1], K.dilat[2]],
+    ener: () => K.transf, soc: () => K.renov, elec: () => K.circ, emag: () => K.induc, ondas: () => K.ondul,
+    optica: () => K.refl, fluidos: () => K.pascal, moderna: () => K.fotoel, nuclear: () => K.nucl, relat: () => K.relat, astro: () => K.estr
+  };
+  const SINT_SAB = [
+    [/desplazamiento, la rapidez/, K.vel7], [/temperatura y las escalas/, K.temp], [/an[aá]lisis cuantitativo/, [K.acel[0], K.acel[1], K.newton[1]]],
+    [/dos dimensiones/, K.dosd], [/velocidad y la aceleraci/, K.acel], [/aceleraci[oó]n, las fuerzas/, [K.acel[0], K.newton[0], K.newton[1]]], [/leyes de Newton|inercia/, K.newton],
+    [/energ[ií]a mec[aá]nica y la potencia/, [K.emec[2], K.trab[0], K.trab[1]]], [/trabajo y la potencia/, K.trab], [/dilataci/, K.dilat],
+    [/ac[uú]stic/, K.acust], [/la luz, la reflexi/, ["La luz viaja en línea recta, a 300 000 km/s en el vacío.", K.refl[0], K.refl[1]]], [/reflexi[oó]n y la refracci/, K.refl],
+    [/ley de Ohm|voltaje|corriente/, K.circ], [/transformaciones, la conservaci/, K.transf], [/termodin[aá]mica|m[aá]quinas t[eé]rmicas/, K.termo],
+    [/ondulatorio/, K.ondul], [/Pascal|Arqu[ií]medes/, K.pascal], [/inducci/, K.induc], [/fotoel[eé]ctrico|dualidad/, K.fotoel],
+    [/fisi[oó]n|fusi[oó]n/, K.nucl], [/estrellas|universo/, K.estr], [/renovables/, K.renov], [/relatividad/, K.relat]
+  ];
+  function enSintesis(o, L, a, tn, modo){
+    const escrito = I => `Lo que tiene que quedar escrito: ${I.join(" ")}`;
+    if (modo === "clase" && typeof o.cierre === "string"){
+      const I = L.length > 1 ? L.flatMap(x => SINT_ID[x.id] ? SINT_ID[x.id](a, tn).slice(0, 2) : []) : (SINT_ID[L[0].id] ? SINT_ID[L[0].id](a, tn) : []);
+      if (I.length) o.cierre = lineas(o.cierre).map(l => /^\s*-\s*Se arma entre todos una síntesis con las ideas principales/.test(l)
+        ? `- Se arma entre todos la síntesis para la carpeta. ${escrito(I)}` : l).join("\n");
+    }
+    if (modo === "secuencia") for (const k of ["sc2_a", "sc3_a", "sc4_a"]){
+      if (typeof o[k] !== "string" || !o[k].includes("Síntesis colectiva en la carpeta sobre")) continue;
+      o[k] = lineas(o[k]).map(l => {
+        const m = l.match(/^(\s*-\s*Síntesis colectiva en la carpeta sobre )(.+?)\.\s*$/);
+        if (!m) return l;
+        let sobre = m[2].replace("los principios de Pascal y el De Arquímedes", "los principios de Pascal y de Arquímedes");
+        if (/^las nociones b[aá]sicas$/.test(sobre) && L.some(x => x.id === "relat")) sobre = "las ideas básicas de la relatividad";
+        const f = SINT_SAB.find(([re]) => re.test(sobre));
+        return `${m[1]}${sobre}.${f ? " " + escrito(f[1]) : ""}`;
+      }).join("\n");
+    }
+  }
+
   /* ideas previas frecuentes (para la evaluación diagnóstica y el ticket de salida) y desafío para la propuesta avanzada */
   const TR = t => /trabajo|potencia/.test(t);
   const IDEAS = {
@@ -1171,7 +1231,7 @@
     const L = temas(tn);
     if (!L.length) return o;
     try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enFormativa(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
