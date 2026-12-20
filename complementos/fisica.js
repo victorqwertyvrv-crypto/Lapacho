@@ -699,6 +699,78 @@
     }
   }
 
+  /* clase 4 de la secuencia: situación problemática integradora concreta; ambiente (eai) y salud (esi) propios del tema */
+  const INTEG = {
+    cine: "un colectivo sale de la parada, acelera durante 10 s hasta llegar a 54 km/h, sigue así 2 minutos y frena en 5 s. Grafican la velocidad en función del tiempo y calculan la distancia que recorre en cada tramo",
+    din: "un auto de 1000 kg que va a 72 km/h frena hasta detenerse en 4 s. Calculan la aceleración, la fuerza de frenado y la fuerza que necesita un pasajero de 60 kg para no seguir de largo, y explican para qué sirve el cinturón",
+    emec: (a, t) => TR(t) ? "un ascensor de 600 kg sube 15 m en 20 s con velocidad constante. Calculan el trabajo que hace el motor, la potencia que desarrolla y cuánto cambiaría si subiera en 10 s (g = 9,8 m/s²)"
+      : "un carrito de montaña rusa de 300 kg parte del reposo a 20 m de altura. Calculan su velocidad abajo y a 5 m de altura, sin rozamiento, y discuten qué cambia si hay rozamiento (g = 9,8 m/s²)",
+    calor: a => a === "7" ? "dejan al sol dos botellas iguales con la misma cantidad de agua, una pintada de negro y otra de blanco; registran la temperatura cada 10 minutos durante media hora, arman una tabla y un gráfico y explican la diferencia"
+      : "para el mate se calienta 1 kg de agua de 20 °C a 80 °C en una pava eléctrica de 2000 W. Calculan el calor necesario (calor específico del agua: 4186 J/(kg·°C)), el tiempo mínimo y explican por qué en la práctica tarda más",
+    ener: "en una central hidroeléctrica el agua cae 50 m y pasan 10 m³ por segundo por las turbinas. Calculan la energía potencial que se transforma cada segundo y, con un rendimiento del 80 %, la potencia eléctrica que se obtiene (g = 9,8 m/s²)",
+    soc: "comparan tres formas de abastecer a 1000 casas que consumen 250 kWh por mes cada una (paneles solares, un parque eólico y una central a gas): la energía necesaria, el espacio que ocupa cada una, el costo aproximado y las emisiones, con datos que buscan en fuentes confiables",
+    elec: "en una habitación hay una lámpara de 10 W, un cargador de 20 W y una computadora de 300 W conectados en paralelo a 220 V. Calculan la corriente de cada aparato y la total, y con la tarifa de una factura, el costo por mes si la computadora funciona 4 horas por día",
+    emag: "explican con la ley de Faraday qué cambios aumentan la tensión que genera un imán que se mueve dentro de una bobina, y calculan qué relación de vueltas necesita un transformador que baja de 220 V a 12 V",
+    ondas: "en un recital, el sonido llega a la última fila, a 170 m del escenario, medio segundo después. Calculan la velocidad del sonido y la longitud de onda de una nota de 440 Hz, y discuten por qué se ponen parlantes a lo largo del predio",
+    optica: "un rayo de luz pasa del aire al agua formando 45° con la normal. Calculan el ángulo de refracción con la ley de Snell (n del agua = 1,33), dibujan la marcha del rayo y explican por qué la pileta parece menos profunda de lo que es",
+    fluidos: "calculan la presión del agua en el fondo de una pileta de 2 m, la fuerza que hay que hacer en un gato hidráulico con émbolos de 2 cm y 20 cm de diámetro para levantar un auto de 1000 kg, y el empuje que recibe un cuerpo de 50 litros sumergido (g = 9,8 m/s²)",
+    moderna: "comparan fotones de luz infrarroja (1000 nm), roja (700 nm), violeta (400 nm) y ultravioleta (300 nm): calculan la frecuencia y la energía de cada uno, deciden cuáles pueden arrancar electrones de un metal que necesita 3,6 · 10⁻¹⁹ J y explican por qué el ultravioleta quema la piel",
+    nuclear: "la fisión de 1 kg de uranio-235 libera unos 8 · 10¹³ J y quemar 1 kg de gas natural, unos 5 · 10⁷ J. Calculan cuántas veces más energía da el uranio y discuten ventajas y riesgos de cada fuente",
+    relat: "una nave viaja a la estrella más cercana, a 4,2 años luz, a 0,9 veces la velocidad de la luz. Calculan cuánto tarda vista desde la Tierra y cuánto tiempo pasa para la tripulación (factor γ ≈ 2,3), y discuten la paradoja de los gemelos",
+    astro: "calculan cuánto tardaría en llegar a Marte, a unos 225 millones de kilómetros en promedio, una sonda que viaja a 40 000 km/h, y cuántos minutos tarda una señal de radio en ir de la Tierra a Marte (300 000 km/s)"
+  };
+  const EAI = {
+    cine: "la movilidad sustentable, comparando el tiempo y las emisiones de ir a la escuela caminando, en bici, en colectivo o en auto",
+    din: "el consumo de combustible al acelerar y frenar de golpe, y el manejo eficiente",
+    emec: "la energía que se pierde por rozamiento y el frenado regenerativo de los autos eléctricos",
+    calor: "la aislación térmica de las casas y el gasto de gas y de electricidad en calefacción y en aire acondicionado durante el verano tucumano",
+    ener: "las lámparas LED y la etiqueta de eficiencia energética de los electrodomésticos",
+    soc: "la quema de caña y la generación de electricidad con el bagazo en los ingenios tucumanos, y la extracción de litio en la Puna",
+    elec: "el consumo de los aparatos en espera y qué hacer con las pilas y baterías usadas",
+    emag: "la generación hidroeléctrica en los diques de la provincia y su efecto sobre los ríos",
+    ondas: "la contaminación sonora en la ciudad, con bocinas, escapes libres y música a todo volumen",
+    optica: "la contaminación lumínica, que impide ver el cielo nocturno y desorienta a aves e insectos",
+    fluidos: "el cuidado del agua, con las pérdidas en las canillas, la presión de la red en los barrios altos y el riego",
+    moderna: "los paneles solares y los residuos electrónicos de celulares y computadoras",
+    nuclear: "la gestión de los residuos radiactivos y las emisiones de una central nuclear comparadas con las de una a gas",
+    astro: "la contaminación lumínica y la basura espacial que rodea la Tierra"
+  };
+  const SAL = {
+    cine: "la velocidad y la distancia de frenado en los siniestros viales, sobre todo en moto",
+    din: "el uso del casco y del cinturón de seguridad",
+    emec: "la seguridad en los juegos y deportes con altura y velocidad, como los toboganes, los trampolines y el skate",
+    ener: "el uso seguro del gas en casa, con buena ventilación, por el riesgo del monóxido de carbono en invierno",
+    soc: "el uso seguro del gas en casa, con buena ventilación, por el riesgo del monóxido de carbono en invierno",
+    emag: "el uso seguro de cargadores y aparatos eléctricos, lejos del agua",
+    calor: "la prevención del golpe de calor y de las quemaduras con agua caliente",
+    elec: "la prevención de accidentes eléctricos en casa, como las zapatillas sobrecargadas y los cables pelados, y para qué sirve el disyuntor",
+    ondas: "el cuidado de la audición con los auriculares y en los boliches",
+    optica: "el cuidado de los ojos, sin mirar el Sol ni un eclipse sin filtro, y el descanso de la vista frente a las pantallas",
+    fluidos: "la seguridad en el agua, en piletas, ríos y diques",
+    moderna: "la protección contra la radiación ultravioleta del sol",
+    nuclear: "la radioprotección en los estudios médicos, como las radiografías y la medicina nuclear",
+    astro: "la observación segura del Sol y de los eclipses"
+  };
+  function enIntegracion(o, L, a, tn, modo){
+    const de = M => L.map(x => val(M[x.id], a, tn)).find(Boolean);
+    const integ = de(INTEG), eai = de(EAI), sal = de(SAL);
+    const mapa = (k, f) => { if (typeof o[k] === "string" && o[k]) o[k] = lineas(o[k]).map(f).join("\n"); };
+    if (modo === "secuencia" && integ) mapa("sc4_a", l => /^-\s*Situación problemática integradora que pone en juego .+\.$/.test(l)
+      ? `- Situación problemática integradora, en grupos: ${integ}.` : l);
+    if (eai) mapa("eai", l => l.replace(/^(-\s*Analizar el impacto ambiental vinculado con .+?): uso de la energía, recursos naturales y residuos\.$/, `$1: ${eai}.`));
+    if (sal) mapa("esi", l => /^-\s*Cuidar el cuerpo y la salud: relacionar .+ con el cuidado del propio cuerpo y la prevención de riesgos\.$/.test(l)
+      ? `- Cuidar el cuerpo y la salud: ${sal}.` : l);
+    /* la sumativa dice qué combina, y retoma una idea previa del comienzo */
+    const idea = L.map(x => (val(IDEAS[x.id], a, tn) || [])[0]).find(Boolean);
+    if (typeof o.sumativa === "string" && o.sumativa && !o.sumativa.includes("La evaluación combina")){
+      const S = lineas(o.sumativa), k = S.findIndex(l => /situación problemática integradora/.test(l));
+      if (k >= 0){
+        S.splice(k + 1, 0, "- La evaluación combina un problema con números (datos, incógnita, fórmula, cuenta con unidades y respuesta), la explicación de un fenómeno cotidiano" + (idea ? ` y la revisión de una de las ideas del comienzo: «${may(idea)}».` : "."));
+        o.sumativa = S.join("\n");
+      }
+    }
+  }
+
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica" || !ctx.tema) return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
@@ -706,7 +778,7 @@
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
     const L = temas(tn);
     if (!L.length) return o;
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
