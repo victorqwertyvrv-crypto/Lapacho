@@ -927,6 +927,40 @@
     o.sc5_a = S.join("\n");
   }
 
+  /* mapa conceptual de la clase 4: pregunta central y conceptos que tiene que relacionar; cuadro de la clase 3 */
+  const MAPA = {
+    cine: {q: "¿Cómo se describe el movimiento de un colectivo desde que sale de la parada hasta que frena?", c: ["sistema de referencia", "posición", "trayectoria", "desplazamiento", "rapidez", "velocidad", "aceleración", "MRU", "MRUV", "gráfico posición-tiempo"]},
+    din: {q: "¿Por qué cambia el movimiento de un cuerpo?", c: ["fuerza", "masa", "peso", "aceleración", "inercia", "principio de acción y reacción", "fuerza neta", "rozamiento", "newton (N)"]},
+    emec: {q: "¿Qué pasa con la energía de un carrito que sube y baja por una montaña rusa?", c: ["energía cinética", "energía potencial", "energía mecánica", "trabajo", "potencia", "rozamiento", "conservación", "joule (J)", "watt (W)"]},
+    calor: {q: "¿Por qué una taza de mate se enfría y una botella de gaseosa se calienta sobre la mesa?", c: ["temperatura", "calor", "equilibrio térmico", "conducción", "convección", "radiación", "dilatación", "calor específico", "escalas de temperatura"]},
+    ener: {q: "¿Adónde va la energía que se usa en una casa durante un día?", c: ["formas de energía", "transformación", "conservación", "degradación", "rendimiento", "potencia", "kWh", "fuentes de energía"]},
+    soc: {q: "¿De dónde sale la electricidad que llega a Tucumán y qué costo ambiental tiene?", c: ["matriz energética", "fuentes renovables", "fuentes no renovables", "central térmica", "central hidroeléctrica", "energía solar", "consumo", "impacto ambiental", "eficiencia"]},
+    elec: {q: "¿Qué pasa en un circuito desde que se aprieta la tecla hasta que se prende la lámpara?", c: ["carga eléctrica", "corriente", "tensión (voltaje)", "resistencia", "ley de Ohm", "circuito en serie", "circuito en paralelo", "potencia", "fusible o térmica"]},
+    emag: {q: "¿Cómo se produce la electricidad en una central y cómo llega a cargar el celular?", c: ["imán", "campo magnético", "corriente eléctrica", "electroimán", "inducción", "flujo magnético", "generador", "transformador", "motor eléctrico"]},
+    ondas: {q: "¿Cómo viaja el sonido desde un parlante hasta nuestro oído?", c: ["onda", "vibración", "medio", "amplitud", "frecuencia", "longitud de onda", "velocidad de propagación", "onda mecánica", "onda electromagnética", "eco"]},
+    optica: {q: "¿Cómo llega a nuestros ojos la imagen de un objeto?", c: ["luz", "rayo", "normal", "reflexión", "refracción", "índice de refracción", "espejo", "lente", "imagen", "ojo"]},
+    fluidos: {q: "¿Por qué flota un barco de acero y por qué el agua sale con más fuerza en las casas de abajo?", c: ["fluido", "densidad", "presión", "presión hidrostática", "profundidad", "principio de Pascal", "principio de Arquímedes", "empuje", "flotación"]},
+    moderna: {q: "¿Por qué la física de Newton no alcanza para explicar cómo funciona un panel solar?", c: ["fotón", "frecuencia", "energía del fotón", "efecto fotoeléctrico", "electrón", "dualidad onda-partícula", "átomo", "niveles de energía", "espectro"]},
+    nuclear: {q: "¿De dónde sale la energía de una central nuclear y cómo se usa la radiación en medicina?", c: ["núcleo", "protón", "neutrón", "isótopo", "radiactividad", "período de semidesintegración", "fisión", "fusión", "E = m · c²", "radioprotección"]},
+    relat: {q: "¿Por qué el GPS tiene que corregir el tiempo de los relojes de los satélites?", c: ["velocidad de la luz", "observador", "sistema de referencia", "simultaneidad", "dilatación del tiempo", "contracción de la longitud", "E = m · c²", "GPS"]},
+    astro: {q: "¿Qué lugar ocupa la Tierra en el universo?", c: ["Sistema Solar", "estrella", "planeta", "galaxia", "año luz", "gravitación", "órbita", "estaciones", "fases de la Luna"]}
+  };
+  const lista = q => q.length > 1 ? q.slice(0, -1).join(", ") + " y " + q[q.length - 1] : q[0];
+  function enMapa(o, L, a){
+    const M = L.map(x => MAPA[x.id]).filter(Boolean);
+    if (!M.length) return;
+    if (typeof o.sc4_a === "string" && !o.sc4_a.includes("Pregunta central del mapa")){
+      const c = [], cupo = Math.ceil(12 / M.length);
+      const fuera = a === "7" ? ["aceleración", "MRUV", "calor específico", "dilatación"] : [];
+      M.forEach(m => m.c.filter(k => !fuera.includes(k)).slice(0, cupo).forEach(k => { if (!c.includes(k)) c.push(k); }));
+      o.sc4_a = lineas(o.sc4_a).map(l => /^-\s*Mapa conceptual en grupos con /.test(l)
+        ? `- Mapa conceptual en grupos. Pregunta central del mapa: «${M[0].q.replace(/[«»]/g, "")}» Conceptos que tiene que relacionar: ${lista(c)}. Cada flecha lleva un verbo que explique la relación (produce, depende de, se mide en, se transforma en). Se puede proyectar el de un grupo con «Mapa mental» de Lapacho y completarlo entre todos.` : l).join("\n");
+    }
+    if (typeof o.sc3_a === "string")
+      o.sc3_a = lineas(o.sc3_a).map(l => /^-\s*Elaboración de un cuadro o mapa conceptual sobre .+\.$/.test(l)
+        ? "- Cuadro en la carpeta con lo trabajado hoy: cada concepto con su definición en palabras propias, la fórmula y la unidad (si tiene) y un ejemplo de la vida cotidiana." : l).join("\n");
+  }
+
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica") return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
@@ -941,7 +975,7 @@
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
-    if (modo === "clase"){ enClase(o, L, a, tn); enClaseProblemas(o, L, a, tn); } else { enSecuencia(o, L, a, tn); enClase3(o, L, a, tn); enClase5(o, L, a, tn); }
+    if (modo === "clase"){ enClase(o, L, a, tn); enClaseProblemas(o, L, a, tn); } else { enSecuencia(o, L, a, tn); enClase3(o, L, a, tn); enClase5(o, L, a, tn); enMapa(o, L, a); }
     recursos(o, L);
     /* pregunta guía: la del disparador nuevo en la secuencia, o una que se entienda sola si era corta o dependía de una imagen */
     const x = L.find(y => y.ctx && (!y.soloCtx || y.soloCtx.test(tn)));
