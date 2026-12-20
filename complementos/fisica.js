@@ -670,6 +670,43 @@
     }
   }
 
+  /* Rúbrica y criterios: una fila por tema con la idea central y sus cuatro niveles (desde la versión 174) */
+  const RUB = {
+    cine: a => a === "7"
+      ? ["Distingue la distancia recorrida del desplazamiento y calcula la rapidez media", "Los distingue en recorridos nuevos, calcula la rapidez con unidades y pasa de km/h a m/s", "Los distingue y calcula la rapidez media con unidades", "Los confunde en algunos recorridos o calcula sin unidades", "Todavía usa distancia y desplazamiento como lo mismo"]
+      : ["Distingue velocidad de aceleración y lee gráficos de posición en función del tiempo", "Las distingue, lee la velocidad como la pendiente del gráfico y explica casos como ir rápido sin acelerar", "Las distingue y reconoce en un gráfico si el movimiento es uniforme o variado", "Las confunde en algunos casos o lee el gráfico como si fuera el camino recorrido", "Todavía usa velocidad y aceleración como sinónimos"],
+    din: () => ["Relaciona fuerza, masa y aceleración (inercia y segunda ley de Newton)", "Explica con la inercia por qué algo sigue moviéndose sin que lo empujen y usa F = m · a en casos nuevos", "Usa F = m · a con unidades y reconoce que sin fuerza neta la velocidad no cambia", "Aplica la fórmula pero sigue pensando que para moverse siempre hace falta una fuerza", "Todavía piensa que todo movimiento necesita una fuerza"],
+    emec: (a, tn) => /trabajo|potencia/.test(tn)
+      ? ["Distingue trabajo, energía y potencia", "Los distingue, calcula cada uno con su unidad y explica por qué subir rápido o lento cambia la potencia y no el trabajo", "Calcula trabajo y potencia con sus unidades", "Calcula con errores de unidades o confunde trabajo con potencia", "Todavía usa trabajo, energía y potencia como lo mismo"]
+      : ["Explica las transformaciones de la energía mecánica y su conservación", "Sigue la energía en cada punto del recorrido, la calcula y explica adónde va la que se pierde por rozamiento", "Calcula la energía cinética y la potencial y reconoce que sin rozamiento la total se mantiene", "Calcula una de las energías pero no las relaciona entre sí", "Todavía habla de energía que «se gasta» o «se crea»"],
+    calor: () => ["Distingue calor de temperatura", "Los distingue, explica hacia dónde pasa el calor y lo aplica a casos nuevos, como el termo o el techo de chapa", "Los distingue y explica que el calor pasa del cuerpo más caliente al más frío", "Los distingue con ayuda o los confunde en algunos casos", "Todavía usa calor y temperatura como sinónimos"],
+    ener: () => ["Explica la conservación y la degradación de la energía y calcula rendimientos", "Arma la cadena de transformaciones, calcula el rendimiento y explica por qué la energía se conserva pero se degrada", "Calcula el rendimiento y reconoce la energía que se disipa como calor", "Reconoce las transformaciones pero no calcula el rendimiento", "Todavía piensa que la energía se gasta y desaparece"],
+    soc: () => ["Compara fuentes de energía con datos y argumentos", "Compara fuentes con datos de energía, costo e impacto ambiental, y propone medidas de ahorro con cálculos", "Distingue las fuentes renovables de las no renovables y calcula un ahorro en kWh", "Clasifica las fuentes pero no usa datos para compararlas", "Todavía opina sin distinguir las fuentes ni usar datos"],
+    elec: () => ["Relaciona tensión, corriente y resistencia en un circuito", "Usa la ley de Ohm en serie y en paralelo, mide con el tester y explica por qué se recalienta una zapatilla sobrecargada", "Usa V = I · R con unidades y arma un circuito que funciona", "Arma circuitos con ayuda o confunde tensión con corriente", "Todavía no distingue tensión, corriente y resistencia"],
+    emag: () => ["Explica la inducción electromagnética", "Explica que la tensión aparece solo mientras cambia el campo en la bobina y lo aplica a generadores, transformadores y cargadores inalámbricos", "Reconoce que mover un imán cerca de una bobina produce corriente y usa la relación del transformador", "Describe lo observado sin relacionarlo con el cambio del campo", "Todavía no relaciona el magnetismo con la corriente eléctrica"],
+    ondas: () => ["Explica qué transporta una onda y relaciona velocidad, frecuencia y longitud de onda", "Explica que la onda transporta energía y no materia, usa v = λ · f y lo aplica al sonido y al cuidado del oído", "Usa v = λ · f con unidades y reconoce que la onda no lleva materia", "Calcula con la fórmula pero cree que la onda arrastra el medio", "Todavía no distingue las características de una onda"],
+    optica: () => ["Explica la reflexión y la refracción de la luz", "Dibuja la marcha de los rayos con la normal, mide los ángulos y explica fenómenos como la pileta que parece menos profunda", "Distingue reflexión de refracción y dibuja los rayos con la normal", "Las distingue con ayuda o mide los ángulos desde la superficie", "Todavía confunde reflexión y refracción"],
+    fluidos: () => ["Explica la presión en los líquidos y la flotación", "Calcula la presión con la profundidad, explica la flotación con el empuje y lo aplica a casos nuevos", "Calcula la presión y el empuje con sus unidades", "Calcula pero sigue pensando que flota lo liviano y se hunde lo pesado", "Todavía no relaciona la presión con la profundidad"],
+    moderna: () => ["Explica la luz como fotones y el efecto fotoeléctrico", "Calcula la energía de un fotón y explica por qué el color, y no la intensidad, decide si se arrancan electrones", "Calcula E = h · f con notación científica y unidades", "Comete errores con la notación científica o confunde la intensidad con la energía del fotón", "Todavía no relaciona el color de la luz con su energía"],
+    nuclear: () => ["Explica los procesos nucleares y sus usos", "Distingue fisión y fusión, calcula con el período de semidesintegración y argumenta sobre los riesgos y los usos médicos", "Distingue fisión y fusión y calcula cuánto queda de una sustancia radiactiva", "Describe los procesos con imprecisiones", "Todavía asocia lo nuclear solo con bombas y accidentes"],
+    relat: () => ["Explica las ideas centrales de la relatividad", "Explica la dilatación del tiempo con el reloj de luz, calcula con el factor γ y lo relaciona con el GPS", "Explica que el tiempo depende del movimiento y calcula con el factor γ dado", "Repite la idea pero no puede explicarla con un ejemplo", "Todavía piensa que el tiempo pasa igual para todos en cualquier caso"],
+    astro: () => ["Explica las escalas y los fenómenos astronómicos", "Usa escalas y el tiempo de viaje de la luz para comparar distancias y explica las fases de la Luna", "Ordena los astros por tamaño y distancia y calcula con la velocidad de la luz", "Ordena con errores o confunde estrella, planeta y galaxia", "Todavía no compara tamaños ni distancias de los astros"]
+  };
+  function enRubrica(o, L, a, tn){
+    const F = L.map(x => RUB[x.id] && RUB[x.id](a, tn)).filter(Boolean);
+    if (!F.length) return;
+    if (typeof o.criterios === "string" && o.criterios && !F.some(f => o.criterios.includes(f[0]))){
+      const C = lineas(o.criterios), k = C.findIndex(l => /Usa correctamente los conceptos/.test(l));
+      C.splice(k >= 0 ? k + 1 : 0, 0, ...F.map(f => `- ${f[0]}.`));
+      o.criterios = C.join("\n");
+    }
+    if (typeof o.rubrica === "string" && /^Criterio \|/.test(o.rubrica) && !F.some(f => o.rubrica.includes(f[0]))){
+      const R = lineas(o.rubrica), k = R.findIndex(l => /^Usa correctamente los conceptos/.test(l));
+      R.splice(k >= 0 ? k + 1 : 1, 0, ...F.map(f => f.join(" | ")));
+      o.rubrica = R.join("\n");
+    }
+  }
+
   /* ideas previas frecuentes (para la evaluación diagnóstica y el ticket de salida) y desafío para la propuesta avanzada */
   const TR = t => /trabajo|potencia/.test(t);
   const IDEAS = {
@@ -1105,7 +1142,7 @@
     const L = temas(tn);
     if (!L.length) return o;
     try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
