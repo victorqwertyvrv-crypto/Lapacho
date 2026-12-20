@@ -771,9 +771,27 @@
     }
   }
 
+  /* planificación anual: el aporte de Física a los seminarios y una línea de metodología propia */
+  const SEMI = [
+    [/Memoria, Verdad y Justicia/, "la persecución a la ciencia argentina durante la última dictadura, con estudiantes, docentes e investigadores de ciencias exactas desaparecidos o exiliados, y el antecedente de la Noche de los Bastones Largos (1966)"],
+    [/Educación Ambiental/, "la matriz energética argentina y tucumana (gas, agua, sol, viento y bagazo), con mediciones del consumo eléctrico de la escuela y propuestas para ahorrar energía"],
+    [/Educación Sexual Integral/, "las mujeres en la física, de Marie Curie y Lise Meitner a las científicas argentinas de la CNEA y el CONICET, por qué todavía son minoría en las carreras de ciencias, y el cuidado del cuerpo frente a riesgos cotidianos como los siniestros viales, el ruido y la electricidad"]
+  ];
+  function enAnual(o){
+    if (typeof o.seminarios === "string" && o.seminarios) o.seminarios = lineas(o.seminarios).map(l => {
+      const x = SEMI.find(y => y[0].test(l));
+      return x ? l.replace(/: aporte de Física\.$/, `: ${x[1]}.`) : l;
+    }).join("\n");
+    if (typeof o.metodologia === "string" && o.metodologia && !o.metodologia.includes("Resolución de problemas")){
+      o.metodologia = o.metodologia.replace(/\s*$/, "") + "\n- Resolución de problemas con datos, incógnita, fórmula, cuenta con unidades y control de si el resultado es razonable, con las herramientas de Lapacho para graficar, simular y calcular.";
+    }
+  }
+
   function sumar(o, ctx){
-    if (!o || !ctx || ctx.materia !== "fisica" || !ctx.tema) return o;
+    if (!o || !ctx || ctx.materia !== "fisica") return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
+    if (modo === "anual"){ enAnual(o); return o; }
+    if (!ctx.tema) return o;
     if (modo !== "clase" && modo !== "secuencia" && modo !== "proyecto") return o;
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
     const L = temas(tn);
