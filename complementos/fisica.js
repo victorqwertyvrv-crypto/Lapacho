@@ -577,6 +577,64 @@
     }
   }
 
+  /* ideas previas frecuentes (para la evaluación diagnóstica y el ticket de salida) y desafío para la propuesta avanzada */
+  const TR = t => /trabajo|potencia/.test(t);
+  const IDEAS = {
+    cine: ["la velocidad y la rapidez son lo mismo", "si la velocidad es cero en un instante, la aceleración también es cero"],
+    din: ["si algo se mueve, tiene que haber una fuerza que lo empuje en ese sentido", "los objetos pesados caen más rápido que los livianos"],
+    emec: (a, t) => TR(t) ? ["sostener una bolsa pesada quieta es hacer trabajo en el sentido de la física", "el que hace más trabajo es siempre el que desarrolla más potencia"]
+      : ["la energía se gasta y desaparece cuando algo se detiene", "un objeto quieto no tiene energía"],
+    calor: ["el calor y la temperatura son lo mismo", "el frío pasa de un cuerpo a otro, como cuando un metal “da frío”"],
+    ener: ["la energía se gasta y desaparece", "la lámpara que más ilumina es siempre la que más energía consume"],
+    soc: ["una fuente renovable no tiene ningún impacto ambiental", "la electricidad se produce en el momento en que se enchufa un aparato, sin otra fuente detrás"],
+    elec: ["la corriente se gasta al pasar por la lámpara", "una pila guarda corriente y se vacía de ella"],
+    emag: ["los imanes atraen a todos los metales", "la electricidad y el magnetismo no tienen relación entre sí"],
+    ondas: ["la onda lleva el agua o el aire de un lugar a otro", "el sonido también viaja por el vacío del espacio"],
+    optica: ["vemos porque los ojos lanzan algo hacia los objetos", "la imagen del espejo está sobre la superficie del vidrio"],
+    fluidos: ["la presión en el fondo depende de la cantidad de agua y no de la profundidad", "los objetos pesados se hunden y los livianos flotan, sin importar su volumen"],
+    moderna: ["una luz más intensa siempre tiene fotones con más energía", "los electrones giran alrededor del núcleo en órbitas fijas, como los planetas"],
+    nuclear: ["toda radiación es igual de peligrosa", "un objeto irradiado, como el instrumental esterilizado, queda radiactivo"],
+    relat: ["relatividad quiere decir que “todo es relativo”", "los efectos de la relatividad solo aparecen en la ciencia ficción y no en la vida diaria"],
+    astro: ["en verano hace calor porque la Tierra está más cerca del Sol", "las fases de la Luna se deben a la sombra de la Tierra"]
+  };
+  const AV = {
+    cine: "dos colectivos salen de la terminal hacia Concepción con 10 minutos de diferencia, el primero a 60 km/h y el segundo a 80 km/h. ¿Dónde y cuándo lo alcanza? Lo resuelven con las ecuaciones y con el gráfico de posición en función del tiempo",
+    din: "un ascensor de 500 kg sube acelerando a 1 m/s². ¿Qué fuerza hace el cable? ¿Y cuando sube con velocidad constante, o cuando frena con la misma aceleración? (g = 9,8 m/s²)",
+    emec: (a, t) => TR(t) ? "miden la masa de cada uno, la altura de la escalera de la escuela y el tiempo que tardan en subirla corriendo; calculan la potencia que desarrollan y la comparan con la de una lámpara de 60 W"
+      : "¿desde qué altura mínima hay que soltar un carrito para que dé la vuelta completa a un rulo de 2 m de radio, sin rozamiento? Comparan el resultado con lo que se ve en la simulación",
+    calor: "mezclan en un termo 200 g de agua a 80 °C con 300 g a 20 °C. ¿A qué temperatura queda la mezcla? Después lo prueban con un termómetro y explican la diferencia",
+    ener: "calculan el rendimiento de la pava eléctrica: miden cuánto tarda en calentar 1 litro de agua de 20 °C a 80 °C y comparan esa energía con la que indica la potencia de la etiqueta",
+    soc: "con el consumo de una factura de luz (sin datos personales), calculan cuántos paneles de 400 W harían falta para cubrirlo y en cuántos años se recuperaría la inversión con precios que averiguan",
+    elec: "diseñan el circuito de una habitación con dos lámparas en paralelo y un tomacorriente, calculan la corriente total con un caloventor de 2000 W enchufado y deciden si conviene una térmica de 10 A o de 16 A",
+    emag: "explican con la ley de Faraday cómo funciona una linterna que se carga sacudiéndola y qué pasa con la tensión si se la sacude el doble de rápido",
+    ondas: "con una aplicación del celular que mide frecuencias, registran la nota de botellas con distinta cantidad de agua y explican con v = λ · f por qué cambia el sonido",
+    optica: "calculan el ángulo límite del agua (n = 1,33) y explican con la reflexión total cómo la fibra óptica lleva la señal de internet aunque el cable dé vueltas",
+    fluidos: "con una jeringa grande y una chica unidas por una manguera arman un modelo de gato hidráulico y calculan cuántas veces se multiplica la fuerza según el diámetro de cada émbolo",
+    moderna: "con la energía de los fotones de cada color, explican por qué un panel solar no aprovecha toda la luz del Sol y qué pasa con la energía que sobra",
+    nuclear: "con el período de semidesintegración del carbono-14 (5730 años) estiman la edad de un resto que conserva la cuarta parte del carbono-14 que tenía",
+    relat: "los relojes de los satélites del GPS se adelantan unos 38 microsegundos por día. Si no se corrigieran, ¿qué error en kilómetros acumularía la ubicación en un día? (la luz recorre 300 m en un microsegundo)",
+    astro: "con la tercera ley de Kepler calculan cuánto dura el año de Marte, que está 1,52 veces más lejos del Sol que la Tierra, y lo comparan con el dato real"
+  };
+  const may = s => s.replace(/^([¿¡]?)(.)/, (m, p, c) => p + c.toUpperCase());
+  function enAtencion(o, L, a, tn){
+    const ideas = [];
+    L.forEach(x => (val(IDEAS[x.id], a, tn) || []).forEach(i => { if (ideas.length < 3 && !ideas.includes(i)) ideas.push(i); }));
+    const av = L.map(x => val(AV[x.id], a, tn)).find(Boolean);
+    const conF = L.some(x => (val(x.f, a, tn) || []).length);
+    const mapa = (k, f) => { if (typeof o[k] === "string" && o[k]) o[k] = lineas(o[k]).map(f).join("\n"); };
+    if (ideas.length) mapa("diagnostica", l => /^-\s*Registro de concepciones alternativas o errores frecuentes/.test(l)
+      ? `- Ideas previas frecuentes en este tema, para anotar cuando aparezcan y retomarlas durante la clase: ${(q => q.length > 1 ? q.slice(0, -1).join(", ") + " y " + q[q.length - 1] : q[0])(ideas.map(i => `«${may(i)}»`))}.` : l);
+    if (ideas.length) mapa("ticket", l => /^Explicá con un ejemplo en qué consist/.test(l)
+      ? `¿Es cierto que ${ideas[0]}? Explicá por qué con lo que trabajamos hoy.` : l);
+    if (av) mapa("avanzada", l => /^-\s*Situación de mayor complejidad sobre .+, que requiera integrar varios conceptos\.$/.test(l)
+      ? `- Desafío: ${may(av)}${/[.?)]$/.test(av) ? "" : "."}` : l);
+    if (conF && typeof o.apoyo === "string" && o.apoyo && !o.apoyo.includes("Tarjeta con la fórmula")){
+      const A = lineas(o.apoyo), k = A.findIndex(l => /^-\s*Apoyo visual/.test(l));
+      A.splice(k >= 0 ? k + 1 : A.length, 0, "- Tarjeta con la fórmula del tema, el significado y la unidad de cada letra, y un problema resuelto paso a paso (datos, incógnita, fórmula, cuenta y respuesta).");
+      o.apoyo = A.join("\n");
+    }
+  }
+
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica" || !ctx.tema) return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
@@ -584,7 +642,7 @@
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
     const L = temas(tn);
     if (!L.length) return o;
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
