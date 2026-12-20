@@ -787,6 +787,97 @@
     }
   }
 
+  /* clase 3 de la secuencia: un problema del contenido de esa clase (por año y tema), con la fórmula nueva si hace falta */
+  const P3 = {
+    "7:cine": {p: "Martín sale de su casa, camina 500 m por la misma calle hasta el kiosco y vuelve 200 m hasta la casa de un amigo. Tarda 8 minutos en total. ¿Qué distancia recorrió? ¿Cuál fue su desplazamiento? ¿Cuál fue su rapidez media en m/min?"},
+    "7:calor": {p: "El pronóstico anuncia 38 °C para Tucumán. ¿Cuánto es en kelvin? Una página de Estados Unidos marca 100 °F para Miami: ¿allá hace más o menos calor que acá?",
+      f: ["T_F = 1{,}8 \\cdot T_C + 32"], v: "TF es la temperatura en grados Fahrenheit (°F) y TC en grados Celsius (°C)"},
+    "8:cine": {p: "Una moto parte del semáforo y a los 5 s va a 15 m/s. ¿Cuál es su aceleración? Si sigue acelerando igual, ¿qué velocidad tiene a los 8 s? Pasen ese valor a km/h.",
+      f: ["v = v_0 + a \\cdot t"], v: "v es la velocidad final (m/s), v₀ la velocidad inicial (m/s), a la aceleración (m/s²) y t el tiempo (s)"},
+    "8:din": {p: "En un choque a 40 km/h, un pasajero sin cinturón sigue moviéndose a esa velocidad: expliquen con la primera ley de Newton qué le pasa. Si el cinturón frena a una persona de 60 kg de 11 m/s a 0 en 0,1 s, ¿qué aceleración tiene y qué fuerza hace el cinturón?",
+      f: ["a = \\frac{\\Delta v}{\\Delta t}"], v: "a es la aceleración (m/s²), Δv el cambio de velocidad (m/s) y Δt el tiempo que dura (s)"},
+    "8:emec": {p: "Un ascensor sube a cuatro personas, 300 kg en total, 12 m en 10 segundos. ¿Qué trabajo hace el motor contra el peso? ¿Qué potencia desarrolla? (g = 9,8 m/s²)",
+      f: ["W = m \\cdot g \\cdot h", "P = \\frac{W}{t}"], v: "W es el trabajo (J), m la masa (kg), h la altura (m), P la potencia (W) y t el tiempo (s)"},
+    "8:calor": {p: "Un riel de acero mide 12 m un día de 10 °C. ¿Cuánto se alarga un día de 40 °C? (coeficiente de dilatación del acero: 0,000012 por °C) ¿Por qué las vías y los puentes tienen juntas?",
+      f: ["\\Delta L = \\alpha \\cdot L_0 \\cdot \\Delta T"], v: "ΔL es el alargamiento (m), α el coeficiente de dilatación (1/°C), L₀ la longitud inicial (m) y ΔT el cambio de temperatura (°C)"},
+    "8:ondas": {p: "Desde la tribuna de una cancha gritan y el eco vuelve del paredón de enfrente 0,6 s después. Si el sonido viaja a 340 m/s, ¿a qué distancia está el paredón?",
+      f: ["d = \\frac{v \\cdot t}{2}"], v: "d es la distancia hasta la pared (m), v la velocidad del sonido (m/s) y t el tiempo que tarda el eco en volver (s)"},
+    "8:optica": {p: "Un rayo de luz llega a un espejo formando 35° con la normal. ¿Con qué ángulo se refleja? Dibujen el rayo que llega, la normal y el rayo reflejado. Después expliquen por qué un lápiz dentro de un vaso con agua parece quebrado.",
+      f: ["\\theta_i = \\theta_r"], v: "θi es el ángulo de incidencia y θr el de reflexión, los dos medidos desde la normal"},
+    "8:elec": {p: "La lámpara de 12 V de una moto tiene una resistencia de 6 Ω. ¿Qué corriente circula? Si se conectan dos lámparas iguales en serie a la misma batería, ¿qué corriente circula y por qué brillan menos?",
+      f: ["R_{eq} = R_1 + R_2"], v: "Req es la resistencia equivalente de las lámparas en serie (Ω)"},
+    "9:cine": {p: "Un auto de 1000 kg pasa de 0 a 20 m/s en 8 s. ¿Cuál es su aceleración? ¿Qué fuerza neta la produce? ¿Qué distancia recorre en ese tiempo?",
+      f: ["x = \\frac{1}{2} a \\cdot t^2"], v: "x es la distancia recorrida desde el reposo (m), a la aceleración (m/s²) y t el tiempo (s)"},
+    "9:emec": {p: "Una bomba sube 500 litros de agua (500 kg) al tanque de una casa, a 8 m de altura, en 2 minutos. ¿Qué trabajo hace? ¿Qué potencia desarrolla? (g = 9,8 m/s²)",
+      f: ["W = m \\cdot g \\cdot h", "P = \\frac{W}{t}"], v: "W es el trabajo (J), m la masa (kg), h la altura (m), P la potencia (W) y t el tiempo (s)"},
+    "9:ondas": {p: "La luz del Sol tarda unos 8 minutos y 20 segundos en llegar a la Tierra. Si viaja a 300 000 km/s, ¿a qué distancia está el Sol? Después: un rayo pasa del aire al agua formando 40° con la normal; ¿se acerca o se aleja de la normal? ¿Por qué?",
+      f: ["d = c \\cdot t"], v: "d es la distancia (km), c la velocidad de la luz (300 000 km/s) y t el tiempo (s)"},
+    "9:elec": {p: "Un cargador de celular entrega 5 V y 2 A. ¿Qué potencia tiene? ¿Cuál es la resistencia equivalente del celular mientras carga? Uno «rápido» de 20 W a 9 V, ¿qué corriente entrega?"},
+    "10:ener": {p: "Una lámpara LED de 9 W da la misma luz que una incandescente de 60 W. Si cada una está prendida 5 horas por día durante 30 días, ¿cuántos kWh consume cada una? ¿Adónde va la energía que la incandescente no convierte en luz?",
+      f: ["E = P \\cdot t"], v: "E es la energía (kWh o J), P la potencia (kW o W) y t el tiempo (h o s)"},
+    "10:calor": {p: "En cada ciclo, el motor de un auto recibe 1000 J de la combustión de la nafta y entrega 250 J de trabajo. ¿Cuál es su rendimiento? ¿Cuánta energía libera como calor? ¿Para qué necesita el radiador?",
+      f: ["\\eta = \\frac{W}{Q_1}"], v: "η es el rendimiento (sin unidad o en %), W el trabajo que entrega (J) y Q₁ el calor que recibe (J)"},
+    "10:elec": {p: "Tres resistencias de 30 Ω se conectan a una batería de 12 V, primero en serie y después en paralelo. ¿Cuál es la resistencia equivalente en cada caso? ¿Qué corriente sale de la batería? ¿En cuál de los dos circuitos se gasta antes?",
+      f: ["R_s = R_1 + R_2 + R_3", "\\frac{1}{R_p} = \\frac{1}{R_1} + \\frac{1}{R_2} + \\frac{1}{R_3}"], v: "Rs es la resistencia equivalente en serie y Rp en paralelo (Ω)"},
+    "10:ondas": {p: "Una radio de FM transmite en 100 MHz y la onda viaja a 300 000 km/s. ¿Cuál es su longitud de onda? La nota la de una guitarra tiene 440 Hz y el sonido viaja a 340 m/s: ¿cuál es su longitud de onda? ¿En qué se parecen y en qué se diferencian estas dos ondas?"},
+    "11:cine": {p: "En un tiro libre, la pelota sale a 20 m/s con un ángulo de 30° sobre el césped. ¿Cuánto valen las componentes horizontal y vertical de la velocidad? ¿Cuánto tarda en llegar a la altura máxima y qué altura alcanza? (g = 9,8 m/s²)",
+      f: ["v_x = v \\cdot \\cos\\alpha", "v_y = v \\cdot \\operatorname{sen}\\alpha", "h_{máx} = \\frac{v_y^2}{2 g}"], v: "vx y vy son las componentes de la velocidad (m/s), α el ángulo de salida y hmáx la altura máxima (m)"},
+    "11:emec": {p: "Un skater de 50 kg baja por una rampa de 2 m de altura. Sin rozamiento, ¿con qué velocidad llegaría abajo? Si en realidad llega a 5 m/s, ¿cuánta energía se transformó por el rozamiento? (g = 9,8 m/s²)"},
+    "11:fluidos": {p: "Un bloque de madera de 2 litros pesa 12 N. Si se lo hunde entero en agua, ¿qué empuje recibe? ¿Flota o se hunde al soltarlo? ¿Qué parte de su volumen queda sumergida cuando flota? (densidad del agua: 1000 kg/m³, g = 9,8 m/s²)"},
+    "11:emag": {p: "El transformador de un cargador tiene 1100 vueltas en el primario, conectado a 220 V, y 25 vueltas en el secundario. ¿Qué tensión entrega? ¿Por qué no funcionaría conectado a una batería?",
+      f: ["\\frac{V_2}{V_1} = \\frac{N_2}{N_1}"], v: "V₁ y V₂ son las tensiones del primario y del secundario (V), y N₁ y N₂ la cantidad de vueltas de cada bobina"},
+    "12:moderna": {p: "Un fotón de luz violeta tiene una frecuencia de 7,5 · 10¹⁴ Hz. ¿Cuál es su energía? (h = 6,63 · 10⁻³⁴ J·s) Si el metal de una celda necesita 4 · 10⁻¹⁹ J para soltar un electrón, ¿la luz violeta lo consigue? ¿Y una luz roja de 4,3 · 10¹⁴ Hz, aunque sea muy intensa?"},
+    "12:nuclear": {p: "En la fisión de un núcleo de uranio se pierden unos 3,2 · 10⁻²⁸ kg de masa. ¿Cuánta energía se libera? (c = 3 · 10⁸ m/s) ¿Cuántas fisiones hacen falta para obtener 1 J?"},
+    "12:relat": {p: "Una nave viaja a 0,8 de la velocidad de la luz y en la Tierra pasan 10 años. ¿Cuántos años pasan para la tripulación? ¿Quién es más joven cuando la nave vuelve?"},
+    "12:astro": {p: "Próxima Centauri, la estrella más cercana después del Sol, está a 4,2 años luz. Si la luz recorre unos 9,46 billones de km por año, ¿a cuántos km está? ¿Cuántos años tardaría una sonda que viaja a 60 000 km/h?"},
+    "12:soc": {p: "Un aerogenerador de 3 MW produce, en promedio, el 35 % de esa potencia. ¿Cuántos MWh genera en un año (8760 horas)? Si una casa consume 3,6 MWh por año, ¿a cuántas casas abastece?"}
+  };
+  /* experiencia genérica de la secuencia → una concreta, según el año, el tema y la clase */
+  const EXP3 = {
+    "8:ondas:sc3_a": "Experiencia: con dos vasos de plástico y un hilo arman un «teléfono» y prueban con el hilo tenso, flojo y apretado con los dedos; después, con una aplicación del celular que mide decibeles, comparan el mismo aplauso en el aula, en el pasillo y en el patio",
+    "12:relat:sc2_a": "relat",
+    "12:relat:sc3_a": "Experiencia de pensamiento con dos gemelos: uno viaja en una nave a 0,8 de la velocidad de la luz y el otro se queda en la Tierra; en grupos arman una línea de tiempo con los cumpleaños de cada uno durante el viaje y discuten por qué, al volver, no tienen la misma edad",
+    "12:astro:sc3_a": "Experiencia: con una linterna y una hoja cuadriculada miden cómo crece la zona iluminada al alejar la linterna al doble de distancia y lo relacionan con por qué una estrella lejana se ve más débil; después miran la luz de distintas lámparas a través de un CD y comparan los colores que aparecen"
+  };
+  function enClase3(o, L, a, tn){
+    for (const k of ["sc2_a", "sc3_a"]){
+      let e = EXP3[a + ":" + L[0].id + ":" + k];
+      if (e === "relat") e = (L[0].exp || "").replace(/\. Antes de dibujar, cada pareja anota qué espera que pase$/, "");
+      if (!e || typeof o[k] !== "string") continue;
+      o[k] = lineas(o[k]).map(l => /^-\s*Experiencia sencilla con materiales del aula sobre [^:]+:/.test(l)
+        ? `- ${e}. Antes de hacerla, cada grupo anota qué cree que va a pasar; después compara con lo observado y discute las diferencias.` : l).join("\n");
+    }
+    const ideaDe = (x, i) => (val(IDEAS[x.id], a, tn) || [])[i];
+    const t2 = ideaDe(L[0], 0), t3 = L[1] ? ideaDe(L[1], 0) : ideaDe(L[0], 1);
+    const ticket = (k, idea) => {
+      if (!idea || typeof o[k] !== "string") return;
+      o[k] = lineas(o[k]).map(l => /^-\s*Ticket de salida: «¿En qué consisten? .+? Escribí un ejemplo que hayas visto en tu casa o en la escuela»\.?$/.test(l)
+        ? `- Ticket de salida: «¿Es cierto que ${idea}? Explicá por qué con lo que trabajamos hoy».` : l).join("\n");
+    };
+    ticket("sc2_a", t2); ticket("sc3_a", t3);
+    const P = P3[a + ":" + L[0].id];
+    if (!P || typeof o.sc3_a !== "string" || o.sc3_a.includes(P.p)) return;
+    const S = lineas(o.sc3_a), k = S.findIndex(l => /^-\s*Guía de preguntas y situaciones problemáticas sobre .+, resuelta en parejas\.$/.test(l));
+    if (k < 0) return;
+    const nuevo = [];
+    if (P.f) nuevo.push(`- Fórmula${P.f.length > 1 ? "s" : ""} nueva${P.f.length > 1 ? "s" : ""} para esta clase:`, ...P.f.map(f => `- $${f}$`), `- Donde ${P.v}.`);
+    nuevo.push(`- Problema en parejas (datos, incógnita, fórmula, cuenta con unidades y respuesta): «${P.p}»`);
+    S.splice(k, 1, ...nuevo);
+    o.sc3_a = S.join("\n");
+  }
+
+  /* «movimientos en una y dos dimensiones» llegaba partido en «los movimientos en una» y «el dos dimensiones» */
+  function arreglarDimensiones(o, sab){
+    if (!/en una y dos dimensiones/.test(sab)) return;
+    for (const k in o){
+      if (typeof o[k] !== "string" || !o[k]) continue;
+      o[k] = o[k].replace(/(movimientos en una),? (?:y )?(?:el )?dos dimensiones/gi, "$1 y en dos dimensiones")
+        .replace(/\b(d?el) dos dimensiones/g, "$1 movimiento en dos dimensiones")
+        .replace(/(^|\n|: |, )Dos dimensiones/g, "$1Movimiento en dos dimensiones")
+        .replace(/(movimientos en una)(?! y (?:en )?dos)(?! dimensi)/gi, "$1 dimensión");
+    }
+  }
+
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica") return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
@@ -796,11 +887,12 @@
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
     const L = temas(tn);
     if (!L.length) return o;
+    try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
     enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
-    if (modo === "clase") enClase(o, L, a, tn); else enSecuencia(o, L, a, tn);
+    if (modo === "clase") enClase(o, L, a, tn); else { enSecuencia(o, L, a, tn); enClase3(o, L, a, tn); }
     recursos(o, L);
     /* pregunta guía: la del disparador nuevo en la secuencia, o una que se entienda sola si era corta o dependía de una imagen */
     const x = L.find(y => y.ctx && (!y.soloCtx || y.soloCtx.test(tn)));
