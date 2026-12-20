@@ -635,6 +635,70 @@
     }
   }
 
+  /* lo que les interesa hoy a los estudiantes: con qué conectar el tema (t), una actividad (act)
+     y algo que circula en redes para comprobar con lo aprendido (red) */
+  const INT = {
+    cine: {t: "la velocidad de un remate o de un pique en un partido de fútbol y los récords de los velocistas",
+      act: "filman con el celular a un compañero que corre 20 m en el patio, miden el tiempo cuadro por cuadro, calculan su velocidad y la comparan con la de un jugador profesional en un pique (unos 9 m/s)"},
+    din: {t: "por qué el arquero retrocede al atajar un tiro fuerte, cómo se impulsa una patineta y por qué el casco de la moto y el cinturón salvan vidas",
+      act: "miran en cámara lenta (muchos celulares graban a 240 cuadros por segundo) un salto en patineta o el pique de una pelota y marcan las fuerzas que actúan en cada momento",
+      red: "que los astronautas flotan porque en el espacio no hay gravedad"},
+    emec: {t: "los saltos de los personajes de los videojuegos, las montañas rusas y los toboganes de agua",
+      act: "graban con el celular en cámara lenta una pelota que rebota, miden la altura de cada rebote contra una pared con cinta métrica y calculan cuánta energía pierde en cada uno",
+      red: "que una moneda que se tira desde un edificio muy alto puede matar a alguien"},
+    calor: {t: "el celular y la consola que se calientan al jugar, el mate y el helado",
+      act: "miden con un termómetro cuánto se enfría en 20 minutos el agua de un vaso común y la de un termo, y explican qué hace el termo para conservar la temperatura",
+      red: "que el agua caliente se congela más rápido que la fría"},
+    ener: {t: "la batería del celular, los cargadores rápidos y el consumo de una consola o una computadora para jugar",
+      act: "leen en la etiqueta del cargador y de la batería del celular la potencia y la capacidad, y calculan cuánto tardaría en cargarse si no hubiera pérdidas",
+      red: "que los aparatos en espera, con la luz roja prendida, no consumen nada"},
+    soc: {t: "los autos eléctricos, el litio de la Puna y la electricidad que consumen la inteligencia artificial y los centros de datos",
+      act: "buscan en una fuente confiable cuánta electricidad usa un centro de datos grande y la comparan con lo que consume una ciudad como San Miguel de Tucumán",
+      red: "que los autos eléctricos no contaminan nada"},
+    elec: {t: "la batería del celular, los cargadores y las luces LED de las habitaciones",
+      act: "con la tarifa de una factura de luz calculan cuánto cuesta por mes cargar el celular todos los días y lo comparan con lo que cuesta un caloventor",
+      red: "que dejar el cargador enchufado sin el celular gasta mucha luz"},
+    emag: {t: "los parlantes, los auriculares inalámbricos, el cargador inalámbrico y las motos eléctricas",
+      act: "desarman un parlante viejo o un auricular roto y reconocen el imán y la bobina que convierten la corriente en sonido",
+      red: "que las pulseras con imanes curan dolores"},
+    ondas: {t: "la música, con los graves del parlante, el autotune, los auriculares con cancelación de ruido y el volumen que daña el oído",
+      act: "con una aplicación que mide decibeles miden el volumen de los auriculares al máximo y lo comparan con el límite recomendado para no dañar el oído (unos 85 dB, y por menos tiempo cuanto más fuerte)",
+      red: "que escuchar música muy fuerte no hace daño si es por poco tiempo"},
+    optica: {t: "las cámaras del celular, los filtros de las redes, los anteojos y las pantallas",
+      act: "con la cámara del celular fotografían un lápiz dentro de un vaso con agua y el arco iris que se forma en un CD, y explican cada imagen"},
+    fluidos: {t: "la natación, el buceo, los frenos hidráulicos de las motos y por qué flotan los barcos",
+      act: "hacen tres agujeros a distintas alturas en una botella llena de agua, filman los chorros y explican con la presión por qué uno llega más lejos que los otros"},
+    moderna: {t: "las cámaras del celular, los sensores de las puertas automáticas, los paneles solares y las computadoras cuánticas que aparecen en las noticias",
+      act: "miran con la cámara del celular el LED de un control remoto mientras aprietan un botón: ven la luz infrarroja que el ojo no ve, y discuten por qué",
+      red: "que las antenas 5G emiten una radiación tan peligrosa como los rayos X"},
+    nuclear: {t: "las series y películas sobre Chernóbil y la bomba atómica, la medicina nuclear y las centrales argentinas",
+      act: "comparan lo que muestra una serie o una película sobre un accidente nuclear con datos de fuentes confiables y separan lo que es cierto de lo dramatizado",
+      red: "que una banana es radiactiva"},
+    relat: {t: "el GPS de las aplicaciones de viajes y de los juegos con mapas, y las películas de viajes en el tiempo como Interestelar",
+      act: "analizan una escena de una película de ciencia ficción (por ejemplo, la del planeta cerca del agujero negro en Interestelar) y discuten qué es física y qué es ficción",
+      red: "que se puede viajar al pasado"},
+    astro: {t: "las fotos del telescopio James Webb, los lanzamientos de cohetes que se transmiten en vivo y las aplicaciones para mirar el cielo",
+      act: "con una aplicación gratuita de mapa del cielo identifican un planeta y una constelación desde el patio o desde su casa, y anotan a qué hora y hacia dónde los vieron",
+      red: "que la Luna llena cambia el comportamiento de las personas"}
+  };
+  function enIntereses(o, L, modo){
+    const x = L.map(y => INT[y.id]).find(Boolean);
+    if (!x) return;
+    const red = L.map(y => INT[y.id] && INT[y.id].red).find(Boolean);
+    if (typeof o.dua_imp === "string" && o.dua_imp) o.dua_imp = lineas(o.dua_imp).map(l =>
+      /^-\s*Vincular .+ con situaciones de la vida cotidiana y con los intereses del grupo\.$/.test(l)
+        ? `- Partir de lo que les interesa: ${x.t}.` + (modo === "clase" ? ` Una actividad posible: ${x.act}.` : "") : l).join("\n");
+    if (red && typeof o.edig === "string" && o.edig && !o.edig.includes("circula en redes")){
+      const E = lineas(o.edig);
+      E.splice(1, 0, `- Buscar un video que circula en redes sobre la idea de ${red} y comprobar con lo aprendido y con fuentes confiables si es cierto.`);
+      o.edig = E.join("\n");
+    }
+    if (modo === "secuencia" && typeof o.sc4_a === "string" && o.sc4_a && !o.sc4_a.includes(x.act)){
+      const S = lineas(o.sc4_a), k = S.findIndex(l => /^-\s*Situación problemática integradora/.test(l));
+      if (k >= 0){ S.splice(k + 1, 0, `- Actividad con algo de su mundo: ${may(x.act)}.`); o.sc4_a = S.join("\n"); }
+    }
+  }
+
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica" || !ctx.tema) return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
@@ -642,7 +706,7 @@
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
     const L = temas(tn);
     if (!L.length) return o;
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
