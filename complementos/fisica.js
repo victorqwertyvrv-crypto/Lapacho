@@ -707,6 +707,35 @@
     }
   }
 
+  /* Evaluación formativa: errores de procedimiento frecuentes para mirar al recorrer los grupos (desde la versión 175) */
+  const ERR = {
+    cine: a => ["pasar de km/h a m/s multiplicando por 3,6 en lugar de dividir", "usar la distancia recorrida cuando se pide el desplazamiento", a === "7" ? "dar la rapidez sin unidades o en una unidad distinta de la pedida" : "leer el gráfico de posición en función del tiempo como si fuera el dibujo del camino"],
+    din: () => ["usar una sola fuerza en F = m · a cuando hay que sumar todas (la fuerza neta, con su sentido)", "confundir la masa (kg) con el peso (N)", "dibujar una fuerza «del movimiento» hacia adelante en un objeto que ya se mueve"],
+    emec: (a, tn) => /trabajo|potencia/.test(tn)
+      ? ["dividir por el tiempo en minutos en lugar de segundos al calcular la potencia", "confundir la unidad de potencia (W) con la de trabajo (J)", "contar trabajo cuando la fuerza es perpendicular al desplazamiento"]
+      : ["no elevar al cuadrado la velocidad en la energía cinética", "dejar la masa en gramos o la altura en centímetros sin pasar a kg y m", "sumar las energías de dos puntos distintos en lugar de compararlas"],
+    calor: () => ["restar al revés la variación de temperatura (es final menos inicial)", "mezclar calorías y joules en la misma cuenta", "decir que un objeto «tiene calor» cuando lo que tiene es temperatura"],
+    ener: () => ["calcular el rendimiento al revés (total sobre útil) y obtener más del 100 %", "olvidar en la cadena de transformaciones la energía que se va como calor", "mezclar kWh y J sin pasar (1 kWh = 3 600 000 J)"],
+    soc: () => ["confundir la potencia (kW) con la energía (kWh)", "olvidar multiplicar por las horas de uso y los días del mes", "comparar las fuentes solo por el costo, sin el impacto ambiental"],
+    elec: () => ["conectar el amperímetro en paralelo o el voltímetro en serie", "sumar las resistencias en paralelo como si estuvieran en serie", "reemplazar la corriente donde va la tensión al usar V = I · R"],
+    emag: () => ["pensar que un imán quieto dentro de la bobina produce corriente", "invertir la relación del transformador (vueltas de salida sobre las de entrada)", "olvidar que el transformador funciona solo con corriente alterna"],
+    ondas: () => ["usar la frecuencia en kHz o MHz sin pasar a Hz", "confundir la amplitud con la longitud de onda", "pensar que una onda más grande viaja más rápido"],
+    optica: () => ["medir los ángulos desde la superficie en lugar de desde la normal", "dibujar el rayo refractado del lado equivocado de la normal", "calcular el seno con la calculadora en radianes"],
+    fluidos: () => ["usar la densidad en g/cm³ con g = 9,8 m/s² sin pasar a kg/m³", "medir la profundidad desde el fondo en lugar de desde la superficie", "calcular el empuje con el volumen entero cuando el objeto flota a medias"],
+    moderna: () => ["equivocarse con las potencias de diez al multiplicar", "pensar que una luz más intensa da más energía a cada fotón", "usar la longitud de onda en nanómetros sin pasar a metros"],
+    nuclear: () => ["calcular los neutrones sin restar el número atómico al número másico", "pensar que después de dos períodos la sustancia se termina", "confundir la fisión con la fusión"],
+    relat: () => ["multiplicar por γ cuando hay que dividir, o al revés (conviene preguntarse quién mide el tiempo más largo)", "usar la velocidad en km/h en lugar de como fracción de la velocidad de la luz", "pensar que el efecto es una falla del reloj y no del tiempo"],
+    astro: () => ["mezclar millones de km con km en la misma cuenta", "tomar el año luz como una unidad de tiempo", "pensar que las fases de la Luna son la sombra de la Tierra"]
+  };
+  function enFormativa(o, L, a, tn){
+    if (typeof o.formativa !== "string" || !o.formativa || o.formativa.includes("Errores frecuentes")) return;
+    const E = L.length > 1 ? L.flatMap(x => ERR[x.id] ? ERR[x.id](a, tn).slice(0, 2) : []) : (ERR[L[0].id] ? ERR[L[0].id](a, tn) : []);
+    if (!E.length) return;
+    const F = lineas(o.formativa), k = F.findIndex(l => /Preguntas durante la actividad|Devoluciones orales|Revisión semanal/.test(l));
+    F.splice(k >= 0 ? k + 1 : F.length, 0, `- Errores frecuentes para mirar al recorrer los grupos: ${E.join("; ")}. Cuando aparece uno, conviene preguntar en lugar de corregir («¿Qué unidad tiene ese dato?», «¿Cómo lo pensaste?»).`);
+    o.formativa = F.join("\n");
+  }
+
   /* ideas previas frecuentes (para la evaluación diagnóstica y el ticket de salida) y desafío para la propuesta avanzada */
   const TR = t => /trabajo|potencia/.test(t);
   const IDEAS = {
@@ -1142,7 +1171,7 @@
     const L = temas(tn);
     if (!L.length) return o;
     try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enFormativa(o, L, a, tn); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
