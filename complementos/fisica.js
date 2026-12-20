@@ -471,6 +471,21 @@
     }
   }
 
+  const MED = {
+    cine: ["cinta métrica", "cronómetro del celular", "tizas para marcar las distancias en el patio"],
+    din: ["dinamómetro (o una banda elástica calibrada con pesas conocidas)", "balanza de cocina", "cinta métrica"],
+    emec: ["balanza de cocina", "cinta métrica", "cronómetro del celular"],
+    calor: ["termómetro de cocina o de laboratorio", "balanza de cocina", "vaso medidor"],
+    ener: ["medidor de consumo enchufable (o las etiquetas de potencia de los aparatos)", "cronómetro", "termómetro de cocina"],
+    soc: ["medidor de consumo enchufable (o las etiquetas de potencia de los aparatos)", "factura de luz sin datos personales"],
+    elec: ["tester (multímetro)", "pilas", "cables con cocodrilos", "lamparitas con portalámparas"],
+    emag: ["brújula", "imanes", "alambre de cobre esmaltado", "pila", "tester (multímetro)"],
+    ondas: ["aplicación del celular que mide frecuencia y decibeles", "resorte largo (tipo slinky)", "cinta métrica"],
+    optica: ["transportador", "linterna", "espejo plano", "vaso con agua"],
+    fluidos: ["balanza de cocina", "vaso medidor", "jeringas", "dinamómetro"],
+    moderna: ["CD o espectroscopio casero de cartón", "lámparas o linternas LED de distintos colores"],
+    astro: ["aplicación de planetario para el celular (por ejemplo, Stellarium)", "transportador", "linterna"]
+  };
   function recursos(o, L){
     if (typeof o.recursos !== "string") return;
     let R = lineas(o.recursos).filter(l => l.trim());
@@ -481,6 +496,13 @@
       if (!R.some(l => l.includes(mat))) R.push("- " + mat);
       if (L.some(x => x.id === "relat")) R = R.filter(l => !/^-\s*Instrumentos de medici[oó]n\s*$/i.test(l));
     }
+    /* «Instrumentos de medición» → cuáles, según el tema */
+    const med = [];
+    L.forEach(x => (MED[x.id] || []).forEach(m => { if (!med.includes(m) && med.length < 6) med.push(m); }));
+    if (med.length){
+      const txt = "- Instrumentos y materiales: " + (med.length > 1 ? med.slice(0, -1).join(", ") + " y " + med[med.length - 1] : med[0]);
+      R = R.map(l => /^-\s*Instrumentos de medici[oó]n\s*$/i.test(l) ? txt : l);
+    } else if (L.every(x => x.id === "nuclear" || x.id === "relat")) R = R.filter(l => !/^-\s*Instrumentos de medici[oó]n\s*$/i.test(l));
     const hs = [];
     L.forEach(x => (x.h || []).forEach(h => { if (!hs.includes(h)) hs.push(h); }));
     for (const h of hs){
@@ -878,6 +900,33 @@
     }
   }
 
+  /* «Una clase»: los «dos o tres problemas de complejidad creciente» pasan a ser uno concreto, el de la clase 3 de la secuencia */
+  function enClaseProblemas(o, L, a, tn){
+    const P = P3[a + ":" + L[0].id];
+    if (!P || typeof o.desarrollo !== "string" || o.desarrollo.includes(P.p)) return;
+    const D = lineas(o.desarrollo), k = D.findIndex(l => /^-\s*Resuelven dos o tres situaciones problemáticas de complejidad creciente/.test(l));
+    if (k < 0) return;
+    const nuevo = [];
+    if (P.f && !P.f.every(f => o.desarrollo.includes(f))) nuevo.push(`- Fórmula${P.f.length > 1 ? "s" : ""} para el problema:`, ...P.f.map(f => `- $${f}$`), `- Donde ${P.v}.`);
+    nuevo.push(`- Resuelven en grupos y después comparan los procedimientos (datos, incógnita, fórmula, cuenta con unidades y respuesta): «${P.p}»`);
+    D.splice(k, 1, ...nuevo);
+    o.desarrollo = D.join("\n");
+  }
+  /* clase 5 de la secuencia: qué trae la evaluación escrita */
+  function enClase5(o, L, a, tn){
+    if (typeof o.sc5_a !== "string" || o.sc5_a.includes("La evaluación trae")) return;
+    const idea = (val(IDEAS[L[0].id], a, tn) || [])[0];
+    const conF = L.some(x => (val(x.f, a, tn) || []).length);
+    const S = lineas(o.sc5_a), k = S.findIndex(l => /^-\s*Evaluación escrita sobre /.test(l));
+    if (k < 0) return;
+    const partes = [];
+    if (conF) partes.push("un problema con números parecido a los de las clases 2 y 3, con los datos, la fórmula y las unidades");
+    partes.push("la explicación de un fenómeno cotidiano con el vocabulario del tema");
+    if (idea) partes.push(`la idea «${may(idea)}», para decir si es cierta y por qué`);
+    S.splice(k + 1, 0, `- La evaluación trae ${partes.length > 1 ? partes.slice(0, -1).join("; ") + "; y " + partes[partes.length - 1] : partes[0]}.`);
+    o.sc5_a = S.join("\n");
+  }
+
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica") return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
@@ -892,7 +941,7 @@
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
-    if (modo === "clase") enClase(o, L, a, tn); else { enSecuencia(o, L, a, tn); enClase3(o, L, a, tn); }
+    if (modo === "clase"){ enClase(o, L, a, tn); enClaseProblemas(o, L, a, tn); } else { enSecuencia(o, L, a, tn); enClase3(o, L, a, tn); enClase5(o, L, a, tn); }
     recursos(o, L);
     /* pregunta guía: la del disparador nuevo en la secuencia, o una que se entienda sola si era corta o dependía de una imagen */
     const x = L.find(y => y.ctx && (!y.soloCtx || y.soloCtx.test(tn)));
