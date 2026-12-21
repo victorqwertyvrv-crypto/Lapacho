@@ -1614,7 +1614,7 @@
       const oF = modeloFicha;
       modeloFicha = function(){
         const M = oF.apply(this, arguments);
-        try { return paraTenerAMano(evaluacionClase5(M)); }
+        try { return paraTenerAMano(fichaSecuencia(evaluacionClase5(M))); }
         catch (e) { try { window.registrarError && window.registrarError("fisica-ficha", e, "aviso"); } catch (e2) {} return M; }
       };
     }
@@ -1635,8 +1635,8 @@
       rf: "La velocidad media es el desplazamiento total dividido el tiempo total; el velocímetro marca la velocidad de cada instante, que cambia cuando el colectivo acelera, frena o para."},
     din: {p: "Un arquero detiene en 0,1 s una pelota de 0,45 kg que llega a 20 m/s. ¿Qué aceleración tiene la pelota mientras la frena? ¿Qué fuerza hacen los guantes sobre la pelota?",
       r: "a = 20 / 0,1 = 200 m/s² (de frenado); F = 0,45 · 200 = 90 N.",
-      f: "¿Por qué cuesta más poner en movimiento un auto que una bicicleta, empujando con las manos?",
-      rf: "El auto tiene mucha más masa: por la segunda ley de Newton (F = m · a), hace falta más fuerza para darle la misma aceleración. Tiene más inercia."},
+      f: "¿Por qué, al saltar de un bote a la orilla, el bote se aleja hacia atrás?",
+      rf: "Por la tercera ley de Newton: al saltar, la persona empuja el bote hacia atrás y el bote la empuja a ella hacia adelante con una fuerza igual y opuesta. Como el bote flota y casi no tiene rozamiento con el agua, se aleja."},
     emec: {p: "Un skater de 60 kg pasa por la parte de abajo de un half pipe a 6 m/s. Sin rozamiento, ¿qué energía cinética tiene? ¿Hasta qué altura puede subir? (g = 10 m/s²)",
       r: "Ec = ½ · 60 · 6² = 1080 J; arriba toda es potencial: h = 1080 / (60 · 10) = 1,8 m.",
       f: "¿Por qué en una montaña rusa la primera subida es la más alta de todo el recorrido?",
@@ -1655,8 +1655,8 @@
       rf: "Durante el día absorben energía del Sol (radiación) y se calientan; a la noche le pasan calor al aire, que está más frío, hasta llegar al equilibrio térmico."},
     ener: {p: "Un ventilador de 50 W transforma 35 J por segundo en movimiento del aire, y el resto en calor y sonido. ¿Cuál es su rendimiento? ¿Cuánta energía consume en 4 horas, en kWh?",
       r: "η = 35 / 50 = 0,7, es decir, 70 %; E = 0,05 kW · 4 h = 0,2 kWh.",
-      f: "¿Por qué el cargador del celular se pone tibio mientras carga?",
-      rf: "Parte de la energía eléctrica se transforma en calor y no llega a la batería: el rendimiento es menor que 100 %. La energía no desaparece, se degrada."},
+      f: "¿Por qué una pelota que rebota en el piso sube cada vez menos?",
+      rf: "En cada bote parte de la energía mecánica se transforma en calor y sonido (y en deformar la pelota). La energía total se conserva, pero queda menos energía mecánica para subir."},
     soc: {p: "Una escuela instala 6 paneles solares de 400 W que reciben 5 horas de sol pleno por día. ¿Cuántos kWh producen en un mes de 30 días? Si la escuela consume 500 kWh por mes, ¿qué porcentaje cubren?",
       r: "6 · 0,4 kW · 5 h = 12 kWh por día; 12 · 30 = 360 kWh por mes; 360 / 500 = 72 %.",
       f: "¿Por qué en las tardes de mucho calor hay más riesgo de cortes de luz?",
@@ -1667,24 +1667,24 @@
       rf: "En la guirnalda las lamparitas están en serie: si una se corta, se abre todo el circuito. En la casa están en paralelo: cada lámpara tiene su propio camino para la corriente."},
     emag: {p: "Al acercar un imán a una bobina, el flujo magnético que la atraviesa pasa de 0 a 0,03 Wb en 0,2 s. ¿Qué tensión media se induce? ¿Qué pasa con la tensión si el imán se acerca el doble de rápido?",
       r: "ε = 0,03 / 0,2 = 0,15 V; en la mitad del tiempo se induce el doble, 0,3 V.",
-      f: "¿Cómo funciona la tarjeta del colectivo cuando se apoya sobre la máquina, si no tiene pila ni cables?",
-      rf: "La máquina produce un campo magnético que cambia; al acercar la tarjeta, se induce una corriente en la bobina que tiene adentro (inducción electromagnética), y esa corriente alcanza para que el chip mande sus datos."},
+      f: "¿Cómo hace una bicicleta con dínamo para prender la luz sin pilas?",
+      rf: "Al pedalear, la rueda hace girar un imán cerca de una bobina; el campo magnético que cambia induce una corriente (inducción electromagnética) que prende la luz. Si se pedalea más rápido, brilla más."},
     ondas: {p: "Un murciélago emite un sonido de 50 000 Hz. Si el sonido viaja a 340 m/s, ¿cuál es su longitud de onda? ¿Lo podemos escuchar?",
       r: "λ = 340 / 50 000 = 0,0068 m (6,8 mm). No: el oído humano escucha hasta unos 20 000 Hz; es un ultrasonido.",
       f: "¿Por qué al gritar frente a un cerro en Tafí del Valle se escucha el eco?",
       rf: "El sonido se refleja en la ladera y vuelve; como hace el camino de ida y vuelta, llega con un retraso que el oído distingue del grito original."},
     optica: {p: "La luz pasa del aire a un vidrio, donde viaja a 200 000 km/s. ¿Cuál es el índice de refracción del vidrio? ¿El rayo se acerca o se aleja de la normal?",
       r: "n = 300 000 / 200 000 = 1,5; el rayo se acerca a la normal, porque en el vidrio la luz va más lenta.",
-      f: "¿Por qué una pajita dentro de un vaso con agua parece quebrada?",
-      rf: "La luz que viene de la parte sumergida cambia de velocidad y de dirección al pasar del agua al aire (refracción); el ojo ve esa parte de la pajita en otro lugar."},
+      f: "¿Por qué en un día de mucho calor, en la ruta, parece que hay agua sobre el asfalto a lo lejos?",
+      rf: "El aire muy caliente pegado al asfalto tiene un índice de refracción distinto del aire de arriba: la luz del cielo se desvía (refracción) y llega al ojo desde abajo, como si se reflejara en un charco. Es un espejismo."},
     fluidos: {p: "Una persona de 60 kg se para sobre el barro. Con zapatillas apoya 0,04 m², y parada sobre una tabla, 0,3 m². ¿Qué presión hace en cada caso? (g = 10 m/s²)",
       r: "Peso: 600 N. Con zapatillas, p = 600 / 0,04 = 15 000 Pa; sobre la tabla, p = 600 / 0,3 = 2000 Pa: por eso se hunde menos.",
-      f: "¿Por qué un barco de acero flota y un clavo de acero se hunde?",
-      rf: "Por su forma hueca, el barco desplaza mucha agua y el empuje (el peso del agua desplazada) iguala su peso; el clavo desplaza muy poca agua y el empuje es menor que su peso."},
+      f: "¿Por qué es más fácil flotar en el agua del mar que en una pileta?",
+      rf: "Por la sal, el agua de mar tiene más densidad: el mismo volumen sumergido desplaza más peso de agua, así que el empuje (ρ · g · V) es mayor y el cuerpo flota con menos parte hundida."},
     moderna: {p: "Una lámpara ultravioleta emite luz de 3 · 10⁻⁷ m de longitud de onda. ¿Cuál es su frecuencia? ¿Qué energía tiene cada fotón? (c = 3 · 10⁸ m/s; h = 6,63 · 10⁻³⁴ J·s)",
       r: "f = 3 · 10⁸ / 3 · 10⁻⁷ = 10¹⁵ Hz; E = 6,63 · 10⁻³⁴ · 10¹⁵ = 6,63 · 10⁻¹⁹ J.",
-      f: "¿Por qué el sol del mediodía puede quemar la piel y la luz de una lámpara común, no?",
-      rf: "El sol trae radiación ultravioleta, con fotones de más energía (E = h · f), que pueden dañar las células de la piel; lo que importa es la energía de cada fotón, no solo cuánta luz llega."},
+      f: "¿Por qué la luz de un control remoto no se ve a simple vista, pero sí con la cámara del celular?",
+      rf: "El control emite luz infrarroja, de menor frecuencia (y fotones de menor energía, E = h · f) que la visible: el ojo no la detecta, pero el sensor de la cámara sí, y la muestra como una luz."},
     nuclear: {p: "En un reactor, la fisión de un poco de uranio hace desaparecer 0,002 g de masa. ¿Cuánta energía se libera? ¿Cuántas horas funcionaría con esa energía un caloventor de 2000 W? (c = 3 · 10⁸ m/s)",
       r: "m = 2 · 10⁻⁶ kg; E = 2 · 10⁻⁶ · (3 · 10⁸)² = 1,8 · 10¹¹ J; t = 1,8 · 10¹¹ / 2000 = 9 · 10⁷ s, unas 25 000 horas.",
       f: "¿Por qué en una radiografía el técnico sale de la sala y la persona que se hace la placa no corre peligro?",
@@ -1744,20 +1744,106 @@
     });
     return {...M, secs};
   }
+  /* por qué no es cierta la segunda idea previa (ticket de salida de la clase 3) */
+  const CORR2 = {
+    cine: "No: en el punto más alto de una pelota lanzada hacia arriba la velocidad es cero, pero la aceleración sigue siendo la de la gravedad (9,8 m/s²); por eso vuelve a caer.",
+    din: "No: sin aire, todos los cuerpos caen con la misma aceleración (9,8 m/s²). Si una hoja cae más despacio es por el rozamiento con el aire.",
+    emec: "No: puede tener energía potencial, como un libro arriba de un ropero, además de energía química o térmica.",
+    trab: "No: la potencia depende también del tiempo (P = W / t); quien hace menos trabajo, pero más rápido, puede desarrollar más potencia.",
+    calor: "No: lo que pasa es calor, siempre del cuerpo más caliente al más frío. El metal se siente frío porque conduce bien y le saca calor rápido a la mano.",
+    ener: "No: depende del rendimiento. Una LED de 9 W ilumina como una incandescente de 60 W porque transforma más energía en luz y menos en calor.",
+    soc: "No: hay centrales (térmicas, hidroeléctricas, solares, eólicas o nucleares) que la producen todo el tiempo, y la red la lleva hasta el enchufe.",
+    elec: "No: la pila guarda energía química y produce una tensión; la corriente circula solo mientras el circuito está cerrado.",
+    emag: "No: una corriente produce un campo magnético (experiencia de Oersted) y un campo magnético que cambia induce corriente (Faraday). Así funcionan los motores, los generadores y los transformadores.",
+    ondas: "No: el sonido es una onda mecánica y necesita un medio (aire, agua o un sólido); en el vacío no se propaga. La luz sí viaja por el vacío.",
+    optica: "No: en un espejo plano la imagen se forma detrás del espejo, a la misma distancia a la que está el objeto delante.",
+    fluidos: "No: depende de la densidad. Un cuerpo flota si el empuje (el peso del agua que desplaza) alcanza a igualar su peso, como un barco de acero.",
+    moderna: "No: ese es un modelo antiguo. Hoy se describe a los electrones por niveles de energía y regiones donde es probable encontrarlos (orbitales), no por trayectorias.",
+    nuclear: "No: irradiar no es contaminar. La radiación gamma atraviesa el instrumental y no lo vuelve radiactivo, como una radiografía no deja radiactiva a la persona.",
+    relat: "No: el GPS tiene que corregir sus relojes por la relatividad, y los muones que se forman en la atmósfera llegan al suelo gracias a la dilatación del tiempo.",
+    astro: "No: se deben a que vemos iluminada una parte distinta de la Luna según dónde está en su vuelta alrededor de la Tierra; la sombra de la Tierra solo aparece en los eclipses de Luna."
+  };
+
+  /* ---------- ficha de la secuencia, clases 2 a 4: consignas del tema en lugar de las genéricas ----------
+     «Respondé… la pregunta clave de la clase (ticket de salida)» pasa a ser el ticket de esa clase;
+     «Explicá con tus palabras qué aprendiste sobre…» pasa a ser la pregunta de concepto (CONC) en la clase 2,
+     la del segundo tema (o el cuadro de la carpeta) en la 3 y la pregunta del mapa conceptual (MAPA) en la 4;
+     «Justificá: ¿dónde aparece…?» pasa a ser el problema con números de la clase 2 y de la 3, y la situación
+     cercana (CERCA) en la 4. Si algo no está, la consigna queda como estaba. */
+  const SING = {expliquen: "explicá", Expliquen: "Explicá", pasen: "pasá", Pasen: "Pasá", dibujen: "dibujá", Dibujen: "Dibujá", calculen: "calculá", Calculen: "Calculá", comparen: "compará", Comparen: "Compará"};
+  const singular = t => String(t).replace(/\b(expliquen|Expliquen|pasen|Pasen|dibujen|Dibujen|calculen|Calculen|comparen|Comparen)\b/g, m => SING[m]);
+  function problemaDe(txt){
+    const S = lineas(txt);
+    for (let i = 1; i < S.length; i++){
+      if (!/^\s*-\s*Resultado para controlar:/.test(S[i])) continue;
+      const m = S[i - 1].match(/«(.+)»\s*\.?\s*$/);
+      if (m) return singular(m[1].trim());
+    }
+    return "";
+  }
+  function fichaSecuencia(M){
+    if (!M || !Array.isArray(M.secs)) return M;
+    const v = id => { const e = document.getElementById(id); return String(e && e.value || "").trim(); };
+    if (!/fisic/.test(norm(v("materia")))) return M;
+    const a = String(v("anio")), tn = norm(v("tema")), L = temas(tn);
+    if (!L.length) return M;
+    const conc = L.map(x => val(CONC[x.id], a, tn)).filter(Boolean);
+    const cerca = L.map(x => val(CERCA[x.id], a, tn)).filter(Boolean)[0];
+    const MP = MAPA[L[0].id];
+    const palabras = MP ? MP.c.map(c => c.replace(/\s*\([^)]*\)/g, "").trim()).filter(c => c && !/^[A-Z]{1,4}$/.test(c)).slice(0, 6) : [];
+    const puestos = [];
+    const secs = M.secs.map(sec => {
+      const n = +((String(sec && sec.h || "").match(/^Clase (\d+)/) || [])[1]);
+      if (!n || n < 2 || n > 4 || !Array.isArray(sec.sub)) return sec;
+      const act = v(`sc${n}_a`);
+      let sub = sec.sub.map(x => ({...x}));
+      const cambiar = (re, h, lineas) => {
+        const x = sub.find(y => re.test(String(y.h)));
+        if (!x) return;
+        if (h === null){ sub = sub.filter(y => y !== x); return; }
+        x.h = h; if (lineas) x.lineas = lineas;
+      };
+      const tk = (act.match(/Ticket de salida:\s*«([^»]+)»/) || [])[1];
+      if (tk) cambiar(/Respondé en pocas líneas la pregunta clave de la clase/, `Ticket de salida: ${tk.trim().replace(/([^.?!])$/, "$1.")}`);
+      const EXP = /Explicá con tus palabras qué aprendiste sobre/;
+      if (n === 2 && conc[0]) cambiar(EXP, conc[0]);
+      if (n === 3) cambiar(EXP, conc[1] || "Completá el cuadro de la clase: cada concepto con su definición en tus palabras, la fórmula y la unidad (si tiene) y un ejemplo de la vida cotidiana.", conc[1] ? 0 : 6);
+      if (n === 4 && MP){
+        const yaEsta = sub.some(y => String(y.h).includes(MP.q));
+        cambiar(EXP, `Armá en la carpeta el mapa conceptual de la secuencia${yaEsta ? "" : ` para responder «${MP.q}»`}: uní con flechas al menos cuatro de estas palabras, con un verbo en cada flecha: ${palabras.join(", ")}.`, 6);
+      }
+      const JUS = /^\d+\.\s*Justificá: ¿dónde aparece/;
+      if (n === 2 || n === 3){ const pr = problemaDe(act); if (pr){ cambiar(JUS, PRE_R + pr, 7); puestos.push(pr); } }
+      if (n === 4) cambiar(JUS, cerca || null);
+      /* un problema de la clase 4 casi igual a uno de las clases 2 o 3 no se repite */
+      if (n === 4){
+        const clave = h => norm(String(h).replace(/^\d+\.\s*/, "").replace(PRE_R, "")).replace(/[^a-z ]/g, "").slice(0, 30);
+        const antes = new Set(puestos.map(clave));
+        sub = sub.filter(y => !(String(y.h).includes(PRE_R) && antes.has(clave(y.h))));
+      }
+      sub.forEach((x, i) => { x.h = `${i + 1}. ` + String(x.h).replace(/^\d+\.\s+/, ""); });
+      return {...sec, sub};
+    });
+    return {...M, secs};
+  }
+
   /* resoluciones de la evaluación, para `respuestaDe` */
   function claveEval(t){
     for (const x of Object.values(EVAL)){
       if (t.includes(x.p)) return x.r;
       if (t.includes(x.f)) return x.rf;
     }
-    const m = t.match(/¿Es cierto que (.+?)\? Justificá/);
+    const m = t.match(/¿Es cierto que (.+?)\?/);
     if (m){
       const tn = norm(String((document.getElementById("tema") || {}).value || ""));
       for (const id of Object.keys(IDEAS)){
         const ids = val(IDEAS[id], String((document.getElementById("anio") || {}).value || ""), tn) || [];
         if (ids[0] === m[1]) return corrDe(id, tn) || "";
+        if (ids[1] === m[1]) return CORR2[id === "emec" && TR(tn) ? "trab" : id] || "";
       }
     }
+    const r = RES.find(([p]) => t.includes(p));
+    if (r) return r[1];
     return "";
   }
 
