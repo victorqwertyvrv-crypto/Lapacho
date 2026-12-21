@@ -1052,6 +1052,36 @@
     astro: "organizar una observación del cielo nocturno y relevar las luces del barrio que impiden ver las estrellas, con propuestas para reducirlas"
   };
   const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
+  /* clase 2 de la secuencia: una medición concreta del tema, con los sensores del celular (phyphox) cuando sirven (desde la versión 179) */
+  const MEDIR = {
+    cine: {cel: true, t: "con el «Cronómetro acústico» (arranca con un aplauso y para con otro) miden cuánto tarda una pelota que rueda en recorrer 5 m marcados con tiza, repiten tres veces y calculan la rapidez media en m/s"},
+    din: {cel: true, t: "ponen el celular bien sujeto en una mochila con rueditas o en un carrito, lo tiran con una fuerza suave y con una más fuerte, y comparan en «Aceleración (sin g)» la aceleración que registra (en m/s²); después repiten con más carga"},
+    emec: {cel: true, t: "con «Altura de caída» (mide el tiempo entre el chasquido de los dedos al soltar una pelota y el golpe en el piso) obtienen la altura, y calculan con la conservación de la energía la velocidad con que llega al piso"},
+    calor: {t: "con un termómetro de cocina registran cada minuto, durante diez minutos, la temperatura de un vaso con agua caliente que se enfría en el aula, y arman el gráfico de temperatura en función del tiempo: baja rápido al principio y cada vez más despacio cerca de la temperatura del aula"},
+    ener: {t: "leen la potencia en la etiqueta de un cargador, un ventilador, una pava eléctrica y una lámpara LED, estiman cuántas horas por día se usa cada uno y calculan la energía diaria en kWh, para ver cuál gasta más"},
+    soc: {t: "con una factura de luz sin datos personales (o un ejemplo que trae el docente) leen el consumo del período en kWh, calculan el promedio por día y estiman qué parte corresponde a la heladera, que usa alrededor de 1 kWh por día"},
+    elec: {t: "con el tester miden la tensión de una pila nueva y de una gastada, y la corriente en un circuito con una lamparita y con dos lamparitas en serie, para comparar los valores en una tabla"},
+    emag: {cel: true, t: "con el «Magnetómetro» buscan dónde está el sensor dentro del teléfono y miden el campo de un imán a 2, 4, 8 y 16 cm: anotan en una tabla cuánto baja (en μT) cada vez que se duplica la distancia"},
+    ondas: {cel: true, t: "con el «Espectro de audio» miden la frecuencia de una nota cantada, de una cuerda de guitarra o de botellas con distinta cantidad de agua, y calculan la longitud de onda con v = λ · f (v = 340 m/s)"},
+    optica: {cel: true, t: "con el sensor de luz («Luz», solo en Android) miden la iluminación de una linterna a 20, 40 y 80 cm en el aula a oscuras: al duplicar la distancia, la luz que llega baja a más o menos la cuarta parte"},
+    fluidos: {cel: true, t: "con «Presión» (en los celulares que tienen barómetro) miden la presión del aire en la planta baja y en un piso de arriba, o al pie y en lo alto de una escalera: baja unos 12 Pa por cada metro que se sube"},
+    moderna: {t: "con un CD y una caja de cartón arman un espectroscopio casero y miran una lámpara LED blanca, una fluorescente y la luz del cielo de día (nunca el Sol directamente), y dibujan los colores que aparecen en cada caso"},
+    nuclear: {t: "simulan la semidesintegración con 100 monedas: en cada tirada sacan las que salen cara, anotan cuántas quedan y grafican; en cada tirada queda más o menos la mitad, como en cada período de semidesintegración"},
+    relat: {cel: true, t: "con «Ubicación (GPS)» registran la posición y la precisión (en metros) en distintos lugares del patio, y calculan qué error acumularía en un día si los relojes de los satélites no se corrigieran (38 microsegundos por día, a 300 m por microsegundo)"},
+    astro: {t: "con una aplicación de planetario (por ejemplo, Stellarium) y la brújula del celular ubican desde el patio por dónde sale el Sol y en qué fase está la Luna esa semana, y lo anotan para comparar dentro de quince días"}
+  };
+  function enMedir(o, L){
+    const m = L.map(x => MEDIR[x.id]).find(Boolean);
+    if (!m || typeof o.sc2_a !== "string") return;
+    let hecho = false;
+    o.sc2_a = lineas(o.sc2_a).map(l => {
+      if (hecho || !/^-\s*Guía de preguntas y situaciones problemáticas sobre .+, resuelta en parejas\.$/.test(l)) return l;
+      hecho = true;
+      return `- ${m.cel ? "Medición en grupos" : "Actividad en grupos"}${m.cel ? " con el celular (con un teléfono por grupo alcanza), usando la aplicación gratuita phyphox, que lee los sensores del teléfono y funciona sin conexión" : ""}: ${m.t}. Antes de empezar, cada grupo anota qué espera encontrar.`;
+    }).join("\n");
+    if (hecho && m.cel) o.sc2_a = o.sc2_a.replace(/^(Recursos: .+?)\.?$/m, (x, r) => r.includes("phyphox") ? x : `${r}; aplicación phyphox (gratuita, para Android y iPhone).`);
+  }
+
   function enCiudadania(o, L, a, tn){
     const mapa = (k, f) => { if (typeof o[k] === "string" && o[k]) o[k] = lineas(o[k]).map(f).join("\n"); };
     const cs = []; L.forEach(x => { const c = CIENT[x.id]; if (c && !cs.includes(c) && cs.length < 2) cs.push(c); });
@@ -1331,7 +1361,7 @@
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
-    if (modo === "clase"){ enClase(o, L, a, tn); enClaseProblemas(o, L, a, tn); enOrientar(o, L, a); } else { enSecuencia(o, L, a, tn); enClase3(o, L, a, tn); enClase5(o, L, a, tn); enMapa(o, L, a); }
+    if (modo === "clase"){ enClase(o, L, a, tn); enClaseProblemas(o, L, a, tn); enOrientar(o, L, a); } else { enSecuencia(o, L, a, tn); enClase3(o, L, a, tn); enClase5(o, L, a, tn); enMapa(o, L, a); enMedir(o, L); }
     recursos(o, L); enResultados(o);
     /* pregunta guía: la del disparador nuevo en la secuencia, o una que se entienda sola si era corta o dependía de una imagen */
     const x = L.find(y => y.ctx && (!y.soloCtx || y.soloCtx.test(tn)));
