@@ -1906,6 +1906,96 @@
     }
   } catch (e) {}
 
+  /* ---------- banco de preguntas y clave de la prueba ----------
+     «Traer de la planificación» (traerPreguntas) deja los «Resolvé…» como «Problema», suma los problemas con
+     números de la clase (los que tienen «Resultado para controlar») y las dos ideas previas del tema como
+     verdadero o falso (son falsas). En la clave de la prueba, «Desarrollo: ver criterios» pasa a ser la
+     resolución cuando se conoce (respuestaDe), y «Falso» de una idea previa suma por qué no es cierta. */
+  const v0 = id => { const e = document.getElementById(id); return String(e && e.value || "").trim(); };
+  function problemasDe(txt){
+    const S = lineas(txt), out = [];
+    for (let i = 1; i < S.length; i++){
+      if (!/^\s*-\s*Resultado para controlar:/.test(S[i])) continue;
+      const m = S[i - 1].match(/«(.+)»\s*\.?\s*$/);
+      if (m) out.push(singular(m[1].trim()));
+    }
+    return out;
+  }
+  function ideaCorr(t){
+    const nt = norm(t), tn = norm(v0("tema")), an = v0("anio");
+    for (const id of Object.keys(IDEAS)){
+      const ids = val(IDEAS[id], an, tn) || [];
+      if (ids[0] && nt.includes(norm(ids[0]))) return corrDe(id, tn) || "";
+      if (ids[1] && nt.includes(norm(ids[1]))) return CORR2[id === "emec" && TR(tn) ? "trab" : id] || "";
+    }
+    return "";
+  }
+  try {
+    if (typeof traerPreguntas === "function"){
+      const oT = traerPreguntas;
+      traerPreguntas = function(){
+        let fis = false, antes = [];
+        try {
+          fis = /fisic/.test(norm(v0("materia"))) && temas(norm(v0("tema"))).length > 0;
+          antes = leerLista(PREG_KEY, []).map(x => x.id);
+        } catch (e) { fis = false; }
+        const r = oT.apply(this, arguments);
+        if (!fis) return r;
+        try {
+          const a = v0("anio"), tn = norm(v0("tema")), L = temas(tn);
+          const ya = new Set(antes);
+          let cambio = 0;
+          let l = leerLista(PREG_KEY, []).map(q => {
+            if (!ya.has(q.id) && q.tipo === "des" && q.e.startsWith(PRE_R)){ cambio++; return {...q, tipo: "prob"}; }
+            return q;
+          });
+          const modo = (window.state || (typeof state !== "undefined" ? state : {})).modo;
+          const campos = modo === "secuencia" ? ["sc2_a", "sc3_a", "sc4_a"] : modo === "clase" ? ["desarrollo", "cierre"] : [];
+          const extra = [];
+          campos.forEach(c => problemasDe(v0(c)).forEach(pr => extra.push({tipo: "prob", e: PRE_R + pr, ok: ""})));
+          (val(IDEAS[L[0].id], a, tn) || []).slice(0, 2).forEach(i => extra.push({tipo: "vf", e: may(i) + ".", ok: "F"}));
+          const clave = e => norm(String(e).replace(PRE_R, "")).replace(/[^a-z0-9 ]/g, "").slice(0, 30);
+          const hay = new Set(l.map(x => clave(x.e)));
+          const nuevas = [];
+          extra.forEach(q => { const k = clave(q.e); if (hay.has(k)) return; hay.add(k); nuevas.push({id: nuevoIdC("q"), ...q, op: [], pts: "", tema: v0("tema"), materia: v0("materia")}); });
+          if (!cambio && !nuevas.length) return r;
+          guardarLista(PREG_KEY, [...nuevas, ...l]);
+          renderPreg();
+          const np = cambio + nuevas.filter(q => q.tipo === "prob").length, nv = nuevas.filter(q => q.tipo === "vf").length;
+          toast(`Se agregaron las preguntas de la planificación${np ? `, con ${np} problema${np > 1 ? "s" : ""} (la resolución sale en la clave de la prueba)` : ""}${nv ? ` y ${nv} afirmaci${nv > 1 ? "ones" : "ón"} de verdadero o falso con las ideas previas del tema` : ""}.`);
+        } catch (e) { try { window.registrarError && window.registrarError("fisica", e, "aviso"); } catch (e2) {} }
+        return r;
+      };
+      /* el botón quedó enganchado a la función original al abrir la página */
+      const bt = document.getElementById("pq-traer");
+      if (bt){ bt.removeEventListener("click", oT); bt.addEventListener("click", traerPreguntas); }
+    }
+    if (typeof modeloPruebaBase === "function"){
+      const oP = modeloPruebaBase;
+      modeloPruebaBase = function(conClave){
+        const M = oP.apply(this, arguments);
+        if (!conClave) return M;
+        try {
+          (M && M.secs || []).forEach(sec => {
+            const T = sec && sec.table;
+            if (!T || !Array.isArray(T.rows)) return;
+            T.rows.forEach(row => {
+              const q = String(row[1] || "");
+              if (row.includes("Desarrollo: ver criterios")){
+                const res = respuestaDe(q);
+                if (res) row.forEach((c, i) => { if (c === "Desarrollo: ver criterios") row[i] = res; });
+              } else if (row.includes("Falso")){
+                const res = ideaCorr(q);
+                if (res) row.forEach((c, i) => { if (c === "Falso") row[i] = "Falso. " + may(res.replace(/^No:\s*/, "")); });
+              }
+            });
+          });
+        } catch (e) {}
+        return M;
+      };
+    }
+  } catch (e) {}
+
   const orig = window.sugerencias;
   window.sugerencias = function(ctx){
     const o = orig.apply(this, arguments);
