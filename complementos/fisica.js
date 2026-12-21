@@ -1794,7 +1794,7 @@
     const puestos = [];
     const secs = M.secs.map(sec => {
       const n = +((String(sec && sec.h || "").match(/^Clase (\d+)/) || [])[1]);
-      if (!n || n < 2 || n > 4 || !Array.isArray(sec.sub)) return sec;
+      if (!n || n > 4 || !Array.isArray(sec.sub)) return sec;
       const act = v(`sc${n}_a`);
       let sub = sec.sub.map(x => ({...x}));
       const cambiar = (re, h, lineas) => {
@@ -1803,6 +1803,20 @@
         if (h === null){ sub = sub.filter(y => y !== x); return; }
         x.h = h; if (lineas) x.lineas = lineas;
       };
+      if (n === 1){
+        const ideas = val(IDEAS[L[0].id], a, tn) || [];
+        if (ideas.length >= 2) cambiar(/Explicá con tus palabras qué aprendiste sobre/, `¿Estás de acuerdo con estas frases? Respondé sí o no y explicá por qué; al final de la secuencia vas a volver a mirar lo que pusiste: a) ${may(ideas[0])}. b) ${may(ideas[1])}.`, 6);
+        const it = L.map(x => val(INT[x.id], a, tn)).find(x => x && x.t);
+        const j = sub.find(y => /Justificá: ¿dónde aparecen? (.+?) en tu vida cotidiana/.test(String(y.h)));
+        if (it && j){
+          const nom = String(j.h).match(/Justificá: ¿dónde aparecen? (.+?) en tu vida cotidiana/)[1];
+          j.h = `Elegí una de estas situaciones y contá qué creés que tiene que ver con ${nom}: ${it.t}.`;
+        }
+      }
+      if (n === 3){
+        const ex = ((act.match(/-\s*Experiencia:\s*(.+)$/m) || [])[1] || "").split(/\.\s*(?:Antes\b|Después\b)|;\s*después\b/)[0].trim();
+        if (ex) cambiar(/¿Qué fue lo que más les sorprendió de lo que observamos/, `Experiencia de la clase: ${ex.replace(/\.$/, "")}. Antes de hacerla, anotá qué creés que va a pasar; después escribí qué pasó y explicalo con lo trabajado en clase.`, 6);
+      }
       const tk = (act.match(/Ticket de salida:\s*«([^»]+)»/) || [])[1];
       if (tk) cambiar(/Respondé en pocas líneas la pregunta clave de la clase/, `Ticket de salida: ${tk.trim().replace(/([^.?!])$/, "$1.")}`);
       const EXP = /Explicá con tus palabras qué aprendiste sobre/;
@@ -1832,6 +1846,14 @@
     for (const x of Object.values(EVAL)){
       if (t.includes(x.p)) return x.r;
       if (t.includes(x.f)) return x.rf;
+    }
+    if (/¿Estás de acuerdo con estas frases\?/.test(t)){
+      const tn = norm(String((document.getElementById("tema") || {}).value || ""));
+      const an = String((document.getElementById("anio") || {}).value || "");
+      for (const id of Object.keys(IDEAS)){
+        const ids = val(IDEAS[id], an, tn) || [];
+        if (ids[1] && t.includes(may(ids[0])) && t.includes(may(ids[1]))) return `a) ${corrDe(id, tn)} b) ${CORR2[id === "emec" && TR(tn) ? "trab" : id] || ""}`;
+      }
     }
     const m = t.match(/¿Es cierto que (.+?)\?/);
     if (m){
