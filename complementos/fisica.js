@@ -1619,6 +1619,43 @@
     }
   } catch (e) {}
 
+  /* ---------- clave de corrección de la ficha: el resultado de los problemas que suma este complemento ----------
+     La página arma la clave con `respuestaDe`, que solo conoce sus propios problemas; acá se completan los de
+     FICHA y FICHA2 (por el comienzo del enunciado). Va solo en la clave para el docente, nunca en la ficha. */
+  const CLAVE = [
+    ["El termómetro marca 12 °C a la mañana y 31 °C", "Subió 31 − 12 = 19 °C; a la noche marca 31 − 9 = 22 °C."],
+    ["El yodo-131, que se usa en medicina nuclear", "Cada 8 días queda la mitad: 40 mg a los 8 días, 20 mg a los 16 y 10 mg a los 24."],
+    ["Para arrancar un electrón de un metal hacen falta 3,6", "La roja no (3 · 10⁻¹⁹ J es menos que 3,6 · 10⁻¹⁹ J), aunque sea muy intensa; la violeta sí, y le sobran 1,4 · 10⁻¹⁹ J, que el electrón se lleva como energía cinética."],
+    ["Un bloque de madera de 0,001 m³ flota", "Volumen sumergido: 0,0005 m³; E = 1000 · 9,8 · 0,0005 = 4,9 N. Como flota, el peso es igual al empuje: 4,9 N."],
+    ["Un buzo baja a 10 m de profundidad", "p = 1000 · 9,8 · 10 = 98 000 Pa; 98 000 / 101 300 ≈ 0,97: casi una atmósfera más."],
+    ["Un carrito de 4 kg se suelta desde 5 m de altura (g = 10 m/s²) y llega abajo a 8 m/s", "Ep = 4 · 10 · 5 = 200 J; Ec = ½ · 4 · 8² = 128 J; se transformaron en calor 200 − 128 = 72 J."],
+    ["Un fotón de luz roja tiene una frecuencia de 4,6", "E = 6,63 · 10⁻³⁴ · 4,6 · 10¹⁴ ≈ 3 · 10⁻¹⁹ J."],
+    ["Un muón vive 2,2 microsegundos", "Δt = 7,1 · 2,2 ≈ 15,6 microsegundos: por eso llega al suelo desde la alta atmósfera."],
+    ["Un núcleo de uranio-235 tiene 92 protones", "235 − 92 = 143 neutrones. El uranio-238 tiene los mismos 92 protones y 146 neutrones (3 más): son isótopos del mismo elemento."],
+    ["Un rayo de luz llega a un espejo plano formando 35°", "El rayo reflejado forma 35° con la normal: el ángulo de reflexión es igual al de incidencia."],
+    ["Un vaso con agua a 80 °C queda sobre la mesa", "Baja hasta 25 °C, la temperatura de la cocina; bajó 80 − 25 = 55 °C. El calor pasó del agua al aire y a la mesa, que estaban más fríos."],
+    ["Una familia cambia 8 lámparas de 60 W", "Ahorra 8 · (60 − 9) = 408 W; por día, 0,408 kW · 5 h = 2,04 kWh; en el mes, 2,04 · 30 ≈ 61,2 kWh."],
+    ["Una heladera vieja consume 1,5 kWh por día", "Ahorra 0,7 kWh por día: 0,7 · 365 = 255,5 kWh por año, unos 38 300 pesos (255,5 · 150 = 38 325)."],
+    ["Una lámpara LED de 10 W entrega 4 J de luz", "Se transforman en calor 10 − 4 = 6 J por segundo; rendimiento: 4 / 10 = 0,4, es decir, 40 %."],
+    ["Una pelota de 0,5 kg sale pateada a 20 m/s", "Ec = ½ · 0,5 · 20² = 100 J. A 10 m/s, Ec = ½ · 0,5 · 10² = 25 J: no es la mitad sino la cuarta parte, porque la velocidad va al cuadrado."],
+    ["¿Cuánta energía equivale a la masa de una moneda de 5 g?", "E = 0,005 · (3 · 10⁸)² = 4,5 · 10¹⁴ J. La casa consume 3600 · 3,6 · 10⁶ ≈ 1,3 · 10¹⁰ J por año: la moneda alcanzaría para unos 35 000 años."],
+    ["¿Cuánto calor hay que darle a 500 g de agua para calentarla de 20 °C a 80 °C?", "Q = 500 · 1 · 60 = 30 000 cal, unos 125 600 J."]
+  ];
+  try {
+    if (typeof respuestaDe === "function"){
+      const oR = respuestaDe;
+      respuestaDe = function(txt){
+        const r = oR.apply(this, arguments);
+        if (r) return r;
+        try {
+          const t = String(txt || "");
+          const x = CLAVE.find(c => t.includes(c[0]));
+          return x ? x[1] : "";
+        } catch (e) { return ""; }
+      };
+    }
+  } catch (e) {}
+
   const orig = window.sugerencias;
   window.sugerencias = function(ctx){
     const o = orig.apply(this, arguments);
