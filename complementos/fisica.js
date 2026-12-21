@@ -893,13 +893,40 @@
       ? `- Desafío: ${may(av)}${/[.?)]$/.test(av) ? "" : "."}` : l);
     if (conF && typeof o.apoyo === "string" && o.apoyo && !o.apoyo.includes("Tarjeta con la fórmula")){
       const A = lineas(o.apoyo), k = A.findIndex(l => /^-\s*Apoyo visual/.test(l));
-      A.splice(k >= 0 ? k + 1 : A.length, 0, "- Tarjeta con la fórmula del tema, el significado y la unidad de cada letra, y un problema resuelto paso a paso (datos, incógnita, fórmula, cuenta y respuesta).");
+      const ej = L.map(x => val(TARJ[x.id], a, tn)).find(Boolean);
+      A.splice(k >= 0 ? k + 1 : A.length, 0, ej
+        ? `- Tarjeta con la fórmula, qué significa cada letra y su unidad, y un problema resuelto paso a paso, para tener a mano mientras resuelven: ${ej}`
+        : "- Tarjeta con la fórmula del tema, el significado y la unidad de cada letra, y un problema resuelto paso a paso (datos, incógnita, fórmula, cuenta y respuesta).");
       o.apoyo = A.join("\n");
     }
   }
 
   /* lo que les interesa hoy a los estudiantes: con qué conectar el tema (t), una actividad (act)
      y algo que circula en redes para comprobar con lo aprendido (red) */
+  /* tarjeta de apoyo: un problema resuelto paso a paso, distinto del de la clase */
+  const TARJ = {
+    cine: a => a === "7"
+      ? "«Un chico en skate recorre 30 m en 6 segundos por la plaza. ¿Qué rapidez tiene?» Datos: Δx = 30 m; Δt = 6 s. Incógnita: v. Fórmula: v = Δx / Δt. Cuenta: v = 30 m / 6 s = 5 m/s. Respuesta: va a 5 m/s, que son 18 km/h (5 · 3,6)."
+      : "«Un colectivo parado arranca y en 10 segundos llega a 15 m/s. ¿Qué aceleración tiene?» Datos: v₀ = 0 m/s; v = 15 m/s; Δt = 10 s. Incógnita: a. Fórmula: a = Δv / Δt. Cuenta: a = (15 m/s − 0 m/s) / 10 s = 1,5 m/s². Respuesta: 1,5 m/s², es decir, cada segundo su velocidad aumenta 1,5 m/s.",
+    din: "«Se empuja una caja de 40 kg con una fuerza neta de 60 N. ¿Qué aceleración adquiere?» Datos: m = 40 kg; F = 60 N. Incógnita: a. Fórmula: F = m · a, despejada: a = F / m. Cuenta: a = 60 N / 40 kg = 1,5 m/s². Respuesta: la caja acelera 1,5 m/s².",
+    emec: (a, t) => TR(t)
+      ? "«Una grúa levanta una carga de 500 N hasta 8 m de altura en 20 segundos. ¿Qué trabajo hace y qué potencia desarrolla?» Datos: F = 500 N; d = 8 m; t = 20 s. Incógnitas: W y P. Fórmulas: W = F · d y P = W / t. Cuentas: W = 500 N · 8 m = 4000 J; P = 4000 J / 20 s = 200 W. Respuesta: hace 4000 J de trabajo y desarrolla 200 W."
+      : "«Una pelota de 0,5 kg se deja caer desde 5 m de altura. Sin contar el aire, ¿con qué velocidad llega al piso?» Datos: m = 0,5 kg; h = 5 m; g = 9,8 m/s². Incógnita: v. Fórmula: la energía potencial de arriba se transforma en cinética abajo: m · g · h = ½ · m · v², y despejando, v = √(2 · g · h). Cuenta: v = √(2 · 9,8 m/s² · 5 m) = √(98 m²/s²) ≈ 9,9 m/s. Respuesta: llega a unos 9,9 m/s (la masa no cambia el resultado).",
+    calor: a => a === "7"
+      ? "«Una noche de invierno en Tafí del Valle el termómetro marca −3 °C. ¿Cuántos kelvin son?» Dato: T(°C) = −3 °C. Incógnita: T(K). Fórmula: T(K) = T(°C) + 273. Cuenta: T(K) = −3 + 273 = 270 K. Respuesta: 270 K (en kelvin no hay valores negativos)."
+      : "«¿Cuánto calor hace falta para calentar 2 kg de agua de 20 °C a 30 °C?» Datos: m = 2 kg; c = 4186 J/(kg·°C); ΔT = 30 °C − 20 °C = 10 °C. Incógnita: Q. Fórmula: Q = m · c · ΔT. Cuenta: Q = 2 kg · 4186 J/(kg·°C) · 10 °C = 83 720 J. Respuesta: unos 84 000 J (84 kJ).",
+    ener: "«Un motor consume 500 J y entrega 350 J de trabajo útil. ¿Cuál es su rendimiento?» Datos: E útil = 350 J; E total = 500 J. Incógnita: η. Fórmula: η = E útil / E total. Cuenta: η = 350 J / 500 J = 0,7. Respuesta: el rendimiento es 0,7, o sea 70 %; los otros 150 J se disipan como calor.",
+    soc: "«Una heladera de 150 W funciona unas 10 horas por día. ¿Cuánta energía consume por día?» Datos: P = 150 W = 0,15 kW; t = 10 h. Incógnita: E. Fórmula: E = P · t. Cuenta: E = 0,15 kW · 10 h = 1,5 kWh. Respuesta: 1,5 kWh por día, unos 45 kWh por mes.",
+    elec: "«Una lámpara de 440 Ω se conecta a 220 V. ¿Qué corriente circula y qué potencia tiene?» Datos: V = 220 V; R = 440 Ω. Incógnitas: I y P. Fórmulas: V = I · R, despejada: I = V / R; P = V · I. Cuentas: I = 220 V / 440 Ω = 0,5 A; P = 220 V · 0,5 A = 110 W. Respuesta: circulan 0,5 A y la lámpara es de 110 W.",
+    emag: "«Una espira de 0,1 m² está en un campo magnético de 0,4 T que se anula en 0,2 segundos. ¿Qué flujo tenía y qué tensión se induce?» Datos: A = 0,1 m²; B = 0,4 T; Δt = 0,2 s. Incógnitas: φ y ε. Fórmulas: φ = B · A y ε = −Δφ / Δt. Cuentas: φ = 0,4 T · 0,1 m² = 0,04 Wb; ε = 0,04 Wb / 0,2 s = 0,2 V. Respuesta: el flujo era de 0,04 Wb y se inducen 0,2 V (el signo menos solo indica el sentido de la corriente).",
+    ondas: "«Una ola en una pileta tiene una frecuencia de 2 Hz y una longitud de onda de 0,5 m. ¿A qué velocidad avanza y cuál es su período?» Datos: f = 2 Hz; λ = 0,5 m. Incógnitas: v y T. Fórmulas: v = λ · f y T = 1 / f. Cuentas: v = 0,5 m · 2 Hz = 1 m/s; T = 1 / 2 Hz = 0,5 s. Respuesta: avanza a 1 m/s y pasa una ola cada medio segundo.",
+    optica: "«La luz viaja a 200 000 km/s dentro de un vidrio. ¿Cuál es el índice de refracción del vidrio?» Datos: c = 300 000 km/s; v = 200 000 km/s. Incógnita: n. Fórmula: n = c / v. Cuenta: n = 300 000 km/s / 200 000 km/s = 1,5. Respuesta: n = 1,5, sin unidad, porque se dividen dos velocidades.",
+    fluidos: "«¿Qué presión hace el agua sobre un buzo a 10 m de profundidad?» Datos: ρ = 1000 kg/m³; g = 9,8 m/s²; h = 10 m. Incógnita: p. Fórmula: p = ρ · g · h. Cuenta: p = 1000 kg/m³ · 9,8 m/s² · 10 m = 98 000 Pa. Respuesta: 98 000 Pa, casi lo mismo que la presión del aire, que se suma a esta.",
+    moderna: "«La luz roja tiene una frecuencia de 4,5 · 10¹⁴ Hz. ¿Qué energía tiene cada fotón?» Datos: f = 4,5 · 10¹⁴ Hz; h = 6,63 · 10⁻³⁴ J·s. Incógnita: E. Fórmula: E = h · f. Cuenta: E = 6,63 · 10⁻³⁴ J·s · 4,5 · 10¹⁴ Hz ≈ 3 · 10⁻¹⁹ J. Respuesta: cada fotón tiene unos 3 · 10⁻¹⁹ J (se multiplican los números y se suman los exponentes: −34 + 14 = −20).",
+    nuclear: "«En una reacción desaparece 0,0001 kg de masa. ¿Cuánta energía se libera?» Datos: m = 0,0001 kg = 10⁻⁴ kg; c = 3 · 10⁸ m/s. Incógnita: E. Fórmula: E = m · c². Cuenta: E = 10⁻⁴ kg · (3 · 10⁸ m/s)² = 10⁻⁴ · 9 · 10¹⁶ J = 9 · 10¹² J. Respuesta: 9 · 10¹² J, con apenas una décima de gramo de masa.",
+    relat: "«Un reloj viaja a 0,6 veces la velocidad de la luz y marca 8 minutos. ¿Cuánto tiempo pasa en la Tierra?» Datos: Δt₀ = 8 min; v = 0,6 · c. Incógnita: Δt. Fórmula: Δt = Δt₀ / √(1 − v²/c²). Cuenta: v²/c² = 0,6² = 0,36; √(1 − 0,36) = √0,64 = 0,8; Δt = 8 min / 0,8 = 10 min. Respuesta: en la Tierra pasan 10 minutos.",
+    astro: "«Marte está, en promedio, a unos 225 millones de kilómetros de la Tierra. ¿Cuánto tarda en llegar una orden de radio a un robot que está allá?» Datos: d = 225 000 000 km; c = 300 000 km/s. Incógnita: t. Fórmula: t = d / c. Cuenta: t = 225 000 000 km / 300 000 km/s = 750 s. Respuesta: 750 segundos, unos 12 minutos y medio: por eso los robots de Marte no se manejan en directo."
+  };
   const INT = {
     cine: {t: "la velocidad de un remate o de un pique en un partido de fútbol y los récords de los velocistas",
       act: "filman con el celular a un compañero que corre 20 m en el patio, miden el tiempo cuadro por cuadro, calculan su velocidad y la comparan con la de un jugador profesional en un pique (unos 9 m/s)"},
