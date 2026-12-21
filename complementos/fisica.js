@@ -707,6 +707,50 @@
     }
   }
 
+  /* instrumentos: el criterio del tema (y el de plantear problemas) también en la lista de cotejo,
+     la escala de valoración y la rúbrica para estudiantes, que la página arma antes de este complemento (desde la versión 177) */
+  function enInstrumentos(o, L, a, tn){
+    const F = L.map(x => RUB[x.id] && RUB[x.id](a, tn)).filter(Boolean).map(f => f[0]);
+    const PL = L.some(x => (val(x.f, a, tn) || []).length) ? "Plantea los problemas con datos, incógnita, fórmula y unidades" : "";
+    if (!F.length && !PL) return;
+    const pp = c => { try { return typeof primeraPersona === "function" ? primeraPersona(c) : ""; } catch (e) { return ""; } };
+    const meter = (k, tr) => {
+      if (typeof o[k] !== "string" || !o[k]) return;
+      const R = lineas(o[k]);
+      const tema = F.map(tr).filter(c => c && !R.includes(c));
+      if (tema.length){ const i = R.findIndex(l => /^(Usa|Uso) correctamente los conceptos/.test(l)); R.splice(i >= 0 ? i + 1 : 0, 0, ...tema); }
+      const pl = PL && tr(PL);
+      if (pl && !R.includes(pl)){ const j = R.findIndex(l => /^(Expresa|Expreso) los resultados con las unidades/.test(l)); R.splice(j >= 0 ? j + 1 : R.length, 0, pl); }
+      o[k] = R.join("\n");
+    };
+    meter("cotejo", c => c); meter("escala", c => c); meter("rubrica_est", pp);
+  }
+
+  /* glosario con las palabras del tema, ideas previas para el afiche de la clase 1 y para la reflexión de la clase 5 (desde la versión 177) */
+  function enVocabulario(o, L, a, tn){
+    const M = L.map(x => MAPA[x.id]).filter(Boolean);
+    if (M.length && typeof o.dua_rep === "string"){
+      const c = [], cupo = Math.ceil(10 / M.length);
+      const fuera = a === "7" ? ["aceleración", "MRUV", "calor específico", "dilatación"] : [];
+      M.forEach(m => m.c.filter(k => !fuera.includes(k) && !/=/.test(k)).slice(0, cupo).forEach(k => { if (!c.includes(k)) c.push(k); }));
+      if (c.length) o.dua_rep = lineas(o.dua_rep).map(l => /^-\s*Glosario visible con el vocabulario específico del tema\.?$/.test(l)
+        ? `- Glosario visible en el aula con las palabras del tema: ${lista(c)}. Cada palabra con una definición breve escrita entre todos y un ejemplo o dibujo; se completa a medida que aparecen.` : l).join("\n");
+    }
+    const ideas = [];
+    L.forEach(x => (val(IDEAS[x.id], a, tn) || []).forEach(i => { if (ideas.length < 3 && !ideas.includes(i)) ideas.push(i); }));
+    if (!ideas.length) return;
+    if (typeof o.sc1_a === "string" && !o.sc1_a.includes("ideas frecuentes en este tema")){
+      const A = lineas(o.sc1_a), k = A.findIndex(l => /^-\s*Síntesis: entre todos se agrupan en el afiche/.test(l));
+      if (k >= 0){
+        A.splice(k + 1, 0, `- Si no aparecen solas, conviene preguntar por estas ideas frecuentes en este tema y dejarlas anotadas en el afiche, sin corregirlas todavía, para revisarlas en la clase 4: ${lista(ideas.map(i => `«${may(i)}»`))}.`);
+        o.sc1_a = A.join("\n");
+      }
+    }
+    if (typeof o.sc5_a === "string")
+      o.sc5_a = lineas(o.sc5_a).map(l => /^-\s*Autoevaluación con la rúbrica para estudiantes y reflexión «Antes pensaba… ahora pienso…»\.$/.test(l)
+        ? l.replace(/\.$/, `, por ejemplo: «Antes pensaba que ${ideas[0]}; ahora pienso que…».`) : l).join("\n");
+  }
+
   /* Evaluación formativa: errores de procedimiento frecuentes para mirar al recorrer los grupos (desde la versión 175) */
   const ERR = {
     cine: a => ["pasar de km/h a m/s multiplicando por 3,6 en lugar de dividir", "usar la distancia recorrida cuando se pide el desplazamiento", a === "7" ? "dar la rapidez sin unidades o en una unidad distinta de la pedida" : "leer el gráfico de posición en función del tiempo como si fuera el dibujo del camino"],
@@ -1231,7 +1275,7 @@
     const L = temas(tn);
     if (!L.length) return o;
     try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enInstrumentos(o, L, a, tn); enVocabulario(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
