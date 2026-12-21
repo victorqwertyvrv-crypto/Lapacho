@@ -1580,6 +1580,45 @@
     return o;
   }
 
+  /* ---------- ficha del estudiante: las fórmulas del tema, como imagen, para tener a mano ----------
+     Va como sección propia (sin consignas, así no cambia la numeración, la clave ni el QR), antes de las
+     actividades, y solo si la ficha pide resolver o calcular. Las fórmulas se dibujan con el mismo dibujante
+     de «Fórmula como imagen» (formulas.js). */
+  function paraTenerAMano(M){
+    if (!M || !Array.isArray(M.secs) || typeof window.lpFormulasComoImagen !== "function") return M;
+    const v = id => { const e = document.getElementById(id); return String(e && e.value || "").trim(); };
+    if (!/fisic/.test(norm(v("materia")))) return M;
+    if (M.secs.some(s => s && s.lpFormulas)) return M;
+    if (!M.secs.some(s => s && (s.sub || []).some(x => /Resolv|Calcul/i.test(String(x && x.h || ""))))) return M;
+    const a = String(v("anio")), tn = norm(v("tema"));
+    const L = temas(tn), B = bloqueFormulas(L, a, tn);
+    if (!B) return M;
+    const vs = L.filter(x => (val(x.f, a, tn) || []).length).map(x => val(x.v, a, tn)).filter(Boolean)
+      .map(t => String(t).replace(/\b([A-Za-z])_([A-Za-z0-9])\b/g, "$1$2"));
+    const F = window.lpFormulasComoImagen({secs: [{h: "x", sub: [{h: "Desarrollo", body: B.fs.map(f => `$${f}$`).join("\n"), figs: []}]}]});
+    const figs = ((((F && F.secs || [])[0] || {}).sub || [])[0] || {}).figs || [];
+    if (!figs.length) return M;
+    const previas = M.secs.reduce((n, s) => n + (s && Array.isArray(s.figs) ? s.figs.filter(f => f && f.img).length : 0), 0);
+    figs.forEach((f, i) => { f.n = previas + i + 1; });
+    const sec = {h: "Para tener a mano", lpFormulas: true, onlyFigs: true,
+      lead: `${figs.length > 1 ? "Fórmulas que podés usar" : "Fórmula que podés usar"} en los problemas. En ${figs.length > 1 ? "ellas" : "ella"}, ${vs.join("; ")}. Antes de reemplazar, fijate que los datos estén en esas unidades.`,
+      figs};
+    let k = M.secs.findIndex(s => s && (/^Clase \d/.test(s.h) || s.h === "Actividades"));
+    if (k < 0) k = M.secs.length;
+    const secs = M.secs.slice(); secs.splice(k, 0, sec);
+    return {...M, secs};
+  }
+  try {
+    if (typeof modeloFicha === "function"){
+      const oF = modeloFicha;
+      modeloFicha = function(){
+        const M = oF.apply(this, arguments);
+        try { return paraTenerAMano(M); }
+        catch (e) { try { window.registrarError && window.registrarError("fisica-ficha", e, "aviso"); } catch (e2) {} return M; }
+      };
+    }
+  } catch (e) {}
+
   const orig = window.sugerencias;
   window.sugerencias = function(ctx){
     const o = orig.apply(this, arguments);
