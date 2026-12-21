@@ -313,6 +313,26 @@
       s4: "¿Cómo construimos un reloj de sol que marque bien la hora y preparamos la noche de observación?",
       mat: "Palo o varilla, tizas, brújula (sirve la del celular), cartón, rollo de papel higiénico y una aplicación de mapa del cielo"}
   };
+  /* prueba del producto antes de presentarlo, con una medición o un criterio que se pueda comprobar (desde la versión 185) */
+  const PRUEBA = {
+    cine: {s5: "¿Coinciden nuestras velocidades con las de un velocímetro? ¿El cartel se entiende de un vistazo?", t: "miden otra vez la velocidad de un mismo vehículo (por ejemplo, la bici de un compañero) con cinta y cronómetro y con el velocímetro de una aplicación de GPS, y comparan; muestran el cartel a cinco personas durante tres segundos y anotan si entendieron el mensaje"},
+    din: {s5: "¿Nuestro envase protege el huevo cuando cae desde 3 m? ¿Qué cambiamos si se rompe?", t: "lo sueltan tres veces desde 3 m con un huevo duro, filman la caída en cámara lenta y miran cuánto tarda en frenar; si se rompe, cambian un solo elemento por vez (más espacio para frenar, un material más blando) y vuelven a probar"},
+    emec: {s5: "¿Desde qué altura mínima completa el rizo la bolita? ¿Coincide la velocidad medida con la calculada?", t: "sueltan la bolita desde alturas cada vez más bajas hasta encontrar la mínima que completa el rizo, la comparan con la calculada y miden con el celular en cámara lenta la velocidad en el punto más bajo; explican la diferencia con el rozamiento"},
+    trab: {s5: "¿Nuestras mediciones de potencia dan lo mismo si las repetimos? ¿El afiche compara bien con los aparatos?", t: "repiten tres veces la medición de dos compañeros, con el mismo cronómetro y la misma escalera, y ven cuánto cambian los resultados; revisan que todas las potencias del afiche estén en watts"},
+    calor: {s5: "¿Cuántos grados sube el agua en nuestro horno en una hora de sol? ¿Qué diseño funciona mejor?", t: "un mediodía de sol dejan todos los hornos con la misma cantidad de agua, miden la temperatura cada 10 minutos durante una hora y comparan las curvas; el horno que menos sube recibe un cambio (más aislación, mejor tapa) y se prueba otra vez"},
+    term: {s5: "¿Cuánto tarda nuestro barquito en recorrer 1 metro? ¿Qué cambia si usamos otra vela u otros sorbetes?", t: "cronometran tres veces cuánto tarda cada barquito en recorrer 1 m en una bandeja con agua, cambian una sola cosa por vez y anotan cómo cambia la velocidad; siempre con un adulto cerca de la llama"},
+    ener: {s5: "¿El consumo que calculamos coincide con lo que marca la factura de la escuela?", t: "suman el consumo mensual estimado de todos los aparatos relevados y lo comparan con los kWh de la factura de la escuela; si la diferencia es grande, buscan qué aparato faltó o qué horario de uso estimaron mal"},
+    soc: {s5: "¿Nuestra cuenta de paneles cierra con el consumo real de la escuela? ¿Los paneles entran en el techo?", t: "comprueban la cuenta con los kWh de la última factura de la escuela, miden con cinta métrica la superficie disponible del techo y verifican que entren los paneles propuestos; otro equipo revisa las cuentas antes de la presentación"},
+    elec: {s5: "¿Si sacamos una luz, las otras siguen prendidas? ¿Cada interruptor prende solo lo que tiene que prender?", t: "sacan una luz por vez para comprobar que las demás siguen encendidas, prueban cada interruptor y miden con el tester la tensión en cada luz; comparan el costo calculado con el de una factura real"},
+    emag: {s5: "¿El motor gira solo con un empujoncito? ¿A partir de qué velocidad el generador prende el LED?", t: "prueban el motor con pilas nuevas y usadas y cuentan las vueltas en 10 segundos con un video en cámara lenta; con el generador prueban girando más lento y más rápido y anotan desde cuándo prende el LED"},
+    ondas: {s5: "¿Suena bien la canción con todos los instrumentos juntos? ¿Qué nota sale desafinada?", t: "con una aplicación afinadora del celular miden la frecuencia de cada nota de cada instrumento y la comparan con la nota buscada (por ejemplo, el La de 440 Hz); ajustan el largo del tubo, la cantidad de agua o la tensión de la cuerda hasta acercarse"},
+    optica: {s5: "¿La imagen de la cámara oscura se ve nítida? ¿El periscopio deja ver por encima de un banco?", t: "prueban la cámara oscura apuntando a la ventana del aula y anotan a qué distancia de la pantalla se ve nítida la imagen; prueban el periscopio por encima de un banco y ajustan los espejos a 45° hasta que la imagen no se corte"},
+    fluidos: {s5: "¿El ludión baja y sube cuando queremos? ¿El elevador levanta un peso conocido?", t: "ajustan el aire del ludión hasta que flote apenas y baje con poca presión; con el elevador levantan un peso conocido (por ejemplo, un paquete de 1 kg) y comparan la fuerza que hace falta en la jeringa chica y en la grande"},
+    moderna: {s5: "¿Nuestras mediciones con la celda dan lo mismo si las repetimos otro día?", t: "repiten otro día, a la misma hora, la medición de la tensión de la celda o del panel con cada inclinación y comparan; si cambian mucho, anotan cómo estaba el cielo y lo explican en el informe"},
+    nuclear: {s5: "¿Los paneles de la muestra tienen datos verificados y dicen de dónde salen? ¿Estamos listos para el debate?", t: "cada equipo revisa los datos de otro con fuentes oficiales (CNEA, ARN, Nucleoeléctrica Argentina) y marca lo que no tiene fuente; ensayan el debate con preguntas difíciles que preparan los otros equipos"},
+    relat: {s5: "¿Las cuentas del atraso de los relojes están bien? ¿El video se entiende sin que lo expliquemos?", t: "otro equipo rehace las cuentas del atraso de los relojes del GPS y las compara; muestran el podcast o el video a estudiantes de otro curso y les preguntan qué entendieron"},
+    astro: {s5: "¿El reloj de sol marca bien la hora? ¿Cuánto se adelanta o se atrasa respecto del celular?", t: "comparan la hora del reloj de sol con la del celular a distintas horas del día y anotan la diferencia; ajustan la orientación con una brújula o con la aplicación de planetario"}
+  };
   const proyDe = (L, tn, a) => { const x = L[0]; if (!x) return null; if (x.id === "emec" && /trabajo|potencia/.test(tn)) return PROY.trab; if (x.id === "calor" && a === "10") return PROY.term; return PROY[x.id] || null; };
   const minus = s => s.charAt(0).toLowerCase() + s.slice(1);
   const sinPunto = s => String(s).replace(/[.\s]+$/, "");
@@ -342,6 +362,15 @@
     }
     editar("difusion", l => /^-\s*Presentación del producto ante una audiencia de fuera del aula/.test(l) ? `- Presentación del producto ante ${P.aud}.` : l);
     editar("semanal", l => /^Semana 3: ¿Qué preguntas sobre .+ nos faltan responder/.test(l) ? `Semana 3: ${P.s3}` : /^Semana 4: ¿Cómo construimos el producto final\?/.test(l) ? `Semana 4: ${P.s4}` : l);
+    const Q = PRUEBA[Object.keys(PROY).find(k => PROY[k] === P)];
+    if (Q){
+      editar("semanal", l => /^Semana 5: ¿Qué ajustes necesita el producto antes de presentarlo\?$/.test(l) ? `Semana 5: ${Q.s5}` : l);
+      if (typeof o.etapa5 === "string" && o.etapa5 && !o.etapa5.includes(Q.t)){
+        const E = lineas(o.etapa5), k = E.findIndex(l => /^-\s*Producción en equipos/.test(l));
+        E.splice(k >= 0 ? k + 1 : E.length, 0, `- Prueba del producto antes de presentarlo: ${Q.t}.`);
+        o.etapa5 = E.join("\n");
+      }
+    }
     if (typeof o.recursos === "string"){
       let R = lineas(o.recursos).filter(l => l.trim());
       R = R.map(l => /^-\s*Materiales para la experiencia\s*$/i.test(l) ? "- " + P.mat : l);
