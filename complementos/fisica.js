@@ -726,6 +726,32 @@
     meter("cotejo", c => c); meter("escala", c => c); meter("rubrica_est", pp);
   }
 
+  /* metas con la idea central del tema y, en el proyecto, el aporte de Física y los conceptos de las clases breves (desde la versión 184) */
+  function enMetas(o, L, a, tn, modo){
+    const F = L.map(x => RUB[x.id] && RUB[x.id](a, tn)).filter(Boolean);
+    const inf = c => c.replace(/ y (calcula|lee|relaciona|explica) /, (m, w) => ` y ${w === "lee" ? "leer" : w + "r"} `);
+    const metas = F.map(f => { const v = f[0].split(" ")[0]; return INF[v] ? `${INF[v]}${inf(f[0].slice(v.length))}` : ""; }).filter(Boolean);
+    if (metas.length && typeof o.objetivos === "string" && o.objetivos && !metas.some(m => o.objetivos.includes(m))){
+      const O = lineas(o.objetivos);
+      let k = O.findIndex(l => /^-\s*Explicar fenómenos cotidianos/.test(l));
+      if (k < 0) k = O.findIndex(l => /^-\s*Elaborar en equipo/.test(l)) - 1;
+      O.splice(k >= 0 ? k + 1 : O.length, 0, ...metas.map(m => `- ${m}.`));
+      o.objetivos = O.join("\n");
+    }
+    if (modo !== "proyecto") return;
+    const med = []; L.forEach(x => (MED[x.id] || []).forEach(m => { if (!med.includes(m) && med.length < 3) med.push(m); }));
+    if (metas.length && typeof o.aportes === "string") o.aportes = lineas(o.aportes).map(l => /^-\s*Física: explicación de los fenómenos físicos, mediciones y experiencias\.?$/.test(l)
+      ? `- Física: ${metas.map(m => m.charAt(0).toLowerCase() + m.slice(1)).join("; ")}${med.length ? `; mediciones y experiencias con ${lista(med.map(m => m.replace(/ \(.*\)$/, "")))}` : ""}; y los cálculos, con sus unidades, que necesita el producto.` : l).join("\n");
+    const M = L.map(x => MAPA[x.id]).filter(Boolean);
+    if (M.length && typeof o.etapa4 === "string"){
+      const c = [], cupo = Math.ceil(8 / M.length);
+      const fuera = a === "7" ? ["aceleración", "MRUV", "calor específico", "dilatación"] : [];
+      M.forEach(m => m.c.filter(k => !fuera.includes(k) && !/=/.test(k) && !/\([A-Za-zΩ]{1,3}\)$/.test(k)).map(k => k.replace(/ \(.*\)$/, "")).slice(0, cupo).forEach(k => { if (!c.includes(k)) c.push(k); }));
+      if (c.length) o.etapa4 = lineas(o.etapa4).map(l => /^-\s*Clases breves del docente para sistematizar los conceptos que el proyecto necesita\.$/.test(l)
+        ? `- Clases breves del docente para sistematizar los conceptos que el proyecto necesita: ${lista(c)}.` : l).join("\n");
+    }
+  }
+
   /* glosario con las palabras del tema, ideas previas para el afiche de la clase 1 y para la reflexión de la clase 5 (desde la versión 177) */
   function enVocabulario(o, L, a, tn){
     const M = L.map(x => MAPA[x.id]).filter(Boolean);
@@ -1509,7 +1535,7 @@
     const L = temas(tn);
     if (!L.length) return o;
     try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enInstrumentos(o, L, a, tn); enVocabulario(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo); enCiudadania(o, L, a, tn);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enInstrumentos(o, L, a, tn); enVocabulario(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo); enCiudadania(o, L, a, tn); enMetas(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
