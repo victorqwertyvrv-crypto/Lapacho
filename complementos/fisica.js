@@ -983,6 +983,7 @@
     astro: "calculan cuánto tardaría en llegar a Marte, a unos 225 millones de kilómetros en promedio, una sonda que viaja a 40 000 km/h, y cuántos minutos tarda una señal de radio en ir de la Tierra a Marte (300 000 km/s)"
   };
   const EAI = {
+    relat: "la basura espacial que dejan los satélites que usamos todos los días, como los del GPS, y la energía que guarda la masa (E = m · c²), que explica de dónde sale la energía del Sol y la de las centrales nucleares",
     cine: "la movilidad sustentable, comparando el tiempo y las emisiones de ir a la escuela caminando, en bici, en colectivo o en auto",
     din: "el consumo de combustible al acelerar y frenar de golpe, y el manejo eficiente",
     emec: "la energía que se pierde por rozamiento y el frenado regenerativo de los autos eléctricos",
@@ -999,6 +1000,7 @@
     astro: "la contaminación lumínica y la basura espacial que rodea la Tierra"
   };
   const SAL = {
+    relat: "el uso responsable del GPS y del celular en la calle, sin mirarlo mientras se camina, se anda en bici o se cruza",
     cine: "la velocidad y la distancia de frenado en los siniestros viales, sobre todo en moto",
     din: "el uso del casco y del cinturón de seguridad",
     emec: "la seguridad en los juegos y deportes con altura y velocidad, como los toboganes, los trampolines y el skate",
@@ -1014,6 +1016,56 @@
     nuclear: "la radioprotección en los estudios médicos, como las radiografías y la medicina nuclear",
     astro: "la observación segura del Sol y de los eclipses"
   };
+  /* una científica que trabajó en el tema, una acción ambiental concreta y las herramientas de Lapacho que ayudan (desde la versión 178) */
+  const CIENT = {
+    cine: "Katherine Johnson, matemática de la NASA que calculó las trayectorias de los primeros vuelos tripulados de Estados Unidos (su historia está en la película «Talentos ocultos»)",
+    din: "Émilie du Châtelet, que en el siglo XVIII tradujo al francés y comentó los «Principia» de Newton, la traducción que todavía se usa en Francia",
+    emec: "Émilie du Châtelet, que en el siglo XVIII defendió que la energía del movimiento depende del cuadrado de la velocidad, la idea que hoy está en la energía cinética",
+    calor: "Mária Telkes, que en 1948 diseñó una casa calefaccionada solo con energía solar, que guardaba en sales el calor del día",
+    ener: "Mária Telkes, que diseñó una casa calefaccionada con energía solar y destiladores solares para obtener agua potable",
+    soc: "Mária Telkes, que diseñó una casa calefaccionada con energía solar y destiladores solares para obtener agua potable",
+    elec: "Hertha Ayrton, que estudió el arco eléctrico del alumbrado público y fue la primera mujer aceptada en la Institución de Ingenieros Eléctricos de Gran Bretaña",
+    emag: "Edith Clarke, la primera mujer ingeniera eléctrica profesional de Estados Unidos, que inventó una calculadora gráfica para las líneas de transmisión",
+    ondas: "Hedy Lamarr, actriz e inventora del salto de frecuencias en 1942, precursor de técnicas que hoy usan el wifi y el bluetooth",
+    optica: "Patricia Bath, oftalmóloga que inventó un método con láser para operar cataratas",
+    fluidos: "Hipatia de Alejandría, a quien se atribuye el diseño de un hidrómetro para medir la densidad de los líquidos",
+    moderna: "Cecilia Payne, que en 1925 mostró con los espectros de la luz que las estrellas están hechas sobre todo de hidrógeno y helio",
+    nuclear: "Marie Curie, que descubrió el polonio y el radio y ganó dos premios Nobel, y Lise Meitner, que explicó la fisión nuclear en 1939",
+    relat: "Emmy Noether, que relacionó las simetrías de las leyes de la física con la conservación de la energía mientras se discutía la relatividad general",
+    astro: "Henrietta Leavitt, que encontró cómo medir la distancia a otras galaxias con las estrellas cefeidas, y Vera Rubin, que aportó la evidencia de la materia oscura"
+  };
+  const ACC = {
+    cine: "medir cuánto tardan en llegar a la escuela caminando, en bici o en colectivo y armar con esos datos un cartel que proponga ir caminando o en bici cuando se puede",
+    din: "contar a la salida de la escuela cuántos autos y motos esperan con el motor encendido y armar una campaña para apagarlo durante la espera",
+    emec: "calcular la energía que se gasta al subir la escalera de la escuela y compararla con la de un ascensor, para un cartel «Usá la escalera»",
+    calor: "medir a la misma hora la temperatura de aulas con sol directo y con sombra de árboles o cortinas, y proponer dónde plantar árboles o poner cortinas",
+    ener: "relevar las lámparas de la escuela, calcular cuánto se ahorraría cambiando las que no son LED y presentarlo a la dirección",
+    soc: "estimar el consumo eléctrico de la escuela con los aparatos y sus horas de uso, y proponer un plan de ahorro con metas",
+    elec: "relevar los aparatos que quedan en espera en la escuela (proyectores, computadoras, cargadores) y organizar un punto de recolección de pilas usadas con el municipio",
+    emag: "organizar un punto de recolección de celulares y cargadores en desuso y averiguar dónde se reciclan el cobre y los imanes que tienen",
+    ondas: "hacer un mapa del ruido de la escuela y de la cuadra con una aplicación que mide decibeles y proponer cambios en los lugares más ruidosos",
+    optica: "relevar las luces del barrio que apuntan al cielo o quedan prendidas de día y proponer cambios para reducir la contaminación lumínica",
+    fluidos: "buscar pérdidas en las canillas y depósitos de la escuela, medir con un recipiente graduado cuánta agua se pierde en un día y avisar para que se arreglen",
+    moderna: "organizar un punto de recolección de residuos electrónicos (celulares, cargadores, baterías) y averiguar adónde llevarlos en la provincia",
+    nuclear: "comparar las emisiones de dióxido de carbono por kWh de las centrales nuclear, a gas, hidroeléctrica y solar, y armar una infografía para la cartelera",
+    relat: "armar una infografía para la cartelera sobre la basura espacial que dejan los satélites, como los del GPS, y cómo se intenta evitarla",
+    astro: "organizar una observación del cielo nocturno y relevar las luces del barrio que impiden ver las estrellas, con propuestas para reducirlas"
+  };
+  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
+  function enCiudadania(o, L, a, tn){
+    const mapa = (k, f) => { if (typeof o[k] === "string" && o[k]) o[k] = lineas(o[k]).map(f).join("\n"); };
+    const cs = []; L.forEach(x => { const c = CIENT[x.id]; if (c && !cs.includes(c) && cs.length < 2) cs.push(c); });
+    if (cs.length) mapa("esi", l => /^-\s*Garantizar la equidad de género: visibilizar el aporte de científicas y repartir los roles de laboratorio sin estereotipos\.$/.test(l)
+      ? `- Garantizar la equidad de género: repartir los roles de laboratorio sin estereotipos y presentar el trabajo de ${cs.length > 1 || /, y (Lise|Vera) /.test(cs[0]) ? "dos científicas" : "una científica"} del tema: ${cs.join("; ")}.` : l);
+    const ac = L.map(x => ACC[x.id]).find(Boolean);
+    if (ac) mapa("eai", l => /^-\s*Proponer una acción concreta de cuidado del ambiente en la escuela o el barrio\.$/.test(l)
+      ? `- Acción concreta de cuidado del ambiente en la escuela o el barrio: ${ac}.` : l);
+    const h = []; L.forEach(x => { if (HERR_A[x.id] && !h.includes(HERR_A[x.id])) h.push(HERR_A[x.id]); });
+    const conF = L.some(x => (val(x.f, a, tn) || []).length);
+    if (conF || h.length) mapa("dua_acc", l => /^-\s*Herramientas de apoyo disponibles: calculadora, organizadores gráficos, corrector o lector de texto\.$/.test(l)
+      ? `- Herramientas de apoyo disponibles: calculadora${conF ? " (en Lapacho, la «Calculadora con unidades», que no pierde las unidades en la cuenta)" : ""}, ${h.length ? lista(h) + " de Lapacho, " : ""}organizadores gráficos, corrector o lector de texto.` : l);
+  }
+
   function enIntegracion(o, L, a, tn, modo){
     const de = M => L.map(x => val(M[x.id], a, tn)).find(Boolean);
     const integ = de(INTEG), eai = de(EAI), sal = de(SAL);
@@ -1275,7 +1327,7 @@
     const L = temas(tn);
     if (!L.length) return o;
     try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
-    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enInstrumentos(o, L, a, tn); enVocabulario(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo);
+    enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enInstrumentos(o, L, a, tn); enVocabulario(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo); enCiudadania(o, L, a, tn);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
