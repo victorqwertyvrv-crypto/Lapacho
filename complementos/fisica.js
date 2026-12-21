@@ -891,6 +891,9 @@
       ? `¿Es cierto que ${ideas[0]}? Explicá por qué con lo que trabajamos hoy.` : l);
     if (av) mapa("avanzada", l => /^-\s*Situación de mayor complejidad sobre .+, que requiera integrar varios conceptos\.$/.test(l)
       ? `- Desafío: ${may(av)}${/[.?)]$/.test(av) ? "" : "."}` : l);
+    const vid = L.map(x => val(VID[x.id], a, tn)).find(Boolean);
+    if (vid) mapa("avanzada", l => /^-\s*Elaboración de una explicación propia o de un ejemplo nuevo/.test(l)
+      ? `- Video corto, de un minuto y en vertical como los de las redes, para explicarle a alguien que no vio el tema ${vid}. Primero escriben el guion; el video muestra el ejemplo filmado por ellos y dice la idea central con las palabras del tema. Si se comparte, sin caras ni nombres de otras personas sin su permiso.` : l);
     if (conF && typeof o.apoyo === "string" && o.apoyo && !o.apoyo.includes("Tarjeta con la fórmula")){
       const A = lineas(o.apoyo), k = A.findIndex(l => /^-\s*Apoyo visual/.test(l));
       const ej = L.map(x => val(TARJ[x.id], a, tn)).find(Boolean);
@@ -926,6 +929,27 @@
     nuclear: "«En una reacción desaparece 0,0001 kg de masa. ¿Cuánta energía se libera?» Datos: m = 0,0001 kg = 10⁻⁴ kg; c = 3 · 10⁸ m/s. Incógnita: E. Fórmula: E = m · c². Cuenta: E = 10⁻⁴ kg · (3 · 10⁸ m/s)² = 10⁻⁴ · 9 · 10¹⁶ J = 9 · 10¹² J. Respuesta: 9 · 10¹² J, con apenas una décima de gramo de masa.",
     relat: "«Un reloj viaja a 0,6 veces la velocidad de la luz y marca 8 minutos. ¿Cuánto tiempo pasa en la Tierra?» Datos: Δt₀ = 8 min; v = 0,6 · c. Incógnita: Δt. Fórmula: Δt = Δt₀ / √(1 − v²/c²). Cuenta: v²/c² = 0,6² = 0,36; √(1 − 0,36) = √0,64 = 0,8; Δt = 8 min / 0,8 = 10 min. Respuesta: en la Tierra pasan 10 minutos.",
     astro: "«Marte está, en promedio, a unos 225 millones de kilómetros de la Tierra. ¿Cuánto tarda en llegar una orden de radio a un robot que está allá?» Datos: d = 225 000 000 km; c = 300 000 km/s. Incógnita: t. Fórmula: t = d / c. Cuenta: t = 225 000 000 km / 300 000 km/s = 750 s. Respuesta: 750 segundos, unos 12 minutos y medio: por eso los robots de Marte no se manejan en directo."
+  };
+  /* para quienes avanzan más rápido: un video corto que explica el tema con un ejemplo filmado por ellos */
+  const VID = {
+    cine: a => a === "7" ? "por qué la distancia recorrida y el desplazamiento no siempre son iguales, filmando una vuelta a la cancha o a la manzana"
+      : "la diferencia entre velocidad y aceleración, filmando una bici o un colectivo que arranca, va parejo y frena",
+    din: "por qué hay que usar el cinturón de seguridad, filmando un autito de juguete con un muñeco encima que choca contra un libro",
+    emec: (a, t) => TR(t) ? "quién desarrolla más potencia al subir la escalera de la escuela, cronometrando a dos compañeros que suben a distinto ritmo"
+      : "cómo se transforma la energía de una pelota que rebota, filmada en cámara lenta, y por qué cada rebote es más bajo",
+    calor: a => a === "7" ? "la diferencia entre calor y temperatura, filmando cómo se enfrían un vaso y una jarra de agua caliente que empezaron a la misma temperatura"
+      : "por qué al mediodía la arena quema y el agua no, dejando al sol un recipiente con agua y otro con arena y filmando el termómetro en cada uno",
+    ener: "por qué el celular se calienta mientras carga, con la idea de que la energía se conserva pero se degrada",
+    soc: "de dónde viene la electricidad que llega al enchufe de la escuela, con la factura de luz y un mapa de las centrales del país",
+    elec: "qué cambia entre un circuito en serie y uno en paralelo, armados con pilas, cables y lamparitas o leds",
+    emag: "cómo un imán que entra y sale de una bobina produce corriente, y cómo se relaciona con la carga inalámbrica del celular",
+    ondas: "qué transporta una onda y qué no, filmando la ola de la hinchada o un resorte largo, y por qué el trueno se escucha después del rayo",
+    optica: "por qué el lápiz parece quebrado en un vaso con agua, filmado de costado y desde arriba",
+    fluidos: "por qué flota un barco de acero, filmando un bollo y un barquito de papel de aluminio del mismo peso en un balde con agua",
+    moderna: "cómo la fotocélula del farol sabe que se hizo de noche, tapando de a poco la celda de una calculadora solar",
+    nuclear: "la diferencia entre fisión y fusión, filmando fichas de dominó que caen en cadena para mostrar la reacción en cadena de la fisión",
+    relat: "por qué el GPS del celular necesita corregir los relojes de los satélites para ubicarnos bien",
+    astro: "a qué distancia están los planetas, filmando el Sistema Solar a escala con un rollo de papel higiénico en el pasillo"
   };
   const INT = {
     cine: {t: "la velocidad de un remate o de un pique en un partido de fútbol y los récords de los velocistas",
