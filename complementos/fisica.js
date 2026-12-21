@@ -1161,6 +1161,78 @@
     }
   }
 
+  /* planificación anual: objetivos, criterios, transversales, diversidad y recursos con las unidades del año (desde la versión 181) */
+  const INF = {Distingue: "Distinguir", Relaciona: "Relacionar", Explica: "Explicar", Compara: "Comparar"};
+  function enAnual2(o, a){
+    const U = [];
+    for (let n = 1; n <= 12; n++){
+      const t = o[`an${n}_t`], sb = o[`an${n}_s`];
+      if (typeof t !== "string" || !t) continue;
+      const tn = norm(t + " " + (sb || ""));
+      const L = temas(tn);
+      if (L.length) U.push({n, nom: t.replace(/^Unidad\s+\d+:\s*/, "").trim(), L, tn});
+    }
+    if (!U.length) return;
+    const GEN = /los saberes de Física de \d+\.\S* año/g;
+    const mapa = (k, f) => { if (typeof o[k] === "string" && o[k]) o[k] = lineas(o[k]).map(f).join("\n"); };
+    const orden = (n => { const ix = [0, Math.floor((n - 1) / 2), n - 1]; for (let i = 0; i < n; i++) ix.push(i); return [...new Set(ix)].map(i => U[i]); })(U.length);
+    const unoPor = (M, max) => { const r = [], vistos = []; for (const u of orden){ const x = u.L.map(y => val(M[y.id], a, u.tn)).find(Boolean); if (x && !vistos.includes(x)){ vistos.push(x); r.push([x, u.nom]); } if (r.length >= max) break; } return r; };
+    const crit = []; U.forEach(u => u.L.forEach(x => { const f = RUB[x.id] && RUB[x.id](a, u.tn); if (f && !crit.some(c => c[0] === f[0])) crit.push([f[0], u.nom]); }));
+    const conF = U.some(u => u.L.some(x => (val(x.f, a, u.tn) || []).length));
+    /* objetivos: uno por unidad, con la idea central del tema */
+    if (crit.length && typeof o.objetivos === "string" && !o.objetivos.includes(`- ${crit[0][1]}: `)){
+      const O = lineas(o.objetivos);
+      const inf = c => c.replace(/ y (calcula|lee|relaciona) /, (m, w) => ` y ${w === "lee" ? "leer" : w + "r"} `);
+      crit.forEach(([c, nom]) => { const v = c.split(" ")[0]; if (INF[v]) O.push(`- ${nom}: ${INF[v].toLowerCase()}${inf(c.slice(v.length))}.`); });
+      o.objetivos = O.join("\n");
+    }
+    /* criterios: el de cada unidad y el de plantear problemas */
+    if (typeof o.criterios === "string" && o.criterios && !crit.some(c => o.criterios.includes(c[0]))){
+      const C = lineas(o.criterios), k = C.findIndex(l => /Usa correctamente los conceptos/.test(l));
+      const nuevos = crit.map(([c, nom]) => `- ${nom}: ${c.charAt(0).toLowerCase()}${c.slice(1)}.`);
+      if (conF && !o.criterios.includes("Plantea los problemas")) nuevos.push("- Plantea los problemas: anota los datos y la incógnita, elige la fórmula adecuada y hace la cuenta con unidades.");
+      C.splice(k >= 0 ? k + 1 : C.length, 0, ...nuevos);
+      o.criterios = C.join("\n");
+    }
+    /* transversales con ejemplos de las unidades */
+    const sal = unoPor(SAL, 3);
+    if (sal.length) mapa("esi", l => /^-\s*Cuidar el cuerpo y la salud: relacionar .+ con el cuidado del propio cuerpo y la prevención de riesgos\.$/.test(l)
+      ? `- Cuidar el cuerpo y la salud con lo que se estudia en cada unidad, por ejemplo: ${sal.map(([x, nom]) => `${x} (${nom})`).join("; ")}.` : l);
+    const cs = []; U.forEach(u => u.L.forEach(x => { const c = CIENT[x.id]; if (c){ const nombre = c.split(",")[0]; if (!cs.some(y => y[0] === nombre)) cs.push([nombre, u.nom]); } }));
+    if (cs.length) mapa("esi", l => /^-\s*Garantizar la equidad de género: visibilizar el aporte de científicas y repartir los roles de laboratorio sin estereotipos\.$/.test(l)
+      ? `- Garantizar la equidad de género: repartir los roles de laboratorio sin estereotipos y presentar a lo largo del año el trabajo de una científica en cada unidad: ${cs.map(([x, nom]) => `${x} (${nom})`).join(", ")}.` : l);
+    const eai = unoPor(EAI, 3);
+    if (eai.length) mapa("eai", l => /^-\s*Analizar el impacto ambiental vinculado con .+: uso de la energía, recursos naturales y residuos\.$/.test(l)
+      ? `- Analizar el impacto ambiental de lo que se estudia en cada unidad, por ejemplo: ${eai.map(([x, nom]) => `${x} (${nom})`).join("; ")}.` : l);
+    const acc = unoPor(ACC, 2);
+    if (acc.length) mapa("eai", l => /^-\s*Proponer una acción concreta de cuidado del ambiente en la escuela o el barrio\.$/.test(l)
+      ? `- Una acción concreta de cuidado del ambiente en la escuela o el barrio en algún momento del año, por ejemplo: ${acc.map(([x, nom]) => `${x} (${nom})`).join("; o ")}.` : l);
+    /* atención a la diversidad */
+    const it = unoPor(Object.fromEntries(Object.entries(INT).map(([k, v]) => [k, v.t])), 3);
+    if (it.length) mapa("dua_imp", l => /^-\s*Vincular .+ con situaciones de la vida cotidiana y con los intereses del grupo\.$/.test(l)
+      ? `- Partir de lo que les interesa a los estudiantes, por ejemplo: ${it.map(([x, nom]) => `${x} (${nom})`).join("; ")}.` : l);
+    const av = unoPor(AV, 1);
+    if (av.length) mapa("avanzada", l => /^-\s*Situación de mayor complejidad sobre .+, que requiera integrar varios conceptos\.$/.test(l)
+      ? `- En cada unidad, un desafío que integre varios conceptos. Por ejemplo, en ${av[0][1]}: ${av[0][0]}${/[.?)]$/.test(av[0][0]) ? "" : "."}` : l);
+    const h = []; U.forEach(u => u.L.forEach(x => { if (HERR_A[x.id] && !h.includes(HERR_A[x.id])) h.push(HERR_A[x.id]); }));
+    if (conF || h.length) mapa("dua_acc", l => /^-\s*Herramientas de apoyo disponibles: calculadora, organizadores gráficos, corrector o lector de texto\.$/.test(l)
+      ? `- Herramientas de apoyo disponibles: calculadora${conF ? " (en Lapacho, la «Calculadora con unidades», que no pierde las unidades en la cuenta)" : ""}, ${h.length ? lista(h) + " de Lapacho, " : ""}organizadores gráficos, corrector o lector de texto.` : l);
+    /* recursos: los instrumentos y materiales de las unidades */
+    if (typeof o.recursos === "string" && o.recursos && !o.recursos.includes("Instrumentos y materiales")){
+      const m = []; U.forEach(u => u.L.forEach(x => (MED[x.id] || []).forEach(i => { if (!m.includes(i) && m.length < 10) m.push(i); })));
+      const cel = U.some(u => u.L.some(x => MEDIR[x.id] && MEDIR[x.id].cel));
+      let R = lineas(o.recursos).filter(l => !/^-\s*(Materiales para la experiencia|Instrumentos de medición)\s*$/.test(l));
+      if (m.length) R.push(`- Instrumentos y materiales: ${lista(m)}`);
+      if (cel) R.push("- Aplicación phyphox (gratuita), para medir con los sensores del celular");
+      R.push(`- Herramientas de Lapacho: ${lista(["«Calculadora con unidades»"].concat(h, ["juegos de palabras para repasar («Adiviná la palabra», «Abecedario del tema»)"]))}`);
+      o.recursos = R.join("\n");
+    }
+    /* lo que queda genérico nombra las unidades del año */
+    ["propositos", "objetivos", "criterios", "rubrica", "cotejo", "escala", "apoyo", "general", "dua_rep", "edig", "ticket", "rubrica_est"].forEach(k => {
+      if (typeof o[k] === "string") o[k] = o[k].replace(GEN, "los temas de cada unidad");
+    });
+  }
+
   /* clase 3 de la secuencia: un problema del contenido de esa clase (por año y tema), con la fórmula nueva si hace falta */
   const P3 = {
     "7:cine": {p: "Martín sale de su casa, camina 500 m por la misma calle hasta el kiosco y vuelve 200 m hasta la casa de un amigo. Tarda 8 minutos en total. ¿Qué distancia recorrió? ¿Cuál fue su desplazamiento? ¿Cuál fue su rapidez media en m/min?"},
@@ -1379,7 +1451,7 @@
   function sumar(o, ctx){
     if (!o || !ctx || ctx.materia !== "fisica") return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
-    if (modo === "anual"){ enAnual(o); return o; }
+    if (modo === "anual"){ enAnual(o); try { enAnual2(o, String(ctx.anio || "")); } catch (e) { try { window.registrarError && window.registrarError("fisicaAnual", e, "aviso"); } catch (e2) {} } return o; }
     if (!ctx.tema) return o;
     if (modo !== "clase" && modo !== "secuencia" && modo !== "proyecto") return o;
     const tn = norm(ctx.tema), a = String(ctx.anio || "");
