@@ -114,7 +114,9 @@
   /* ---------- PDF ---------- */
   function ajustar(doc, t, ancho, alto, max, min){
     let s = max, l;
-    for (; s > min; s -= 4){ doc.setFontSize(s); l = doc.splitTextToSize(t, ancho); if (l.length * s * 1.15 <= alto && l.every(x => doc.getTextWidth(x) <= ancho)) break; }
+    /* la palabra más larga tiene que entrar entera: si no, salía cortada («Inte-rnacional») */
+    const pals = String(t).split(/\s+/).filter(Boolean);
+    for (; s > min; s -= 4){ doc.setFontSize(s); l = doc.splitTextToSize(t, ancho); if (l.length * s * 1.15 <= alto && pals.every(x => doc.getTextWidth(x) <= ancho)) break; }
     doc.setFontSize(s); return {s, l: doc.splitTextToSize(t, ancho)};
   }
   async function pdf(){
