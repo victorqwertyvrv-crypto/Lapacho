@@ -194,7 +194,28 @@
     if (typeof fxImagen !== "function" || !M || !Array.isArray(M.secs)) return M;
     let hubo = false;
     const MOM = h => /^inicio/i.test(h) ? "inicio" : /^cierre/i.test(h) ? "cierre" : "desarrollo";
+    /* fuera de la secuencia (libreto, guías): la fórmula se dibuja en el mismo lugar del renglón */
+    const cortar = x => {
+      const L = x.body.split("\n"), out = []; let act = [], n = 0;
+      const cerrar = () => { if (act.length || !out.length) out.push({...x, h: out.length ? "" : x.h, body: act.join("\n"), lineas: 0}); act = []; };
+      L.forEach(l => {
+        const m = SOLA.exec(l); if (!m){ act.push(l); return; }
+        const tex = m[2] || m[3] || m[4];
+        try {
+          const img = fxImagen(paraFx(tex), "Fórmula", "", "desarrollo");
+          if (!img || !img.src){ act.push(l); return; }
+          img.caption = "Fórmula"; img.alt = "Fórmula: " + legible(tex);
+          cerrar(); out.push({h: "", figs: [{img, n: 0, lpFx: true}]}); n++;
+        } catch (e) { act.push(l); }
+      });
+      if (act.length) cerrar();
+      if (x.lineas) out.push({h: "", lineas: x.lineas});
+      if (n) hubo = true;
+      return n ? out : [x];
+    };
     const secs = M.secs.map(sec => {
+      if (sec && Array.isArray(sec.sub) && !sec.sub.some(x => x && Array.isArray(x.figs)))
+        return {...sec, sub: sec.sub.reduce((a, x) => a.concat(x && typeof x.body === "string" && !("rubrica" in x) && tiene(x.body) ? cortar(x) : [x]), [])};
       if (!sec || !Array.isArray(sec.sub) || !sec.sub.some(x => x && Array.isArray(x.figs))) return sec;
       return {...sec, sub: sec.sub.map(x => {
         if (!x || !Array.isArray(x.figs) || typeof x.body !== "string" || !tiene(x.body)) return x;

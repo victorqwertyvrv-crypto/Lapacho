@@ -1620,7 +1620,7 @@ cambiando el nombre del autor.
 
 
 ================================================================================
-DejaVu Sans y DejaVu Serif 2.37 (lib/griego-dejavu-2.37.js, recortadas a letras griegas y símbolos)
+DejaVu Sans y DejaVu Serif 2.37 (lib/griego-dejavu-2.37b.js, recortadas a letras griegas y símbolos)
 Paquete npm dejavu-fonts-ttf 2.37.3
 ================================================================================
 Fonts are (c) Bitstream (see below). DejaVu changes are in public domain.
