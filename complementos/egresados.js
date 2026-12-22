@@ -250,7 +250,7 @@
     if (t.dataset.egrG != null && t.dataset.egrGf){
       const g = E.g[+t.dataset.egrG]; if (!g) return;
       g[t.dataset.egrGf] = t.value; guardar();
-      if (t.dataset.egrGf === "nom"){ const l = t.closest(".lp-egr-grupo"); const lb = l && l.querySelector(`label[for="${t.id}"]`); if (lb) lb.textContent = `Egresados (${lista(t.value).length})`; }
+      if (t.dataset.egrGf === "nom"){ const l = t.closest(".lp-egr-grupo"); const lb = l && l.querySelector(`label[for="${esc(t.id)}"]`); if (lb) lb.textContent = `Egresados (${lista(t.value).length})`; }
       return;
     }
     if (t.dataset.egrMen){ E.men = t.value; guardar(); return; }

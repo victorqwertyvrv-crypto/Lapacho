@@ -166,6 +166,15 @@ async function aligerar(destino){
   h = h.replace(ma[0], () => `<script src="${nD}"></script>\n<script src="${nP}"></script>\n` + comps.map(c => `<script src="${c}"></script>`).join('\n'));
   /* Idioma de la página: español de la Argentina, para que los lectores de pantalla pronuncien como acá */
   h = h.replace(/<html lang="es">/, '<html lang="es-AR">');
+  /* Desde la versión 214: política de seguridad de la página. El navegador solo ejecuta los archivos propios y los de Google
+     y de respaldo que Lapacho usa; un «onerror=» o un script metidos en un dato no corren. Los scripts escritos dentro de
+     index.html se permiten por su huella, así que esto va al final, cuando la página ya no cambia. */
+  const huellas = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${require('crypto').createHash('sha256').update(m[1]).digest('base64')}'`);
+  const csp = `script-src 'self' blob: 'unsafe-eval' ${huellas.join(' ')} https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'`;
+  /* Con esa etiqueta, Chrome deja de adelantar las descargas y baja los archivos de a uno: se los pide de entrada */
+  const antes = [...h.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => `<link rel="preload" as="script" href="${m[1]}">`).join('\n');
+  if (!/<meta charset="utf-8">/i.test(h)) throw new Error('No se encontró <meta charset> para poner la política de seguridad');
+  h = h.replace(/<meta charset="utf-8">/i, m => `${m}\n<meta http-equiv="Content-Security-Policy" content="${csp}">\n${antes}`);
   fs.writeFileSync(ix, h);
 
   const vj = path.join(dir, 'version.json');

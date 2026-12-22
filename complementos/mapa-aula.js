@@ -57,7 +57,7 @@
 
   /* ---------- vista en Asistencia ---------- */
   function celda(c, a, num, est){
-    const k = est || "";
+    const k = NOMBRE[est] ? est : "";
     const lbl = `${num}. ${a.n}: ${k ? NOMBRE[k] : "sin marcar"}`;
     return `<button type="button" class="lpm-b lpm-k${k || "0"}" data-lpm="marcar" data-aid="${esc(a.id)}" aria-label="${esc(lbl)}" title="${esc(lbl)}"><span class="lpm-num">${num}</span><span class="lpm-n">${nombreBanco(a.n)}</span><span class="lpm-e" aria-hidden="true">${k || "·"}</span></button>`;
   }
