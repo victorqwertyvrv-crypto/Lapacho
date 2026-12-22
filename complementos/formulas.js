@@ -77,8 +77,12 @@
   }
   const pedir = () => { if (pend) return; pend = true; requestAnimationFrame(revisar); };
   new MutationObserver(ms => {
+    if (pend) return;
+    const vistos = new Set();
     for (const m of ms){
       const t = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!t || vistos.has(t)) continue;
+      vistos.add(t);
       if (t && (t.closest(DONDE) || (t.querySelector && t.querySelector(DONDE)))){ pedir(); return; }
     }
   }).observe(document.body, {childList: true, subtree: true, characterData: true});
