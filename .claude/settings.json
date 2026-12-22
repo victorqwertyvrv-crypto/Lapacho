@@ -1,0 +1,40 @@
+{
+  "extraKnownMarketplaces": {
+    "addy-web-quality-skills": {
+      "source": {
+        "source": "github",
+        "repo": "addyosmani/web-quality-skills"
+      }
+    },
+    "community-access": {
+      "source": {
+        "source": "github",
+        "repo": "Community-Access/accessibility-agents"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "accessibility-agents@community-access": true,
+    "modern-web-guidance@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "web-quality-skills@addy-web-quality-skills": true
+  },
+  "enabledMcpjsonServers": [
+    "playwright",
+    "chrome-devtools"
+  ],
+  "env": {
+    "SUPERPOWERS_DISABLE_TELEMETRY": "1",
+    "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+  },
+  "permissions": {
+    "deny": [
+      "mcp__plugin_accessibility-agents_accessibility-agents__glow_health_check",
+      "mcp__plugin_accessibility-agents_accessibility-agents__glow_audit_document",
+      "mcp__plugin_accessibility-agents_accessibility-agents__glow_fix_document",
+      "mcp__plugin_accessibility-agents_accessibility-agents__glow_convert_document",
+      "mcp__plugin_accessibility-agents_accessibility-agents__glow_generate_report"
+    ]
+  }
+}
