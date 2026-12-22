@@ -12,7 +12,7 @@
 (function(){
   "use strict";
   const RE = /minmax\((\d+(?:\.\d+)?)px\s*,/g;
-  const tocadas = new WeakSet();
+  const tocadas = new WeakSet(), vistas = new WeakMap();
   function ajustar(reglas){
     for (const r of reglas){
       try {
@@ -32,7 +32,11 @@
     for (const h of document.styleSheets){
       let reglas = null;
       try { reglas = h.cssRules; } catch (e) { continue; }
-      if (reglas) ajustar(reglas);
+      /* cada hoja se recorre una sola vez, salvo que le hayan agregado reglas: antes se releía todo el diseño
+         cada vez que un complemento sumaba sus estilos, y eso demoraba la apertura */
+      if (!reglas || vistas.get(h) === reglas.length) continue;
+      vistas.set(h, reglas.length);
+      ajustar(reglas);
     }
   }
   revisarHojas();
