@@ -110,7 +110,7 @@
 
   if (!$id("lp-ruido-css")){
     const s = document.createElement("style"); s.id = "lp-ruido-css";
-    s.textContent = `dialog.lp-ruido{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg,#fff);color:var(--text,#111)}
+    s.textContent = `dialog.lp-ruido{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg,#fff);color:var(--ink,#111)}
 dialog.lp-ruido::backdrop{background:rgba(0,0,0,.6)}
 .lp-ruido-in{display:flex;flex-direction:column;height:100%;padding:max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;gap:8px;overflow:auto}
 .lp-ruido-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.lp-ruido-top h2{margin:0;font-size:1.1em}

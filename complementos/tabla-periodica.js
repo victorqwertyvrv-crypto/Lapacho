@@ -46,7 +46,7 @@
         </div>
         <div id="lp-tp-pantalla" class="lp-tp-panel">
           <div id="lp-tp-ficha" class="lp-tp-ficha" aria-live="polite"></div>
-          <div class="lp-tp-scroll"><div id="lp-tp-grilla" class="lp-tp-grilla" role="grid" aria-label="Tabla periódica de los elementos"></div></div>
+          <div class="lp-tp-scroll"><div id="lp-tp-grilla" class="lp-tp-grilla" role="group" aria-label="Tabla periódica de los elementos"></div></div>
           <div id="lp-tp-ref" class="lp-tp-ref"></div>
         </div>
         <p class="lp-tp-fuente">Datos: <a href="https://github.com/Bowserinator/Periodic-Table-JSON" target="_blank" rel="noopener">Periodic-Table-JSON</a>, de Bowserinator y colaboradores, con datos de Wikipedia. Licencia <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Lapacho tradujo los nombres y las categorías; el archivo de datos se comparte con la misma licencia.</p>
@@ -67,7 +67,7 @@
   }
   function grilla(){
     const G = $id("lp-tp-grilla"); if (!G || !T.els) return;
-    let h = T.els.map(e => `<button type="button" class="lp-tp-el${T.sel === e.n ? " sel" : ""}" style="grid-column:${e.x};grid-row:${e.y};--c:${colorDe(e)}" data-lptp="el" data-lptpn="${e.n}" data-cat="${e.cat}" data-f="${e.f}" aria-label="${esc(e.nom)}, número ${e.n}"><small>${e.n}</small><b>${esc(e.s)}</b><span>${esc(e.nom)}</span></button>`).join("");
+    let h = T.els.map(e => `<button type="button" class="lp-tp-el${T.sel === e.n ? " sel" : ""}" style="grid-column:${e.x};grid-row:${e.y};--c:${colorDe(e)}" data-lptp="el" data-lptpn="${e.n}" data-cat="${e.cat}" data-f="${e.f}" aria-label="${e.n} ${esc(e.s)} ${esc(e.nom)}"><small>${e.n}</small> <b>${esc(e.s)}</b> <span>${esc(e.nom)}</span></button>`).join("");
     h += `<div class="lp-tp-hueco" style="grid-column:3;grid-row:6;--c:${T.color === "cat" ? CAT.lant[1] : "transparent"}">57–71</div><div class="lp-tp-hueco" style="grid-column:3;grid-row:7;--c:${T.color === "cat" ? CAT.act[1] : "transparent"}">89–103</div>`;
     for (let g = 1; g <= 18; g++) h += `<div class="lp-tp-gr" style="grid-column:${g};grid-row:1/2" aria-hidden="true"></div>`;
     G.innerHTML = h;
