@@ -23,7 +23,7 @@ Primero lo que puede hacer perder datos o dar un número equivocado; después lo
 | --- | --- | --- |
 | 0 | Copias de seguridad, notas, períodos, lista del curso y banco de preguntas | Hecha (versiones 198 a 200) |
 | 1 | Junta y cargos, licencias, plan de descanso y colectivos TESA y Exprebus | Hecha (versión 201) |
-| 2 | Cambio de año: «Tu día», avisos, agenda, cierre del curso, calendario 2027, efemérides y archivos `.ics` | Pendiente |
+| 2 | Cambio de año: «Tu día», avisos, agenda, cierre del curso, calendario 2027, efemérides y archivos `.ics` | Hecha (versión 202) |
 | 3 | Mi curso: asistencia y porcentajes, alerta de riesgo, grupos, conducta, libro de temas, familias, «Para entregar» y carga en SGE | Pendiente |
 | 4 | Mi legajo: antigüedad, cargos, declaración jurada, actas, carpeta digital, capacitaciones y trámites («¿Me corresponde?») | Pendiente |
 | 5 | Guardado: Google Drive, IndexedDB, PIN, copia cifrada, dos ventanas abiertas, falta de espacio, uso sin conexión y actualización | Pendiente |
@@ -33,7 +33,7 @@ Primero lo que puede hacer perder datos o dar un número equivocado; después lo
 | 9 | Pantallas: celular chico, letra grande, teclado, lector de pantalla y contraste | Pendiente |
 | 10 | Datos y fuentes: escuelas, líneas urbanas, normativa, biblioteca, noticias y enlaces caídos | Pendiente |
 
-La etapa 2 va antes que las demás porque el año cambia en pocos días.
+La etapa 2 fue antes que las demás por el cambio de año.
 
 ## Lo que necesita a una persona
 
@@ -44,6 +44,7 @@ La etapa 2 va antes que las demás porque el año cambia en pocos días.
 
 ## Dudas abiertas
 
-- Inicio de clases 2027 en Tucumán: un resumen de prensa dice 1 de marzo. Falta confirmarlo con el calendario oficial, junto con el receso y el cierre. Hasta entonces la app lo muestra como provisorio.
+- Inicio de clases 2027 en Tucumán: un resumen de prensa dice 1 de marzo. Falta confirmarlo con el calendario oficial, junto con el receso y el cierre. Hasta entonces la app usa el 1 de marzo, avisa que falta confirmarlo y calcula los períodos en forma aproximada.
 - Días no laborables con fines turísticos de 2027: sin norma confirmada.
 - Escala de puntaje vigente (Decreto 292/5 de 2026): sin texto oficial.
+- «Cierre del año»: las fechas y las tareas son las de 2026. Hay que renovarlas cuando salga el calendario 2027.
