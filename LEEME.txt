@@ -13,14 +13,17 @@ Qué hay en esta carpeta
   con las palabras del tema, práctica de esas palabras por QR, pedirle esas palabras a la IA, ruleta de temas con el banco de preguntas,
   fórmulas bien escritas, leer un QR con la cámara, gráficos del curso, mapas mentales, buscador que entiende
   errores, ordenar arrastrando, calculadora con unidades, graficar funciones, simulaciones de física,
-  tabla periódica, juntar PDFs, recortar la foto antes de leerla y papelitos cuando gana un equipo).
+  tabla periódica, juntar PDFs, recortar la foto antes de leerla, papelitos cuando gana un equipo, y
+  cuadros y diagramas: flujo, línea de tiempo, Venn, causa y efecto, árbol, mapa conceptual, sinóptico,
+  comparativo, cuadro T, SQA, cronograma del proyecto, línea a escala y mapa mental editable tocando).
   Subí la carpeta completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js) y, desde la versión 153, las de fórmulas (KaTeX),
   lector de QR, gráficos, búsqueda, ordenar arrastrando y mapas mentales, con sus licencias en LICENCIAS.txt.
   Desde la 154 también las de la calculadora con unidades (math.js), graficar funciones (function-plot),
   simulaciones (matter.js), recortar fotos (Cropper.js), papelitos en los juegos (canvas-confetti), juntar PDFs
   (pdf-lib) y los datos de la tabla periódica (tabla-periodica-2026-12.json, licencia CC BY-SA 3.0, ver
-  tabla-periodica-LICENCIA.txt). Subí la carpeta completa.
+  tabla-periodica-LICENCIA.txt). Para los cuadros y diagramas suma Mermaid, Frappe Gantt, jsMind y
+  vis-timeline. Subí la carpeta completa.
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.
 - icon-192.png, icon-512.png, icon-maskable-512.png: íconos.
