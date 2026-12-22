@@ -553,7 +553,7 @@
       "Para arrancar un electrón de un metal hacen falta 3,6 · 10⁻¹⁹ J. ¿Lo arranca un fotón de luz roja, de 3 · 10⁻¹⁹ J? ¿Y uno de luz violeta, de 5 · 10⁻¹⁹ J? Explicá qué pasa en cada caso."
     ],
     nuclear: [
-      "El yodo-131, que se usa en medicina nuclear, tiene un período de semidesintegración de 8 días. Si un hospital recibe 80 mg, ¿cuánto queda a los 8, a los 16 y a los 24 días?",
+      "El yodo-131, que se usa en medicina nuclear, tiene un período de semidesintegración de 8 días. Si un hospital recibe una muestra con una actividad de 800 MBq (los becquerel, Bq, cuentan cuántos núcleos se desintegran por segundo), ¿qué actividad queda a los 8, a los 16 y a los 24 días?",
       "Un núcleo de uranio-235 tiene 92 protones. ¿Cuántos neutrones tiene? ¿En qué se diferencia del uranio-238?"
     ],
     relat: [
@@ -653,6 +653,11 @@
     if (k >= 0 && conc.length) F.splice(k, 1, ...conc);
     const c = L.map(x => typeof CERCA[x.id] === "function" ? CERCA[x.id](a, tn) : CERCA[x.id]).find(Boolean);
     if (c) F = F.map(l => /^Justificá con tus palabras por qué conocer .+ sirve para entender algo que pasa cerca de tu casa o de la escuela\.$/.test(l) ? c : l);
+    /* cierre (desde la versión 196): en lugar de «Escribí dos cosas que aprendiste hoy…», igual en todos los
+       temas, una idea previa frecuente del tema para revisar con lo trabajado (la clave trae por qué no es cierta) */
+    const idea = L.map(x => (val(IDEAS[x.id], a, tn) || [])[0]).find(Boolean);
+    if (idea) F = F.map(l => /^Escribí dos cosas que aprendiste hoy y una pregunta que te quedó\.?$/.test(l)
+      ? `Antes de irte, respondé: ¿Es cierto que ${idea}? Justificá con lo que trabajaste hoy y anotá una pregunta que te haya quedado.` : l);
     o.ficha = F.join("\n");
   }
 
@@ -904,7 +909,7 @@
       : ["la energía se gasta y desaparece cuando algo se detiene", "un objeto quieto no tiene energía"],
     calor: ["el calor y la temperatura son lo mismo", "el frío pasa de un cuerpo a otro, como cuando un metal “da frío”"],
     ener: ["la energía se gasta y desaparece", "la lámpara que más ilumina es siempre la que más energía consume"],
-    soc: ["una fuente renovable no tiene ningún impacto ambiental", "la electricidad se produce en el momento en que se enchufa un aparato, sin otra fuente detrás"],
+    soc: ["una fuente renovable no tiene ningún impacto ambiental", "la electricidad sale del enchufe, sin que haga falta otra fuente de energía"],
     elec: ["la corriente se gasta al pasar por la lámpara", "una pila guarda corriente y se vacía de ella"],
     emag: ["los imanes atraen a todos los metales", "la electricidad y el magnetismo no tienen relación entre sí"],
     ondas: ["la onda lleva el agua o el aire de un lugar a otro", "el sonido también viaja por el vacío del espacio"],
@@ -979,7 +984,7 @@
     emag: "«Una espira de 0,1 m² está en un campo magnético de 0,4 T que se anula en 0,2 segundos. ¿Qué flujo tenía y qué tensión se induce?» Datos: A = 0,1 m²; B = 0,4 T; Δt = 0,2 s. Incógnitas: φ y ε. Fórmulas: φ = B · A y ε = −Δφ / Δt. Cuentas: φ = 0,4 T · 0,1 m² = 0,04 Wb; ε = 0,04 Wb / 0,2 s = 0,2 V. Respuesta: el flujo era de 0,04 Wb y se inducen 0,2 V (el signo menos solo indica el sentido de la corriente).",
     ondas: "«Una ola en una pileta tiene una frecuencia de 2 Hz y una longitud de onda de 0,5 m. ¿A qué velocidad avanza y cuál es su período?» Datos: f = 2 Hz; λ = 0,5 m. Incógnitas: v y T. Fórmulas: v = λ · f y T = 1 / f. Cuentas: v = 0,5 m · 2 Hz = 1 m/s; T = 1 / 2 Hz = 0,5 s. Respuesta: avanza a 1 m/s y pasa una ola cada medio segundo.",
     optica: "«La luz viaja a 200 000 km/s dentro de un vidrio. ¿Cuál es el índice de refracción del vidrio?» Datos: c = 300 000 km/s; v = 200 000 km/s. Incógnita: n. Fórmula: n = c / v. Cuenta: n = 300 000 km/s / 200 000 km/s = 1,5. Respuesta: n = 1,5, sin unidad, porque se dividen dos velocidades.",
-    fluidos: "«¿Qué presión hace el agua sobre un buzo a 10 m de profundidad?» Datos: ρ = 1000 kg/m³; g = 9,8 m/s²; h = 10 m. Incógnita: p. Fórmula: p = ρ · g · h. Cuenta: p = 1000 kg/m³ · 9,8 m/s² · 10 m = 98 000 Pa. Respuesta: 98 000 Pa, casi lo mismo que la presión del aire, que se suma a esta.",
+    fluidos: "«¿Qué presión hace el agua sobre un buzo a 4 m de profundidad?» Datos: ρ = 1000 kg/m³; g = 9,8 m/s²; h = 4 m. Incógnita: p. Fórmula: p = ρ · g · h. Cuenta: p = 1000 kg/m³ · 9,8 m/s² · 4 m = 39 200 Pa. Respuesta: 39 200 Pa, algo más de un tercio de la presión del aire, que se suma a esta.",
     moderna: "«La luz roja tiene una frecuencia de 4,5 · 10¹⁴ Hz. ¿Qué energía tiene cada fotón?» Datos: f = 4,5 · 10¹⁴ Hz; h = 6,63 · 10⁻³⁴ J·s. Incógnita: E. Fórmula: E = h · f. Cuenta: E = 6,63 · 10⁻³⁴ J·s · 4,5 · 10¹⁴ Hz ≈ 3 · 10⁻¹⁹ J. Respuesta: cada fotón tiene unos 3 · 10⁻¹⁹ J (se multiplican los números y se suman los exponentes: −34 + 14 = −20).",
     nuclear: "«En una reacción desaparece 0,0001 kg de masa. ¿Cuánta energía se libera?» Datos: m = 0,0001 kg = 10⁻⁴ kg; c = 3 · 10⁸ m/s. Incógnita: E. Fórmula: E = m · c². Cuenta: E = 10⁻⁴ kg · (3 · 10⁸ m/s)² = 10⁻⁴ · 9 · 10¹⁶ J = 9 · 10¹² J. Respuesta: 9 · 10¹² J, con apenas una décima de gramo de masa.",
     relat: "«Un reloj viaja a 0,6 veces la velocidad de la luz y marca 8 minutos. ¿Cuánto tiempo pasa en la Tierra?» Datos: Δt₀ = 8 min; v = 0,6 · c. Incógnita: Δt. Fórmula: Δt = Δt₀ / √(1 − v²/c²). Cuenta: v²/c² = 0,6² = 0,36; √(1 − 0,36) = √0,64 = 0,8; Δt = 8 min / 0,8 = 10 min. Respuesta: en la Tierra pasan 10 minutos.",
@@ -1752,7 +1757,7 @@
     trab: "No: la potencia depende también del tiempo (P = W / t); quien hace menos trabajo, pero más rápido, puede desarrollar más potencia.",
     calor: "No: lo que pasa es calor, siempre del cuerpo más caliente al más frío. El metal se siente frío porque conduce bien y le saca calor rápido a la mano.",
     ener: "No: depende del rendimiento. Una LED de 9 W ilumina como una incandescente de 60 W porque transforma más energía en luz y menos en calor.",
-    soc: "No: hay centrales (térmicas, hidroeléctricas, solares, eólicas o nucleares) que la producen todo el tiempo, y la red la lleva hasta el enchufe.",
+    soc: "No: el enchufe es la punta de la red. Detrás hay centrales (térmicas, hidroeléctricas, solares, eólicas o nucleares) que transforman otra energía en electricidad casi en el mismo momento en que se consume.",
     elec: "No: la pila guarda energía química y produce una tensión; la corriente circula solo mientras el circuito está cerrado.",
     emag: "No: una corriente produce un campo magnético (experiencia de Oersted) y un campo magnético que cambia induce corriente (Faraday). Así funcionan los motores, los generadores y los transformadores.",
     ondas: "No: el sonido es una onda mecánica y necesita un medio (aire, agua o un sólido); en el vacío no se propaga. La luz sí viaja por el vacío.",
@@ -1874,7 +1879,7 @@
      FICHA y FICHA2 (por el comienzo del enunciado). Va solo en la clave para el docente, nunca en la ficha. */
   const CLAVE = [
     ["El termómetro marca 12 °C a la mañana y 31 °C", "Subió 31 − 12 = 19 °C; a la noche marca 31 − 9 = 22 °C."],
-    ["El yodo-131, que se usa en medicina nuclear", "Cada 8 días queda la mitad: 40 mg a los 8 días, 20 mg a los 16 y 10 mg a los 24."],
+    ["El yodo-131, que se usa en medicina nuclear", "Cada 8 días queda la mitad: 400 MBq a los 8 días, 200 MBq a los 16 y 100 MBq a los 24."],
     ["Para arrancar un electrón de un metal hacen falta 3,6", "La roja no (3 · 10⁻¹⁹ J es menos que 3,6 · 10⁻¹⁹ J), aunque sea muy intensa; la violeta sí, y le sobran 1,4 · 10⁻¹⁹ J, que el electrón se lleva como energía cinética."],
     ["Un bloque de madera de 0,001 m³ flota", "Volumen sumergido: 0,0005 m³; E = 1000 · 9,8 · 0,0005 = 4,9 N. Como flota, el peso es igual al empuje: 4,9 N."],
     ["Un buzo baja a 10 m de profundidad", "p = 1000 · 9,8 · 10 = 98 000 Pa; 98 000 / 101 300 ≈ 0,97: casi una atmósfera más."],
@@ -1943,7 +1948,7 @@
       ["Se mezcla agua a 20 °C con la misma cantidad de agua a 60 °C. ¿A qué temperatura queda, aproximadamente?", ["40 °C", "80 °C", "20 °C", "60 °C"], "Con la misma cantidad de agua, la temperatura queda en el medio: (20 + 60) ÷ 2 = 40 °C."],
       ["Una cuchara de metal y una de madera están toda la noche en la misma cocina. ¿Por qué la de metal se siente más fría al tocarla?", ["Porque el metal conduce mejor el calor y se lo saca más rápido a la mano", "Porque el metal está a menor temperatura que la madera", "Porque el metal le pasa frío a la mano", "Porque la madera produce calor"], "Las dos están a la misma temperatura; el metal conduce mejor el calor."]],
     calor: [
-      ["¿Cuánto calor hay que darle a 200 g de agua para calentarla de 20 °C a 70 °C? (c = 1 cal/g · °C)", ["10 000 cal", "14 000 cal", "4000 cal", "250 cal"], "Q = m · c · ΔT = 200 · 1 · (70 − 20) = 10 000 cal."],
+      ["¿Cuánto calor hay que darle a 200 g de agua para calentarla de 20 °C a 70 °C? (c = 1 cal/(g·°C))", ["10 000 cal", "14 000 cal", "4000 cal", "250 cal"], "Q = m · c · ΔT = 200 · 1 · (70 − 20) = 10 000 cal."],
       ["Un vaso con agua a 80 °C queda sobre la mesa de una cocina que está a 25 °C. ¿Qué pasa?", ["El agua se enfría hasta 25 °C: el calor pasa del agua al aire y a la mesa", "El agua se enfría hasta 0 °C", "El frío del aire entra al agua hasta que queda helada", "El aire y la mesa se calientan hasta 80 °C"], "El calor pasa del cuerpo más caliente al más frío hasta que las temperaturas se igualan."]],
     ener: [
       ["Una lámpara de 10 W entrega 3 J de luz por segundo. ¿Cuál es su rendimiento?", ["30 %", "70 %", "3 %", "13 %"], "Rendimiento = energía útil ÷ energía consumida = 3 ÷ 10 = 0,3, es decir, 30 %."],
@@ -1964,13 +1969,13 @@
       ["Una persona está parada a 3 m de un espejo plano. ¿A qué distancia de ella ve su imagen?", ["A 6 m", "A 3 m", "A 1,5 m", "Sobre el vidrio, a 0 m del espejo"], "La imagen se forma 3 m detrás del espejo: 3 + 3 = 6 m de la persona."],
       ["¿Por qué una pajita dentro de un vaso con agua parece quebrada?", ["Porque la luz cambia de dirección al pasar del agua al aire (refracción)", "Porque el agua dobla la pajita", "Porque la luz se refleja en el vidrio del vaso", "Porque los ojos no ven bien a través del agua"], "La luz se desvía al cambiar de medio, y el ojo ve la parte sumergida en otro lugar."]],
     fluidos: [
-      ["¿Qué presión hace el agua a 10 m de profundidad, sin contar la atmosférica? (ρ = 1000 kg/m³, g = 10 m/s²)", ["100 000 Pa", "10 000 Pa", "1000 Pa", "10 Pa"], "p = ρ · g · h = 1000 · 10 · 10 = 100 000 Pa."],
+      ["¿Qué presión hace el agua a 5 m de profundidad, sin contar la atmosférica? (ρ = 1000 kg/m³, g = 10 m/s²)", ["50 000 Pa", "5000 Pa", "10 000 Pa", "50 Pa"], "p = ρ · g · h = 1000 · 10 · 5 = 50 000 Pa."],
       ["¿Por qué flota un barco de acero?", ["Porque desplaza tanta agua que el empuje iguala su peso", "Porque el acero es más liviano que el agua", "Porque el agua de mar no deja hundir el acero", "Porque el motor lo mantiene arriba"], "El empuje es el peso del agua desplazada; la forma hueca del barco desplaza mucha agua."]],
     moderna: [
       ["¿Qué color de luz tiene fotones de mayor energía?", ["Violeta", "Rojo", "Amarillo", "Todos tienen la misma energía"], "E = h · f: el violeta tiene la mayor frecuencia de la luz visible."],
       ["En el efecto fotoeléctrico, ¿qué decide si la luz arranca o no electrones de un metal?", ["La frecuencia de la luz", "Solo la intensidad de la luz", "El tiempo que se ilumina el metal", "El tamaño del metal"], "Si la frecuencia no supera la mínima del metal, no salen electrones aunque la luz sea muy intensa."]],
     nuclear: [
-      ["El yodo-131 tiene un período de semidesintegración de 8 días. De 100 g, ¿cuánto queda sin desintegrarse después de 16 días?", ["25 g", "50 g", "0 g", "12,5 g"], "16 días son dos períodos: 100 g → 50 g → 25 g."],
+      ["El yodo-131 tiene un período de semidesintegración de 8 días. ¿Qué parte de una muestra queda sin desintegrarse después de 16 días?", ["La cuarta parte", "La mitad", "Nada", "La octava parte"], "16 días son dos períodos: queda la mitad de la mitad, es decir, la cuarta parte."],
       ["Después de esterilizar jeringas con radiación gamma, las jeringas…", ["no quedan radiactivas", "quedan radiactivas para siempre", "quedan radiactivas unos días", "empiezan a emitir radiación gamma"], "La radiación gamma atraviesa el material sin volverlo radiactivo, como una radiografía."]],
     relat: [
       ["Una nave viaja tan rápido que su factor γ es 2. Para los astronautas pasan 5 años. ¿Cuántos años pasan en la Tierra?", ["10 años", "2,5 años", "5 años", "7 años"], "Δt = γ · Δt₀ = 2 · 5 = 10 años."],
@@ -2011,7 +2016,9 @@
           const a = v0("anio"), tn = norm(v0("tema")), L = temas(tn);
           const ya = new Set(antes);
           let cambio = 0;
-          let l = leerLista(PREG_KEY, []).map(q => {
+          /* el cierre de la ficha («Antes de irte…») ya va al banco como verdadero o falso */
+          const todas = leerLista(PREG_KEY, []), base = todas.filter(q => ya.has(q.id) || !/^Antes de irte, respondé:/.test(q.e));
+          let l = base.map(q => {
             if (!ya.has(q.id) && q.tipo === "des" && q.e.startsWith(PRE_R)){ cambio++; return {...q, tipo: "prob"}; }
             return q;
           });
@@ -2038,7 +2045,7 @@
           };
           l = l.map(q => ya.has(q.id) ? q : conR(q));
           nuevas.forEach((q, i) => { nuevas[i] = conR(q); });
-          if (!cambio && !nuevas.length && !l.some(q => !ya.has(q.id) && q.r)) return r;
+          if (base.length === todas.length && !cambio && !nuevas.length && !l.some(q => !ya.has(q.id) && q.r)) return r;
           guardarLista(PREG_KEY, [...nuevas, ...l]);
           renderPreg();
           const np = cambio + nuevas.filter(q => q.tipo === "prob").length, nv = nuevas.filter(q => q.tipo === "vf").length, nm = nuevas.filter(q => q.tipo === "mc").length;
@@ -2095,25 +2102,25 @@
         "λ = c ÷ f = 3 · 10⁸ ÷ 10⁸ = 3 m. E = h · f = 6,6 · 10⁻³⁴ · 10⁸ = 6,6 · 10⁻²⁶ J, muchísimo menos que un fotón de luz visible.",
         "f = E ÷ h = 3,3 · 10⁻¹⁹ ÷ 6,6 · 10⁻³⁴ = 5 · 10¹⁴ Hz. La luz roja (4,5 · 10¹⁴ Hz) no alcanza: no arranca electrones aunque sea muy intensa."]},
     {n: "Física nuclear: semidesintegración y energía", t: /nuclear|radiactiv|semidesintegr/,
-      p: ["El tecnecio-99m, que se usa en medicina nuclear, tiene un período de semidesintegración de 6 horas. Si se inyectan 80 mg, ¿cuánto queda después de 24 horas?",
+      p: ["El tecnecio-99m, que se usa en medicina nuclear, tiene un período de semidesintegración de 6 horas. Si se prepara una dosis con una actividad de 800 MBq (los becquerel, Bq, cuentan cuántos núcleos se desintegran por segundo), ¿qué actividad queda después de 24 horas?",
         "Un material radiactivo tiene un período de semidesintegración de 30 años. ¿Cuántos años tienen que pasar para que quede la octava parte?",
-        "En una reacción nuclear desaparece 0,001 kg de masa. ¿Cuánta energía se libera? (E = m · c², c = 3 · 10⁸ m/s)"],
-      r: ["24 h son 4 períodos: 80 → 40 → 20 → 10 → 5 mg.",
+        "Por las reacciones de fusión, el Sol pierde unos 4 · 10⁹ kg de masa por segundo. ¿Cuánta energía libera en cada segundo? (E = m · c², c = 3 · 10⁸ m/s)"],
+      r: ["24 h son 4 períodos: 800 → 400 → 200 → 100 → 50 MBq.",
         "La octava parte es ½ · ½ · ½: tres períodos, 3 · 30 = 90 años.",
-        "E = 0,001 · (3 · 10⁸)² = 9 · 10¹³ J."]},
+        "E = 4 · 10⁹ · (3 · 10⁸)² = 3,6 · 10²⁶ J por segundo."]},
     {n: "Relatividad: tiempo y factor γ", t: /relatividad|einstein/,
       p: ["Una nave viaja con un factor γ = 2,5. Si para los astronautas pasan 4 años, ¿cuánto tiempo pasa en la Tierra?",
-        "Un muon vive 2,2 · 10⁻⁶ s en reposo. Si viaja con γ = 10, ¿cuánto vive medido desde la Tierra? ¿Qué distancia recorre en ese tiempo a casi 3 · 10⁸ m/s?",
+        "Un muón vive 2,2 · 10⁻⁶ s en reposo. Si viaja con γ = 10, ¿cuánto vive medido desde la Tierra? ¿Qué distancia recorre en ese tiempo a casi 3 · 10⁸ m/s?",
         "¿Cuál es el factor γ de una nave que viaja a 0,6 de la velocidad de la luz? (γ = 1 ÷ √(1 − v²/c²))"],
       r: ["Δt = γ · Δt₀ = 2,5 · 4 = 10 años.",
-        "Δt = 10 · 2,2 · 10⁻⁶ = 2,2 · 10⁻⁵ s; d = 3 · 10⁸ · 2,2 · 10⁻⁵ = 6600 m, unos 6,6 km: por eso llegan al suelo.",
+        "Δt = 10 · 2,2 · 10⁻⁶ = 2,2 · 10⁻⁵ s; d = 3 · 10⁸ · 2,2 · 10⁻⁵ = 6600 m. Sin la dilatación del tiempo recorrería solo 660 m; por eso muchos muones que se forman en la alta atmósfera llegan al suelo.",
         "γ = 1 ÷ √(1 − 0,36) = 1 ÷ √0,64 = 1 ÷ 0,8 = 1,25."]},
-    {n: "Energía y sociedad: consumo, paneles y rendimiento", t: /energia y sociedad|matriz energetica|energias renovables|consumo de energia/,
-      p: ["Un caloventor de 2000 W está prendido 3 horas por día. ¿Cuánta energía consume en un mes de 30 días? Si el kWh cuesta 150 pesos, ¿cuánto cuesta?",
-        "Un panel solar de 400 W recibe sol pleno unas 5 horas por día. ¿Cuánta energía produce por día? ¿Cuántos paneles harían falta para una casa que consume 10 kWh por día?",
+    {n: "Energía y sociedad: consumo, ahorro y rendimiento", t: /energia y sociedad|matriz energetica|energias renovables|consumo de energia/,
+      p: ["Un aire acondicionado consume 1500 W y funciona 6 horas por día. ¿Cuánta energía consume en un mes de 30 días? Si el kWh cuesta 150 pesos, ¿cuánto cuesta?",
+        "Una escuela cambia 40 tubos fluorescentes de 36 W por tubos LED de 18 W, que están prendidos 8 horas por día. ¿Cuánta energía ahorra por día? ¿Y en un mes de 20 días de clase?",
         "Una central térmica tiene un rendimiento del 35 %. Si quema combustible con 1000 MJ de energía, ¿cuánta energía eléctrica produce? ¿Cuánta se pierde como calor?"],
-      r: ["2 kW · 3 h = 6 kWh por día; 6 · 30 = 180 kWh en el mes; 180 · 150 = 27 000 pesos.",
-        "0,4 kW · 5 h = 2 kWh por día; 10 ÷ 2 = 5 paneles.",
+      r: ["1,5 kW · 6 h = 9 kWh por día; 9 · 30 = 270 kWh en el mes; 270 · 150 = 40 500 pesos.",
+        "40 · (36 − 18) = 720 W; 0,72 kW · 8 h = 5,76 kWh por día; 5,76 · 20 = 115,2 kWh en el mes.",
         "1000 · 0,35 = 350 MJ de energía eléctrica; se pierden 1000 − 350 = 650 MJ como calor."]}
   ];
   function opcionesProbFis(){
