@@ -27,7 +27,7 @@ Primero lo que puede hacer perder datos o dar un número equivocado; después lo
 | 3 | Mi curso: asistencia y porcentajes, alerta de riesgo, grupos, conducta, libro de temas, familias, «Para entregar» y carga en SGE | Hecha (versión 203) |
 | 4 | Mi legajo: antigüedad, cargos, declaración jurada, actas, carpeta digital, capacitaciones y trámites («¿Me corresponde?») | Hecha (versión 204) |
 | 5 | Guardado: Google Drive, IndexedDB, PIN, copia cifrada, dos ventanas abiertas, falta de espacio, uso sin conexión y actualización | Hecha (versión 205) |
-| 6 | Planificar: clase, secuencia, proyecto y anual en todas las materias y años; coherencia del texto, tiempos y fechas | Pendiente |
+| 6 | Planificar: clase, secuencia, proyecto y anual en todas las materias y años; coherencia del texto, tiempos y fechas | Hecha (versión 206) |
 | 7 | Evaluar: armado de la prueba, temas A y B, claves, hoja de respuestas, corrección con foto, juegos y prácticas por QR | Pendiente |
 | 8 | Documentos: Word, PDF y Excel de todas las herramientas; páginas cortadas, tablas, fórmulas como imagen y símbolos | Pendiente |
 | 9 | Pantallas: celular chico, letra grande, teclado, lector de pantalla y contraste | Pendiente |
