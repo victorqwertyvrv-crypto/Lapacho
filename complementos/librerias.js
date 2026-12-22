@@ -18,6 +18,10 @@
     cropper: {js: ["lib/cropper-1.7.0.min.js"], css: ["lib/cropper-1.7.0.min.css"], listo: () => typeof window.Cropper === "function"},
     confetti: {js: ["lib/confetti-1.9.4.min.js"], listo: () => typeof window.confetti === "function"},
     pdflib: {js: ["lib/pdf-lib-1.17.1.min.js"], listo: () => !!(window.PDFLib && window.PDFLib.PDFDocument)},
+    mermaid: {js: ["lib/mermaid-13.0.0.min.js"], listo: () => !!(window.mermaid && typeof window.mermaid.render === "function")},
+    gantt: {js: ["lib/frappe-gantt-1.4.2.umd.js"], css: ["lib/frappe-gantt-1.4.2.css"], listo: () => typeof window.Gantt === "function"},
+    jsmind: {js: ["lib/jsmind-0.9.1.js", "lib/jsmind-0.9.1.draggable-node.js"], css: ["lib/jsmind-0.9.1.css"], listo: () => typeof window.jsMind === "function"},
+    vistimeline: {js: ["lib/vis-timeline-8.6.5.min.js"], css: ["lib/vis-timeline-8.6.5.min.css"], listo: () => !!(window.vis && window.vis.Timeline)},
     griego: {js: ["lib/griego-dejavu-2.37b.js"], listo: () => !!(window.LP_GRIEGO && window.LP_GRIEGO.sans)}
   };
   const pedidas = {};
