@@ -468,11 +468,13 @@
             <div class="f" id="pq-ok-f"><label for="pq-ok">Respuesta correcta</label><select id="pq-ok"></select></div>
             <div class="f" id="pq-vf-f" hidden=""><label for="pq-vf">La afirmación es</label><select id="pq-vf"><option value="V">Verdadera</option><option value="F">Falsa</option></select></div>
             <div class="f"><label for="pq-pts">Puntaje (opcional)</label><input id="pq-pts" inputmode="decimal"></div>
+            <div class="f full"><label for="pq-r">Explicación o resolución (opcional)</label><textarea id="pq-r" rows="2" aria-describedby="pq-r-h"></textarea><p class="hint" id="pq-r-h">Sale en la clave, en los juegos para proyectar y en la práctica por QR, después de responder. En la prueba no aparece.</p></div>
           </div>
-          <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pq-guardar">Guardar la pregunta</button><button type="button" class="btn btn-sm" id="pq-traer">Traer las consignas de la planificación</button></div>
+          <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pq-guardar">Guardar la pregunta</button><button type="button" class="btn btn-sm" id="pq-cancelar" hidden="">Cancelar</button><button type="button" class="btn btn-sm" id="pq-traer">Traer las consignas de la planificación</button></div>
         </details>
         <div class="f"><label for="pq-q">Buscar en tu banco</label><input id="pq-q" type="search" placeholder="Palabras del enunciado, tema o materia"></div>
         <p class="hint" id="pq-cuenta"></p>
+        <div class="cur-bar" id="pq-marcas" hidden=""><button type="button" class="btn btn-sm" id="pq-marcar">Marcar las que se ven</button><button type="button" class="btn btn-sm" id="pq-desmarcar">Desmarcar todas</button></div>
         <div class="lib-list pq-list" id="pq-list"></div>
         <details class="cur-sub" open=""><summary>Armar la prueba</summary>
           <div class="cfg-grid">
@@ -752,7 +754,7 @@
   </dialog>
 </div>
 <script src="datos-d493964904.js"></script>
-<script src="app-3f921efdcf.js"></script>
+<script src="app-ad3609a90c.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
