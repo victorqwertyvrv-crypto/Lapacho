@@ -2026,7 +2026,19 @@
           const hay = new Set(l.map(x => clave(x.e)));
           const nuevas = [];
           extra.forEach(q => { const k = clave(q.e); if (hay.has(k)) return; hay.add(k); nuevas.push({id: nuevoIdC("q"), op: [], ...q, pts: "", tema: v0("tema"), materia: v0("materia")}); });
-          if (!cambio && !nuevas.length) return r;
+          /* resolución esperada (el campo `r` del banco, el mismo que usan «Problemas de Física»): sale en la
+             clave de la prueba («Resoluciones») y en la práctica por QR, después de responder */
+          const conR = q => {
+            if (q.r) return q;
+            let res = "";
+            if (q.tipo === "mc"){ const m = Object.values(MC).flat().find(x => x[0] === q.e); res = m && m[2] ? `${m[1][0]}. ${m[2]}` : ""; }
+            else if (q.tipo === "vf"){ const c = ideaCorr(q.e); res = c ? "Es falsa. " + may(c.replace(/^No:\s*/, "")) : ""; }
+            else res = respuestaDe(q.e) || "";
+            return res ? {...q, r: res} : q;
+          };
+          l = l.map(q => ya.has(q.id) ? q : conR(q));
+          nuevas.forEach((q, i) => { nuevas[i] = conR(q); });
+          if (!cambio && !nuevas.length && !l.some(q => !ya.has(q.id) && q.r)) return r;
           guardarLista(PREG_KEY, [...nuevas, ...l]);
           renderPreg();
           const np = cambio + nuevas.filter(q => q.tipo === "prob").length, nv = nuevas.filter(q => q.tipo === "vf").length, nm = nuevas.filter(q => q.tipo === "mc").length;
@@ -2048,8 +2060,11 @@
           (M && M.secs || []).forEach(sec => {
             const T = sec && sec.table;
             if (!T || !Array.isArray(T.rows)) return;
+            /* las que ya traen su resolución (`r`) las completa la página en «Resoluciones» */
+            const banco = leerLista(PREG_KEY, []), conR = new Set(banco.filter(x => x && x.r).map(x => x.e)); /* (acá `PRUEBA` es la tabla de los proyectos, no la de la prueba) */
             T.rows.forEach(row => {
               const q = String(row[1] || "");
+              if (conR.has(q)) return;
               if (row.includes("Desarrollo: ver criterios")){
                 const res = respuestaDe(q);
                 if (res) row.forEach((c, i) => { if (c === "Desarrollo: ver criterios") row[i] = res; });
