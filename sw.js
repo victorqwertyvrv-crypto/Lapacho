@@ -1,14 +1,16 @@
 /* Lapacho: funciona sin conexión.
    Estrategias por tipo de recurso:
-   - Página, configuración y manifiesto: primero la red (con 4 segundos de espera) para recibir siempre la versión
-     nueva; sin conexión, la copia guardada.
+   - Página: primero la red (con 4 segundos de espera). Desde la versión 205, una página nueva se usa y se guarda
+     recién cuando ya bajaron su programa, sus datos y su diseño: si la conexión se corta antes, abre la copia
+     anterior completa y la nueva queda para la próxima vez.
+   - Configuración y manifiesto: primero la red, y sin conexión la copia guardada.
    - Íconos, lectura de fotos (ocr/) y librerías (lib/: PDF desde la versión 131; fórmulas, QR, gráficos, búsqueda,
      ordenar, mapas mentales, calculadora, funciones, simulaciones, recorte de fotos, festejo, juntar PDFs y tabla
      periódica desde la 153), que no cambian entre versiones: primero la copia guardada (cache first).
      Las de lib/ llevan la versión de la librería en el nombre.
    - El programa (app-<código>.js), los datos fijos (datos-<código>.js) y el diseño (estilo-<código>.css), desde la
      versión 148: cada uno lleva en el nombre el código de su contenido, así que se guarda una vez y se usa siempre
-     desde la copia (cache first). Al guardar uno nuevo se borran los anteriores del mismo tipo. Si una versión no
+     desde la copia (cache first). Los anteriores se borran después de guardar la página que usa los nuevos. Si una versión no
      cambia los datos fijos, el celular no los vuelve a bajar. Servido desde la copia, Chrome guarda además el
      programa ya compilado y Lapacho abre más rápido.
    - Los complementos (complementos/*.js) entran con la página y siguen la regla del resto de los archivos propios.
@@ -30,9 +32,9 @@ const LIBRERIAS = ["./lib/katex-0.19.1/katex.min.js", "./lib/katex-0.19.1/katex.
 const OCR = ["./ocr/tesseract.min.js", "./ocr/worker.min.js", "./ocr/core/tesseract-core-simd-lstm.wasm.js", "./ocr/core/tesseract-core-lstm.wasm.js", "./ocr/lang/spa.traineddata.gz"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(async c => {
-    await c.addAll(ARCHIVOS.map(u => new Request(u, {cache:"reload"})));
-    /* el programa, los datos, el diseño y los complementos de la versión actual, que index.html nombra */
-    try { const h = await (await c.match("./index.html")).text(); await c.addAll(deLaPagina(h).map(u => new Request("./" + u, {cache:"reload"}))); } catch (err) { console.warn("app", err); }
+    /* la página, con el programa, los datos, el diseño y los complementos que nombra */
+    await guardarPagina(await fetch("./index.html", {cache:"reload"}), true);
+    await c.addAll(ARCHIVOS.filter(u => !/^\.\/(index\.html)?$/.test(u)).map(u => new Request(u, {cache:"reload"})));
     /* la lectura de fotos se copia desde la versión anterior o se descarga si falta; si falla (poco espacio), la app sigue */
     const viejas = (await caches.keys()).filter(k => k !== VERSION);
     const faltan = [];
@@ -56,38 +58,59 @@ const PROPIOS = /<(?:script src|link rel="stylesheet" href)="((?:app|datos)-[0-9
 const deLaPagina = h => [...h.matchAll(PROPIOS)].map(m => m[1]);
 /* app-, datos- y estilo- llevan el código de su contenido en el nombre */
 const CON_CODIGO = /\/((?:app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css)$/;
-const tipoDe = p => p.replace(/^.*\/|-[0-9a-f]+\.(js|css)$/g, "");
 const guardar = (r, res) => { if (res && res.ok){ const copia = res.clone(); caches.open(VERSION).then(c => c.put(r, copia)); } return res; };
-/* Cuando llega una página nueva, se guarda también su programa, para que funcione sin conexión la próxima vez */
-function precargarApp(res){
-  if (!res || !res.ok || !/text\/html/.test(res.headers.get("content-type") || "")) return;
-  res.clone().text().then(async h => {
-    const c = await caches.open(VERSION);
-    for (const u of deLaPagina(h).filter(u => CON_CODIGO.test("/" + u))){
-      const url = new URL("./" + u, self.registration.scope).href;
-      if (await c.match(url)) continue;
-      const a = await fetch(url, {cache:"reload"}); if (a.ok) await c.put(url, a); /* el anterior se borra recién cuando la página nueva lo pide */
-    }
-  }).catch(err => console.warn("app", err));
+/* Baja y guarda un archivo; si la página y el service worker lo piden a la vez, se baja una sola vez */
+const absoluta = u => new URL("./" + u, self.registration.scope).href;
+const bajando = new Map();
+function traer(url, cache){
+  if (!bajando.has(url)) bajando.set(url, fetch(url, {cache:cache || "reload"}).then(async r => {
+    if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    await (await caches.open(VERSION)).put(url, r.clone());
+    return r;
+  }).finally(() => bajando.delete(url)));
+  return bajando.get(url).then(r => r.clone());
 }
+/* Guarda la página solo si es la de Lapacho y ya están los archivos que necesita para abrir sin conexión */
+async function guardarPagina(res, todo){
+  if (!res || !res.ok || res.redirected || !/text\/html/.test(res.headers.get("content-type") || "")) throw new Error("no es la página");
+  const nombres = deLaPagina(await res.clone().text()), claves = nombres.filter(u => CON_CODIGO.test("/" + u));
+  if (!claves.length) throw new Error("no es la página de Lapacho");
+  const c = await caches.open(VERSION), faltan = [];
+  for (const u of nombres) if (!(await c.match(absoluta(u)))) faltan.push(u);
+  /* con un programa nuevo también se renuevan los complementos, para que sean de la misma versión */
+  const nueva = todo || faltan.some(u => claves.includes(u));
+  await Promise.all(nombres.map(u => claves.includes(u) ? (faltan.includes(u) ? traer(absoluta(u)) : null)
+    : nueva || faltan.includes(u) ? traer(absoluta(u), "no-cache").catch(err => console.warn("complemento", u, err)) : null));
+  for (const k of ["./", "./index.html"]) await c.put(new URL(k, self.registration.scope).href, res.clone());
+  for (const k of await c.keys()){ const p = new URL(k.url).pathname; if (CON_CODIGO.test(p) && !claves.includes(p.replace(/^.*\//, ""))) await c.delete(k); }
+}
+const copiaPagina = () => caches.open(VERSION).then(c => c.match(new URL("./index.html", self.registration.scope).href));
+function pagina(e, u){
+  const red = fetch(u.origin + u.pathname + u.search, {cache:"no-cache", credentials:"same-origin"});
+  const lista = red.then(async res => { await guardarPagina(res.clone()); return res; });
+  e.waitUntil(lista.catch(err => console.warn("página", err)));
+  const espera = new Promise(res => setTimeout(res, 4000)).then(copiaPagina);
+  return Promise.race([lista, espera.then(m => m || red)]).catch(() => copiaPagina().then(m => m || red));
+}
+/* «Actualizar» en el aviso de versión nueva: contesta cuando la nueva quedó lista, o que no se pudo */
+self.addEventListener("message", e => {
+  if (e.data !== "actualizar" || !e.ports[0]) return;
+  e.waitUntil(fetch(new URL("./index.html", self.registration.scope).href, {cache:"reload"}).then(r => guardarPagina(r)).then(() => e.ports[0].postMessage(true), () => e.ports[0].postMessage(false)));
+});
 function redPrimero(e, r, u){
-  const red = fetch(u.href, {cache:"no-cache", credentials:"same-origin"}).then(res => { precargarApp(res); return guardar(r, res); });
+  const red = fetch(u.href, {cache:"no-cache", credentials:"same-origin"}).then(res => guardar(r, res));
   const espera = new Promise(res => setTimeout(res, 4000)).then(() => caches.match(r));
-  return Promise.race([red, espera.then(m => m || red)]).catch(() => caches.match(r).then(m => m || caches.match("./index.html")));
+  return Promise.race([red, espera.then(m => m || red)]).catch(() => caches.match(r));
 }
 self.addEventListener("fetch", e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== "GET" || u.origin !== location.origin) return;
   /* version.json, noticias.json y normativa.json van siempre a la red: así la app se entera de lo nuevo */
   if (/\/(version|noticias|normativa)\.json$/.test(u.pathname)) return;
-  if (r.mode === "navigate" || /(\/|\.html?|lapacho-config\.js|manifest\.json|sw\.js)$/.test(u.pathname)){ e.respondWith(redPrimero(e, r, u)); return; }
+  if (/(\/|\/index\.html)$/.test(u.pathname)){ e.respondWith(pagina(e, u)); return; }
+  if (r.mode === "navigate" || /(\.html?|lapacho-config\.js|manifest\.json|sw\.js)$/.test(u.pathname)){ e.respondWith(redPrimero(e, r, u)); return; }
   if (CON_CODIGO.test(u.pathname)){
-    const tipo = tipoDe(u.pathname);
-    const limpiar = async () => { const c = await caches.open(VERSION); for (const k of await c.keys()){ const p = new URL(k.url).pathname; if (CON_CODIGO.test(p) && tipoDe(p) === tipo && k.url !== r.url) await c.delete(k); } };
-    e.respondWith(caches.match(r).then(m => {
-      if (m){ e.waitUntil(limpiar()); return m; }
-      return fetch(r).then(res => { if (res && res.ok){ const copia = res.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(r, copia)).then(limpiar)); } return res; });
-    }));
+    e.respondWith(caches.match(r).then(m => m || traer(r.url).catch(() => fetch(r))));
     return;
   }
   if (/\/ocr\/|\/lib\/|\/icon-[^/]+\.png$/.test(u.pathname)){ e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => guardar(r, res)))); return; }
