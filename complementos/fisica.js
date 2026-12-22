@@ -2083,6 +2083,74 @@
     }
   } catch (e) {}
 
+  /* ---------- «Problemas de Física con su resolución» (Preguntas y pruebas): temas que faltaban ----------
+     Se suman al final de FIS_PROB y FIS_TEMAS de la página, con una `k` que nunca coincide, para que la ficha
+     de la página no los use; el tema de la planificación los elige con `t`, solo si la página no eligió otro. */
+  const PROB_NUEVOS = [
+    {n: "Física moderna: fotones y efecto fotoeléctrico", t: /fisica moderna|fotoelectric|foton|cuantic/,
+      p: ["Una luz verde tiene una frecuencia de 6 · 10¹⁴ Hz. ¿Qué energía tiene cada fotón? (h = 6,6 · 10⁻³⁴ J · s)",
+        "Una radio de FM transmite a 100 MHz. ¿Cuál es la longitud de onda? ¿Qué energía tiene cada fotón? (c = 3 · 10⁸ m/s, h = 6,6 · 10⁻³⁴ J · s)",
+        "Para arrancar electrones de un metal hacen falta al menos 3,3 · 10⁻¹⁹ J por fotón. ¿Cuál es la frecuencia mínima de la luz? ¿Alcanza una luz roja de 4,5 · 10¹⁴ Hz? (h = 6,6 · 10⁻³⁴ J · s)"],
+      r: ["E = h · f = 6,6 · 10⁻³⁴ · 6 · 10¹⁴ ≈ 4 · 10⁻¹⁹ J.",
+        "λ = c ÷ f = 3 · 10⁸ ÷ 10⁸ = 3 m. E = h · f = 6,6 · 10⁻³⁴ · 10⁸ = 6,6 · 10⁻²⁶ J, muchísimo menos que un fotón de luz visible.",
+        "f = E ÷ h = 3,3 · 10⁻¹⁹ ÷ 6,6 · 10⁻³⁴ = 5 · 10¹⁴ Hz. La luz roja (4,5 · 10¹⁴ Hz) no alcanza: no arranca electrones aunque sea muy intensa."]},
+    {n: "Física nuclear: semidesintegración y energía", t: /nuclear|radiactiv|semidesintegr/,
+      p: ["El tecnecio-99m, que se usa en medicina nuclear, tiene un período de semidesintegración de 6 horas. Si se inyectan 80 mg, ¿cuánto queda después de 24 horas?",
+        "Un material radiactivo tiene un período de semidesintegración de 30 años. ¿Cuántos años tienen que pasar para que quede la octava parte?",
+        "En una reacción nuclear desaparece 0,001 kg de masa. ¿Cuánta energía se libera? (E = m · c², c = 3 · 10⁸ m/s)"],
+      r: ["24 h son 4 períodos: 80 → 40 → 20 → 10 → 5 mg.",
+        "La octava parte es ½ · ½ · ½: tres períodos, 3 · 30 = 90 años.",
+        "E = 0,001 · (3 · 10⁸)² = 9 · 10¹³ J."]},
+    {n: "Relatividad: tiempo y factor γ", t: /relatividad|einstein/,
+      p: ["Una nave viaja con un factor γ = 2,5. Si para los astronautas pasan 4 años, ¿cuánto tiempo pasa en la Tierra?",
+        "Un muon vive 2,2 · 10⁻⁶ s en reposo. Si viaja con γ = 10, ¿cuánto vive medido desde la Tierra? ¿Qué distancia recorre en ese tiempo a casi 3 · 10⁸ m/s?",
+        "¿Cuál es el factor γ de una nave que viaja a 0,6 de la velocidad de la luz? (γ = 1 ÷ √(1 − v²/c²))"],
+      r: ["Δt = γ · Δt₀ = 2,5 · 4 = 10 años.",
+        "Δt = 10 · 2,2 · 10⁻⁶ = 2,2 · 10⁻⁵ s; d = 3 · 10⁸ · 2,2 · 10⁻⁵ = 6600 m, unos 6,6 km: por eso llegan al suelo.",
+        "γ = 1 ÷ √(1 − 0,36) = 1 ÷ √0,64 = 1 ÷ 0,8 = 1,25."]},
+    {n: "Energía y sociedad: consumo, paneles y rendimiento", t: /energia y sociedad|matriz energetica|energias renovables|consumo de energia/,
+      p: ["Un caloventor de 2000 W está prendido 3 horas por día. ¿Cuánta energía consume en un mes de 30 días? Si el kWh cuesta 150 pesos, ¿cuánto cuesta?",
+        "Un panel solar de 400 W recibe sol pleno unas 5 horas por día. ¿Cuánta energía produce por día? ¿Cuántos paneles harían falta para una casa que consume 10 kWh por día?",
+        "Una central térmica tiene un rendimiento del 35 %. Si quema combustible con 1000 MJ de energía, ¿cuánta energía eléctrica produce? ¿Cuánta se pierde como calor?"],
+      r: ["2 kW · 3 h = 6 kWh por día; 6 · 30 = 180 kWh en el mes; 180 · 150 = 27 000 pesos.",
+        "0,4 kW · 5 h = 2 kWh por día; 10 ÷ 2 = 5 paneles.",
+        "1000 · 0,35 = 350 MJ de energía eléctrica; se pierden 1000 − 350 = 650 MJ como calor."]}
+  ];
+  function opcionesProbFis(){
+    const s = document.getElementById("pq-fis-t");
+    if (!s) return null;
+    FIS_TEMAS.forEach((n, i) => {
+      if (s.querySelector(`option[value="${i}"]`)) return;
+      const o = document.createElement("option"); o.value = String(i); o.textContent = n; s.appendChild(o);
+    });
+    return s;
+  }
+  function elegirProbFis(){
+    const s = opcionesProbFis();
+    if (!s || s.dataset.tocado) return;
+    const t = norm(v0("tema"));
+    if (!t || !/fisic/.test(norm(v0("materia")))) return;
+    /* los temas nuevos ganan (en «Energía y sociedad» la página elegía «Trabajo y energía»); Fluidos, que la
+       página no reconoce, va a «Presión» */
+    const x = PROB_NUEVOS.find(y => y.t.test(t));
+    const sinPagina = typeof fisTemaIdx === "function" && fisTemaIdx(v0("tema")) === -1;
+    const n = x ? x.n : sinPagina && /fluido|hidrostatic/.test(t) ? "Presión" : "";
+    const i = n ? FIS_TEMAS.indexOf(n) : -1;
+    if (i > -1) s.value = String(i);
+  }
+  try {
+    if (typeof FIS_PROB !== "undefined" && Array.isArray(FIS_PROB) && typeof FIS_TEMAS !== "undefined" && Array.isArray(FIS_TEMAS)){
+      PROB_NUEVOS.forEach(x => {
+        if (FIS_TEMAS.includes(x.n)) return;
+        FIS_PROB.push({k: /(?!)/, p: x.p, r: x.r});
+        FIS_TEMAS.push(x.n);
+      });
+      ["input", "change"].forEach(ev => document.addEventListener(ev, e => { const id = e.target && e.target.id; if (id === "tema" || id === "materia") setTimeout(elegirProbFis, 0); }));
+      document.addEventListener("click", e => { if (e.target && e.target.closest && e.target.closest("#pq-fis")) opcionesProbFis(); }, true);
+      elegirProbFis();
+    }
+  } catch (e) {}
+
   const orig = window.sugerencias;
   window.sugerencias = function(ctx){
     const o = orig.apply(this, arguments);
