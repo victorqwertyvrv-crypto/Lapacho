@@ -69,7 +69,8 @@
       const evs = evalsDe(c, CUR.per), pc = porcentajes(evs, peso);
       evs.forEach(e => {
         const tag = `<small class="lp-pond-w">${peso(e) > 0 ? `cuenta ${fmt(pc[e.id])} %` : "no cuenta"}</small>`;
-        h = h.replace(`<button type="button" class="seg-x" data-act="eval-del" data-eid="${e.id}"`, tag + `<button type="button" class="seg-x" data-act="eval-del" data-eid="${e.id}"`);
+        const quitar = `<button type="button" class="seg-x" data-act="eval-del" data-eid="${esc(e.id)}"`;
+        h = h.replace(quitar, () => tag + quitar);
       });
       h = h.replace("<th>Promedio</th>", "<th>Promedio ponderado</th>");
     } catch (e) { try { logSilencioso(e); } catch (err) {} }

@@ -67,7 +67,7 @@
     const L = $id("lp-me-lienzo"); L.innerHTML = "";
     const data = arbolDeLista(tit, txt);
     try {
-      E.jm = new window.jsMind({container: L, editable: true, theme: "greensea", mode: "full", view: {engine: "svg", hmargin: 60, vmargin: 40, line_width: 2, line_color: "#3c4a43", draggable: true, hide_scrollbars_when_draggable: true}, layout: {hspace: 30, vspace: 14, pspace: 13}, shortcut: {enable: true}});
+      E.jm = new window.jsMind({container: L, editable: true, support_html: false, theme: "greensea", mode: "full", view: {engine: "svg", hmargin: 60, vmargin: 40, line_width: 2, line_color: "#3c4a43", draggable: true, hide_scrollbars_when_draggable: true}, layout: {hspace: 30, vspace: 14, pspace: 13}, shortcut: {enable: true}});
       E.jm.show({meta: {name: "mapa", author: "Lapacho", version: "1"}, format: "node_tree", data});
       E.jm.select_node("root");
     } catch (e) { L.textContent = "No se pudo abrir el editor en este teléfono."; return; }
