@@ -7,6 +7,9 @@
    Usa matter.js (lib/matter-…, licencia MIT), que se carga al abrir la herramienta y anda sin conexión. Las escalas
    están en metros y segundos, con g = 9,8 m/s²; al lado de lo que mide la simulación se muestra la cuenta de la
    carpeta, para comparar. No guarda nada.
+   Desde la versión 219 la escena se dibuja acá y no con el dibujante de matter.js: posiciones anteriores a intervalos
+   iguales de tiempo, flechas de velocidad y de fuerzas, y al lado el gráfico de la velocidad en función del tiempo,
+   con la recta de la cuenta en línea cortada. Los colores de las fuerzas son los mismos que en las figuras.
    Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
 (function(){
   "use strict";
@@ -15,15 +18,17 @@
   const $id = id => document.getElementById(id);
   const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"})[c]);
   const n2 = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString("es-AR", {minimumFractionDigits: d, maximumFractionDigits: d});
-  const G = 9.8, DT = 1000 / 60, W = 800, H = 450;
+  const G = 9.8, DT = 1000 / 60;
   const SIMS = {caida: "Caída libre", choques: "Choques", plano: "Plano inclinado"};
-  const S = {sim: "caida", alt: 20, aire: false, ma: 2, mb: 1, va: 3, vb: 0, tipo: "elastico", ang: 30, mu: 0.3, lento: false,
-    corre: false, pausa: false, t: 0, acc: 0, ult: 0, raf: 0, eng: null, ren: null, cuerpos: {}, info: {}, umbral: null};
+  const S = {W: 560, k: 1, hist: [], marcas: [], sim: "caida", alt: 20, aire: false, ma: 2, mb: 1, va: 3, vb: 0, tipo: "elastico", ang: 30, mu: 0.3, lento: false,
+    corre: false, pausa: false, t: 0, acc: 0, ult: 0, raf: 0, eng: null, cuerpos: {}, info: {}, umbral: null};
 
+  function oscuro(){ const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme:dark)").matches); }
   function col(){
     const cs = getComputedStyle($id("lp-sim") || document.documentElement);
     const v = k => (cs.getPropertyValue(k) || "").trim();
-    return {ink: v("--ink") || "#18211d", muted: v("--muted") || "#5a6761", line: v("--line") || "#d4dbd7", acc: v("--accent") || "#1f6b52", s2: v("--surface-2") || "#f5f7f6"};
+    return Object.assign({ink: v("--ink") || "#18211d", muted: v("--muted") || "#5a6761", line: v("--line") || "#d4dbd7", acc: v("--accent") || "#1f6b52", sup: v("--surface") || "#fff"},
+      oscuro() ? {azul: "#6db3f2", nar: "#f2a65a", verde: "#4fcf9f", rojo: "#ff8a7a", dentro: "#10201a", suelo: "#34413b"} : {azul: "#1f6fb5", nar: "#b85c00", verde: "#1f6b52", rojo: "#b3261e", dentro: "#fff", suelo: "#d9cbb3"});
   }
 
   /* ---------- la ventana ---------- */
@@ -37,13 +42,14 @@
         <div class="seg lp-sim-tabs" role="group" aria-label="Simulación">${Object.entries(SIMS).map(([k, t]) => `<button type="button" data-lpsim="sim" data-lpsimk="${k}" aria-pressed="${k === S.sim}">${t}</button>`).join("")}</div>
         <div id="lp-sim-ctrl" class="lp-sim-ctrl"></div>
         <div class="lp-sim-panel" id="lp-sim-pantalla">
-          <canvas id="lp-sim-cv" role="img" aria-label="Simulación"></canvas>
+          <div class="lp-sim-cvs" id="lp-sim-cvs"><canvas id="lp-sim-cv" role="img" aria-label="Simulación"></canvas><canvas id="lp-sim-gr" role="img" aria-label="Gráfico de la velocidad en función del tiempo"></canvas></div>
           <div class="cur-bar lp-sim-bot">
             <button type="button" class="btn btn-primary" data-lpsim="iniciar">Iniciar</button>
             <button type="button" class="btn" data-lpsim="pausa" disabled>Pausar</button>
             <button type="button" class="btn" data-lpsim="lento" aria-pressed="false">Cámara lenta</button>
             <button type="button" class="btn" data-lpsim="pantalla">Pantalla completa</button>
           </div>
+          <p id="lp-sim-marca" class="lp-sim-marca"></p>
           <div id="lp-sim-datos" class="lp-sim-datos"></div>
         </div>
         <p class="hint">Las simulaciones usan matter.js, una librería libre que trabaja en este teléfono. Son aproximadas: al lado de lo que mide la simulación va la cuenta de la carpeta.</p>
@@ -78,14 +84,9 @@
     parar();
     const M = window.Matter;
     if (S.eng && M){ try { M.Events.off(S.eng); M.Composite.clear(S.eng.world, false); M.Engine.clear(S.eng); } catch (e) {} }
-    S.eng = null; S.cuerpos = {}; S.info = {}; S.t = 0; S.acc = 0;
+    S.eng = null; S.cuerpos = {}; S.info = {}; S.t = 0; S.acc = 0; S.hist = []; S.marcas = [];
   }
-  function render(){
-    const M = window.Matter, cv = $id("lp-sim-cv");
-    if (S.ren && S.ren.canvas === cv){ S.ren.engine = S.eng; return; }
-    S.ren = M.Render.create({canvas: cv, engine: S.eng, options: {width: W, height: H, wireframes: false, background: "transparent", pixelRatio: Math.min(2, window.devicePixelRatio || 1)}});
-  }
-  const pared = (x, y, w, h, o) => window.Matter.Bodies.rectangle(x, y, w, h, Object.assign({isStatic: true, render: {fillStyle: col().line}}, o || {}));
+  const pared = (x, y, w, h, o) => window.Matter.Bodies.rectangle(x, y, w, h, Object.assign({isStatic: true}, o || {}));
 
   function armar(){
     const M = window.Matter; if (!M || !$id("lp-sim-cv")) return;
@@ -93,45 +94,45 @@
     const E = M.Engine.create(); S.eng = E;
     if (S.umbral == null) S.umbral = M.Resolver._restingThresh;
     M.Resolver._restingThresh = S.sim === "choques" ? 0.001 : S.umbral;
-    const c = col();
+    S.W = S.sim === "choques" ? 800 : 560;
     if (S.sim === "caida"){
-      const h = +S.alt || 20, piso = 420, esc = 360 / h;
+      const h = +S.alt || 20, piso = 420, esc = 330 / h;
       E.gravity.y = 1; E.gravity.scale = G * esc / 1e6;
-      const bola = (x, r, m, aire, color) => { const b = M.Bodies.circle(x, piso - h * esc - r, r, {restitution: 0.15, friction: 0.5, frictionAir: S.aire ? aire : 0, render: {fillStyle: color}}); M.Body.setMass(b, m); return b; };
-      const b1 = bola(240, 12, 1, 0.004, "#2f86d1"), b2 = bola(420, 22, 5, 0.0015, "#d8579b");
-      const p = M.Bodies.rectangle(600, piso - h * esc - 4, 44, 8, {restitution: 0, friction: 0.8, frictionAir: S.aire ? 0.05 : 0, render: {fillStyle: "#e0a10f"}});
+      const bola = (x, r, m, aire) => { const b = M.Bodies.circle(x, piso - h * esc - r, r, {restitution: 0.15, friction: 0.5, frictionAir: S.aire ? aire : 0}); M.Body.setMass(b, m); return b; };
+      const b1 = bola(190, 13, 1, 0.004), b2 = bola(330, 22, 5, 0.0015);
+      const p = M.Bodies.rectangle(470, piso - h * esc - 4, 44, 8, {restitution: 0, friction: 0.8, frictionAir: S.aire ? 0.05 : 0});
       M.Body.setMass(p, 0.005); M.Body.setInertia(p, Infinity);
-      M.Composite.add(E.world, [pared(W / 2, piso + 15, W, 30), b1, b2, p]);
-      S.cuerpos = {lista: [{n: "Bola de 1 kg", c: "1 kg", b: b1, r: 12}, {n: "Bola de 5 kg", c: "5 kg", b: b2, r: 22}, {n: "Pluma", c: "Pluma", b: p, r: 4}]};
-      S.info = {piso, esc, h};
+      M.Composite.add(E.world, [pared(S.W / 2, piso + 15, S.W + 200, 30), b1, b2, p]);
+      S.cuerpos = {lista: [{n: "Bola de 1 kg", c: "1 kg", b: b1, r: 13, co: "azul"}, {n: "Bola de 5 kg", c: "5 kg", b: b2, r: 22, co: "nar"}, {n: "Pluma", c: "Pluma", b: p, r: 4, co: "verde"}]};
+      S.info = {piso, esc, h, cada: h >= 20 ? 0.5 : 0.25};
     } else if (S.sim === "choques"){
       const esc = 40, y = 300;
       E.gravity.y = 0;
       const ma = Math.max(0.5, Math.min(10, +S.ma || 1)), mb = Math.max(0.5, Math.min(10, +S.mb || 1));
       const e = S.tipo === "elastico" ? 1 : 0;
-      const o = col => ({friction: 0, frictionAir: 0, frictionStatic: 0, restitution: e, slop: 0.01, render: {fillStyle: col}});
-      const ladoA = 30 + 14 * Math.cbrt(ma), ladoB = 30 + 14 * Math.cbrt(mb);
-      const A = M.Bodies.rectangle(4 * esc, y - ladoA / 2, ladoA, ladoA, o("#2f86d1")), B = M.Bodies.rectangle(14 * esc, y - ladoB / 2, ladoB, ladoB, o("#d8579b"));
+      const o = {friction: 0, frictionAir: 0, frictionStatic: 0, restitution: e, slop: 0.01};
+      const ladoA = 48 + 24 * Math.cbrt(ma), ladoB = 48 + 24 * Math.cbrt(mb);
+      const A = M.Bodies.rectangle(4 * esc, y - ladoA / 2, ladoA, ladoA, Object.assign({}, o)), B = M.Bodies.rectangle(14 * esc, y - ladoB / 2, ladoB, ladoB, Object.assign({}, o));
       M.Body.setMass(A, ma); M.Body.setMass(B, mb); M.Body.setInertia(A, Infinity); M.Body.setInertia(B, Infinity);
       M.Composite.add(E.world, [A, B]);
       const vel = v => ({x: (Math.max(-6, Math.min(6, +v || 0))) * esc * DT / 1000, y: 0});
       M.Body.setVelocity(A, vel(S.va)); M.Body.setVelocity(B, vel(S.vb));
-      S.cuerpos = {A, B}; S.info = {esc, y, ma, mb, va: Math.max(-6, Math.min(6, +S.va || 0)), vb: Math.max(-6, Math.min(6, +S.vb || 0)), e, chocaron: false};
+      S.cuerpos = {A, B}; S.info = {esc, y, ma, mb, va: Math.max(-6, Math.min(6, +S.va || 0)), vb: Math.max(-6, Math.min(6, +S.vb || 0)), e, chocaron: false, cada: 0.5};
       M.Events.on(E, "collisionStart", () => { if (!S.info.chocaron){ S.info.chocaron = true; S.info.tc = S.t; } });
     } else {
       const esc = 50, th = Math.max(5, Math.min(60, +S.ang || 30)) * Math.PI / 180, mu = Math.max(0, Math.min(0.8, +S.mu || 0));
       E.gravity.y = 1; E.gravity.scale = G * esc / 1e6;
-      const L = 8 * esc, T = 16, fin = {x: 640, y: 420};
+      const L = 8 * esc, T = 16, pie = {x: 440, y: 434};
       const u = {x: Math.cos(th), y: Math.sin(th)}, nn = {x: Math.sin(th), y: -Math.cos(th)};
-      const cx = fin.x - u.x * L / 2, cy = fin.y - u.y * L / 2 - T / 2 * Math.cos(th);
-      const rampa = M.Bodies.rectangle(cx, cy, L, T, {isStatic: true, angle: th, friction: 0, frictionStatic: 0, render: {fillStyle: c.muted}});
-      const lado = 40, d = -L / 2 + 30, hh = T / 2 + lado / 2 + 0.5;
-      const blk = M.Bodies.rectangle(cx + u.x * d + nn.x * hh, cy + u.y * d + nn.y * hh, lado, lado, {angle: th, friction: 0, frictionStatic: 0, frictionAir: 0, restitution: 0, render: {fillStyle: "#2f86d1"}});
+      const cx = pie.x - u.x * L / 2 - nn.x * T / 2, cy = pie.y - u.y * L / 2 - nn.y * T / 2;
+      const rampa = M.Bodies.rectangle(cx, cy, L, T, {isStatic: true, angle: th, friction: 0, frictionStatic: 0});
+      const lado = 56, d = -L / 2 + 30, hh = T / 2 + lado / 2 + 0.5;
+      const blk = M.Bodies.rectangle(cx + u.x * d + nn.x * hh, cy + u.y * d + nn.y * hh, lado, lado, {angle: th, friction: 0, frictionStatic: 0, frictionAir: 0, restitution: 0});
       M.Body.setMass(blk, 2); M.Body.setInertia(blk, Infinity);
       const desliza = Math.tan(th) > mu + 1e-9;
       const ini = {x: blk.position.x, y: blk.position.y};
-      M.Composite.add(E.world, [rampa, pared(W / 2, 445, W, 20), blk]);
-      S.cuerpos = {blk, rampa}; S.info = {esc, th, mu, u, L, lado, desliza, ini, d, fin: false};
+      M.Composite.add(E.world, [rampa, pared(S.W / 2, 445, S.W + 200, 20), blk]);
+      S.cuerpos = {blk, rampa}; S.info = {esc, th, mu, u, L, lado, desliza, ini, d, fin: false, pie, cada: 0.5};
       /* el rozamiento se calcula como en la carpeta: F = μ · N, opuesto al movimiento */
       M.Events.on(E, "beforeUpdate", () => {
         if (blk.isStatic) return;
@@ -142,56 +143,163 @@
       });
       if (!desliza) M.Body.setStatic(blk, true);
     }
-    render();
     dibujar(); datos();
     botones();
   }
 
   /* ---------- dibujo ---------- */
-  function flecha(ctx, x, y, dx, color, txt, letra){
-    if (Math.abs(dx) < 2){ ctx.fillStyle = color; ctx.font = letra; ctx.textAlign = "center"; ctx.fillText(txt, x, y - 6); return; }
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx, y); ctx.stroke();
-    const s = Math.sign(dx);
-    ctx.beginPath(); ctx.moveTo(x + dx, y); ctx.lineTo(x + dx - s * 10, y - 6); ctx.lineTo(x + dx - s * 10, y + 6); ctx.closePath(); ctx.fill();
-    ctx.font = letra; ctx.textAlign = "center"; ctx.fillText(txt, Math.max(40, Math.min(W - 40, x + dx / 2)), y - 8);
+  function flecha(ctx, x1, y1, x2, y2, color, g){
+    const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+    const a = Math.atan2(y2 - y1, x2 - x1), p = Math.min(L * 0.6, 6 + g * 2.6);
+    ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = g; ctx.lineCap = "butt";
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - p * 0.8 * Math.cos(a), y2 - p * 0.8 * Math.sin(a)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - p * Math.cos(a - 0.42), y2 - p * Math.sin(a - 0.42)); ctx.lineTo(x2 - p * Math.cos(a + 0.42), y2 - p * Math.sin(a + 0.42)); ctx.closePath(); ctx.fill();
+  }
+  /* prepara un lienzo con ancho lógico w y desde y0 hasta y0 + alto; k agranda la letra cuando se ve chico */
+  function lienzo(cv, w, medidas){
+    const an = cv.getBoundingClientRect().width || cv.clientWidth || 340, k = Math.max(1, w / an), {y0, alto} = medidas(k), pr = Math.min(2, window.devicePixelRatio || 1), z = an * pr / w;
+    const cw = Math.round(w * z), ch = Math.round(alto * z);
+    if (cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+    const asp = `${w} / ${Math.round(alto)}`; if (cv.dataset.asp !== asp){ cv.dataset.asp = asp; cv.style.aspectRatio = asp; }
+    const ctx = cv.getContext("2d");
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cw, ch); ctx.setTransform(z, 0, 0, z, 0, -y0 * z);
+    return {ctx, k, y0, alto, fs: (n, b) => `${b ? "600 " : ""}${Math.round(n * k)}px Figtree,system-ui,sans-serif`};
+  }
+  const vel = (b, eje) => b.velocity[eje] / DT * 1000 / S.info.esc;
+  function carro(ctx, x, y, lado, color, sombra){
+    ctx.globalAlpha = sombra ? 0.22 : 1; ctx.fillStyle = color;
+    const r = 9; ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - lado / 2, y - lado / 2, lado, lado - r, 5); else ctx.rect(x - lado / 2, y - lado / 2, lado, lado - r);
+    if (sombra){ ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.globalAlpha = 0.5; ctx.stroke(); ctx.globalAlpha = 1; return; }
+    ctx.fill();
+    const c = col(); [-0.28, 0.28].forEach(q => { ctx.beginPath(); ctx.arc(x + q * lado, y + lado / 2 - r, r, 0, 7); ctx.fillStyle = c.ink; ctx.fill(); ctx.beginPath(); ctx.arc(x + q * lado, y + lado / 2 - r, 3, 0, 7); ctx.fillStyle = c.sup; ctx.fill(); });
+  }
+  function cuerpoCaida(ctx, o, y, color, sombra){
+    const x = o.b.position.x; ctx.beginPath();
+    if (o.r === 4){ ctx.moveTo(x - 26, y + 3); ctx.quadraticCurveTo(x - 4, y - 15, x + 24, y - 5); ctx.quadraticCurveTo(x + 4, y + 9, x - 16, y + 3); ctx.closePath(); } else ctx.arc(x, y, o.r, 0, 7);
+    if (sombra){ ctx.globalAlpha = 0.5; ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1; } else { ctx.fillStyle = color; ctx.fill(); }
   }
   function dibujar(){
-    const M = window.Matter, R = S.ren; if (!R || !S.eng) return;
-    M.Render.world(R);
-    const ctx = R.context, pr = R.options.pixelRatio || 1, c = col();
-    ctx.setTransform(pr, 0, 0, pr, 0, 0);
-    /* la letra se agranda cuando el lienzo se ve chico (en el celular), así se lee */
-    const k = Math.max(1, W / (R.canvas.getBoundingClientRect().width || W)), fs = (n, b) => `${b ? "600 " : ""}${Math.round(n * k)}px system-ui,sans-serif`;
-    ctx.font = fs(14); ctx.fillStyle = c.ink; ctx.textAlign = "left";
+    const cv = $id("lp-sim-cv"); if (!cv || !S.eng) return;
+    const c = col(), I = S.info, W = S.W;
+    const V = lienzo(cv, W, k => S.sim === "choques" ? {y0: I.y - 122 - 66 * k, alto: 134 + 118 * k} : {y0: 0, alto: 450}), {ctx, k, fs} = V;
+    const sg = `${n2(I.cada, I.cada === 0.5 ? 1 : 2)} s`;
     if (S.sim === "caida"){
-      const {piso, esc, h} = S.info;
-      const xr = 120;
+      const {piso, esc, h} = I, xr = 84;
+      ctx.fillStyle = c.suelo; ctx.fillRect(0, piso, W, 30);
       ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(xr, piso); ctx.lineTo(xr, piso - h * esc); ctx.stroke();
-      ctx.fillStyle = c.muted; ctx.textAlign = "right"; ctx.font = fs(13);
-      for (let q = 0; q <= 4; q++){ const yy = piso - q * h / 4 * esc; ctx.beginPath(); ctx.moveTo(xr - 6, yy); ctx.lineTo(xr + 6, yy); ctx.stroke(); ctx.fillText(`${n2(q * h / 4, 0)} m`, xr - 10, yy + 5 * k); }
-      ctx.textAlign = "center"; ctx.fillStyle = c.ink; ctx.font = fs(14, 1);
-      S.cuerpos.lista.forEach(o => ctx.fillText(o.c, o.b.position.x, Math.max(16 * k, o.b.position.y - o.r - 8)));
+      ctx.textAlign = "right"; ctx.font = fs(13);
+      for (let q = 0; q <= 4; q++){
+        const m = q * h / 4, yy = piso - m * esc;
+        ctx.strokeStyle = c.line; ctx.lineWidth = 1; if (q){ ctx.beginPath(); ctx.moveTo(xr, yy); ctx.lineTo(W, yy); ctx.stroke(); }
+        ctx.fillStyle = c.muted; ctx.fillText(`${n2(m, m % 1 ? (m * 10 % 1 ? 2 : 1) : 0)} m`, xr - 8, yy + (q ? 5 * k : -4));
+      }
+      const vm = Math.sqrt(2 * G * h);
+      S.cuerpos.lista.forEach((o, i) => {
+        const cc = c[o.co], x = o.b.position.x, y = o.b.position.y;
+        ctx.textAlign = "center"; ctx.fillStyle = cc; ctx.font = fs(15, 1); ctx.fillText(o.c, x, 17 * k);
+        S.marcas.forEach(m => { if (m[i] != null) cuerpoCaida(ctx, o, m[i], cc, true); });
+        cuerpoCaida(ctx, o, y, cc);
+        if (S.t && o.tl == null) flecha(ctx, x + 38, y, x + 38, y + Math.max(0, vel(o.b, "y")) / vm * 110, cc, 4);
+      });
     } else if (S.sim === "choques"){
-      const {esc, y} = S.info, {A, B} = S.cuerpos;
-      ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, y + 1); ctx.lineTo(W, y + 1); ctx.stroke();
-      ctx.fillStyle = c.muted; ctx.textAlign = "center"; ctx.font = fs(13);
-      for (let m = 2; m <= 18; m += 2){ ctx.beginPath(); ctx.moveTo(m * esc, y); ctx.lineTo(m * esc, y + 6); ctx.stroke(); ctx.fillText(String(m), m * esc, y + 8 + 14 * k); }
-      ctx.textAlign = "right"; ctx.fillText("metros", W - 6, y + 8 + 30 * k);
-      const v = b => b.velocity.x / DT * 1000 / esc;
-      [[A, "A", S.info.ma, "#2f86d1"], [B, "B", S.info.mb, "#d8579b"]].forEach(([b, n, m, cc]) => {
-        const lado = b.bounds.max.y - b.bounds.min.y;
-        ctx.fillStyle = "#fff"; ctx.font = fs(16, 1); ctx.textAlign = "center"; ctx.fillText(n, b.position.x, b.position.y + 6 * Math.min(k, 1.6));
-        ctx.fillStyle = c.ink; ctx.font = fs(14); ctx.fillText(`${n2(m, 1)} kg`, b.position.x, y + 8 + 52 * k);
-        const vv = v(b); flecha(ctx, b.position.x, b.position.y - lado / 2 - 10 - 18 * k, vv * 18, cc, `${n2(vv, 1)} m/s`, fs(14, 1));
+      const {esc, y} = I, {A, B} = S.cuerpos;
+      ctx.fillStyle = c.suelo; ctx.fillRect(0, y, W, 8);
+      ctx.fillStyle = c.muted; ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5; ctx.textAlign = "center"; ctx.font = fs(13);
+      for (let m = k > 1.8 ? 4 : 2; m <= 18; m += k > 1.8 ? 4 : 2){ ctx.beginPath(); ctx.moveTo(m * esc, y + 8); ctx.lineTo(m * esc, y + 14); ctx.stroke(); ctx.fillText(m + " m", m * esc, y + 14 + 14 * k); }
+      [[A, "A", I.ma, c.azul, 0], [B, "B", I.mb, c.nar, 1]].forEach(([b, n, m, cc, i]) => {
+        const lado = b.bounds.max.y - b.bounds.min.y, x = b.position.x;
+        S.marcas.forEach(q => carro(ctx, q[i], b.position.y, lado, cc, true));
+        b.lpLado = lado;
+        ctx.textAlign = "left"; ctx.font = fs(14, 1); ctx.fillStyle = cc; ctx.fillText(`${n}: ${n2(m, 1)} kg`, 10 + i * 130 * k, y + 14 + 38 * k);
+      });
+      [[A, "A", c.azul, 0], [B, "B", c.nar, 1]].forEach(([b, n, cc, i]) => {
+        const x = b.position.x, vv = vel(b, "x"), ya = y - 122 - (i ? 30 : 4) * k;
+        carro(ctx, x, b.position.y, b.lpLado, cc);
+        ctx.fillStyle = c.dentro; ctx.font = fs(18, 1); ctx.textAlign = "center"; ctx.fillText(n, x, b.position.y + 2 * k);
+        ctx.fillStyle = cc; ctx.font = fs(14, 1);
+        if (Math.abs(vv) < 0.05){ if (x > -20 && x < W + 20) ctx.fillText("quieto", Math.max(34 * k, Math.min(W - 34 * k, x)), ya + 5 * k); }
+        else if (x > -40 && x < W + 40){ const d = vv * 22; flecha(ctx, x, ya, x + d, ya, cc, 4); ctx.textAlign = vv > 0 ? "right" : "left"; ctx.fillText(`${n2(Math.abs(vv), 1)} m/s`, Math.max(vv > 0 ? 58 * k : 4, Math.min(W - (vv > 0 ? 4 : 58 * k), x - Math.sign(vv) * 6)), ya + 5 * k); }
       });
     } else {
-      const {th, u, desliza} = S.info, {blk} = S.cuerpos;
-      const fx = 640, fy = 420;
-      ctx.strokeStyle = c.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(fx, fy, 60, Math.PI, Math.PI + th); ctx.stroke();
-      ctx.fillStyle = c.ink; ctx.font = fs(16, 1); ctx.textAlign = "right"; ctx.fillText(`${Math.round(th * 180 / Math.PI)}°`, fx - 66, fy - 10);
-      if (!desliza){ ctx.textAlign = "center"; ctx.fillStyle = c.acc; ctx.fillText("Se queda quieto", Math.max(120, blk.position.x), Math.max(20 * k, blk.position.y - 40)); }
+      const {th, u, desliza, pie, L, lado, mu} = I, {blk} = S.cuerpos, nn = {x: Math.sin(th), y: -Math.cos(th)};
+      const p1 = {x: pie.x - u.x * L, y: pie.y - u.y * L};
+      ctx.fillStyle = c.suelo; ctx.fillRect(0, 435, W, 15);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(pie.x, pie.y); ctx.lineTo(p1.x, 435); ctx.closePath(); ctx.globalAlpha = 0.6; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = c.ink; ctx.beginPath(); ctx.arc(pie.x, pie.y, 62, Math.PI, Math.PI + th); ctx.stroke();
+      ctx.fillStyle = c.ink; ctx.font = fs(17, 1); ctx.textAlign = "left"; ctx.fillText(`θ = ${Math.round(th * 180 / Math.PI)}°`, Math.min(pie.x + 6, W - 72 * k), pie.y - 12);
+      const caja = (x, y, fan) => { ctx.save(); ctx.translate(x, y); ctx.rotate(th); ctx.beginPath(); ctx.rect(-lado / 2, -lado / 2, lado, lado); if (fan){ ctx.globalAlpha = 0.45; ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = c.sup; ctx.fill(); ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5; ctx.stroke(); } ctx.restore(); };
+      S.marcas.forEach(m => caja(m[0], m[1], true));
+      const {x, y} = blk.position, P = 108, N = P * Math.cos(th), R = desliza ? mu * N : P * Math.sin(th);
+      caja(x, y);
+      const F = [["P", 0, P, c.rojo], ["N", nn.x * N, nn.y * N, c.azul]]; if (R > 3) F.push(["Fr", -u.x * R, -u.y * R, c.nar]);
+      ctx.font = fs(16, 1); ctx.textAlign = "center";
+      F.forEach(([n, dx, dy, cc]) => { flecha(ctx, x, y, x + dx, y + dy, cc, 4); const l = Math.hypot(dx, dy) || 1, e = (n === "P" ? 0 : 13 * k), lat = n === "P" ? 13 * k : 0; ctx.fillStyle = cc; const tl = Math.max(l, n === "Fr" ? lado / 2 + 2 : 0); ctx.fillText(n, Math.max(12 * k, x + dx / l * (tl + e) + lat), Math.max(13 * k, y + dy / l * (tl + e) + (n === "P" ? -4 : 6 * k))); });
+      ctx.fillStyle = c.acc; ctx.font = fs(15, 1); ctx.textAlign = "right"; if (!desliza) ctx.fillText("Se queda quieto", W - 8, 20 * k);
     }
+    grafico(c);
+    const p = $id("lp-sim-marca"), txt = S.marcas.length ? `Las siluetas marcan la posición cada ${sg}.` : ""; if (p && p.textContent !== txt) p.textContent = txt;
+  }
+  /* velocidad en función del tiempo: lo que mide la simulación (línea llena) y la cuenta (línea cortada) */
+  const pasoLindo = (r, n) => { const b = r / n, p = 10 ** Math.floor(Math.log10(b)), m = b / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+  function grafico(c){
+    const cv = $id("lp-sim-gr"); if (!cv) return;
+    const ancho = S.sim === "choques" ? 800 : 400, I = S.info, t = S.t / 1000;
+    let ser = [], teo = null, tm = 1, lo = 0, hi = 1;
+    if (S.sim === "caida"){
+      const tt = Math.sqrt(2 * I.h / G); tm = Math.max(tt * 1.12, Math.min(t, 15)); hi = G * tt * 1.08; teo = {f: x => G * x, t: tt, n: "v = g·t"};
+      ser = [[2, "nar", "5 kg", 9], [1, "azul", "1 kg", 5], [3, "verde", "pluma", 2]];
+    } else if (S.sim === "choques"){
+      const {ma, mb, va, vb, e} = I, vc = (ma * va + mb * vb) / (ma + mb), fa = vc + e * mb * (vb - va) / (ma + mb), fb = vc + e * ma * (va - vb) / (ma + mb), L = va > vb ? [va, vb, fa, fb, 0] : [va, vb, 0];
+      lo = Math.min(...L); hi = Math.max(...L); const m = (hi - lo || 1) * 0.12; hi += m; if (lo < 0) lo -= m; tm = Math.max(4, Math.min(t, 15));
+      ser = [[1, "azul", "A", 6], [2, "nar", "B", 3]];
+    } else {
+      const a = Math.max(0, G * (Math.sin(I.th) - I.mu * Math.cos(I.th))), s = (I.L - 34 - I.lado / 2) / I.esc, tf = a > 0.02 ? Math.min(15, Math.sqrt(2 * s / a)) : 4;
+      tm = tf * 1.12; hi = Math.max(1, a * tf * 1.1); teo = {f: x => a * x, t: tf, n: I.desliza ? "v = a·t" : "v = 0"};
+      ser = [[1, "azul", "bloque", 4]];
+    }
+    const {ctx, k, alto, fs} = lienzo(cv, ancho, k => ({y0: 0, alto: S.sim === "choques" ? 110 + 85 * k : 322}));
+    const x0 = 34 * k + 6, x1 = ancho - 12, y1 = 30 * k, y2 = alto - 38 * k, X = q => x0 + q / tm * (x1 - x0), Y = q => y2 - (q - lo) / (hi - lo) * (y2 - y1);
+    const px = pasoLindo(tm, 5), py = pasoLindo(hi - lo, 4), dec = p => p >= 1 ? 0 : p >= 0.1 ? 1 : 2;
+    ctx.lineWidth = 1; ctx.strokeStyle = c.line; ctx.fillStyle = c.muted; ctx.font = fs(12);
+    ctx.textAlign = "right"; for (let q = Math.ceil(lo / py - 1e-9) * py; q <= hi + 1e-9; q += py){ ctx.beginPath(); ctx.moveTo(x0, Y(q)); ctx.lineTo(x1, Y(q)); ctx.stroke(); ctx.fillText(n2(q, dec(py)).replace(/^-/, "\u2212").replace(/^\u2212(0(,0+)?)$/, "$1"), x0 - 5, Y(q) + 4 * k); }
+    ctx.textAlign = "center"; for (let q = 0; q <= tm + 1e-9; q += px){ ctx.beginPath(); ctx.moveTo(X(q), y1); ctx.lineTo(X(q), y2); ctx.stroke(); ctx.fillText(n2(q, dec(px)), X(q), y2 + 15 * k); }
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y1 - 6); ctx.lineTo(x0, y2); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
+    ctx.fillStyle = c.ink; ctx.font = fs(13, 1); ctx.textAlign = "left"; ctx.fillText("Velocidad (m/s)", 4, 15 * k); ctx.textAlign = "right"; ctx.fillText("Tiempo (s)", x1, alto - 6 * k);
+    if (teo){
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(teo.t), Y(teo.f(teo.t))); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c.muted; ctx.font = fs(13); ctx.textAlign = "right"; ctx.fillText(teo.n, X(teo.t * 0.74) - 8, Y(teo.f(teo.t * 0.74)) - 4 * k);
+    }
+    const fin = [];
+    ser.forEach(([i, cc, n, g]) => {
+      let u = null; ctx.strokeStyle = c[cc]; ctx.lineWidth = g; ctx.lineJoin = "round"; ctx.beginPath();
+      S.hist.forEach(p => { if (p[i] == null || p[0] > tm) return; if (u) ctx.lineTo(X(p[0]), Y(p[i])); else ctx.moveTo(X(p[0]), Y(p[i])); u = p; });
+      if (!u) return; ctx.stroke(); fin.push({x: X(u[0]), y: Y(u[i]), n, cc});
+    });
+    /* el nombre va en la punta de cada línea; si dos quedan juntas, se corren */
+    fin.sort((a, b) => a.y - b.y); let ant = -99;
+    ctx.font = fs(13, 1); fin.forEach(f => { ctx.fillStyle = c[f.cc]; ctx.beginPath(); ctx.arc(f.x, f.y, 4 * Math.min(k, 1.4), 0, 7); ctx.fill(); let y = Math.max(f.y + 4 * k, ant + 15 * k); ant = y; const der = f.x < x1 - 56 * k; ctx.textAlign = der ? "left" : "right"; ctx.fillText(f.n, f.x + (der ? 8 : 4), der ? y : y - 4 * k - 9); });
+  }
+  /* una muestra por paso del motor: velocidades para el gráfico y posiciones para las siluetas */
+  function registrar(){
+    const t = S.t / 1000, I = S.info, toca = I.cada && Math.floor(t / I.cada + 1e-6) > Math.floor((t - DT / 1000) / I.cada + 1e-6);
+    if (S.sim === "caida"){
+      const L = S.cuerpos.lista; L.forEach(o => { if (o.tl == null && (I.piso - o.b.position.y - o.r) / I.esc < 0.03) o.tl = t; });
+      S.hist.push([t].concat(L.map(o => o.tl == null ? vel(o.b, "y") : null)));
+      if (toca) S.marcas.push(L.map(o => o.tl == null ? o.b.position.y : null));
+    } else if (S.sim === "choques"){
+      const {A, B} = S.cuerpos; S.hist.push([t, vel(A, "x"), vel(B, "x")]);
+      if (toca && t < 8) S.marcas.push([A.position.x, B.position.x]);
+    } else {
+      const b = S.cuerpos.blk; if (I.fin) return;
+      S.hist.push([t, b.isStatic ? 0 : (b.velocity.x * I.u.x + b.velocity.y * I.u.y) / DT * 1000 / I.esc]);
+      if (toca && !b.isStatic) S.marcas.push([b.position.x, b.position.y]);
+    }
+  }
+  function barras(a0, b0, a1, b1){
+    const tot = a0 + b0; if (tot < 0.01) return "";
+    const f = (n, a, b) => `<div class="lp-sim-bf"><span>${n}</span><div class="lp-sim-b">${a == null ? "" : `<i style="width:${a / tot * 100}%;background:${col().azul}"></i><i style="width:${b / tot * 100}%;background:${col().nar}"></i>`}</div><span>${a == null ? "—" : n2(a + b) + " J"}</span></div>`;
+    return `<div class="lp-sim-bs" aria-hidden="true"><p>Energía cinética de A y de B</p>${f("Antes", a0, b0)}${f("Después", a1, b1)}</div>`;
   }
   function datos(){
     const D = $id("lp-sim-datos"); if (!D || !S.eng) return;
@@ -202,7 +310,6 @@
       const tt = Math.sqrt(2 * alt / G);
       h = `<table class="lp-sim-t"><thead><tr><th><span class="sr-only">Cuerpo</span></th><th>Altura</th><th>Velocidad</th><th>Llegó al piso</th></tr></thead><tbody>${S.cuerpos.lista.map(o => {
         const y = Math.max(0, (piso - o.b.position.y - o.r) / esc), v = Math.abs(o.b.velocity.y) / DT * 1000 / esc;
-        if (o.tl == null && y < 0.03 && S.t > 0) o.tl = t;
         return `<tr><th>${o.n}</th><td>${n2(y, 1)} m</td><td>${o.tl != null ? "—" : n2(v, 1) + " m/s"}</td><td>${o.tl != null ? n2(o.tl) + " s" : "todavía no"}</td></tr>`;
       }).join("")}</tbody></table>
       <p class="lp-sim-cta">Tiempo: <b>${n2(t)} s</b>. ${S.aire ? "Con aire, la pluma frena mucho y la bola liviana un poco más que la pesada." : `Sin aire todo cae con g = 9,8 m/s² y llega a la vez: t = √(2h/g) = ${n2(tt)} s, con v = g·t = ${n2(G * tt, 1)} m/s.`}</p>`;
@@ -218,6 +325,7 @@
         <tr><th>Velocidad de B</th><td>${n2(vb, 1)} m/s</td><td>${des ? n2(ub, 2) + " m/s" : "—"}</td></tr>
         <tr><th>Cantidad de movimiento (p = m·v)</th><td>${n2(p0)} kg·m/s</td><td>${des ? n2(p1) + " kg·m/s" : "—"}</td></tr>
         <tr><th>Energía cinética (½·m·v²)</th><td>${n2(e0)} J</td><td>${des ? n2(e1) + " J" : "—"}</td></tr></tbody></table>
+        ${van ? barras(0.5 * ma * va * va, 0.5 * mb * vb * vb, des ? 0.5 * ma * ua * ua : null, 0.5 * mb * ub * ub) : ""}
         <p class="lp-sim-cta">${!van ? "Con estas velocidades los carritos no se encuentran: probá con A más rápido que B." : S.tipo === "elastico" ? "En un choque elástico se conservan la cantidad de movimiento y la energía cinética." : `En un choque plástico se conserva la cantidad de movimiento, pero se pierde energía cinética: siguen juntos a v = p/(mA+mB) = ${n2(p0 / (ma + mb))} m/s.`}</p>`;
     } else {
       const {esc, th, mu, u, desliza, ini, fin} = S.info, {blk} = S.cuerpos;
@@ -243,8 +351,8 @@
     if (S.corre && !S.pausa){
       S.acc += Math.min(100, ahora - (S.ult || ahora)) * (S.lento ? 0.25 : 1);
       let k = 0;
-      while (S.acc >= DT && k < 6){ window.Matter.Engine.update(S.eng, DT); S.t += DT; S.acc -= DT; k++; }
-      if (S.t > 15000 || (S.sim === "choques" && S.cuerpos.A && [S.cuerpos.A, S.cuerpos.B].every(b => b.position.x < -60 || b.position.x > W + 60)) || (S.sim === "plano" && S.info.fin) || (S.sim === "caida" && S.cuerpos.lista && S.cuerpos.lista.every(o => o.tl != null) && S.t > 600)){
+      while (S.acc >= DT && k < 6){ window.Matter.Engine.update(S.eng, DT); S.t += DT; S.acc -= DT; k++; registrar(); }
+      if (S.t > 15000 || (S.sim === "choques" && S.cuerpos.A && [S.cuerpos.A, S.cuerpos.B].every(b => b.position.x < -60 || b.position.x > S.W + 60)) || (S.sim === "plano" && S.info.fin) || (S.sim === "caida" && S.cuerpos.lista && S.cuerpos.lista.every(o => o.tl != null) && S.t > 600)){
         S.corre = false; botones();
       }
     }
@@ -256,12 +364,12 @@
     if (i) i.textContent = S.t > 0 || S.corre ? "Reiniciar" : "Iniciar";
     if (p){ p.disabled = !S.corre; p.textContent = S.pausa ? "Seguir" : "Pausar"; }
     if (l) l.setAttribute("aria-pressed", String(!!S.lento));
-    const cv = $id("lp-sim-cv"); if (cv) cv.setAttribute("aria-label", `Simulación: ${SIMS[S.sim]}`);
+    const cv = $id("lp-sim-cv"); if (cv) cv.setAttribute("aria-label", `Simulación: ${SIMS[S.sim]}. Los valores están en la tabla de abajo.`);
+    const cs = $id("lp-sim-cvs"); if (cs) cs.dataset.sim = S.sim;
   }
   async function preparar(){
     const D = $id("lp-sim-datos");
     try { await window.lpLib("matter"); } catch (e) { if (D) D.innerHTML = `<p class="lp-sim-err">No se pudieron cargar las simulaciones. Conectate a internet una vez y volvé a probar.</p>`; return false; }
-    if (!S.ren || S.ren.canvas !== $id("lp-sim-cv")) S.ren = null;
     armar();
     return true;
   }
@@ -297,6 +405,10 @@
     }
   });
 
+  let tr = 0;
+  window.addEventListener("resize", () => { const d = $id("lp-sim"); if (!d || !d.open || !S.eng) return; clearTimeout(tr); tr = setTimeout(dibujar, 80); });
+  document.addEventListener("fullscreenchange", () => { const d = $id("lp-sim"); if (d && d.open && S.eng) setTimeout(dibujar, 120); });
+
   if (!$id("lp-sim-css")){
     const s = document.createElement("style"); s.id = "lp-sim-css";
     s.textContent = `dialog.lp-sim-dlg{width:min(900px,100vw - 24px);max-height:94vh}
@@ -308,10 +420,14 @@
 .lp-sim-ctrl input[type=range]{padding:0;margin:0;border:0;background:none;accent-color:var(--accent);height:32px;width:100%}
 .lp-sim-panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface-2);padding:8px}
 .lp-sim-panel:fullscreen{background:var(--surface);border:0;border-radius:0;padding:12px;overflow:auto}
-#lp-sim-cv{display:block;width:100%!important;height:auto!important;aspect-ratio:16/9;touch-action:pan-y}
-.lp-sim-panel:fullscreen #lp-sim-cv{max-width:calc((100vh - 230px) * 16 / 9);margin:0 auto}
+.lp-sim-cvs{display:grid;gap:8px;align-items:end}.lp-sim-cvs canvas{display:block;width:100%;height:auto;min-width:0;touch-action:pan-y}
+@media (min-width:640px){.lp-sim-cvs:not([data-sim=choques]){grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.lp-sim-panel:fullscreen .lp-sim-cvs{max-width:calc((100vh - 230px) * 2.1);margin:0 auto}.lp-sim-panel:fullscreen .lp-sim-cvs[data-sim=choques]{max-width:calc((100vh - 230px) * 1.6)}
+.lp-sim-marca{margin:6px 2px 0;font-size:13px;color:var(--muted)}.lp-sim-marca:empty{display:none}
+.lp-sim-bs{margin:10px 0 2px;font-size:14px}.lp-sim-bs p{margin:0 0 4px;font-weight:600}.lp-sim-bf{display:grid;grid-template-columns:62px minmax(0,1fr) 72px;gap:8px;align-items:center;margin:3px 0}.lp-sim-bf>:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.lp-sim-b{height:18px;display:flex;background:var(--line);border-radius:3px;overflow:hidden}.lp-sim-b i{display:block;height:100%}
 .lp-sim-bot{margin-top:6px}.lp-sim-bot .btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
-.lp-sim-ctrl .seg button,.lp-sim-tabs button{white-space:normal;flex-shrink:1;min-width:0}.lp-sim-t th,.lp-sim-t td{overflow-wrap:anywhere}
+.lp-sim-ctrl .seg button,.lp-sim-tabs button{white-space:normal;flex-shrink:1;min-width:0}.lp-sim-t th,.lp-sim-t td{overflow-wrap:break-word;font-variant-numeric:tabular-nums}
 .lp-sim-datos{margin-top:8px;overflow-x:auto}.lp-sim-t{border-collapse:collapse;width:100%;font-size:14px}.lp-sim-t th,.lp-sim-t td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.lp-sim-t tbody th{font-weight:600}
 .lp-sim-panel:fullscreen .lp-sim-t,.lp-sim-panel:fullscreen .lp-sim-cta{font-size:18px}
 .lp-sim-cta{margin:8px 0 4px;font-size:14px}.lp-sim-err{color:var(--warn);font-weight:600}
