@@ -31,7 +31,7 @@ Primero lo que puede hacer perder datos o dar un número equivocado; después lo
 | 7 | Evaluar: armado de la prueba, temas A y B, claves, hoja de respuestas, corrección con foto, juegos y prácticas por QR | Hecha (versión 207) |
 | 8 | Documentos: Word, PDF y Excel de todas las herramientas; páginas cortadas, tablas, fórmulas como imagen y símbolos | Hecha (versión 208) |
 | 9 | Pantallas: celular chico, letra grande, teclado, lector de pantalla y contraste | Hecha (versión 209) |
-| 10 | Datos y fuentes: escuelas, líneas urbanas, normativa, biblioteca, noticias y enlaces caídos | Hecha en parte (versión 210): faltan los enlaces, ver «Dudas abiertas» |
+| 10 | Datos y fuentes: escuelas, líneas urbanas, normativa, biblioteca, noticias y enlaces caídos | Hecha en parte (versiones 210 y 211): faltan los enlaces, ver «Dudas abiertas» |
 
 La etapa 2 fue antes que las demás por el cambio de año.
 
@@ -51,5 +51,5 @@ La etapa 2 fue antes que las demás por el cambio de año.
 - Sueldo de diciembre de 2026 con 6,1 % y ayuda de $200.000: anuncio para estatales, según la prensa. No se encontró una nota que lo confirme para docentes de gestión privada.
 - Enlaces: desde el entorno de trabajo no se pueden abrir los sitios de educ.ar, argentina.gob.ar, el Ministerio, colectucus.com.ar, Drive ni los diarios. Se controló que las direcciones estén bien escritas, no que las páginas sigan en línea. Hay que probarlos desde una computadora común.
 - Recorridos urbanos y horarios de TESA y Exprebus: se controló que los datos estén completos, no que sigan vigentes.
-- Escuelas sin ubicación (cinco): N.º 172 y Media de La Cañada (Graneros), N.º 78 y SRTIC El Mollar (Leales) y Madre Mercedes Pacheco (Chicligasta). El punto del padrón era de otro lugar con el mismo nombre. Cocha Molle y El Sunchal quedaron con el punto aproximado de Arcadia y Bella Vista.
+- Ubicaciones: desde la versión 211 todas las escuelas tienen punto. Falta confirmar la Escuela de Comercio de Raco, el IMEP y el Instituto San José de Bella Vista (marcadas como probables), y siguen con el punto de la localidad los parajes sin escuela activa, como Vizcacheral, Páez, La Iguana y Las Arquitas.
 - «Cierre del año»: las fechas y las tareas son las de 2026. Hay que renovarlas cuando salga el calendario 2027.
