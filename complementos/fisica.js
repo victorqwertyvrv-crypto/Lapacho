@@ -1925,59 +1925,59 @@
      (cuenta al revés, unidad sin pasar, la idea previa del tema). Al guardarlas se cambia de lugar la correcta. */
   const MC = {
     cine7: [
-      ["Un colectivo recorre 30 km en media hora. ¿Cuál es su velocidad media?", ["60 km/h", "15 km/h", "30 km/h", "90 km/h"]],
-      ["Una persona camina 10 m hacia la puerta y vuelve 4 m hacia atrás. ¿Cuál es su desplazamiento?", ["6 m hacia la puerta", "14 m", "10 m hacia la puerta", "4 m hacia atrás"]]],
+      ["Un colectivo recorre 30 km en media hora. ¿Cuál es su velocidad media?", ["60 km/h", "15 km/h", "30 km/h", "90 km/h"], "v = 30 km ÷ 0,5 h = 60 km/h."],
+      ["Una persona camina 10 m hacia la puerta y vuelve 4 m hacia atrás. ¿Cuál es su desplazamiento?", ["6 m hacia la puerta", "14 m", "10 m hacia la puerta", "4 m hacia atrás"], "El desplazamiento es 10 − 4 = 6 m; la distancia recorrida, en cambio, es 14 m."]],
     cine: [
-      ["Un auto pasa de 0 a 20 m/s en 5 s. ¿Cuál es su aceleración media?", ["4 m/s²", "100 m/s²", "0,25 m/s²", "20 m/s²"]],
-      ["Se lanza una pelota hacia arriba. En el punto más alto, ¿qué pasa?", ["La velocidad es cero y la aceleración sigue siendo 9,8 m/s² hacia abajo", "La velocidad y la aceleración son cero", "La velocidad es la máxima de todo el recorrido", "La aceleración cambia de sentido y apunta hacia arriba"]]],
+      ["Un auto pasa de 0 a 20 m/s en 5 s. ¿Cuál es su aceleración media?", ["4 m/s²", "100 m/s²", "0,25 m/s²", "20 m/s²"], "a = (20 − 0) ÷ 5 = 4 m/s²."],
+      ["Se lanza una pelota hacia arriba. En el punto más alto, ¿qué pasa?", ["La velocidad es cero y la aceleración sigue siendo 9,8 m/s² hacia abajo", "La velocidad y la aceleración son cero", "La velocidad es la máxima de todo el recorrido", "La aceleración cambia de sentido y apunta hacia arriba"], "Arriba se detiene un instante, pero la gravedad sigue actuando: por eso vuelve a caer."]],
     din: [
-      ["Sobre un carrito de 10 kg actúa una fuerza neta de 30 N. ¿Qué aceleración tiene?", ["3 m/s²", "300 m/s²", "0,33 m/s²", "40 m/s²"]],
-      ["Un disco de hockey se desliza sobre el hielo, casi sin rozamiento, después del golpe. ¿Qué fuerza horizontal lo mantiene en movimiento?", ["Ninguna: sigue moviéndose por inercia", "La fuerza del golpe, que viaja con el disco", "El peso del disco", "El aire que lo empuja desde atrás"]]],
+      ["Sobre un carrito de 10 kg actúa una fuerza neta de 30 N. ¿Qué aceleración tiene?", ["3 m/s²", "300 m/s²", "0,33 m/s²", "40 m/s²"], "a = F ÷ m = 30 ÷ 10 = 3 m/s²."],
+      ["Un disco de hockey se desliza sobre el hielo, casi sin rozamiento, después del golpe. ¿Qué fuerza horizontal lo mantiene en movimiento?", ["Ninguna: sigue moviéndose por inercia", "La fuerza del golpe, que viaja con el disco", "El peso del disco", "El aire que lo empuja desde atrás"], "Sin rozamiento no hace falta ninguna fuerza para que siga: es la primera ley de Newton."]],
     emec: [
-      ["Una pelota de 0,5 kg está a 4 m de altura. ¿Cuál es su energía potencial gravitatoria? (g = 10 m/s²)", ["20 J", "2 J", "8 J", "200 J"]],
-      ["Un carrito baja por una montaña rusa sin rozamiento. ¿Qué pasa con su energía mecánica?", ["Se mantiene igual: la potencial se transforma en cinética", "Aumenta, porque gana velocidad", "Disminuye, porque pierde altura", "Se transforma toda en calor"]]],
+      ["Una pelota de 0,5 kg está a 4 m de altura. ¿Cuál es su energía potencial gravitatoria? (g = 10 m/s²)", ["20 J", "2 J", "8 J", "200 J"], "Ep = m · g · h = 0,5 · 10 · 4 = 20 J."],
+      ["Un carrito baja por una montaña rusa sin rozamiento. ¿Qué pasa con su energía mecánica?", ["Se mantiene igual: la potencial se transforma en cinética", "Aumenta, porque gana velocidad", "Disminuye, porque pierde altura", "Se transforma toda en calor"], "Sin rozamiento, la energía mecánica se conserva: lo que pierde de potencial lo gana de cinética."]],
     trab: [
-      ["Una persona sube una caja de 20 kg a 1,5 m de altura en 3 s. ¿Qué potencia desarrolla? (g = 10 m/s²)", ["100 W", "300 W", "900 W", "10 W"]],
-      ["Una persona sostiene una bolsa quieta durante diez minutos. ¿Cuánto trabajo hace sobre la bolsa?", ["Ninguno, porque la bolsa no se desplaza", "Mucho, porque se cansa", "El peso de la bolsa por los diez minutos", "Depende de lo fuerte que sea la persona"]]],
+      ["Una persona sube una caja de 20 kg a 1,5 m de altura en 3 s. ¿Qué potencia desarrolla? (g = 10 m/s²)", ["100 W", "300 W", "900 W", "10 W"], "W = m · g · h = 20 · 10 · 1,5 = 300 J; P = W ÷ t = 300 ÷ 3 = 100 W."],
+      ["Una persona sostiene una bolsa quieta durante diez minutos. ¿Cuánto trabajo hace sobre la bolsa?", ["Ninguno, porque la bolsa no se desplaza", "Mucho, porque se cansa", "El peso de la bolsa por los diez minutos", "Depende de lo fuerte que sea la persona"], "Sin desplazamiento no hay trabajo (W = F · d, con d = 0), aunque los brazos se cansen."]],
     calor7: [
-      ["Se mezcla agua a 20 °C con la misma cantidad de agua a 60 °C. ¿A qué temperatura queda, aproximadamente?", ["40 °C", "80 °C", "20 °C", "60 °C"]],
-      ["Una cuchara de metal y una de madera están toda la noche en la misma cocina. ¿Por qué la de metal se siente más fría al tocarla?", ["Porque el metal conduce mejor el calor y se lo saca más rápido a la mano", "Porque el metal está a menor temperatura que la madera", "Porque el metal le pasa frío a la mano", "Porque la madera produce calor"]]],
+      ["Se mezcla agua a 20 °C con la misma cantidad de agua a 60 °C. ¿A qué temperatura queda, aproximadamente?", ["40 °C", "80 °C", "20 °C", "60 °C"], "Con la misma cantidad de agua, la temperatura queda en el medio: (20 + 60) ÷ 2 = 40 °C."],
+      ["Una cuchara de metal y una de madera están toda la noche en la misma cocina. ¿Por qué la de metal se siente más fría al tocarla?", ["Porque el metal conduce mejor el calor y se lo saca más rápido a la mano", "Porque el metal está a menor temperatura que la madera", "Porque el metal le pasa frío a la mano", "Porque la madera produce calor"], "Las dos están a la misma temperatura; el metal conduce mejor el calor."]],
     calor: [
-      ["¿Cuánto calor hay que darle a 200 g de agua para calentarla de 20 °C a 70 °C? (c = 1 cal/g · °C)", ["10 000 cal", "14 000 cal", "4000 cal", "250 cal"]],
-      ["Un vaso con agua a 80 °C queda sobre la mesa de una cocina que está a 25 °C. ¿Qué pasa?", ["El agua se enfría hasta 25 °C: el calor pasa del agua al aire y a la mesa", "El agua se enfría hasta 0 °C", "El frío del aire entra al agua hasta que queda helada", "El aire y la mesa se calientan hasta 80 °C"]]],
+      ["¿Cuánto calor hay que darle a 200 g de agua para calentarla de 20 °C a 70 °C? (c = 1 cal/g · °C)", ["10 000 cal", "14 000 cal", "4000 cal", "250 cal"], "Q = m · c · ΔT = 200 · 1 · (70 − 20) = 10 000 cal."],
+      ["Un vaso con agua a 80 °C queda sobre la mesa de una cocina que está a 25 °C. ¿Qué pasa?", ["El agua se enfría hasta 25 °C: el calor pasa del agua al aire y a la mesa", "El agua se enfría hasta 0 °C", "El frío del aire entra al agua hasta que queda helada", "El aire y la mesa se calientan hasta 80 °C"], "El calor pasa del cuerpo más caliente al más frío hasta que las temperaturas se igualan."]],
     ener: [
-      ["Una lámpara de 10 W entrega 3 J de luz por segundo. ¿Cuál es su rendimiento?", ["30 %", "70 %", "3 %", "13 %"]],
-      ["Cuando un auto común frena, ¿qué pasa con su energía cinética?", ["Se transforma en calor en los frenos y en las ruedas", "Desaparece", "Vuelve al tanque como combustible", "Queda guardada en el motor"]]],
+      ["Una lámpara de 10 W entrega 3 J de luz por segundo. ¿Cuál es su rendimiento?", ["30 %", "70 %", "3 %", "13 %"], "Rendimiento = energía útil ÷ energía consumida = 3 ÷ 10 = 0,3, es decir, 30 %."],
+      ["Cuando un auto común frena, ¿qué pasa con su energía cinética?", ["Se transforma en calor en los frenos y en las ruedas", "Desaparece", "Vuelve al tanque como combustible", "Queda guardada en el motor"], "La energía no desaparece: el rozamiento de los frenos la transforma en calor."]],
     soc: [
-      ["Una heladera consume 1,2 kWh por día. ¿Cuánto consume en 30 días?", ["36 kWh", "1,2 kWh", "31,2 kWh", "360 kWh"]],
-      ["¿Cuál de estas fuentes de energía es renovable?", ["La solar", "El gas natural", "El petróleo", "El carbón"]]],
+      ["Una heladera consume 1,2 kWh por día. ¿Cuánto consume en 30 días?", ["36 kWh", "1,2 kWh", "31,2 kWh", "360 kWh"], "1,2 kWh · 30 = 36 kWh."],
+      ["¿Cuál de estas fuentes de energía es renovable?", ["La solar", "El gas natural", "El petróleo", "El carbón"], "El Sol no se agota a escala humana; el gas, el petróleo y el carbón son combustibles fósiles y se agotan."]],
     elec: [
-      ["Por una lámpara conectada a 12 V circula una corriente de 2 A. ¿Cuál es su resistencia?", ["6 Ω", "24 Ω", "14 Ω", "0,17 Ω"]],
-      ["En una guirnalda con las lamparitas en serie se quema una. ¿Qué pasa con las demás?", ["Se apagan todas, porque se corta el circuito", "Brillan más", "Siguen igual", "Se apagan solo las que están después de la quemada"]]],
+      ["Por una lámpara conectada a 12 V circula una corriente de 2 A. ¿Cuál es su resistencia?", ["6 Ω", "24 Ω", "14 Ω", "0,17 Ω"], "R = V ÷ I = 12 ÷ 2 = 6 Ω."],
+      ["En una guirnalda con las lamparitas en serie se quema una. ¿Qué pasa con las demás?", ["Se apagan todas, porque se corta el circuito", "Brillan más", "Siguen igual", "Se apagan solo las que están después de la quemada"], "En serie hay un solo camino: si se corta en un lugar, no circula corriente por ninguna."]],
     emag: [
-      ["¿Cuál de estos metales no es atraído por un imán?", ["El aluminio", "El hierro", "El níquel", "El cobalto"]],
-      ["¿Qué hace que el dínamo de una bicicleta prenda la luz sin pilas?", ["Un imán que gira cerca de una bobina induce una corriente", "Una pila escondida dentro del dínamo", "El rozamiento de la rueda, que electriza el aire", "El calor de la rueda al girar"]]],
+      ["¿Cuál de estos metales no es atraído por un imán?", ["El aluminio", "El hierro", "El níquel", "El cobalto"], "Los imanes atraen al hierro, al níquel y al cobalto; al aluminio, no."],
+      ["¿Qué hace que el dínamo de una bicicleta prenda la luz sin pilas?", ["Un imán que gira cerca de una bobina induce una corriente", "Una pila escondida dentro del dínamo", "El rozamiento de la rueda, que electriza el aire", "El calor de la rueda al girar"], "Un campo magnético que cambia induce corriente en la bobina (inducción electromagnética)."]],
     ondas: [
-      ["Un sonido de 340 Hz viaja por el aire a 340 m/s. ¿Cuál es su longitud de onda?", ["1 m", "115 600 m", "680 m", "2 m"]],
-      ["¿Por qué en el espacio no se escucharía una explosión?", ["Porque el sonido necesita un medio para propagarse", "Porque el sonido viaja demasiado rápido", "Porque el frío congela el sonido", "Porque la luz de la explosión tapa el sonido"]]],
+      ["Un sonido de 340 Hz viaja por el aire a 340 m/s. ¿Cuál es su longitud de onda?", ["1 m", "115 600 m", "680 m", "2 m"], "λ = v ÷ f = 340 ÷ 340 = 1 m."],
+      ["¿Por qué en el espacio no se escucharía una explosión?", ["Porque el sonido necesita un medio para propagarse", "Porque el sonido viaja demasiado rápido", "Porque el frío congela el sonido", "Porque la luz de la explosión tapa el sonido"], "El sonido es una onda mecánica: en el vacío no hay nada que vibre."]],
     optica: [
-      ["Una persona está parada a 3 m de un espejo plano. ¿A qué distancia de ella ve su imagen?", ["A 6 m", "A 3 m", "A 1,5 m", "Sobre el vidrio, a 0 m del espejo"]],
-      ["¿Por qué una pajita dentro de un vaso con agua parece quebrada?", ["Porque la luz cambia de dirección al pasar del agua al aire (refracción)", "Porque el agua dobla la pajita", "Porque la luz se refleja en el vidrio del vaso", "Porque los ojos no ven bien a través del agua"]]],
+      ["Una persona está parada a 3 m de un espejo plano. ¿A qué distancia de ella ve su imagen?", ["A 6 m", "A 3 m", "A 1,5 m", "Sobre el vidrio, a 0 m del espejo"], "La imagen se forma 3 m detrás del espejo: 3 + 3 = 6 m de la persona."],
+      ["¿Por qué una pajita dentro de un vaso con agua parece quebrada?", ["Porque la luz cambia de dirección al pasar del agua al aire (refracción)", "Porque el agua dobla la pajita", "Porque la luz se refleja en el vidrio del vaso", "Porque los ojos no ven bien a través del agua"], "La luz se desvía al cambiar de medio, y el ojo ve la parte sumergida en otro lugar."]],
     fluidos: [
-      ["¿Qué presión hace el agua a 10 m de profundidad, sin contar la atmosférica? (ρ = 1000 kg/m³, g = 10 m/s²)", ["100 000 Pa", "10 000 Pa", "1000 Pa", "10 Pa"]],
-      ["¿Por qué flota un barco de acero?", ["Porque desplaza tanta agua que el empuje iguala su peso", "Porque el acero es más liviano que el agua", "Porque el agua de mar no deja hundir el acero", "Porque el motor lo mantiene arriba"]]],
+      ["¿Qué presión hace el agua a 10 m de profundidad, sin contar la atmosférica? (ρ = 1000 kg/m³, g = 10 m/s²)", ["100 000 Pa", "10 000 Pa", "1000 Pa", "10 Pa"], "p = ρ · g · h = 1000 · 10 · 10 = 100 000 Pa."],
+      ["¿Por qué flota un barco de acero?", ["Porque desplaza tanta agua que el empuje iguala su peso", "Porque el acero es más liviano que el agua", "Porque el agua de mar no deja hundir el acero", "Porque el motor lo mantiene arriba"], "El empuje es el peso del agua desplazada; la forma hueca del barco desplaza mucha agua."]],
     moderna: [
-      ["¿Qué color de luz tiene fotones de mayor energía?", ["Violeta", "Rojo", "Amarillo", "Todos tienen la misma energía"]],
-      ["En el efecto fotoeléctrico, ¿qué decide si la luz arranca o no electrones de un metal?", ["La frecuencia de la luz", "Solo la intensidad de la luz", "El tiempo que se ilumina el metal", "El tamaño del metal"]]],
+      ["¿Qué color de luz tiene fotones de mayor energía?", ["Violeta", "Rojo", "Amarillo", "Todos tienen la misma energía"], "E = h · f: el violeta tiene la mayor frecuencia de la luz visible."],
+      ["En el efecto fotoeléctrico, ¿qué decide si la luz arranca o no electrones de un metal?", ["La frecuencia de la luz", "Solo la intensidad de la luz", "El tiempo que se ilumina el metal", "El tamaño del metal"], "Si la frecuencia no supera la mínima del metal, no salen electrones aunque la luz sea muy intensa."]],
     nuclear: [
-      ["El yodo-131 tiene un período de semidesintegración de 8 días. De 100 g, ¿cuánto queda sin desintegrarse después de 16 días?", ["25 g", "50 g", "0 g", "12,5 g"]],
-      ["Después de esterilizar jeringas con radiación gamma, las jeringas…", ["no quedan radiactivas", "quedan radiactivas para siempre", "quedan radiactivas unos días", "empiezan a emitir radiación gamma"]]],
+      ["El yodo-131 tiene un período de semidesintegración de 8 días. De 100 g, ¿cuánto queda sin desintegrarse después de 16 días?", ["25 g", "50 g", "0 g", "12,5 g"], "16 días son dos períodos: 100 g → 50 g → 25 g."],
+      ["Después de esterilizar jeringas con radiación gamma, las jeringas…", ["no quedan radiactivas", "quedan radiactivas para siempre", "quedan radiactivas unos días", "empiezan a emitir radiación gamma"], "La radiación gamma atraviesa el material sin volverlo radiactivo, como una radiografía."]],
     relat: [
-      ["Una nave viaja tan rápido que su factor γ es 2. Para los astronautas pasan 5 años. ¿Cuántos años pasan en la Tierra?", ["10 años", "2,5 años", "5 años", "7 años"]],
-      ["¿Por qué hay que corregir los relojes de los satélites GPS?", ["Por los efectos de la relatividad sobre el paso del tiempo", "Porque el frío del espacio los atrasa", "Porque cada país tiene otra hora", "Porque se les gastan las pilas"]]],
+      ["Una nave viaja tan rápido que su factor γ es 2. Para los astronautas pasan 5 años. ¿Cuántos años pasan en la Tierra?", ["10 años", "2,5 años", "5 años", "7 años"], "Δt = γ · Δt₀ = 2 · 5 = 10 años."],
+      ["¿Por qué hay que corregir los relojes de los satélites GPS?", ["Por los efectos de la relatividad sobre el paso del tiempo", "Porque el frío del espacio los atrasa", "Porque cada país tiene otra hora", "Porque se les gastan las pilas"], "Los relojes en órbita marchan a otro ritmo por la velocidad y por la gravedad; sin corregirlos, el GPS se equivocaría en kilómetros por día."]],
     astro: [
-      ["La Luna está a unos 3,84 · 10⁸ m de la Tierra. ¿Cuánto tarda en llegarnos la luz que refleja? (c = 3 · 10⁸ m/s)", ["Unos 1,3 s", "Unos 8 minutos", "Unos 1,2 · 10¹⁷ s", "Llega en el mismo instante"]],
-      ["¿Por qué la Luna tiene fases?", ["Porque vemos iluminada una parte distinta según dónde está en su vuelta alrededor de la Tierra", "Porque la sombra de la Tierra la va tapando", "Porque las nubes tapan una parte", "Porque la Luna cambia de forma"]]]
+      ["La Luna está a unos 3,84 · 10⁸ m de la Tierra. ¿Cuánto tarda en llegarnos la luz que refleja? (c = 3 · 10⁸ m/s)", ["Unos 1,3 s", "Unos 8 minutos", "Unos 1,2 · 10¹⁷ s", "Llega en el mismo instante"], "t = d ÷ c = 3,84 · 10⁸ ÷ (3 · 10⁸) ≈ 1,3 s."],
+      ["¿Por qué la Luna tiene fases?", ["Porque vemos iluminada una parte distinta según dónde está en su vuelta alrededor de la Tierra", "Porque la sombra de la Tierra la va tapando", "Porque las nubes tapan una parte", "Porque la Luna cambia de forma"], "El Sol ilumina siempre media Luna; desde la Tierra vemos más o menos de esa mitad según su posición."]]
   };
   const mcDe = (id, a, tn) => MC[id === "cine" && a === "7" ? "cine7" : id === "calor" && a === "7" ? "calor7" : id === "emec" && TR(tn) ? "trab" : id] || [];
   /* la correcta va en un lugar que depende del enunciado, para que no quede siempre primera */
@@ -2053,6 +2053,9 @@
               if (row.includes("Desarrollo: ver criterios")){
                 const res = respuestaDe(q);
                 if (res) row.forEach((c, i) => { if (c === "Desarrollo: ver criterios") row[i] = res; });
+              } else if (row.some(c => /^Pregunta \d+: [a-z]$/.test(String(c)))){
+                const m = Object.values(MC).flat().find(x => x[0] === q);
+                if (m && m[2]) row[1] = `${q} (Correcta: «${m[1][0]}». ${m[2]})`;
               } else if (row.includes("Falso")){
                 const res = ideaCorr(q);
                 if (res) row.forEach((c, i) => { if (c === "Falso") row[i] = "Falso. " + may(res.replace(/^No:\s*/, "")); });
