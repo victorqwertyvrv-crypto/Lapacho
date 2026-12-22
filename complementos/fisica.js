@@ -21,7 +21,7 @@
 
   const HERR = {
     graf: "«Graficar funciones» de Lapacho (en Herramientas), para proyectar los gráficos de posición y velocidad en función del tiempo",
-    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz y flotación",
+    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz, flotación, calor, e imán y bobina",
     calc: "«Calculadora con unidades» de Lapacho (en Herramientas), para hacer las cuentas sin perder las unidades",
     tabla: "«Tabla periódica» de Lapacho (en Herramientas)"
   };
@@ -41,7 +41,7 @@
       soloCtx: /^(movimiento|cinematica)$/,
       ctx: {ver: "una foto del cartel de distancias de la ruta 9 a la salida de San Miguel de Tucumán y del velocímetro de un colectivo interurbano", q: "Si un colectivo sale de San Miguel de Tucumán a las 8 y viaja a 80 km/h, ¿a qué hora llega a una ciudad que está a 120 km?", cts: "los horarios de los colectivos interurbanos, los tiempos de viaje y la seguridad vial"},
       h: ["graf", "calc"]},
-    {id: "din", re: /dinamica|newton|\bfuerzas?\b/,
+    {id: "din", re: /\bdinamica|newton|\bfuerzas?\b/,
       f: a => a === "11" ? ["F = m \\cdot a", "P = m \\cdot g", "F_r = \\mu \\cdot N"] : ["F = m \\cdot a", "P = m \\cdot g"],
       v: a => "F es la fuerza neta (N), m la masa (kg), a la aceleración (m/s²), P el peso (N) y g la aceleración de la gravedad (9,8 m/s²)" + (a === "11" ? "; Fr es la fuerza de rozamiento (N), μ el coeficiente de rozamiento (sin unidad) y N la fuerza normal (N)" : ""),
       p: () => "Un carrito de supermercado de 20 kg se empuja con una fuerza neta de 30 N. ¿Qué aceleración adquiere? ¿Cuánto pesa? (g = 9,8 m/s²) ¿Qué pasaría con la aceleración si el carrito estuviera lleno y pesara el doble?",
@@ -64,7 +64,7 @@
         : "Q es el calor (J), m la masa (kg), c el calor específico (J/(kg·°C)) y ΔT el cambio de temperatura (°C)" + (a === "10" ? "; ΔU es la variación de energía interna (J) y W el trabajo que hace el sistema (J)" : "; T_K es la temperatura en kelvin y T_C en grados Celsius"),
       p: a => a === "7" ? "Un día de enero en San Miguel de Tucumán el termómetro marca 38 °C y una mañana de julio en Tafí del Valle, −4 °C. ¿Cuántos kelvin son en cada caso? ¿Cuántos grados de diferencia hay entre los dos?"
         : "¿Cuánto calor hace falta para calentar 1,5 kg de agua del termo desde 20 °C hasta 80 °C para el mate? (calor específico del agua: 4186 J/(kg·°C)) Si la pava eléctrica tiene 2000 W, ¿cuántos segundos tarda como mínimo?",
-      h: ["calc"]},
+      h: ["sim", "calc"]},
     {id: "ener", re: /^energia$|^energia: |transformaciones|conservacion/,
       f: () => ["E_m = E_c + E_p", "\\eta = \\frac{E_{\\text{útil}}}{E_{\\text{total}}}"],
       v: () => "Em es la energía mecánica (J), Ec la cinética y Ep la potencial; η es el rendimiento (sin unidad, se puede expresar en porcentaje), Eútil la energía que se aprovecha y Etotal la que se consume",
@@ -88,7 +88,7 @@
       f: () => ["\\phi = B \\cdot A", "\\epsilon = -\\frac{\\Delta \\phi}{\\Delta t}"],
       v: () => "φ es el flujo magnético (Wb), B el campo magnético (T), A la superficie de la espira (m²), ε la tensión inducida (V) y Δt el tiempo en que cambia el flujo (s); el signo menos indica que la corriente inducida se opone al cambio (ley de Lenz)",
       p: () => "Una espira de 0,02 m² está en un campo magnético de 0,5 T que se anula en 0,1 segundos. ¿Cuánto vale el flujo al principio? ¿Qué tensión se induce? ¿Qué pasaría si el campo se anulara en la mitad del tiempo?",
-      h: ["calc"]},
+      h: ["sim", "calc"]},
     {id: "ondas", re: /\bondas?\b|sonido|acustic/,
       f: () => ["v = \\lambda \\cdot f", "T = \\frac{1}{f}"],
       v: () => "v es la velocidad de propagación (m/s), λ la longitud de onda (m), f la frecuencia (Hz) y T el período (s); en el aire, el sonido viaja a unos 340 m/s",
@@ -102,7 +102,7 @@
       soloCtx: /^optica$/,
       ctx: {ver: "una foto de un lápiz metido en un vaso con agua, que parece quebrado justo en la superficie", q: "¿Por qué el lápiz parece quebrado cuando lo metemos en un vaso con agua?", cts: "los anteojos, las cámaras de los celulares y los instrumentos ópticos que se usan en salud y en astronomía"},
       h: ["sim", "calc"]},
-    {id: "fluidos", re: /fluido|presion|arquimedes|pascal|hidrostatic|flotacion|\bempuje\b/,
+    {id: "fluidos", re: /fluido|presion|arquimedes|pascal|hidrostatic|hidrodinamic|flotacion|\bempuje\b/,
       f: () => ["p = \\frac{F}{A}", "p = \\rho \\cdot g \\cdot h", "E = \\rho \\cdot g \\cdot V_s"],
       v: () => "p es la presión (Pa), F la fuerza (N), A la superficie (m²), ρ la densidad del líquido (kg/m³), g = 9,8 m/s², h la profundidad (m), E el empuje (N) y Vs el volumen sumergido (m³)",
       p: () => "El tanque de agua de una casa está 6 m por encima de la canilla de la cocina. ¿Qué presión tiene el agua en la canilla? (densidad del agua: 1000 kg/m³; g = 9,8 m/s²) ¿Y si el tanque estuviera 3 m más arriba?",
@@ -421,6 +421,8 @@
       if (L.some(x => x.id === "ondas")) extra.push("- Con «Simulaciones de física» de Lapacho (ondas) cambian la frecuencia y anticipan qué pasa con la longitud de onda y con la velocidad; después lo comparan con λ = v / f.");
       if (L.some(x => x.id === "optica")) extra.push("- Con «Simulaciones de física» de Lapacho (luz) hacen pasar un rayo del aire al agua y calculan el ángulo con la ley de Snell; después lo mandan del agua al aire y buscan desde qué ángulo la luz ya no sale.");
       if (L.some(x => x.id === "fluidos")) extra.push("- Con «Simulaciones de física» de Lapacho (flotación) anticipan si cada cuerpo flota o se hunde comparando densidades, lo sueltan y comparan el peso con el empuje; prueban la misma papa en agua y en agua con mucha sal.");
+      if (L.some(x => x.id === "calor")) extra.push(a === "7" ? "- Con «Simulaciones de física» de Lapacho (equilibrio térmico) ponen en contacto agua fría y agua caliente: anticipan a qué temperatura van a quedar, miran hacia dónde pasa el calor y comparan con lo que habían pensado." : "- Con «Simulaciones de física» de Lapacho (equilibrio térmico) anticipan a qué temperatura quedan el agua fría y un trozo de hierro caliente de la misma masa, y lo comprueban con Q = m · c · ΔT; en «Calentar agua» buscan en qué momentos entra calor y la temperatura no sube.");
+      if (L.some(x => x.id === "emag")) extra.push("- Con «Simulaciones de física» de Lapacho (imán y bobina) anticipan qué marca el medidor con el imán quieto adentro de la bobina y con el imán en movimiento; después cambian la rapidez, el polo y la cantidad de vueltas, de a una por vez, y lo comparan con la ley de Faraday.");
       D.splice(k + 1, 0, ...extra);
       o.desarrollo = D.join("\n");
     }
@@ -1166,7 +1168,7 @@
     relat: "armar una infografía para la cartelera sobre la basura espacial que dejan los satélites, como los del GPS, y cómo se intenta evitarla",
     astro: "organizar una observación del cielo nocturno y relevar las luces del barrio que impiden ver las estrellas, con propuestas para reducirlas"
   };
-  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", optica: "«Simulaciones de física»", fluidos: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
+  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", optica: "«Simulaciones de física»", fluidos: "«Simulaciones de física»", calor: "«Simulaciones de física»", emag: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
   /* clase 2 de la secuencia: una medición concreta del tema, con los sensores del celular (phyphox) cuando sirven (desde la versión 179) */
   const MEDIR = {
     cine: {cel: true, t: "con el «Cronómetro acústico» (arranca con un aplauso y para con otro) miden cuánto tarda una pelota que rueda en recorrer 5 m marcados con tiza, repiten tres veces y calculan la rapidez media en m/s"},
