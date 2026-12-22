@@ -200,7 +200,7 @@
     if (S.sim === "caida"){
       const {piso, esc, h: alt} = S.info;
       const tt = Math.sqrt(2 * alt / G);
-      h = `<table class="lp-sim-t"><thead><tr><th></th><th>Altura</th><th>Velocidad</th><th>Llegó al piso</th></tr></thead><tbody>${S.cuerpos.lista.map(o => {
+      h = `<table class="lp-sim-t"><thead><tr><th><span class="sr-only">Cuerpo</span></th><th>Altura</th><th>Velocidad</th><th>Llegó al piso</th></tr></thead><tbody>${S.cuerpos.lista.map(o => {
         const y = Math.max(0, (piso - o.b.position.y - o.r) / esc), v = Math.abs(o.b.velocity.y) / DT * 1000 / esc;
         if (o.tl == null && y < 0.03 && S.t > 0) o.tl = t;
         return `<tr><th>${o.n}</th><td>${n2(y, 1)} m</td><td>${o.tl != null ? "—" : n2(v, 1) + " m/s"}</td><td>${o.tl != null ? n2(o.tl) + " s" : "todavía no"}</td></tr>`;
@@ -213,7 +213,7 @@
       const des = chocaron && S.t - S.info.tc > 150;
       const p1 = ma * ua + mb * ub, e1 = 0.5 * ma * ua * ua + 0.5 * mb * ub * ub;
       const van = (va - vb) > 0 ? true : false;
-      h = `<table class="lp-sim-t"><thead><tr><th></th><th>Antes</th><th>Después</th></tr></thead><tbody>
+      h = `<table class="lp-sim-t"><thead><tr><th><span class="sr-only">Magnitud</span></th><th>Antes</th><th>Después</th></tr></thead><tbody>
         <tr><th>Velocidad de A</th><td>${n2(va, 1)} m/s</td><td>${des ? n2(ua, 2) + " m/s" : "—"}</td></tr>
         <tr><th>Velocidad de B</th><td>${n2(vb, 1)} m/s</td><td>${des ? n2(ub, 2) + " m/s" : "—"}</td></tr>
         <tr><th>Cantidad de movimiento (p = m·v)</th><td>${n2(p0)} kg·m/s</td><td>${des ? n2(p1) + " kg·m/s" : "—"}</td></tr>

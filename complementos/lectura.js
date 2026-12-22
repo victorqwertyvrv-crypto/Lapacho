@@ -131,7 +131,7 @@
 .lp-lec-num{font-size:2.2em;font-weight:700;line-height:1;flex:0 0 auto;color:var(--accent)}
 .lp-lec-n.warn .lp-lec-num{color:var(--warn,#9a6700)}
 .lp-lec-barra{position:relative;height:10px;border-radius:6px;margin:4px 0 12px;background:linear-gradient(90deg,#b4452f 0 40%,#d9a400 40% 55%,#3f8f5f 55% 100%)}
-.lp-lec-barra i{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--text,#111);box-shadow:0 0 0 2px var(--bg,#fff)}
+.lp-lec-barra i{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:var(--ink,#111);box-shadow:0 0 0 2px var(--bg,#fff)}
 .lp-lec-dat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:6px;list-style:none;padding:0;margin:0 0 6px}
 .lp-lec-dat li{border:1px solid var(--line,#ccc);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
 .lp-lec-h{font-size:1em;margin:12px 0 4px}.lp-lec-l{margin:0;padding-left:1.3em}.lp-lec-l li{margin:3px 0;overflow-wrap:anywhere}.lp-lec-l small{color:var(--muted)}

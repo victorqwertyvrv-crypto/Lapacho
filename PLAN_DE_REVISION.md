@@ -30,7 +30,7 @@ Primero lo que puede hacer perder datos o dar un número equivocado; después lo
 | 6 | Planificar: clase, secuencia, proyecto y anual en todas las materias y años; coherencia del texto, tiempos y fechas | Hecha (versión 206) |
 | 7 | Evaluar: armado de la prueba, temas A y B, claves, hoja de respuestas, corrección con foto, juegos y prácticas por QR | Hecha (versión 207) |
 | 8 | Documentos: Word, PDF y Excel de todas las herramientas; páginas cortadas, tablas, fórmulas como imagen y símbolos | Hecha (versión 208) |
-| 9 | Pantallas: celular chico, letra grande, teclado, lector de pantalla y contraste | Pendiente |
+| 9 | Pantallas: celular chico, letra grande, teclado, lector de pantalla y contraste | Hecha (versión 209) |
 | 10 | Datos y fuentes: escuelas, líneas urbanas, normativa, biblioteca, noticias y enlaces caídos | Pendiente |
 
 La etapa 2 fue antes que las demás por el cambio de año.
