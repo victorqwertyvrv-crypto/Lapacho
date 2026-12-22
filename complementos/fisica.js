@@ -21,7 +21,7 @@
 
   const HERR = {
     graf: "«Graficar funciones» de Lapacho (en Herramientas), para proyectar los gráficos de posición y velocidad en función del tiempo",
-    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas y circuitos",
+    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz y flotación",
     calc: "«Calculadora con unidades» de Lapacho (en Herramientas), para hacer las cuentas sin perder las unidades",
     tabla: "«Tabla periódica» de Lapacho (en Herramientas)"
   };
@@ -101,12 +101,12 @@
       g: "¿Por qué un lápiz metido en un vaso con agua parece quebrado?",
       soloCtx: /^optica$/,
       ctx: {ver: "una foto de un lápiz metido en un vaso con agua, que parece quebrado justo en la superficie", q: "¿Por qué el lápiz parece quebrado cuando lo metemos en un vaso con agua?", cts: "los anteojos, las cámaras de los celulares y los instrumentos ópticos que se usan en salud y en astronomía"},
-      h: ["calc"]},
-    {id: "fluidos", re: /fluido|presion|arquimedes|pascal/,
+      h: ["sim", "calc"]},
+    {id: "fluidos", re: /fluido|presion|arquimedes|pascal|hidrostatic|flotacion|\bempuje\b/,
       f: () => ["p = \\frac{F}{A}", "p = \\rho \\cdot g \\cdot h", "E = \\rho \\cdot g \\cdot V_s"],
       v: () => "p es la presión (Pa), F la fuerza (N), A la superficie (m²), ρ la densidad del líquido (kg/m³), g = 9,8 m/s², h la profundidad (m), E el empuje (N) y Vs el volumen sumergido (m³)",
       p: () => "El tanque de agua de una casa está 6 m por encima de la canilla de la cocina. ¿Qué presión tiene el agua en la canilla? (densidad del agua: 1000 kg/m³; g = 9,8 m/s²) ¿Y si el tanque estuviera 3 m más arriba?",
-      h: ["calc"]},
+      h: ["sim", "calc"]},
     {id: "moderna", re: /fisica moderna|fotoelectric|cuantic|dualidad/,
       f: () => ["E = h \\cdot f", "c = \\lambda \\cdot f"],
       v: () => "E es la energía de un fotón (J), h la constante de Planck (6,63 · 10⁻³⁴ J·s), f la frecuencia de la luz (Hz), c la velocidad de la luz (3 · 10⁸ m/s) y λ la longitud de onda (m)",
@@ -419,6 +419,8 @@
       if (L.some(x => x.id === "emec" || x.id === "din")) extra.push("- Con «Simulaciones de física» de Lapacho (plano inclinado, caída libre, tiro oblicuo o péndulo) se cambia una variable por vez; antes de cada prueba anticipan el resultado con la fórmula y después lo comparan con lo que muestra la simulación.");
       if (L.some(x => x.id === "elec")) extra.push("- Con «Simulaciones de física» de Lapacho (circuito) conectan dos lámparas en serie y después en paralelo: antes de cerrar el interruptor anticipan cuál va a brillar más y calculan la corriente con la ley de Ohm.");
       if (L.some(x => x.id === "ondas")) extra.push("- Con «Simulaciones de física» de Lapacho (ondas) cambian la frecuencia y anticipan qué pasa con la longitud de onda y con la velocidad; después lo comparan con λ = v / f.");
+      if (L.some(x => x.id === "optica")) extra.push("- Con «Simulaciones de física» de Lapacho (luz) hacen pasar un rayo del aire al agua y calculan el ángulo con la ley de Snell; después lo mandan del agua al aire y buscan desde qué ángulo la luz ya no sale.");
+      if (L.some(x => x.id === "fluidos")) extra.push("- Con «Simulaciones de física» de Lapacho (flotación) anticipan si cada cuerpo flota o se hunde comparando densidades, lo sueltan y comparan el peso con el empuje; prueban la misma papa en agua y en agua con mucha sal.");
       D.splice(k + 1, 0, ...extra);
       o.desarrollo = D.join("\n");
     }
@@ -1164,7 +1166,7 @@
     relat: "armar una infografía para la cartelera sobre la basura espacial que dejan los satélites, como los del GPS, y cómo se intenta evitarla",
     astro: "organizar una observación del cielo nocturno y relevar las luces del barrio que impiden ver las estrellas, con propuestas para reducirlas"
   };
-  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
+  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", optica: "«Simulaciones de física»", fluidos: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
   /* clase 2 de la secuencia: una medición concreta del tema, con los sensores del celular (phyphox) cuando sirven (desde la versión 179) */
   const MEDIR = {
     cine: {cel: true, t: "con el «Cronómetro acústico» (arranca con un aplauso y para con otro) miden cuánto tarda una pelota que rueda en recorrer 5 m marcados con tiza, repiten tres veces y calculan la rapidez media en m/s"},
