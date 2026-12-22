@@ -60,7 +60,7 @@
     if (J.fase === "tiempo") return `<h2>Juego de preguntas</h2><p>¿Cuánto tiempo tienen para cada pregunta?</p><div class="pi-ctrl">${TIEMPOS.map(([s, t]) => `<button type="button" class="btn" data-lpj="tiempo" data-lpjs="${s}">${t}</button>`).join("")}</div><p class="pi-sub">${N} ${N === 1 ? "pregunta" : "preguntas"}. Cada respuesta correcta suma los puntos de la pregunta, o 1 si no tiene puntaje.</p>`;
     if (J.fase === "fin"){
       const max = Math.max(...J.pts), gan = J.pts.map((p, k) => p === max ? k + 1 : 0).filter(Boolean);
-      return `<h2>Resultados</h2>${tablero()}<p>${gan.length > 1 ? `Empate entre los equipos ${gan.join(" y ")}.` : `Ganó el equipo ${gan[0]}.`}</p>${costaron()}<div class="pi-ctrl"><button type="button" class="btn btn-primary" data-lpj="salir">Salir</button></div>`;
+      return `<h2>Resultados</h2>${tablero()}<p>${!max ? "Ningún equipo sumó puntos esta vez." : gan.length > 1 ? `Empate entre los equipos ${gan.slice(0, -1).join(", ")} y ${gan[gan.length - 1]}.` : `Ganó el equipo ${gan[0]}.`}</p>${costaron()}<div class="pi-ctrl"><button type="button" class="btn btn-primary" data-lpj="salir">Salir</button></div>`;
     }
     const q = J.qs[J.i], rev = J.fase === "revela", op = opciones(q), ok = correcta(q);
     let h = `<p class="pi-n">Pregunta ${J.i + 1} de ${N}${q.pts ? ` · ${esc(q.pts)} ${puntos(q) === 1 ? "punto" : "puntos"}` : ""}</p>${tablero()}<h2 class="pi-q">${esc(q.e)}</h2>`;
