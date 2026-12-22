@@ -4,14 +4,14 @@
      siguiente, para cargar fila por fila sin perder la cuenta;
    - compara la lista de Lapacho con la lista copiada de SGE y marca dónde el orden no coincide, antes de cargar;
    - copia todas las notas con el separador decimal que pida el sistema (coma o punto).
-   La nota es la misma que copia «Copiar las notas en orden». La única preferencia que guarda es el separador
+   La nota es la misma que copia «Copiar las notas en orden»: si hubo recuperatorio, la más alta. La única preferencia que guarda es el separador
    (lp-sge-v1); los nombres que se pegan no se guardan.
    Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. Si la app cambia y no
-   encuentra lo que usa (cursoSel, alumnosActivos, notaPeriodo…), no muestra el botón. */
+   encuentra lo que usa (cursoSel, alumnosActivos, notaEfectiva…), no muestra el botón. */
 (function(){
   "use strict";
   const CLAVE = "lp-sge-v1";
-  const listo = () => typeof cursoSel === "function" && typeof alumnosActivos === "function" && typeof notaPeriodo === "function" && typeof notaAnual === "function" && typeof condicion === "function" && typeof fmtN === "function" && typeof perCorto === "function" && typeof CUR === "object";
+  const listo = () => typeof cursoSel === "function" && typeof alumnosActivos === "function" && typeof notaEfectiva === "function" && typeof notaAnual === "function" && typeof condicion === "function" && typeof fmtN === "function" && typeof perCorto === "function" && typeof CUR === "object";
   const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"})[c]);
   const leer = () => { try { const p = JSON.parse(localStorage.getItem(CLAVE) || "null"); return {sep: p && p.sep === "punto" ? "punto" : "coma"}; } catch (e) { return {sep: "coma"}; } };
   const guardar = p => { try { localStorage.setItem(CLAVE, JSON.stringify(p)); } catch (e) {} };
@@ -46,7 +46,7 @@
   function nota(c, a){
     const p = periodo(c);
     let v = null;
-    try { v = p === "anual" ? (condicion(c, a.id).def ?? notaAnual(c, a.id).anual) : notaPeriodo(c, a.id, p); } catch (e) { v = null; }
+    try { v = p === "anual" ? (condicion(c, a.id).def ?? notaAnual(c, a.id).anual) : notaEfectiva(c, a.id, p); } catch (e) { v = null; }
     if (v == null) return "";
     const t = fmtN(v);
     return pref.sep === "punto" ? t.replace(",", ".") : t.replace(".", ",");
@@ -64,12 +64,15 @@
     /* mismo apellido (primera palabra de alguno) y al menos dos palabras en común, o todas las de la más corta */
     return (enB >= 2 || enB === Math.min(A.length, B.length)) && (B.includes(A[0]) || A.includes(B[0]));
   }
+  /* cuánto se parecen, para no confundir hermanos: palabras en común sobre las de los dos */
+  const parecido = (a, b) => { const A = palabras(a), B = palabras(b); return 2 * A.filter(w => B.includes(w)).length / Math.max(1, A.length + B.length); };
+  const encabezado = l => /^(n|nro|no|orden)? ?(apellidos?|nombres?|estudiantes?|alumnos?)( (y|e|de|del|completo|nombres?|apellidos?|estudiantes?|alumnos?|documento|dni|condicion|estado))*$/.test(normal(l));
   function comparar(texto){
-    const sge = String(texto || "").split(/\r?\n/).map(l => l.replace(/\t/g, " ").trim()).filter(l => palabras(l).length);
+    const sge = String(texto || "").split(/\r?\n/).map(l => l.replace(/\t/g, " ").trim()).filter(l => palabras(l).length && !encabezado(l));
     const L = filas(), n = Math.max(L.length, sge.length), res = [];
     for (let i = 0; i < n; i++){
       const a = L[i] ? L[i].n : "", b = sge[i] || "";
-      res.push({i, a, b, ok: !!a && !!b && coinciden(a, b)});
+      res.push({i, a, b, ok: !!a && !!b && coinciden(a, b) && !L.some((x, j) => j !== i && parecido(x.n, b) > parecido(a, b))});
     }
     return {res, mal: res.filter(r => !r.ok).length, nL: L.length, nS: sge.length};
   }
