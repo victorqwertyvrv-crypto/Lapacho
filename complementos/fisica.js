@@ -21,7 +21,7 @@
 
   const HERR = {
     graf: "«Graficar funciones» de Lapacho (en Herramientas), para proyectar los gráficos de posición y velocidad en función del tiempo",
-    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques y plano inclinado",
+    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo y péndulo",
     calc: "«Calculadora con unidades» de Lapacho (en Herramientas), para hacer las cuentas sin perder las unidades",
     tabla: "«Tabla periódica» de Lapacho (en Herramientas)"
   };
@@ -416,7 +416,7 @@
       if (k < 0) k = D.length - 1;
       const extra = [...B.txt];
       if (L.some(x => x.id === "cine") && a !== "7") extra.push("- Con «Graficar funciones» de Lapacho se proyectan los gráficos de posición en función del tiempo de un MRU y de un MRUV: se lee la velocidad como la pendiente de la recta y se compara con lo que anticiparon.");
-      if (L.some(x => x.id === "emec" || x.id === "din")) extra.push("- Con «Simulaciones de física» de Lapacho (plano inclinado o caída libre) se cambia una variable por vez; antes de cada prueba anticipan el resultado con la fórmula y después lo comparan con lo que muestra la simulación.");
+      if (L.some(x => x.id === "emec" || x.id === "din")) extra.push("- Con «Simulaciones de física» de Lapacho (plano inclinado, caída libre, tiro oblicuo o péndulo) se cambia una variable por vez; antes de cada prueba anticipan el resultado con la fórmula y después lo comparan con lo que muestra la simulación.");
       D.splice(k + 1, 0, ...extra);
       o.desarrollo = D.join("\n");
     }

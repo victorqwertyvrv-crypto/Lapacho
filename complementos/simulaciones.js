@@ -19,8 +19,9 @@
   const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"})[c]);
   const n2 = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString("es-AR", {minimumFractionDigits: d, maximumFractionDigits: d});
   const G = 9.8, DT = 1000 / 60;
-  const SIMS = {caida: "Caída libre", choques: "Choques", plano: "Plano inclinado"};
-  const S = {W: 560, k: 1, hist: [], marcas: [], sim: "caida", alt: 20, aire: false, ma: 2, mb: 1, va: 3, vb: 0, tipo: "elastico", ang: 30, mu: 0.3, lento: false,
+  const SIMS = {caida: "Caída libre", choques: "Choques", plano: "Plano inclinado", tiro: "Tiro oblicuo", pendulo: "Péndulo"};
+  const GR = {tierra: ["Tierra", 9.8], luna: ["Luna", 1.6], marte: ["Marte", 3.7]};
+  const S = {W: 560, k: 1, hist: [], marcas: [], sim: "caida", alt: 20, aire: false, ma: 2, mb: 1, va: 3, vb: 0, tipo: "elastico", ang: 30, mu: 0.3, v0: 20, angt: 45, larg: 1, amp: 30, gr: "tierra", ante: null, lento: false,
     corre: false, pausa: false, t: 0, acc: 0, ult: 0, raf: 0, eng: null, cuerpos: {}, info: {}, umbral: null};
 
   function oscuro(){ const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme:dark)").matches); }
@@ -52,7 +53,7 @@
           <p id="lp-sim-marca" class="lp-sim-marca"></p>
           <div id="lp-sim-datos" class="lp-sim-datos"></div>
         </div>
-        <p class="hint">Las simulaciones usan matter.js, una librería libre que trabaja en este teléfono. Son aproximadas: al lado de lo que mide la simulación va la cuenta de la carpeta.</p>
+        <p class="hint">Las simulaciones se calculan en este dispositivo. Son aproximadas: al lado de lo que mide la simulación va la cuenta de la carpeta.</p>
       </div></div>`;
     (document.getElementById("app") || document.body).appendChild(d);
     d.addEventListener("input", e => {
@@ -60,7 +61,7 @@
       const v = e.target.type === "checkbox" ? e.target.checked : e.target.type === "range" || e.target.type === "number" ? parseFloat(String(e.target.value).replace(",", ".")) : e.target.value;
       if (typeof v === "number" && !isFinite(v)) return;
       S[k] = v;
-      const o = $id("lp-sim-o-" + k); if (o) o.textContent = k === "mu" ? n2(v) : String(v);
+      const o = $id("lp-sim-o-" + k); if (o) o.textContent = k === "mu" ? n2(v) : String(v).replace(".", ",");
       armar();
     });
     d.addEventListener("close", () => { parar(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
@@ -69,12 +70,15 @@
   function controles(){
     const C = $id("lp-sim-ctrl"); if (!C) return;
     const num = (k, t, min, max, paso) => `<div class="f"><label for="lp-sim-${k}">${t}</label><input id="lp-sim-${k}" type="number" inputmode="decimal" min="${min}" max="${max}" step="${paso}" value="${S[k]}" data-lpsimv="${k}"></div>`;
-    const rango = (k, t, min, max, paso, u) => `<div class="f"><label for="lp-sim-${k}">${t}: <b id="lp-sim-o-${k}">${k === "mu" ? n2(S[k]) : S[k]}</b>${u}</label><input id="lp-sim-${k}" type="range" min="${min}" max="${max}" step="${paso}" value="${S[k]}" data-lpsimv="${k}"></div>`;
+    const rango = (k, t, min, max, paso, u) => `<div class="f"><label for="lp-sim-${k}">${t}: <b id="lp-sim-o-${k}">${k === "mu" ? n2(S[k]) : String(S[k]).replace(".", ",")}</b>${u}</label><input id="lp-sim-${k}" type="range" min="${min}" max="${max}" step="${paso}" value="${S[k]}" data-lpsimv="${k}"></div>`;
     if (S.sim === "caida") C.innerHTML = `<div class="lp-sim-fila"><div class="f"><label for="lp-sim-alt">Altura</label><select id="lp-sim-alt" data-lpsimv="alt">${[5, 10, 20, 45].map(h => `<option value="${h}"${+S.alt === h ? " selected" : ""}>${h} m</option>`).join("")}</select></div>
       <label class="lp-sim-chk"><input type="checkbox" data-lpsimv="aire"${S.aire ? " checked" : ""}> Con aire</label></div>`;
     else if (S.sim === "choques") C.innerHTML = `<div class="lp-sim-grid">${num("ma", "Masa del carrito A (kg)", 0.5, 10, 0.5)}${num("va", "Velocidad de A (m/s)", -6, 6, 0.5)}${num("mb", "Masa del carrito B (kg)", 0.5, 10, 0.5)}${num("vb", "Velocidad de B (m/s)", -6, 6, 0.5)}</div>
       <div class="seg" role="group" aria-label="Tipo de choque"><button type="button" data-lpsim="tipo" data-lpsimk="elastico" aria-pressed="${S.tipo === "elastico"}">Elástico (rebotan)</button><button type="button" data-lpsim="tipo" data-lpsimk="plastico" aria-pressed="${S.tipo === "plastico"}">Plástico (siguen juntos)</button></div>
       <p class="hint">La velocidad es positiva hacia la derecha y negativa hacia la izquierda.</p>`;
+    else if (S.sim === "tiro") C.innerHTML = `<div class="lp-sim-grid">${rango("v0", "Velocidad inicial", 5, 40, 1, " m/s")}${rango("angt", "Ángulo", 15, 85, 1, "°")}</div>`;
+    else if (S.sim === "pendulo") C.innerHTML = `<div class="lp-sim-grid">${rango("larg", "Largo del hilo", 0.5, 2.5, 0.25, " m")}${rango("amp", "Ángulo inicial", 5, 60, 1, "°")}</div>
+      <div class="lp-sim-fila"><div class="f"><label for="lp-sim-gr-s">Lugar</label><select id="lp-sim-gr-s" data-lpsimv="gr">${Object.entries(GR).map(([k, [n, g]]) => `<option value="${k}"${S.gr === k ? " selected" : ""}>${n} (g = ${n2(g, 1)} m/s²)</option>`).join("")}</select></div></div>`;
     else C.innerHTML = `<div class="lp-sim-grid">${rango("ang", "Ángulo", 5, 60, 1, "°")}${rango("mu", "Rozamiento (μ)", 0, 0.8, 0.05, "")}</div>`;
   }
 
@@ -88,6 +92,9 @@
   }
   const pared = (x, y, w, h, o) => window.Matter.Bodies.rectangle(x, y, w, h, Object.assign({isStatic: true}, o || {}));
 
+  /* tiro oblicuo: la cuenta de la carpeta, sin aire (desde la versión 220) */
+  function enTiro(o, t){ const r = o.ang * Math.PI / 180, vx = o.v * Math.cos(r), v0y = o.v * Math.sin(r); return {x: vx * t, y: Math.max(0, v0y * t - G * t * t / 2), vx, vy: v0y - G * t}; }
+  function deTiro(o){ const r = o.ang * Math.PI / 180, T = 2 * o.v * Math.sin(r) / G; return {T, R: o.v * Math.cos(r) * T, H: (o.v * Math.sin(r)) ** 2 / (2 * G)}; }
   function armar(){
     const M = window.Matter; if (!M || !$id("lp-sim-cv")) return;
     limpiar();
@@ -119,6 +126,16 @@
       M.Body.setVelocity(A, vel(S.va)); M.Body.setVelocity(B, vel(S.vb));
       S.cuerpos = {A, B}; S.info = {esc, y, ma, mb, va: Math.max(-6, Math.min(6, +S.va || 0)), vb: Math.max(-6, Math.min(6, +S.vb || 0)), e, chocaron: false, cada: 0.5};
       M.Events.on(E, "collisionStart", () => { if (!S.info.chocaron){ S.info.chocaron = true; S.info.tc = S.t; } });
+    } else if (S.sim === "tiro"){
+      const o = {v: Math.max(5, Math.min(40, +S.v0 || 20)), ang: Math.max(15, Math.min(85, +S.angt || 45))}, d = deTiro(o), H = S.hecho;
+      if (H && (H.v !== o.v || H.ang !== o.ang)) S.ante = H;
+      /* la escala depende solo de la velocidad: así, al cambiar el ángulo se comparan los dos tiros */
+      S.info = Object.assign({o, piso: 330, x0: 50, esc: 480 / (o.v * o.v / G), fin: false, cada: d.T > 2.4 ? 0.5 : 0.25}, d);
+      S.cuerpos = {p: enTiro(o, 0)};
+    } else if (S.sim === "pendulo"){
+      const L = Math.max(0.5, Math.min(2.5, +S.larg || 1)), a0 = Math.max(5, Math.min(60, +S.amp || 30)) * Math.PI / 180, g = (GR[S.gr] || GR.tierra)[1];
+      S.info = {L, a0, g, esc: 104, T: 2 * Math.PI * Math.sqrt(L / g), E: g * L * (1 - Math.cos(a0)), cruces: [], fin: false};
+      S.cuerpos = {a: a0, w: 0};
     } else {
       const esc = 50, th = Math.max(5, Math.min(60, +S.ang || 30)) * Math.PI / 180, mu = Math.max(0, Math.min(0.8, +S.mu || 0));
       E.gravity.y = 1; E.gravity.scale = G * esc / 1e6;
@@ -182,7 +199,7 @@
   function dibujar(){
     const cv = $id("lp-sim-cv"); if (!cv || !S.eng) return;
     const c = col(), I = S.info, W = S.W;
-    const V = lienzo(cv, W, k => S.sim === "choques" ? {y0: I.y - 122 - 66 * k, alto: 134 + 118 * k} : {y0: 0, alto: 450}), {ctx, k, fs} = V;
+    const V = lienzo(cv, W, k => S.sim === "choques" ? {y0: I.y - 122 - 66 * k, alto: 134 + 118 * k} : S.sim === "tiro" ? {y0: 62 - 22 * k, alto: 286 + 60 * k} : S.sim === "pendulo" ? {y0: 0, alto: 330 + 28 * k} : {y0: 0, alto: 450}), {ctx, k, fs} = V;
     const sg = `${n2(I.cada, I.cada === 0.5 ? 1 : 2)} s`;
     if (S.sim === "caida"){
       const {piso, esc, h} = I, xr = 84;
@@ -221,7 +238,9 @@
         if (Math.abs(vv) < 0.05){ if (x > -20 && x < W + 20) ctx.fillText("quieto", Math.max(34 * k, Math.min(W - 34 * k, x)), ya + 5 * k); }
         else if (x > -40 && x < W + 40){ const d = vv * 22; flecha(ctx, x, ya, x + d, ya, cc, 4); ctx.textAlign = vv > 0 ? "right" : "left"; ctx.fillText(`${n2(Math.abs(vv), 1)} m/s`, Math.max(vv > 0 ? 58 * k : 4, Math.min(W - (vv > 0 ? 4 : 58 * k), x - Math.sign(vv) * 6)), ya + 5 * k); }
       });
-    } else {
+    } else if (S.sim === "tiro") dibujarTiro(ctx, c, k, fs);
+    else if (S.sim === "pendulo") dibujarPendulo(ctx, c, k, fs);
+    else {
       const {th, u, desliza, pie, L, lado, mu} = I, {blk} = S.cuerpos, nn = {x: Math.sin(th), y: -Math.cos(th)};
       const p1 = {x: pie.x - u.x * L, y: pie.y - u.y * L};
       ctx.fillStyle = c.suelo; ctx.fillRect(0, 435, W, 15);
@@ -240,12 +259,52 @@
     grafico(c);
     const p = $id("lp-sim-marca"), txt = S.marcas.length ? `Las siluetas marcan la posición cada ${sg}.` : ""; if (p && p.textContent !== txt) p.textContent = txt;
   }
+  function dibujarTiro(ctx, c, k, fs){
+    const I = S.info, W = S.W, X = m => I.x0 + m * I.esc, Y = m => I.piso - m * I.esc, p = S.cuerpos.p, rm = I.o.v ** 2 / G;
+    const curva = (o, hasta) => { ctx.beginPath(); for (let i = 0; i <= 60; i++){ const q = enTiro(o, hasta * i / 60); if (i) ctx.lineTo(X(q.x), Y(q.y)); else ctx.moveTo(X(q.x), Y(q.y)); } ctx.stroke(); };
+    ctx.fillStyle = c.suelo; ctx.fillRect(0, I.piso, W, 10);
+    const d = pasoLindo(rm, k > 1.4 ? 4 : 6); ctx.font = fs(13); ctx.textAlign = "center"; ctx.lineWidth = 1.5; ctx.strokeStyle = ctx.fillStyle = c.muted;
+    for (let m = 0; m <= rm * 1.02; m += d){ ctx.beginPath(); ctx.moveTo(X(m), I.piso + 10); ctx.lineTo(X(m), I.piso + 16); ctx.stroke(); ctx.fillText(`${n2(m, d < 1 ? 1 : 0)} m`, X(m), I.piso + 16 + 14 * k); }
+    ctx.save(); ctx.setLineDash([3, 7]); ctx.lineWidth = 2;
+    const A = S.ante; if (A && (A.v !== I.o.v || A.ang !== I.o.ang)){ ctx.save(); ctx.beginPath(); ctx.rect(0, -400, W, I.piso + 400); ctx.clip(); curva(A, deTiro(A).T); ctx.restore(); }
+    ctx.restore();
+    if (S.t){ ctx.strokeStyle = c.verde; ctx.lineWidth = 2.5; curva(I.o, Math.min(S.t / 1000, I.T)); }
+    S.marcas.forEach(m => { ctx.beginPath(); ctx.arc(X(m[0]), Y(m[1]), 7, 0, 7); ctx.fillStyle = c.sup; ctx.fill(); ctx.strokeStyle = c.verde; ctx.lineWidth = 2; ctx.stroke(); });
+    if (I.fin){
+      ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(I.R / 2), Y(I.H)); ctx.lineTo(X(I.R / 2), I.piso); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = c.ink; ctx.font = fs(14, 1); ctx.textAlign = "center"; ctx.fillText(`altura máxima ${n2(I.H, 1)} m`, Math.max(80 * k, Math.min(W - 80 * k, X(I.R / 2))), Y(I.H) - 14);
+      ctx.fillText(`alcance ${n2(I.R, 1)} m`, Math.max(58 * k, Math.min(W - 58 * k, X(I.R))), I.piso + 16 + 32 * k);
+    }
+    const x = X(p.x), y = Y(p.y); ctx.beginPath(); ctx.arc(x, y, 10, 0, 7); ctx.fillStyle = c.verde; ctx.fill();
+    if (!I.fin){
+      const z = 90 / I.o.v, ax = p.vx * z, ay = -p.vy * z;
+      flecha(ctx, x, y, x + ax, y, c.azul, 4); flecha(ctx, x, y, x, y + ay, c.rojo, 4);
+      ctx.font = fs(15, 1); ctx.fillStyle = c.azul; ctx.textAlign = "left"; if (ax > 12) ctx.fillText("vₓ", Math.min(W - 18 * k, x + ax + 4), y + 5 * k);
+      ctx.fillStyle = c.rojo; ctx.textAlign = "right"; if (Math.abs(ay) > 14) ctx.fillText("vᵧ", x - 8, y + ay * 0.8 + 5 * k);
+    }
+  }
+  function dibujarPendulo(ctx, c, k, fs){
+    const I = S.info, W = S.W, l = I.L * I.esc, ox = W / 2, oy = 36, {a, w} = S.cuerpos, x = ox + l * Math.sin(a), y = oy + l * Math.cos(a), yb = oy + l;
+    ctx.fillStyle = c.suelo; ctx.fillRect(ox - 90, oy - 12, 180, 12);
+    ctx.save(); ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]);
+    ctx.beginPath(); ctx.arc(ox, oy, l, Math.PI / 2 - I.a0, Math.PI / 2 + I.a0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, yb); ctx.stroke();
+    const xh = Math.min(W - 14, ox + l * Math.sin(I.a0) + 40); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(xh + 6, y); ctx.moveTo(ox, yb); ctx.lineTo(xh + 6, yb); ctx.stroke(); ctx.restore();
+    const h = I.L * (1 - Math.cos(a));
+    if (yb - y > 5){ ctx.strokeStyle = c.azul; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(xh, y); ctx.lineTo(xh, yb); ctx.stroke(); }
+    ctx.fillStyle = c.azul; ctx.font = fs(14, 1); ctx.textAlign = "right"; ctx.fillText(`h = ${n2(h)} m`, xh + 8, yb + 18 * k);
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(x, y); ctx.stroke();
+    ctx.fillStyle = c.verde; ctx.beginPath(); ctx.arc(x, y, 18, 0, 7); ctx.fill();
+    const v = I.L * w, vm = Math.sqrt(2 * I.E), z = v / (vm || 1) * 95;
+    if (Math.abs(z) > 8){ flecha(ctx, x, y, x + z * Math.cos(a), y - z * Math.sin(a), c.nar, 4); }
+    ctx.fillStyle = c.nar; ctx.font = fs(14, 1); ctx.textAlign = "left"; ctx.fillText(`v = ${n2(Math.abs(v))} m/s`, 10, 22 * k);
+  }
   /* velocidad en función del tiempo: lo que mide la simulación (línea llena) y la cuenta (línea cortada) */
   const pasoLindo = (r, n) => { const b = r / n, p = 10 ** Math.floor(Math.log10(b)), m = b / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
   function grafico(c){
     const cv = $id("lp-sim-gr"); if (!cv) return;
     const ancho = S.sim === "choques" ? 800 : 400, I = S.info, t = S.t / 1000;
-    let ser = [], teo = null, tm = 1, lo = 0, hi = 1;
+    let ser = [], teo = null, tm = 1, lo = 0, hi = 1, tit = "Velocidad (m/s)";
     if (S.sim === "caida"){
       const tt = Math.sqrt(2 * I.h / G); tm = Math.max(tt * 1.12, Math.min(t, 15)); hi = G * tt * 1.08; teo = {f: x => G * x, t: tt, n: "v = g·t"};
       ser = [[2, "nar", "5 kg", 9], [1, "azul", "1 kg", 5], [3, "verde", "pluma", 2]];
@@ -253,6 +312,12 @@
       const {ma, mb, va, vb, e} = I, vc = (ma * va + mb * vb) / (ma + mb), fa = vc + e * mb * (vb - va) / (ma + mb), fb = vc + e * ma * (va - vb) / (ma + mb), L = va > vb ? [va, vb, fa, fb, 0] : [va, vb, 0];
       lo = Math.min(...L); hi = Math.max(...L); const m = (hi - lo || 1) * 0.12; hi += m; if (lo < 0) lo -= m; tm = Math.max(4, Math.min(t, 15));
       ser = [[1, "azul", "A", 6], [2, "nar", "B", 3]];
+    } else if (S.sim === "tiro"){
+      const q = enTiro(I.o, 0); tm = I.T * 1.12; lo = -q.vy * 1.1; hi = Math.max(q.vx, q.vy) * 1.12;
+      ser = [[1, "azul", "vₓ", 4], [2, "rojo", "vᵧ", 4]];
+    } else if (S.sim === "pendulo"){
+      tit = "Energía por kg de masa (J)"; tm = I.T * 2.3; hi = I.E * 1.25; teo = {f: () => I.E, t: tm, n: "Ep + Ec"};
+      ser = [[1, "azul", "Ep", 4], [2, "nar", "Ec", 4]];
     } else {
       const a = Math.max(0, G * (Math.sin(I.th) - I.mu * Math.cos(I.th))), s = (I.L - 34 - I.lado / 2) / I.esc, tf = a > 0.02 ? Math.min(15, Math.sqrt(2 * s / a)) : 4;
       tm = tf * 1.12; hi = Math.max(1, a * tf * 1.1); teo = {f: x => a * x, t: tf, n: I.desliza ? "v = a·t" : "v = 0"};
@@ -260,14 +325,14 @@
     }
     const {ctx, k, alto, fs} = lienzo(cv, ancho, k => ({y0: 0, alto: S.sim === "choques" ? 110 + 85 * k : 322}));
     const x0 = 34 * k + 6, x1 = ancho - 12, y1 = 30 * k, y2 = alto - 38 * k, X = q => x0 + q / tm * (x1 - x0), Y = q => y2 - (q - lo) / (hi - lo) * (y2 - y1);
-    const px = pasoLindo(tm, 5), py = pasoLindo(hi - lo, 4), dec = p => p >= 1 ? 0 : p >= 0.1 ? 1 : 2;
+    const px = pasoLindo(tm, 5), py = pasoLindo(hi - lo, 4), dec = p => p >= 1 ? 0 : p >= 0.1 ? 1 : p >= 0.01 ? 2 : 3;
     ctx.lineWidth = 1; ctx.strokeStyle = c.line; ctx.fillStyle = c.muted; ctx.font = fs(12);
     ctx.textAlign = "right"; for (let q = Math.ceil(lo / py - 1e-9) * py; q <= hi + 1e-9; q += py){ ctx.beginPath(); ctx.moveTo(x0, Y(q)); ctx.lineTo(x1, Y(q)); ctx.stroke(); ctx.fillText(n2(q, dec(py)).replace(/^-/, "\u2212").replace(/^\u2212(0(,0+)?)$/, "$1"), x0 - 5, Y(q) + 4 * k); }
     ctx.textAlign = "center"; for (let q = 0; q <= tm + 1e-9; q += px){ ctx.beginPath(); ctx.moveTo(X(q), y1); ctx.lineTo(X(q), y2); ctx.stroke(); ctx.fillText(n2(q, dec(px)), X(q), y2 + 15 * k); }
     ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y1 - 6); ctx.lineTo(x0, y2); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
-    ctx.fillStyle = c.ink; ctx.font = fs(13, 1); ctx.textAlign = "left"; ctx.fillText("Velocidad (m/s)", 4, 15 * k); ctx.textAlign = "right"; ctx.fillText("Tiempo (s)", x1, alto - 6 * k);
+    ctx.fillStyle = c.ink; ctx.font = fs(13, 1); ctx.textAlign = "left"; ctx.fillText(tit, 4, 15 * k); ctx.textAlign = "right"; ctx.fillText("Tiempo (s)", x1, alto - 6 * k);
     if (teo){
-      ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(teo.t), Y(teo.f(teo.t))); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(X(0), Y(teo.f(0))); ctx.lineTo(X(teo.t), Y(teo.f(teo.t))); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = c.muted; ctx.font = fs(13); ctx.textAlign = "right"; ctx.fillText(teo.n, X(teo.t * 0.74) - 8, Y(teo.f(teo.t * 0.74)) - 4 * k);
     }
     const fin = [];
@@ -290,6 +355,19 @@
     } else if (S.sim === "choques"){
       const {A, B} = S.cuerpos; S.hist.push([t, vel(A, "x"), vel(B, "x")]);
       if (toca && t < 8) S.marcas.push([A.position.x, B.position.x]);
+    } else if (S.sim === "tiro"){
+      if (I.fin) return;
+      const tt = Math.min(t, I.T), p = S.cuerpos.p = enTiro(I.o, tt); S.hist.push([tt, p.vx, p.vy]);
+      if (toca && t < I.T) S.marcas.push([p.x, p.y]);
+      if (t >= I.T){ I.fin = true; S.hecho = Object.assign({}, I.o); }
+    } else if (S.sim === "pendulo"){
+      if (I.fin) return;
+      const b = S.cuerpos, N = 8, h = DT / 1000 / N, a1 = b.a;
+      /* primero la velocidad y después el ángulo, en pasos cortos: así la energía no se pierde ni crece */
+      for (let i = 0; i < N; i++){ b.w -= I.g / I.L * Math.sin(b.a) * h; b.a += b.w * h; }
+      if (a1 > 0 && b.a <= 0) I.cruces.push(t - DT / 1000 * (b.a / (b.a - a1)));
+      S.hist.push([t, I.g * I.L * (1 - Math.cos(b.a)), 0.5 * (I.L * b.w) ** 2]);
+      if (t >= I.T * 2.3) I.fin = true;
     } else {
       const b = S.cuerpos.blk; if (I.fin) return;
       S.hist.push([t, b.isStatic ? 0 : (b.velocity.x * I.u.x + b.velocity.y * I.u.y) / DT * 1000 / I.esc]);
@@ -327,6 +405,24 @@
         <tr><th>Energía cinética (½·m·v²)</th><td>${n2(e0)} J</td><td>${des ? n2(e1) + " J" : "—"}</td></tr></tbody></table>
         ${van ? barras(0.5 * ma * va * va, 0.5 * mb * vb * vb, des ? 0.5 * ma * ua * ua : null, 0.5 * mb * ub * ub) : ""}
         <p class="lp-sim-cta">${!van ? "Con estas velocidades los carritos no se encuentran: probá con A más rápido que B." : S.tipo === "elastico" ? "En un choque elástico se conservan la cantidad de movimiento y la energía cinética." : `En un choque plástico se conserva la cantidad de movimiento, pero se pierde energía cinética: siguen juntos a v = p/(mA+mB) = ${n2(p0 / (ma + mb))} m/s.`}</p>`;
+    } else if (S.sim === "tiro"){
+      const I = S.info, p = S.cuerpos.p, r = I.o.ang, comp = 90 - r, A = S.ante;
+      h = `<table class="lp-sim-t"><thead><tr><th><span class="sr-only">Magnitud</span></th><th>Ahora</th><th>La cuenta</th></tr></thead><tbody>
+        <tr><th>Tiempo</th><td>${n2(Math.min(t, I.T))} s</td><td>de vuelo: 2·v₀·sen θ / g = ${n2(I.T)} s</td></tr>
+        <tr><th>Distancia horizontal</th><td>${n2(p.x, 1)} m</td><td>alcance: v₀ₓ·t = ${n2(I.R, 1)} m</td></tr>
+        <tr><th>Altura</th><td>${n2(p.y, 1)} m</td><td>máxima: v₀ᵧ² / (2·g) = ${n2(I.H, 1)} m</td></tr>
+        <tr><th>Velocidad horizontal vₓ</th><td>${n2(p.vx, 1)} m/s</td><td>v₀·cos θ, no cambia</td></tr>
+        <tr><th>Velocidad vertical vᵧ</th><td>${n2(p.vy, 1).replace("-", "\u2212")} m/s</td><td>v₀·sen θ − g·t</td></tr></tbody></table>
+        <p class="lp-sim-cta">${r === 45 ? "Con 45° se logra el mayor alcance para esta velocidad." : comp >= 15 ? `Probá después con ${comp}°: ¿llega más lejos, más cerca o al mismo lugar?` : "Casi vertical: sube mucho y avanza poco."}${A && (A.v !== I.o.v || A.ang !== I.o.ang) ? ` La línea de puntos es el tiro anterior (${n2(A.v, 0)} m/s, ${n2(A.ang, 0)}°).` : ""} No se tiene en cuenta el aire.</p>`;
+    } else if (S.sim === "pendulo"){
+      const I = S.info, b = S.cuerpos, ep = I.g * I.L * (1 - Math.cos(b.a)), ec = 0.5 * (I.L * b.w) ** 2, C = I.cruces, med = C.length > 1 ? (C[C.length - 1] - C[0]) / (C.length - 1) : null;
+      h = `<div class="lp-sim-bs" aria-hidden="true"><p>Energía del péndulo por cada kg de masa</p><div class="lp-sim-bf"><span>Ep y Ec</span><div class="lp-sim-b"><i style="width:${ep / (ep + ec) * 100}%;background:${col().azul}"></i><i style="width:${ec / (ep + ec) * 100}%;background:${col().nar}"></i></div><span>${n2(ep + ec)} J</span></div></div>
+        <table class="lp-sim-t"><tbody>
+        <tr><th>Energía potencial Ep = m·g·h</th><td>${n2(ep)} J</td></tr>
+        <tr><th>Energía cinética Ec = ½·m·v²</th><td>${n2(ec)} J</td></tr>
+        <tr><th>Período medido</th><td>${med ? n2(med) + " s" : "falta una oscilación completa"}</td></tr>
+        <tr><th>Período (cuenta)</th><td>T = 2π·√(L/g) = ${n2(I.T)} s</td></tr></tbody></table>
+        <p class="lp-sim-cta">${I.a0 > 0.36 ? "La cuenta del período vale para ángulos chicos: con más de 20° el medido da un poco más largo." : "El período depende del largo del hilo y de la gravedad, no de la masa."} Sin rozamiento, la suma de las dos energías no cambia.</p>`;
     } else {
       const {esc, th, mu, u, desliza, ini, fin} = S.info, {blk} = S.cuerpos;
       const a = Math.max(0, G * (Math.sin(th) - mu * Math.cos(th)));
@@ -351,8 +447,8 @@
     if (S.corre && !S.pausa){
       S.acc += Math.min(100, ahora - (S.ult || ahora)) * (S.lento ? 0.25 : 1);
       let k = 0;
-      while (S.acc >= DT && k < 6){ window.Matter.Engine.update(S.eng, DT); S.t += DT; S.acc -= DT; k++; registrar(); }
-      if (S.t > 15000 || (S.sim === "choques" && S.cuerpos.A && [S.cuerpos.A, S.cuerpos.B].every(b => b.position.x < -60 || b.position.x > S.W + 60)) || (S.sim === "plano" && S.info.fin) || (S.sim === "caida" && S.cuerpos.lista && S.cuerpos.lista.every(o => o.tl != null) && S.t > 600)){
+      while (S.acc >= DT && k < 6){ if (S.sim !== "tiro" && S.sim !== "pendulo") window.Matter.Engine.update(S.eng, DT); S.t += DT; S.acc -= DT; k++; registrar(); }
+      if ((S.t > 15000 && S.sim !== "pendulo") || (S.sim === "choques" && S.cuerpos.A && [S.cuerpos.A, S.cuerpos.B].every(b => b.position.x < -60 || b.position.x > S.W + 60)) || (S.sim !== "caida" && S.info.fin) || (S.sim === "caida" && S.cuerpos.lista && S.cuerpos.lista.every(o => o.tl != null) && S.t > 600)){
         S.corre = false; botones();
       }
     }
@@ -365,6 +461,7 @@
     if (p){ p.disabled = !S.corre; p.textContent = S.pausa ? "Seguir" : "Pausar"; }
     if (l) l.setAttribute("aria-pressed", String(!!S.lento));
     const cv = $id("lp-sim-cv"); if (cv) cv.setAttribute("aria-label", `Simulación: ${SIMS[S.sim]}. Los valores están en la tabla de abajo.`);
+    const gr = $id("lp-sim-gr"); if (gr) gr.setAttribute("aria-label", S.sim === "pendulo" ? "Gráfico de la energía potencial y cinética en función del tiempo" : "Gráfico de la velocidad en función del tiempo");
     const cs = $id("lp-sim-cvs"); if (cs) cs.dataset.sim = S.sim;
   }
   async function preparar(){
@@ -435,6 +532,6 @@
     document.head.appendChild(s);
   }
 
-  window.lpAcceso({id: "btn-sim", nombre: "Simulaciones de física", sub: "Caída libre, choques y plano inclinado para proyectar", refs: ["btn-funciones", "btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
-    ruta: {id: "simulaciones", d: "Simulaciones para proyectar: caída libre, choques y plano inclinado, con las cuentas al lado.", p: [[/simulac(ion|iones)|simulador|caida libre|plano inclinado|choques?( elastico| plastico)?|cantidad de movimiento|phet/, 6]]}});
+  window.lpAcceso({id: "btn-sim", nombre: "Simulaciones de física", sub: "Caída libre, choques, plano inclinado, tiro oblicuo y péndulo", refs: ["btn-funciones", "btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
+    ruta: {id: "simulaciones", d: "Simulaciones para proyectar: caída libre, choques, plano inclinado, tiro oblicuo y péndulo, con las cuentas al lado.", p: [[/simulac(ion|iones)|simulador|caida libre|plano inclinado|tiro oblicuo|pendulo|choques?( elastico| plastico)?|cantidad de movimiento|phet/, 6]]}});
 })();
