@@ -2165,4 +2165,7 @@
     catch (e) { try { window.registrarError && window.registrarError("fisica", e, "aviso"); } catch (e2) {} return o; }
   };
   window.lpFisicaTemas = tema => temas(norm(tema)).map(x => x.id);
+  /* Al abrir, la página ya completó las sugerencias sin este complemento ni actualidad.js: se arman de nuevo.
+     Los campos que el docente cambió no se tocan. */
+  try { if (document.getElementById("materia").value) refresh(); } catch (e) { try { window.registrarError("fisica.abrir", e, "aviso"); } catch (e2) {} }
 })();

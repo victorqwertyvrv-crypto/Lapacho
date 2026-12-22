@@ -133,10 +133,14 @@
     if (porBloqueo && d.hidden === false && avisada) {
       d.classList.remove("lp-ov-pulso"); void d.offsetWidth; d.classList.add("lp-ov-pulso");
     }
+    /* con un diálogo abierto, lo de afuera queda tapado y no se puede tocar: el aviso va adentro */
+    const dm = [...document.querySelectorAll("dialog[open]")].filter(x => x.matches(":modal")).pop() || document.body;
+    if (d.parentNode !== dm) dm.appendChild(d);
     d.hidden = false;
     if (!avisada) { avisada = true; try { d.querySelector(".lp-ov-si").focus({preventScroll: true}); } catch (e) {} }
     else if (porBloqueo && Date.now() - ultToast > 8000) { ultToast = Date.now(); try { toast("No se guardó: recargá Lapacho para seguir sin pisar los cambios de la otra ventana."); } catch (e) {} }
   }
 
-  window.lpOtraVentana = { estado: () => ({ vieja, bloqueos, vigiladas: conocidas.size }) };
+  /* «reconocer»: Lapacho recuperó datos de su base interna; no fue otra ventana. */
+  window.lpOtraVentana = { reconocer: () => { if (!vieja) { conocidas.clear(); leerTodo().forEach((v, k) => conocidas.set(k, v)); } }, estado: () => ({ vieja, bloqueos, vigiladas: conocidas.size }) };
 })();
