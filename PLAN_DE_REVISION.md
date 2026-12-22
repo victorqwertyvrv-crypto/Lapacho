@@ -24,7 +24,7 @@ Primero lo que puede hacer perder datos o dar un número equivocado; después lo
 | 0 | Copias de seguridad, notas, períodos, lista del curso y banco de preguntas | Hecha (versiones 198 a 200) |
 | 1 | Junta y cargos, licencias, plan de descanso y colectivos TESA y Exprebus | Hecha (versión 201) |
 | 2 | Cambio de año: «Tu día», avisos, agenda, cierre del curso, calendario 2027, efemérides y archivos `.ics` | Hecha (versión 202) |
-| 3 | Mi curso: asistencia y porcentajes, alerta de riesgo, grupos, conducta, libro de temas, familias, «Para entregar» y carga en SGE | Pendiente |
+| 3 | Mi curso: asistencia y porcentajes, alerta de riesgo, grupos, conducta, libro de temas, familias, «Para entregar» y carga en SGE | Hecha (versión 203) |
 | 4 | Mi legajo: antigüedad, cargos, declaración jurada, actas, carpeta digital, capacitaciones y trámites («¿Me corresponde?») | Pendiente |
 | 5 | Guardado: Google Drive, IndexedDB, PIN, copia cifrada, dos ventanas abiertas, falta de espacio, uso sin conexión y actualización | Pendiente |
 | 6 | Planificar: clase, secuencia, proyecto y anual en todas las materias y años; coherencia del texto, tiempos y fechas | Pendiente |

@@ -1,6 +1,6 @@
 /* Lapacho: gráficos de notas y asistencia del curso (desde la versión 152 aligerada).
    En Cursos › Asistencia y en Cursos › Notas suma «Ver gráficos del curso». Arma, con lo que ya está cargado:
-   - Asistencia por clase: qué porcentaje del curso estuvo presente cada día (llegar tarde cuenta como presente).
+   - Asistencia por clase: qué porcentaje del curso estuvo presente cada día (llegar tarde o retirarse antes cuenta como presente).
    - Notas por evaluación: el promedio del curso en cada evaluación y qué porcentaje aprobó.
    - Promedios del período: cuántos estudiantes hay en cada franja de nota, con la línea de aprobación.
    Se elige el período o todo el año. Cada gráfico tiene debajo los datos en una tabla, para leerlos sin mirar
@@ -28,7 +28,7 @@
     const filas = [];
     fs.forEach(f => {
       const m = c.asis[f] || {}; let pres = 0, marc = 0, aus = 0;
-      als.forEach(id => { const v = m[id]; if (!v) return; marc++; if (v === "P" || v === "T") pres++; else if (v === "A") aus++; });
+      als.forEach(id => { const v = m[id]; if (!v) return; marc++; if (v === "P" || v === "T" || v === "R") pres++; else if (v === "A") aus++; });
       if (marc) filas.push({f, pres, aus, marc, pct: pres / marc * 100});
     });
     return filas;
@@ -55,8 +55,9 @@
       return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null;
     }).filter(x => x != null);
     const mx = maxN(c), franjas = [];
-    for (let k = 1; k <= mx; k++) franjas.push({desde: k, hasta: k + 1, n: 0});
-    proms.forEach(x => { const i = Math.min(mx - 1, Math.max(0, Math.floor(x) - 1)); franjas[i].n++; });
+    const paso = mx > 20 ? Math.ceil(mx / 10) : 1, lo = paso === 1 ? 1 : 0; /* escalas largas (de 100), en diez franjas */
+    for (let k = 0; k < Math.ceil(mx / paso); k++) franjas.push({desde: lo + k * paso, hasta: lo + (k + 1) * paso, n: 0});
+    proms.forEach(x => { const i = Math.min(franjas.length - 1, Math.max(0, Math.floor((x - lo) / paso))); franjas[i].n++; });
     return {proms, franjas};
   }
 
@@ -100,8 +101,8 @@
         <details><summary>Ver los datos</summary><table class="lp-gc-tab"><thead><tr><th>Evaluación</th><th>Promedio</th><th>Aprobó</th><th>Con nota</th></tr></thead><tbody>${N.map(x => `<tr><td>${esc(x.t)}${x.f ? ` <small>${fechaCorta(x.f)}</small>` : ""}</td><td>${fmt(x.prom, 1)}</td><td>${fmt(x.pctAp)} %</td><td>${x.n}</td></tr>`).join("")}</tbody></table></details>` : `<p class="hint">Todavía no hay notas cargadas en este período.</p>`}
       </section>
       <section class="lp-gc-sec"><h3>Promedios ${G.per === "todo" ? "del año" : "del período"}</h3>
-        ${R.proms.length ? `<p class="lp-gc-res">${debajo ? `<b>${debajo}</b> de ${R.proms.length} ${debajo === 1 ? "estudiante tiene" : "estudiantes tienen"} promedio por debajo de ${fmt(ap, 1)}.` : `Los ${R.proms.length} estudiantes con nota tienen ${fmt(ap, 1)} o más.`}</p><div class="lp-gc-g" id="lp-gc-prom"></div>
-        <details><summary>Ver los datos</summary><table class="lp-gc-tab"><thead><tr><th>Promedio</th><th>Estudiantes</th></tr></thead><tbody>${R.franjas.map(x => `<tr><td>${x.desde} a ${x.hasta === maxN(c) + 1 ? x.desde : "menos de " + x.hasta}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></details>` : `<p class="hint">Todavía no hay promedios en este período.</p>`}
+        ${R.proms.length ? `<p class="lp-gc-res">${debajo ? `<b>${debajo}</b> de ${R.proms.length} estudiantes ${debajo === 1 ? "tiene" : "tienen"} promedio por debajo de ${fmt(ap, 1)}.` : `Los ${R.proms.length} estudiantes con nota tienen ${fmt(ap, 1)} o más.`}</p><div class="lp-gc-g" id="lp-gc-prom"></div>
+        <details><summary>Ver los datos</summary><table class="lp-gc-tab"><thead><tr><th>Promedio</th><th>Estudiantes</th></tr></thead><tbody>${R.franjas.map(x => `<tr><td>${x.desde} a ${x.hasta === maxN(c) + 1 ? x.desde : x.hasta >= maxN(c) ? maxN(c) : "menos de " + x.hasta}</td><td>${x.n}</td></tr>`).join("")}</tbody></table></details>` : `<p class="hint">Todavía no hay promedios en este período.</p>`}
       </section>`;
     window.lpLib("uplot").then(() => dibujar(c, A, N, R)).catch(() => {
       P.querySelectorAll(".lp-gc-g").forEach(g => { g.innerHTML = `<p class="hint">No se pudo cargar el dibujo del gráfico. Los datos están en «Ver los datos».</p>`; });
@@ -140,11 +141,11 @@
     }
     const g3 = $id("lp-gc-prom");
     if (g3 && R.proms.length){
-      const ap = aprob(c), xs = R.franjas.map(x => x.desde + 0.5);
+      const ap = aprob(c), xs = R.franjas.map(x => (x.desde + x.hasta) / 2), lo = R.franjas[0].desde, tope = R.franjas[R.franjas.length - 1].hasta;
       const linea = {hooks: {draw: [u => { const ctx = u.ctx, x = u.valToPos(ap, "x", true); ctx.save(); ctx.strokeStyle = col.warn; ctx.setLineDash([6, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, u.bbox.top); ctx.lineTo(x, u.bbox.top + u.bbox.height); ctx.stroke(); ctx.restore(); }]}};
       G.graficos.push(new U(Object.assign(base(g3, 200), {
-        scales: {x: {time: false, range: [1, maxN(c) + 1]}, y: {range: (u, a, b) => [0, Math.max(3, b + 1)]}},
-        axes: [eje(col, {splits: () => R.franjas.map(x => x.desde).concat(maxN(c) + 1), values: (u, v) => v.map(x => x > maxN(c) ? "" : String(x)), grid: {show: false}}), eje(col, {size: 34, values: (u, v) => v.map(x => Number.isInteger(x) ? String(x) : "")})],
+        scales: {x: {time: false, range: [lo, tope]}, y: {range: (u, a, b) => [0, Math.max(3, b + 1)]}},
+        axes: [eje(col, {splits: () => R.franjas.map(x => x.desde).concat(tope), values: (u, v) => v.map(x => x > maxN(c) ? "" : String(x)), grid: {show: false}}), eje(col, {size: 34, values: (u, v) => v.map(x => Number.isInteger(x) ? String(x) : "")})],
         series: [{}, {label: "Estudiantes", stroke: col.ambar, fill: col.ambar + "aa", width: 1, paths: bars || undefined, points: {show: !bars}}],
         plugins: [linea]
       }), [xs, R.franjas.map(x => x.n)], g3));
