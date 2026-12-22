@@ -134,6 +134,7 @@
           <div class="pi-ctrl"><button type="button" class="btn btn-primary" data-lprt="revela">${op.length ? "Mostrar la respuesta" : "Ya respondieron"}</button></div>`;
       } else {
         h += op.length ? `<p class="pi-sub">Respuesta correcta: <b>${LETRAS[ok] || ""}</b> ${esc(op[ok] || "")}</p>` : `<p class="pi-sub">Es una pregunta para responder con palabras: vos decidís si la respuesta del equipo está bien.</p>`;
+        if (typeof window.lpExplicacion === "function") h += window.lpExplicacion(q);
         h += `<div class="pi-ctrl"><span class="pi-lbl">¿Acertó el ${E}?</span><button type="button" class="btn btn-primary" data-lprt="si">Sí, acertó</button><button type="button" class="btn" data-lprt="no">No</button></div>`;
       }
       return h;
