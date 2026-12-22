@@ -31,7 +31,7 @@ Primero lo que puede hacer perder datos o dar un número equivocado; después lo
 | 7 | Evaluar: armado de la prueba, temas A y B, claves, hoja de respuestas, corrección con foto, juegos y prácticas por QR | Hecha (versión 207) |
 | 8 | Documentos: Word, PDF y Excel de todas las herramientas; páginas cortadas, tablas, fórmulas como imagen y símbolos | Hecha (versión 208) |
 | 9 | Pantallas: celular chico, letra grande, teclado, lector de pantalla y contraste | Hecha (versión 209) |
-| 10 | Datos y fuentes: escuelas, líneas urbanas, normativa, biblioteca, noticias y enlaces caídos | Pendiente |
+| 10 | Datos y fuentes: escuelas, líneas urbanas, normativa, biblioteca, noticias y enlaces caídos | Hecha en parte (versión 210): faltan los enlaces, ver «Dudas abiertas» |
 
 La etapa 2 fue antes que las demás por el cambio de año.
 
@@ -44,7 +44,12 @@ La etapa 2 fue antes que las demás por el cambio de año.
 
 ## Dudas abiertas
 
-- Inicio de clases 2027 en Tucumán: un resumen de prensa dice 1 de marzo. Falta confirmarlo con el calendario oficial, junto con el receso y el cierre. Hasta entonces la app usa el 1 de marzo, avisa que falta confirmarlo y calcula los períodos en forma aproximada.
-- Días no laborables con fines turísticos de 2027: sin norma confirmada.
-- Escala de puntaje vigente (Decreto 292/5 de 2026): sin texto oficial.
+- Calendario 2027 de Tucumán: la ministra confirmó a la prensa que las clases empiezan el lunes 1 de marzo. Falta la resolución, con el receso de invierno y el cierre. Hasta entonces la app usa el 1 de marzo y calcula los períodos en forma aproximada.
+- Días no laborables con fines turísticos de 2027 y posible traslado del 20 de noviembre: sin norma publicada al 13/12/2026, según la prensa.
+- Escala de puntaje vigente (Decreto 292/5 de 2026): el decreto está confirmado, pero los valores de sus anexos no se pudieron leer.
+- Ley 10.007 (permutas entre interinos): conocida solo por la prensa. Falta el texto oficial.
+- Sueldo de diciembre de 2026 con 6,1 % y ayuda de $200.000: anuncio para estatales, según la prensa. No se encontró una nota que lo confirme para docentes de gestión privada.
+- Enlaces: desde el entorno de trabajo no se pueden abrir los sitios de educ.ar, argentina.gob.ar, el Ministerio, colectucus.com.ar, Drive ni los diarios. Se controló que las direcciones estén bien escritas, no que las páginas sigan en línea. Hay que probarlos desde una computadora común.
+- Recorridos urbanos y horarios de TESA y Exprebus: se controló que los datos estén completos, no que sigan vigentes.
+- Escuelas sin ubicación (cinco): N.º 172 y Media de La Cañada (Graneros), N.º 78 y SRTIC El Mollar (Leales) y Madre Mercedes Pacheco (Chicligasta). El punto del padrón era de otro lugar con el mismo nombre. Cocha Molle y El Sunchal quedaron con el punto aproximado de Arcadia y Bella Vista.
 - «Cierre del año»: las fechas y las tareas son las de 2026. Hay que renovarlas cuando salga el calendario 2027.
