@@ -21,7 +21,7 @@
 
   const HERR = {
     graf: "«Graficar funciones» de Lapacho (en Herramientas), para proyectar los gráficos de posición y velocidad en función del tiempo",
-    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo y péndulo",
+    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas y circuitos",
     calc: "«Calculadora con unidades» de Lapacho (en Herramientas), para hacer las cuentas sin perder las unidades",
     tabla: "«Tabla periódica» de Lapacho (en Herramientas)"
   };
@@ -83,7 +83,7 @@
       f: a => a === "8" ? ["V = I \\cdot R", "P = V \\cdot I"] : ["V = I \\cdot R", "P = V \\cdot I", "E = P \\cdot t"],
       v: a => "V es la tensión (V), I la intensidad de corriente (A), R la resistencia (Ω) y P la potencia (W)" + (a === "8" ? "" : "; E es la energía consumida (kWh) y t el tiempo de uso (h)"),
       p: () => "Un caloventor de 2000 W funciona 3 horas por día. ¿Cuántos kWh consume en un mes de 30 días? Si el kWh cuesta 150 pesos, ¿cuánto suma a la factura de luz? Conectado a 220 V, ¿qué corriente circula por el cable?",
-      h: ["calc"]},
+      h: ["sim", "calc"]},
     {id: "emag", re: /electromagnet|induccion|campo magnetico/,
       f: () => ["\\phi = B \\cdot A", "\\epsilon = -\\frac{\\Delta \\phi}{\\Delta t}"],
       v: () => "φ es el flujo magnético (Wb), B el campo magnético (T), A la superficie de la espira (m²), ε la tensión inducida (V) y Δt el tiempo en que cambia el flujo (s); el signo menos indica que la corriente inducida se opone al cambio (ley de Lenz)",
@@ -93,7 +93,7 @@
       f: () => ["v = \\lambda \\cdot f", "T = \\frac{1}{f}"],
       v: () => "v es la velocidad de propagación (m/s), λ la longitud de onda (m), f la frecuencia (Hz) y T el período (s); en el aire, el sonido viaja a unos 340 m/s",
       p: () => "En una tormenta, el trueno se escucha 6 segundos después de ver el rayo. ¿A qué distancia cayó? (velocidad del sonido en el aire: 340 m/s) Una nota musical de 440 Hz, ¿qué longitud de onda tiene en el aire?",
-      h: ["calc"]},
+      h: ["sim", "calc"]},
     {id: "optica", re: /optica|\bluz\b|refraccion/,
       f: () => ["n = \\frac{c}{v}", "n_1 \\cdot \\operatorname{sen}\\theta_1 = n_2 \\cdot \\operatorname{sen}\\theta_2"],
       v: () => "n es el índice de refracción (sin unidad), c la velocidad de la luz en el vacío (300 000 km/s), v la velocidad de la luz en el medio y θ₁ y θ₂ los ángulos que forman los rayos con la normal",
@@ -417,6 +417,8 @@
       const extra = [...B.txt];
       if (L.some(x => x.id === "cine") && a !== "7") extra.push("- Con «Graficar funciones» de Lapacho se proyectan los gráficos de posición en función del tiempo de un MRU y de un MRUV: se lee la velocidad como la pendiente de la recta y se compara con lo que anticiparon.");
       if (L.some(x => x.id === "emec" || x.id === "din")) extra.push("- Con «Simulaciones de física» de Lapacho (plano inclinado, caída libre, tiro oblicuo o péndulo) se cambia una variable por vez; antes de cada prueba anticipan el resultado con la fórmula y después lo comparan con lo que muestra la simulación.");
+      if (L.some(x => x.id === "elec")) extra.push("- Con «Simulaciones de física» de Lapacho (circuito) conectan dos lámparas en serie y después en paralelo: antes de cerrar el interruptor anticipan cuál va a brillar más y calculan la corriente con la ley de Ohm.");
+      if (L.some(x => x.id === "ondas")) extra.push("- Con «Simulaciones de física» de Lapacho (ondas) cambian la frecuencia y anticipan qué pasa con la longitud de onda y con la velocidad; después lo comparan con λ = v / f.");
       D.splice(k + 1, 0, ...extra);
       o.desarrollo = D.join("\n");
     }
@@ -1162,7 +1164,7 @@
     relat: "armar una infografía para la cartelera sobre la basura espacial que dejan los satélites, como los del GPS, y cómo se intenta evitarla",
     astro: "organizar una observación del cielo nocturno y relevar las luces del barrio que impiden ver las estrellas, con propuestas para reducirlas"
   };
-  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
+  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
   /* clase 2 de la secuencia: una medición concreta del tema, con los sensores del celular (phyphox) cuando sirven (desde la versión 179) */
   const MEDIR = {
     cine: {cel: true, t: "con el «Cronómetro acústico» (arranca con un aplauso y para con otro) miden cuánto tarda una pelota que rueda en recorrer 5 m marcados con tiza, repiten tres veces y calculan la rapidez media en m/s"},

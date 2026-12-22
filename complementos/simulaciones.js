@@ -19,9 +19,10 @@
   const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"})[c]);
   const n2 = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString("es-AR", {minimumFractionDigits: d, maximumFractionDigits: d});
   const G = 9.8, DT = 1000 / 60;
-  const SIMS = {caida: "Caída libre", choques: "Choques", plano: "Plano inclinado", tiro: "Tiro oblicuo", pendulo: "Péndulo"};
+  const SIMS = {caida: "Caída libre", choques: "Choques", plano: "Plano inclinado", tiro: "Tiro oblicuo", pendulo: "Péndulo", ondas: "Ondas", circuito: "Circuito"};
+  const SIN_MOTOR = ["tiro", "pendulo", "ondas", "circuito"];
   const GR = {tierra: ["Tierra", 9.8], luna: ["Luna", 1.6], marte: ["Marte", 3.7]};
-  const S = {W: 560, k: 1, hist: [], marcas: [], sim: "caida", alt: 20, aire: false, ma: 2, mb: 1, va: 3, vb: 0, tipo: "elastico", ang: 30, mu: 0.3, v0: 20, angt: 45, larg: 1, amp: 30, gr: "tierra", ante: null, lento: false,
+  const S = {W: 560, k: 1, hist: [], marcas: [], sim: "caida", alt: 20, aire: false, ma: 2, mb: 1, va: 3, vb: 0, tipo: "elastico", ang: 30, mu: 0.3, v0: 20, angt: 45, larg: 1, amp: 30, gr: "tierra", ante: null, am: 0.3, fr: 1, ve: 2, con: "serie", vo: 6, r1: 20, r2: 40, cerr: false, lento: false,
     corre: false, pausa: false, t: 0, acc: 0, ult: 0, raf: 0, eng: null, cuerpos: {}, info: {}, umbral: null};
 
   function oscuro(){ const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme:dark)").matches); }
@@ -29,7 +30,7 @@
     const cs = getComputedStyle($id("lp-sim") || document.documentElement);
     const v = k => (cs.getPropertyValue(k) || "").trim();
     return Object.assign({ink: v("--ink") || "#18211d", muted: v("--muted") || "#5a6761", line: v("--line") || "#d4dbd7", acc: v("--accent") || "#1f6b52", sup: v("--surface") || "#fff"},
-      oscuro() ? {azul: "#6db3f2", nar: "#f2a65a", verde: "#4fcf9f", rojo: "#ff8a7a", dentro: "#10201a", suelo: "#34413b"} : {azul: "#1f6fb5", nar: "#b85c00", verde: "#1f6b52", rojo: "#b3261e", dentro: "#fff", suelo: "#d9cbb3"});
+      oscuro() ? {azul: "#6db3f2", nar: "#f2a65a", verde: "#4fcf9f", rojo: "#ff8a7a", fondo: v("--surface-2") || "#17201c", dentro: "#10201a", suelo: "#34413b"} : {azul: "#1f6fb5", nar: "#b85c00", verde: "#1f6b52", rojo: "#b3261e", fondo: v("--surface-2") || "#f4f7f5", dentro: "#fff", suelo: "#d9cbb3"});
   }
 
   /* ---------- la ventana ---------- */
@@ -79,6 +80,10 @@
     else if (S.sim === "tiro") C.innerHTML = `<div class="lp-sim-grid">${rango("v0", "Velocidad inicial", 5, 40, 1, " m/s")}${rango("angt", "Ángulo", 15, 85, 1, "°")}</div>`;
     else if (S.sim === "pendulo") C.innerHTML = `<div class="lp-sim-grid">${rango("larg", "Largo del hilo", 0.5, 2.5, 0.25, " m")}${rango("amp", "Ángulo inicial", 5, 60, 1, "°")}</div>
       <div class="lp-sim-fila"><div class="f"><label for="lp-sim-gr-s">Lugar</label><select id="lp-sim-gr-s" data-lpsimv="gr">${Object.entries(GR).map(([k, [n, g]]) => `<option value="${k}"${S.gr === k ? " selected" : ""}>${n} (g = ${n2(g, 1)} m/s²)</option>`).join("")}</select></div></div>`;
+    else if (S.sim === "ondas") C.innerHTML = `<div class="lp-sim-grid">${rango("am", "Amplitud", 0.1, 0.5, 0.1, " m")}${rango("fr", "Frecuencia", 0.5, 2, 0.25, " Hz")}</div>
+      <div class="lp-sim-fila"><div class="f"><label for="lp-sim-ve">Soga</label><select id="lp-sim-ve" data-lpsimv="ve">${[[1, "Floja"], [2, "Tensa"], [4, "Muy tensa"]].map(([v, n]) => `<option value="${v}"${+S.ve === v ? " selected" : ""}>${n} (la onda va a ${v} m/s)</option>`).join("")}</select></div></div>`;
+    else if (S.sim === "circuito") C.innerHTML = `<div class="seg" role="group" aria-label="Conexión de las lámparas"><button type="button" data-lpsim="con" data-lpsimk="serie" aria-pressed="${S.con === "serie"}">En serie</button><button type="button" data-lpsim="con" data-lpsimk="paralelo" aria-pressed="${S.con === "paralelo"}">En paralelo</button></div>
+      <div class="lp-sim-grid">${rango("vo", "Tensión de la pila", 1.5, 12, 1.5, " V")}${rango("r1", "Lámpara 1", 10, 100, 10, " Ω")}${rango("r2", "Lámpara 2", 10, 100, 10, " Ω")}</div>`;
     else C.innerHTML = `<div class="lp-sim-grid">${rango("ang", "Ángulo", 5, 60, 1, "°")}${rango("mu", "Rozamiento (μ)", 0, 0.8, 0.05, "")}</div>`;
   }
 
@@ -136,6 +141,15 @@
       const L = Math.max(0.5, Math.min(2.5, +S.larg || 1)), a0 = Math.max(5, Math.min(60, +S.amp || 30)) * Math.PI / 180, g = (GR[S.gr] || GR.tierra)[1];
       S.info = {L, a0, g, esc: 104, T: 2 * Math.PI * Math.sqrt(L / g), E: g * L * (1 - Math.cos(a0)), cruces: [], fin: false};
       S.cuerpos = {a: a0, w: 0};
+    } else if (S.sim === "ondas"){
+      const A = Math.max(0.1, Math.min(0.5, +S.am || 0.3)), f = Math.max(0.5, Math.min(2, +S.fr || 1)), v = +S.ve || 2;
+      S.info = {A, f, v, la: v / f, xb: 2, x0: 40, esc: 62, tm: Math.max(8 / v, 2 / v + 3 / f), fin: false};
+      S.cuerpos = {y: 0};
+    } else if (S.sim === "circuito"){
+      const V = Math.max(1.5, Math.min(12, +S.vo || 6)), r1 = Math.max(10, Math.min(100, +S.r1 || 20)), r2 = Math.max(10, Math.min(100, +S.r2 || 40)), se = S.con === "serie";
+      const calc = V => { const i1 = se ? V / (r1 + r2) : V / r1, i2 = se ? i1 : V / r2; return {i1, i2, it: se ? i1 : i1 + i2, v1: i1 * r1, v2: i2 * r2}; };
+      S.info = {V, r1, r2, se, calc, off: [0, 0, 0], fin: false}; S.cuerpos = calc(S.cerr ? V : 0);
+      const m = calc(V); S.hist = S.cerr ? [[0, 0, 0, 0], [V, m.i1, m.i2, m.it]] : [];
     } else {
       const esc = 50, th = Math.max(5, Math.min(60, +S.ang || 30)) * Math.PI / 180, mu = Math.max(0, Math.min(0.8, +S.mu || 0));
       E.gravity.y = 1; E.gravity.scale = G * esc / 1e6;
@@ -161,6 +175,8 @@
       if (!desliza) M.Body.setStatic(blk, true);
     }
     dibujar(); datos();
+    /* el circuito cerrado sigue andando al cambiar una resistencia: se ve el efecto en el momento */
+    if (S.sim === "circuito" && S.cerr){ S.corre = true; S.ult = 0; S.raf = requestAnimationFrame(paso); }
     botones();
   }
 
@@ -199,7 +215,7 @@
   function dibujar(){
     const cv = $id("lp-sim-cv"); if (!cv || !S.eng) return;
     const c = col(), I = S.info, W = S.W;
-    const V = lienzo(cv, W, k => S.sim === "choques" ? {y0: I.y - 122 - 66 * k, alto: 134 + 118 * k} : S.sim === "tiro" ? {y0: 62 - 22 * k, alto: 286 + 60 * k} : S.sim === "pendulo" ? {y0: 0, alto: 330 + 28 * k} : {y0: 0, alto: 450}), {ctx, k, fs} = V;
+    const V = lienzo(cv, W, k => S.sim === "choques" ? {y0: I.y - 122 - 66 * k, alto: 134 + 118 * k} : S.sim === "tiro" ? {y0: 62 - 22 * k, alto: 286 + 60 * k} : S.sim === "pendulo" ? {y0: 0, alto: 330 + 28 * k} : S.sim === "ondas" ? {y0: 0, alto: 118 + 62 * (I.A < 0.35 ? 0.8 : 1) + 78 * k} : S.sim === "circuito" ? {y0: 60 - 26 * k, alto: 296 + 26 * k} : {y0: 0, alto: 450}), {ctx, k, fs} = V;
     const sg = `${n2(I.cada, I.cada === 0.5 ? 1 : 2)} s`;
     if (S.sim === "caida"){
       const {piso, esc, h} = I, xr = 84;
@@ -240,6 +256,8 @@
       });
     } else if (S.sim === "tiro") dibujarTiro(ctx, c, k, fs);
     else if (S.sim === "pendulo") dibujarPendulo(ctx, c, k, fs);
+    else if (S.sim === "ondas") dibujarOnda(ctx, c, k, fs);
+    else if (S.sim === "circuito") dibujarCircuito(ctx, c, k, fs);
     else {
       const {th, u, desliza, pie, L, lado, mu} = I, {blk} = S.cuerpos, nn = {x: Math.sin(th), y: -Math.cos(th)};
       const p1 = {x: pie.x - u.x * L, y: pie.y - u.y * L};
@@ -257,7 +275,7 @@
       ctx.fillStyle = c.acc; ctx.font = fs(15, 1); ctx.textAlign = "right"; if (!desliza) ctx.fillText("Se queda quieto", W - 8, 20 * k);
     }
     grafico(c);
-    const p = $id("lp-sim-marca"), txt = S.marcas.length ? `Las siluetas marcan la posición cada ${sg}.` : ""; if (p && p.textContent !== txt) p.textContent = txt;
+    const p = $id("lp-sim-marca"), txt = S.sim === "circuito" ? "Los puntos muestran el sentido convencional de la corriente: cuanto más rápido van, más corriente circula." : S.marcas.length ? `Las siluetas marcan la posición cada ${sg}.` : ""; if (p && p.textContent !== txt) p.textContent = txt;
   }
   function dibujarTiro(ctx, c, k, fs){
     const I = S.info, W = S.W, X = m => I.x0 + m * I.esc, Y = m => I.piso - m * I.esc, p = S.cuerpos.p, rm = I.o.v ** 2 / G;
@@ -299,12 +317,60 @@
     if (Math.abs(z) > 8){ flecha(ctx, x, y, x + z * Math.cos(a), y - z * Math.sin(a), c.nar, 4); }
     ctx.fillStyle = c.nar; ctx.font = fs(14, 1); ctx.textAlign = "left"; ctx.fillText(`v = ${n2(Math.abs(v))} m/s`, 10, 22 * k);
   }
+  const enOnda = (I, x, t) => t * I.v > x ? I.A * Math.sin(2 * Math.PI * I.f * (t - x / I.v)) : 0;
+  function dibujarOnda(ctx, c, k, fs){
+    const I = S.info, W = S.W, t = Math.min(S.t / 1000, I.tm), ez = 130, ym = 34 * k + 16 + I.A * ez, X = m => I.x0 + m * I.esc, Y = m => ym - m * ez, frente = Math.min(8, I.v * t);
+    ctx.strokeStyle = c.line; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(I.x0, ym); ctx.lineTo(X(8), ym); ctx.stroke();
+    ctx.strokeStyle = c.azul; ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.beginPath();
+    for (let i = 0; i <= 320; i++){ const x = i / 40, y = Y(enOnda(I, x, t)); if (i) ctx.lineTo(X(x), y); else ctx.moveTo(X(x), y); } ctx.stroke();
+    ctx.fillStyle = c.muted; ctx.beginPath(); ctx.arc(X(0), Y(enOnda(I, 0, t)), 7, 0, 7); ctx.fill();
+    /* longitud de onda entre las dos últimas crestas que entraron */
+    const cr = []; for (let n = 0; ; n++){ const x = I.v * (t - (n + 0.25) / I.f); if (x < 0) break; if (x <= 8) cr.push(x); }
+    ctx.textAlign = "center"; ctx.font = fs(15, 1);
+    if (cr.length > 1){
+      const [b, a] = cr, y = Y(I.A) - 12; ctx.fillStyle = c.rojo; flecha(ctx, X((a + b) / 2), y, X(a), y, c.rojo, 2.5); flecha(ctx, X((a + b) / 2), y, X(b), y, c.rojo, 2.5);
+      ctx.fillStyle = c.rojo; ctx.fillText(`λ = ${n2(I.la)} m`, Math.max(50 * k, Math.min(W - 50 * k, X((a + b) / 2))), y - 8);
+    }
+    const yb = Y(enOnda(I, I.xb, t)), base = Y(-I.A) + 14;
+    ctx.save(); ctx.setLineDash([4, 5]); ctx.strokeStyle = c.nar; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(I.xb), Y(I.A)); ctx.lineTo(X(I.xb), Y(-I.A)); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = c.nar; ctx.beginPath(); ctx.arc(X(I.xb), yb, 10, 0, 7); ctx.fill();
+    ctx.fillStyle = c.muted; ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5; ctx.font = fs(13);
+    for (let m = 0; m <= 8; m += k > 1.4 ? 2 : 1){ ctx.beginPath(); ctx.moveTo(X(m), base); ctx.lineTo(X(m), base + 6); ctx.stroke(); ctx.fillText(m + " m", X(m), base + 6 + 14 * k); }
+    ctx.font = fs(14, 1); ctx.fillStyle = c.nar; ctx.textAlign = "left"; ctx.fillText("La cinta solo sube y baja", 10, base + 6 + 34 * k);
+    if (frente > 0 && frente < 8) flecha(ctx, X(frente), ym - 26, X(frente) + 44, ym - 26, c.azul, 4);
+  }
+  const CAMINOS = {serie: [[[70, 330], [70, 80], [490, 80], [490, 330], [70, 330]]], paralelo: [[[330, 330], [70, 330], [70, 80], [330, 80]], [[330, 80], [330, 330]], [[330, 80], [490, 80], [490, 330], [330, 330]]]};
+  function dibujarCircuito(ctx, c, k, fs){
+    const I = S.info, C = S.cuerpos, cam = CAMINOS[I.se ? "serie" : "paralelo"], cor = I.se ? [C.it] : [C.it, C.i1, C.i2];
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 4; ctx.lineJoin = "round";
+    cam.forEach(P => { ctx.beginPath(); P.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); });
+    if (S.cerr) cam.forEach((P, j) => {
+      let d = I.off[j] % 40, a = 0; ctx.fillStyle = c.rojo;
+      for (let i = 1; i < P.length; i++){ const [x1, y1] = P[i - 1], [x2, y2] = P[i], L = Math.hypot(x2 - x1, y2 - y1); while (d <= a + L){ const f = (d - a) / L; ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 5, 0, 7); ctx.fill(); d += 40; } a += L; }
+    });
+    const fondo = c.fondo;
+    ctx.fillStyle = fondo; ctx.fillRect(40, 192, 60, 26);
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(44, 192); ctx.lineTo(96, 192); ctx.stroke(); ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(55, 216); ctx.lineTo(85, 216); ctx.stroke();
+    ctx.fillStyle = c.ink; ctx.font = fs(17, 1); ctx.textAlign = "center"; ctx.fillText("+", 28, 190); ctx.fillText("−", 28, 216 + 12 * k); ctx.textAlign = "left"; ctx.font = fs(15, 1); ctx.fillText(`${n2(I.V, 1)} V`, 104, 204 + 6 * k);
+    if (!S.cerr){ ctx.fillStyle = fondo; ctx.fillRect(130, 72, 64, 16); }
+    ctx.fillStyle = c.ink; [130, 194].forEach(x => { ctx.beginPath(); ctx.arc(x, 80, 7, 0, 7); ctx.fill(); });
+    ctx.strokeStyle = c.ink; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(130, 80); if (S.cerr) ctx.lineTo(194, 80); else ctx.lineTo(186, 46); ctx.stroke();
+    const luz = (x, y, n, r, i, lx, ly, al) => {
+      const b = Math.min(1, Math.sqrt(i * i * r / 5)), R = 27;
+      if (b > 0.02){ const g = ctx.createRadialGradient(x, y, R * 0.6, x, y, R + 12 + 44 * b); g.addColorStop(0, `rgba(255,190,40,${(0.25 + 0.6 * b).toFixed(2)})`); g.addColorStop(1, "rgba(255,190,40,0)"); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R + 12 + 44 * b, 0, 7); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fillStyle = fondo; ctx.fill(); if (b > 0.02){ ctx.globalAlpha = 0.25 + 0.75 * b; ctx.fillStyle = "#ffd84d"; ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.strokeStyle = c.ink; ctx.lineWidth = 3; ctx.stroke(); const q = R * 0.7; ctx.beginPath(); ctx.moveTo(x - q, y - q); ctx.lineTo(x + q, y + q); ctx.moveTo(x + q, y - q); ctx.lineTo(x - q, y + q); ctx.stroke();
+      ctx.textAlign = al; ctx.fillStyle = n === 1 ? c.azul : c.nar; ctx.font = fs(14, 1); ctx.fillText(`${r} Ω`, lx, ly); ctx.fillText(`${n2(i)} A`, lx, ly + 18 * k);
+    };
+    if (I.se) luz(330, 80, 1, I.r1, C.i1, 330, 112 + 16 * k, "center"); else luz(330, 205, 1, I.r1, C.i1, 292, 198, "right");
+    luz(490, 205, 2, I.r2, C.i2, 452, 198, "right");
+  }
   /* velocidad en función del tiempo: lo que mide la simulación (línea llena) y la cuenta (línea cortada) */
   const pasoLindo = (r, n) => { const b = r / n, p = 10 ** Math.floor(Math.log10(b)), m = b / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
   function grafico(c){
     const cv = $id("lp-sim-gr"); if (!cv) return;
     const ancho = S.sim === "choques" ? 800 : 400, I = S.info, t = S.t / 1000;
-    let ser = [], teo = null, tm = 1, lo = 0, hi = 1, tit = "Velocidad (m/s)";
+    let ser = [], teo = null, tm = 1, lo = 0, hi = 1, tit = "Velocidad (m/s)", ejx = "Tiempo (s)";
     if (S.sim === "caida"){
       const tt = Math.sqrt(2 * I.h / G); tm = Math.max(tt * 1.12, Math.min(t, 15)); hi = G * tt * 1.08; teo = {f: x => G * x, t: tt, n: "v = g·t"};
       ser = [[2, "nar", "5 kg", 9], [1, "azul", "1 kg", 5], [3, "verde", "pluma", 2]];
@@ -318,6 +384,11 @@
     } else if (S.sim === "pendulo"){
       tit = "Energía por kg de masa (J)"; tm = I.T * 2.3; hi = I.E * 1.25; teo = {f: () => I.E, t: tm, n: "Ep + Ec"};
       ser = [[1, "azul", "Ep", 4], [2, "nar", "Ec", 4]];
+    } else if (S.sim === "ondas"){
+      tit = "Altura de la cinta (m)"; tm = I.tm * 1.03; hi = I.A * 1.35; lo = -hi; ser = [[1, "nar", "", 4]];
+    } else if (S.sim === "circuito"){
+      const m = I.calc(12); tit = "Corriente (A)"; ejx = "Tensión de la pila (V)"; tm = 12.6; hi = m.it * 1.12; teo = {f: v => I.calc(v).it, t: 12, n: ""};
+      ser = I.se ? [[3, "verde", "las dos", 4]] : [[3, "verde", "total", 4], [1, "azul", "1", 4], [2, "nar", "2", 4]];
     } else {
       const a = Math.max(0, G * (Math.sin(I.th) - I.mu * Math.cos(I.th))), s = (I.L - 34 - I.lado / 2) / I.esc, tf = a > 0.02 ? Math.min(15, Math.sqrt(2 * s / a)) : 4;
       tm = tf * 1.12; hi = Math.max(1, a * tf * 1.1); teo = {f: x => a * x, t: tf, n: I.desliza ? "v = a·t" : "v = 0"};
@@ -325,12 +396,12 @@
     }
     const {ctx, k, alto, fs} = lienzo(cv, ancho, k => ({y0: 0, alto: S.sim === "choques" ? 110 + 85 * k : 322}));
     const x0 = 34 * k + 6, x1 = ancho - 12, y1 = 30 * k, y2 = alto - 38 * k, X = q => x0 + q / tm * (x1 - x0), Y = q => y2 - (q - lo) / (hi - lo) * (y2 - y1);
-    const px = pasoLindo(tm, 5), py = pasoLindo(hi - lo, 4), dec = p => p >= 1 ? 0 : p >= 0.1 ? 1 : p >= 0.01 ? 2 : 3;
+    const px = pasoLindo(tm, 6.5), py = pasoLindo(hi - lo, 5), dec = p => p >= 1 ? 0 : p >= 0.1 ? 1 : p >= 0.01 ? 2 : 3;
     ctx.lineWidth = 1; ctx.strokeStyle = c.line; ctx.fillStyle = c.muted; ctx.font = fs(12);
     ctx.textAlign = "right"; for (let q = Math.ceil(lo / py - 1e-9) * py; q <= hi + 1e-9; q += py){ ctx.beginPath(); ctx.moveTo(x0, Y(q)); ctx.lineTo(x1, Y(q)); ctx.stroke(); ctx.fillText(n2(q, dec(py)).replace(/^-/, "\u2212").replace(/^\u2212(0(,0+)?)$/, "$1"), x0 - 5, Y(q) + 4 * k); }
     ctx.textAlign = "center"; for (let q = 0; q <= tm + 1e-9; q += px){ ctx.beginPath(); ctx.moveTo(X(q), y1); ctx.lineTo(X(q), y2); ctx.stroke(); ctx.fillText(n2(q, dec(px)), X(q), y2 + 15 * k); }
     ctx.strokeStyle = c.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y1 - 6); ctx.lineTo(x0, y2); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
-    ctx.fillStyle = c.ink; ctx.font = fs(13, 1); ctx.textAlign = "left"; ctx.fillText(tit, 4, 15 * k); ctx.textAlign = "right"; ctx.fillText("Tiempo (s)", x1, alto - 6 * k);
+    ctx.fillStyle = c.ink; ctx.font = fs(13, 1); ctx.textAlign = "left"; ctx.fillText(tit, 4, 15 * k); ctx.textAlign = "right"; ctx.fillText(ejx, x1, alto - 6 * k);
     if (teo){
       ctx.strokeStyle = c.muted; ctx.lineWidth = 2; ctx.setLineDash([7, 6]); ctx.beginPath(); ctx.moveTo(X(0), Y(teo.f(0))); ctx.lineTo(X(teo.t), Y(teo.f(teo.t))); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = c.muted; ctx.font = fs(13); ctx.textAlign = "right"; ctx.fillText(teo.n, X(teo.t * 0.74) - 8, Y(teo.f(teo.t * 0.74)) - 4 * k);
@@ -368,6 +439,11 @@
       if (a1 > 0 && b.a <= 0) I.cruces.push(t - DT / 1000 * (b.a / (b.a - a1)));
       S.hist.push([t, I.g * I.L * (1 - Math.cos(b.a)), 0.5 * (I.L * b.w) ** 2]);
       if (t >= I.T * 2.3) I.fin = true;
+    } else if (S.sim === "ondas"){
+      if (I.fin) return;
+      S.hist.push([t, S.cuerpos.y = enOnda(I, I.xb, t)]); if (t >= I.tm) I.fin = true;
+    } else if (S.sim === "circuito"){
+      const C = S.cuerpos; (I.se ? [C.it] : [C.it, C.i1, C.i2]).forEach((i, j) => { I.off[j] += 220 * i ** 0.6 * DT / 1000; });
     } else {
       const b = S.cuerpos.blk; if (I.fin) return;
       S.hist.push([t, b.isStatic ? 0 : (b.velocity.x * I.u.x + b.velocity.y * I.u.y) / DT * 1000 / I.esc]);
@@ -423,6 +499,19 @@
         <tr><th>Período medido</th><td>${med ? n2(med) + " s" : "falta una oscilación completa"}</td></tr>
         <tr><th>Período (cuenta)</th><td>T = 2π·√(L/g) = ${n2(I.T)} s</td></tr></tbody></table>
         <p class="lp-sim-cta">${I.a0 > 0.36 ? "La cuenta del período vale para ángulos chicos: con más de 20° el medido da un poco más largo." : "El período depende del largo del hilo y de la gravedad, no de la masa."} Sin rozamiento, la suma de las dos energías no cambia.</p>`;
+    } else if (S.sim === "ondas"){
+      const I = S.info, tt = Math.min(t, I.tm);
+      h = `<table class="lp-sim-t"><tbody>
+        <tr><th>Tiempo</th><td>${n2(tt)} s</td></tr>
+        <tr><th>La onda llegó hasta</th><td>${tt * I.v >= 8 ? "el final de la soga" : `x = v·t = ${n2(I.v * tt)} m`}</td></tr>
+        <tr><th>Longitud de onda (cuenta)</th><td>λ = v / f = ${n2(I.v, 0)} m/s / ${n2(I.f)} Hz = ${n2(I.la)} m</td></tr>
+        <tr><th>Período</th><td>T = 1 / f = ${n2(1 / I.f)} s: lo que tarda la cinta en subir, bajar y volver</td></tr></tbody></table>
+        <p class="lp-sim-cta">Cambiá la frecuencia: la onda no va más rápido, se acorta. La velocidad depende de la soga, no de quien la mueve.</p>`;
+    } else if (S.sim === "circuito"){
+      const I = S.info, C = S.cuerpos, f = (n, r, v, i) => `<tr><th>${n}</th><td>${n2(r, r % 1 ? 1 : 0)} Ω</td><td>${n2(v)} V</td><td>${n2(i, 3)} A</td><td>${n2(v * i)} W</td></tr>`, rt = I.se ? I.r1 + I.r2 : I.r1 * I.r2 / (I.r1 + I.r2);
+      const mas = I.r1 === I.r2 ? "Las dos brillan igual." : `Brilla más la lámpara ${I.se === (I.r1 > I.r2) ? 1 : 2}: recibe más potencia.`;
+      h = `<table class="lp-sim-t"><thead><tr><th><span class="sr-only">Parte</span></th><th>R</th><th>V</th><th>I</th><th>P = V·I</th></tr></thead><tbody>${f("Lámpara 1", I.r1, C.v1, C.i1)}${f("Lámpara 2", I.r2, C.v2, C.i2)}${f("Todo", rt, S.cerr ? I.V : 0, C.it)}</tbody></table>
+        <p class="lp-sim-cta">${!S.cerr ? "Con el interruptor abierto no circula corriente. " : mas + " "}${I.se ? `En serie la corriente es la misma y las tensiones se suman: R = R₁ + R₂ = ${n2(rt, 0)} Ω.` : `En paralelo cada lámpara recibe toda la tensión y las corrientes se suman: 1/R = 1/R₁ + 1/R₂, R = ${n2(rt, 1)} Ω.`}</p>`;
     } else {
       const {esc, th, mu, u, desliza, ini, fin} = S.info, {blk} = S.cuerpos;
       const a = Math.max(0, G * (Math.sin(th) - mu * Math.cos(th)));
@@ -447,8 +536,8 @@
     if (S.corre && !S.pausa){
       S.acc += Math.min(100, ahora - (S.ult || ahora)) * (S.lento ? 0.25 : 1);
       let k = 0;
-      while (S.acc >= DT && k < 6){ if (S.sim !== "tiro" && S.sim !== "pendulo") window.Matter.Engine.update(S.eng, DT); S.t += DT; S.acc -= DT; k++; registrar(); }
-      if ((S.t > 15000 && S.sim !== "pendulo") || (S.sim === "choques" && S.cuerpos.A && [S.cuerpos.A, S.cuerpos.B].every(b => b.position.x < -60 || b.position.x > S.W + 60)) || (S.sim !== "caida" && S.info.fin) || (S.sim === "caida" && S.cuerpos.lista && S.cuerpos.lista.every(o => o.tl != null) && S.t > 600)){
+      while (S.acc >= DT && k < 6){ if (!SIN_MOTOR.includes(S.sim)) window.Matter.Engine.update(S.eng, DT); S.t += DT; S.acc -= DT; k++; registrar(); }
+      if ((S.t > 15000 && !SIN_MOTOR.includes(S.sim)) || (S.sim === "choques" && S.cuerpos.A && [S.cuerpos.A, S.cuerpos.B].every(b => b.position.x < -60 || b.position.x > S.W + 60)) || (S.sim !== "caida" && S.info.fin) || (S.sim === "caida" && S.cuerpos.lista && S.cuerpos.lista.every(o => o.tl != null) && S.t > 600)){
         S.corre = false; botones();
       }
     }
@@ -457,11 +546,12 @@
   }
   function botones(){
     const i = document.querySelector('[data-lpsim="iniciar"]'), p = document.querySelector('[data-lpsim="pausa"]'), l = document.querySelector('[data-lpsim="lento"]');
-    if (i) i.textContent = S.t > 0 || S.corre ? "Reiniciar" : "Iniciar";
+    if (i) i.textContent = S.sim === "circuito" ? (S.cerr ? "Abrir el interruptor" : "Cerrar el interruptor") : S.t > 0 || S.corre ? "Reiniciar" : "Iniciar";
+    if (l) l.hidden = S.sim === "circuito";
     if (p){ p.disabled = !S.corre; p.textContent = S.pausa ? "Seguir" : "Pausar"; }
     if (l) l.setAttribute("aria-pressed", String(!!S.lento));
     const cv = $id("lp-sim-cv"); if (cv) cv.setAttribute("aria-label", `Simulación: ${SIMS[S.sim]}. Los valores están en la tabla de abajo.`);
-    const gr = $id("lp-sim-gr"); if (gr) gr.setAttribute("aria-label", S.sim === "pendulo" ? "Gráfico de la energía potencial y cinética en función del tiempo" : "Gráfico de la velocidad en función del tiempo");
+    const gr = $id("lp-sim-gr"); if (gr) gr.setAttribute("aria-label", S.sim === "pendulo" ? "Gráfico de la energía potencial y cinética en función del tiempo" : S.sim === "ondas" ? "Gráfico de la altura de la cinta en función del tiempo" : S.sim === "circuito" ? "Gráfico de la corriente en función de la tensión de la pila" : "Gráfico de la velocidad en función del tiempo");
     const cs = $id("lp-sim-cvs"); if (cs) cs.dataset.sim = S.sim;
   }
   async function preparar(){
@@ -472,6 +562,7 @@
   }
   async function iniciar(){
     if (!window.lpLibLista("matter") && !(await preparar())) return;
+    if (S.sim === "circuito"){ S.cerr = !S.cerr; armar(); return; }
     armar();
     S.corre = true; S.pausa = false; S.ult = 0;
     cancelAnimationFrame(S.raf); S.raf = requestAnimationFrame(paso);
@@ -494,6 +585,10 @@
       case "tipo":
         S.tipo = b.dataset.lpsimk;
         document.querySelectorAll('[data-lpsim="tipo"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+        if (window.lpLibLista("matter")) armar(); return;
+      case "con":
+        S.con = b.dataset.lpsimk;
+        document.querySelectorAll('[data-lpsim="con"]').forEach(x => x.setAttribute("aria-pressed", String(x === b)));
         if (window.lpLibLista("matter")) armar(); return;
       case "iniciar": iniciar(); return;
       case "pausa": S.pausa = !S.pausa; S.ult = 0; botones(); return;
@@ -532,6 +627,6 @@
     document.head.appendChild(s);
   }
 
-  window.lpAcceso({id: "btn-sim", nombre: "Simulaciones de física", sub: "Caída libre, choques, plano inclinado, tiro oblicuo y péndulo", refs: ["btn-funciones", "btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
-    ruta: {id: "simulaciones", d: "Simulaciones para proyectar: caída libre, choques, plano inclinado, tiro oblicuo y péndulo, con las cuentas al lado.", p: [[/simulac(ion|iones)|simulador|caida libre|plano inclinado|tiro oblicuo|pendulo|choques?( elastico| plastico)?|cantidad de movimiento|phet/, 6]]}});
+  window.lpAcceso({id: "btn-sim", nombre: "Simulaciones de física", sub: "Caída, choques, plano, tiro, péndulo, ondas y circuitos", refs: ["btn-funciones", "btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
+    ruta: {id: "simulaciones", d: "Simulaciones para proyectar: caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas y circuitos, con las cuentas al lado.", p: [[/simulac(ion|iones)|simulador|caida libre|plano inclinado|tiro oblicuo|pendulo|\bondas?\b|circuitos?|en serie|en paralelo|choques?( elastico| plastico)?|cantidad de movimiento|phet/, 6]]}});
 })();
