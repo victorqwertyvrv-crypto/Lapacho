@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-e5981d79b1.js">
-<link rel="preload" as="script" href="app-db28d7ccb8.js">
+<link rel="preload" as="script" href="app-a823a18784.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-4f800d4244.css">
+<link rel="stylesheet" href="estilo-b212144170.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -593,17 +593,17 @@
       <div class="seg lc-tabs" role="group" aria-label="Qué querés hacer"><button type="button" data-lctab="calc" aria-pressed="true">Calcular una licencia</button><button type="button" data-lctab="plan" aria-pressed="false">Plan de descanso</button></div>
       <label class="lc-horw" id="lc-horw" hidden=""><input type="checkbox" id="lc-hor"><span>Contar como libres los días en que no tenés clases<small>Según tu horario de Mi curso y tus cargos, tenés clases el <span id="lc-hor-d"></span>.</small></span></label>
       <div id="lc-calc">
-      <p class="hint">Elegí la licencia y el día en que empieza. Lapacho cuenta los días como dice la norma (corridos o hábiles), salta los feriados cuando corresponde y te dice qué día volvés. En las que podés ubicar vos, como asuntos particulares o la donación de sangre, te muestra las fechas que dan más días seguidos sin clases.</p>
-      <div class="cfg-grid">
+      <div class="cfg-grid lc-form">
         <div class="f full"><label for="lc-tipo">Licencia</label><select id="lc-tipo"></select></div>
         <div class="f"><label for="lc-desde">Desde</label><input id="lc-desde" type="date"></div>
         <div class="f"><label for="lc-n">Días</label><input id="lc-n" type="number" min="1" max="400" inputmode="numeric"></div>
       </div>
-      <div id="lc-res" aria-live="polite"></div>
+      <p class="sr-only" id="lc-voz" role="status"></p>
+      <div id="lc-res"></div>
       <div id="lc-mej"></div>
       </div>
       <div id="lc-plan" hidden=""></div>
-      <p class="hint" id="lc-fuente"></p>
+      <details class="lt-como"><summary>De dónde salen estos datos</summary><p class="hint" id="lc-fuente"></p></details>
     </div>
   </dialog>
 
@@ -822,7 +822,7 @@
   </dialog>
 </div>
 <script src="datos-e5981d79b1.js"></script>
-<script src="app-db28d7ccb8.js"></script>
+<script src="app-a823a18784.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
