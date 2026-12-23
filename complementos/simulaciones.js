@@ -19,8 +19,15 @@
   const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"})[c]);
   const n2 = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString("es-AR", {minimumFractionDigits: d, maximumFractionDigits: d});
   const G = 9.8, DT = 1000 / 60;
-  const SIMS = {caida: "Caída libre", choques: "Choques", plano: "Plano inclinado", tiro: "Tiro oblicuo", pendulo: "Péndulo", ondas: "Ondas", circuito: "Circuito", luz: "Luz", flota: "Flotación", equil: "Equilibrio térmico", calent: "Calentar agua", iman: "Imán y bobina", nucleos: "Semidesintegración", orbita: "Órbitas"};
-  const SIN_MOTOR = ["tiro", "pendulo", "ondas", "circuito", "luz", "flota", "equil", "calent", "iman", "nucleos", "orbita"];
+  const SIMS = {caida: "Caída libre", choques: "Choques", plano: "Plano inclinado", tiro: "Tiro oblicuo", pendulo: "Péndulo", ondas: "Ondas", circuito: "Circuito", luz: "Luz", flota: "Flotación", equil: "Equilibrio térmico", calent: "Calentar agua", iman: "Imán y bobina", nucleos: "Semidesintegración", orbita: "Órbitas", rusa: "Montaña rusa", foto: "Efecto fotoeléctrico", relat: "Reloj de luz"};
+  const SIN_MOTOR = ["tiro", "pendulo", "ondas", "circuito", "luz", "flota", "equil", "calent", "iman", "nucleos", "orbita", "rusa", "foto", "relat"];
+  /* trabajo de extracción (eV), de tabla y redondeado */
+  const METAL = {cesio: ["Cesio", 2.1], sodio: ["Sodio", 2.3], calcio: ["Calcio", 2.9], cinc: ["Cinc", 4.3]};
+  /* montaña rusa: la salida está en x = 0, el valle en 35 m, la loma en 55 m y el final plano desde los 75 m */
+  const pista = (h1, h2) => x => x < 35 ? [h1 * (1 - Math.sin(Math.PI * x / 70)), -h1 * Math.PI / 70 * Math.cos(Math.PI * x / 70)] : x < 75 ? [h2 * (1 - Math.cos(Math.PI * (x - 35) / 20)) / 2, h2 * Math.PI / 40 * Math.sin(Math.PI * (x - 35) / 20)] : [0, 0];
+  /* color aproximado de cada longitud de onda, para el dibujo */
+  const colorLuz = l => l < 380 ? "#c79bff" : l < 430 ? "#a06bff" : l < 490 ? "#4f8dff" : l < 570 ? "#4fdc6b" : l < 590 ? "#ffe14d" : l < 625 ? "#ffa53d" : "#ff5a4a";
+  const nombreLuz = l => l < 380 ? "ultravioleta" : l < 430 ? "violeta" : l < 490 ? "azul" : l < 570 ? "verde" : l < 590 ? "amarilla" : l < 625 ? "naranja" : "roja";
   /* períodos de semidesintegración; el tercer dato es la unidad en la que se muestra el tiempo */
   const ISO = {yodo: ["Yodo-131", 8, "días"], tecnecio: ["Tecnecio-99m", 6, "horas"], cesio: ["Cesio-137", 30, "años"], carbono: ["Carbono-14", 5730, "años"], uranio: ["Uranio-238", 4.5, "miles de millones de años"]};
   /* distancia media al Sol (UA) y excentricidad */
@@ -36,7 +43,7 @@
   const LIQ = {agua: ["Agua", 1000], salada: ["Agua con mucha sal", 1200], aceite: ["Aceite", 900], alcohol: ["Alcohol", 790]};
   const mil = x => Math.round(x).toLocaleString("es-AR", {useGrouping: "always"}).replace(/\./g, "\u00a0");
   const GR = {tierra: ["Tierra", 9.8], luna: ["Luna", 1.6], marte: ["Marte", 3.7]};
-  const S = {W: 560, k: 1, hist: [], marcas: [], sim: "caida", alt: 20, aire: false, ma: 2, mb: 1, va: 3, vb: 0, tipo: "elastico", ang: 30, mu: 0.3, v0: 20, angt: 45, larg: 1, amp: 30, gr: "tierra", ante: null, am: 0.3, fr: 1, ve: 2, con: "serie", vo: 6, r1: 20, r2: 40, cerr: false, m1: "aire", m2: "agua", inc: 45, laser: true, iso: "yodo", pla: "marte", ua: 2, exc: 0.5, mf: 0.5, tf: 20, cal: "agua", mc: 0.5, tc: 80, mh: 0.5, pot: 2000, t0: -20, mov: "pasa", polo: "norte", vi: 1, nv: 300, cpo: "madera", liq: "agua", vol: 1, lento: false,
+  const S = {W: 560, k: 1, hist: [], marcas: [], sim: "caida", alt: 20, aire: false, ma: 2, mb: 1, va: 3, vb: 0, tipo: "elastico", ang: 30, mu: 0.3, v0: 20, angt: 45, larg: 1, amp: 30, gr: "tierra", ante: null, am: 0.3, fr: 1, ve: 2, con: "serie", vo: 6, r1: 20, r2: 40, cerr: false, m1: "aire", m2: "agua", inc: 45, laser: true, h1: 30, h2: 20, mr: 500, roz: false, met: "sodio", lon: 400, inten: 2, prend: false, vr: 0.8, iso: "yodo", pla: "marte", ua: 2, exc: 0.5, mf: 0.5, tf: 20, cal: "agua", mc: 0.5, tc: 80, mh: 0.5, pot: 2000, t0: -20, mov: "pasa", polo: "norte", vi: 1, nv: 300, cpo: "madera", liq: "agua", vol: 1, lento: false,
     corre: false, pausa: false, t: 0, acc: 0, ult: 0, raf: 0, eng: null, cuerpos: {}, info: {}, umbral: null};
 
   function oscuro(){ const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme:dark)").matches); }
@@ -55,7 +62,7 @@
     d.className = "lib lp-sim-dlg"; d.id = "lp-sim"; d.setAttribute("aria-labelledby", "lp-sim-t");
     d.innerHTML = `<div class="lib-in"><div class="lib-head"><h2 id="lp-sim-t">Simulaciones de física</h2><button type="button" class="linkbtn" data-lpsim="cerrar">Cerrar</button></div>
       <div class="lib-in-scroll">
-        <div class="f lp-sim-elige"><label for="lp-sim-cual">Simulación</label><select id="lp-sim-cual">${[["Movimiento y energía", ["caida", "plano", "tiro", "pendulo", "choques"]], ["Ondas y luz", ["ondas", "luz"]], ["Fluidos y calor", ["flota", "equil", "calent"]], ["Electricidad y magnetismo", ["circuito", "iman"]], ["Núcleo y Universo", ["nucleos", "orbita"]]].map(([g, L]) => `<optgroup label="${g}">${L.map(k => `<option value="${k}"${k === S.sim ? " selected" : ""}>${SIMS[k]}</option>`).join("")}</optgroup>`).join("")}</select></div>
+        <div class="f lp-sim-elige"><label for="lp-sim-cual">Simulación</label><select id="lp-sim-cual">${[["Movimiento y energía", ["caida", "plano", "tiro", "pendulo", "rusa", "choques"]], ["Ondas y luz", ["ondas", "luz"]], ["Fluidos y calor", ["flota", "equil", "calent"]], ["Electricidad y magnetismo", ["circuito", "iman"]], ["Núcleo y Universo", ["nucleos", "orbita"]], ["Física moderna", ["foto", "relat"]]].map(([g, L]) => `<optgroup label="${g}">${L.map(k => `<option value="${k}"${k === S.sim ? " selected" : ""}>${SIMS[k]}</option>`).join("")}</optgroup>`).join("")}</select></div>
         <div class="seg lp-sim-tabs" role="group" aria-label="Simulación">${Object.entries(SIMS).map(([k, t]) => `<button type="button" data-lpsim="sim" data-lpsimk="${k}" aria-pressed="${k === S.sim}">${t}</button>`).join("")}</div>
         <div id="lp-sim-ctrl" class="lp-sim-ctrl"></div>
         <div class="lp-sim-panel" id="lp-sim-pantalla">
@@ -109,6 +116,9 @@
     else if (S.sim === "calent") C.innerHTML = `<div class="lp-sim-grid">${rango("mh", "Masa de agua", 0.25, 1, 0.25, " kg")}${rango("pot", "Potencia del calentador", 1000, 2500, 250, " W")}${rango("t0", "Temperatura inicial", -30, 60, 5, " °C")}</div>`;
     else if (S.sim === "iman") C.innerHTML = `<div class="lp-sim-fila">${sel("mov", "Movimiento del imán", [["pasa", "Pasa por la bobina"], ["vaiven", "Va y viene"], ["quieto", "Quieto adentro"]])}${sel("polo", "Polo de la derecha", [["norte", "Norte"], ["sur", "Sur"]])}</div>
       <div class="lp-sim-grid">${rango("vi", "Rapidez del imán", 0.5, 2, 0.25, " m/s")}${rango("nv", "Vueltas de la bobina", 100, 600, 100, "")}</div>`;
+    else if (S.sim === "rusa") C.innerHTML = `<div class="lp-sim-grid">${rango("h1", "Altura de la salida", 10, 40, 1, " m")}${rango("h2", "Altura de la loma", 5, 35, 1, " m")}${rango("mr", "Masa del carro con pasajeros", 300, 900, 100, " kg")}</div><label class="lp-sim-chk"><input type="checkbox" data-lpsimv="roz"${S.roz ? " checked" : ""}> Con rozamiento (μ = 0,15)</label>`;
+    else if (S.sim === "foto") C.innerHTML = `${rango("lon", "Longitud de onda de la luz", 200, 700, 10, " nm")}<div class="lp-sim-fila">${sel("met", "Metal de la placa", Object.entries(METAL).map(([v, [n, w]]) => [v, `${n} (hacen falta ${n2(w, 1)} eV)`]))}<div class="f"><label for="lp-sim-inten">Intensidad de la luz</label><select id="lp-sim-inten" data-lpsimv="inten">${[[1, "Poca"], [2, "Media"], [3, "Mucha"]].map(([v, n]) => `<option value="${v}"${+S.inten === v ? " selected" : ""}>${n}</option>`).join("")}</select></div></div>`;
+    else if (S.sim === "relat") C.innerHTML = rango("vr", "Velocidad de la nave", 0, 0.95, 0.05, " de la velocidad de la luz");
     else if (S.sim === "nucleos") C.innerHTML = sel("iso", "Sustancia radiactiva", Object.entries(ISO).map(([v, [n, T, u]]) => [v, `${n} (período: ${T >= 1000 ? mil(T) : String(T).replace(".", ",")} ${u})`]));
     else if (S.sim === "orbita") C.innerHTML = `${sel("pla", "Astro que gira alrededor del Sol", Object.entries(ASTRO).map(([v, [n]]) => [v, n]))}${S.pla === "propio" ? `<div class="lp-sim-grid">${rango("ua", "Distancia media al Sol", 0.4, 5, 0.1, " UA")}${rango("exc", "Excentricidad (0 es un círculo)", 0, 0.8, 0.1, "")}</div>` : ""}`;
     else C.innerHTML = `<div class="lp-sim-grid">${rango("ang", "Ángulo", 5, 60, 1, "°")}${rango("mu", "Rozamiento (μ)", 0, 0.8, 0.05, "")}</div>`;
@@ -206,6 +216,15 @@
       const en = t => { const [x, u] = pos(t), z = 1 + (x / R) ** 2; return {x, u, fl: s * fm / z ** 1.5, e: s * N * fm * 3 * x / R ** 2 * u / z ** 2.5}; };
       let top = 0; for (let i = 0; i <= 2000; i++) top = Math.max(top, Math.abs(en(i / 2000 * 0.46).e));
       S.info = {v, N, s, en, top, tm: S.mov === "vaiven" ? 0.8 : 0.46, hi: [0.05, 0.1, 0.15, 0.3, 0.6, 1.1].find(h => h >= top) || 1.2, fin: false}; S.cuerpos = en(0);
+    } else if (S.sim === "rusa"){
+      const lim = (v, a, b, d) => Math.max(a, Math.min(b, isFinite(+v) ? +v : d)), h1 = lim(S.h1, 10, 40, 30), h2 = lim(S.h2, 5, 35, 20), m = lim(S.mr, 300, 900, 500), mu = S.roz ? 0.15 : 0;
+      S.info = {h1, h2, m, mu, f: pista(h1, h2), E: m * G * h1 / 1000, tm: 12, fin: false};
+      S.cuerpos = {x: 0, v: 0, d: 0, y: h1, vv: null, vl: null, Ep: S.info.E, Ec: 0, Q: 0}; S.hist = [[0, S.info.E, 0, 0]];
+    } else if (S.sim === "foto"){
+      const [n, W] = METAL[S.met] || METAL.sodio, l = Math.max(200, Math.min(700, +S.lon || 400)), E = 1239.8 / l, Ec = E - W, f = 2998 / l;
+      S.info = {n, W, l, E, Ec: Ec > 0 ? Ec : 0, sale: Ec > 0, f, f0: W / 0.41357, cada: 0, off: 4, fin: false}; S.cuerpos = {}; S.hist = S.prend ? [[f, Math.max(0, Ec)]] : [];
+    } else if (S.sim === "relat"){
+      const b = Math.max(0, Math.min(0.95, +S.vr || 0)); S.info = {b, g: 1 / Math.sqrt(1 - b * b), tm: 10, fin: false}; S.cuerpos = {t: 0}; S.hist = [[b, S.info.g]];
     } else if (S.sim === "nucleos"){
       const [n, T, u] = ISO[S.iso] || ISO.yodo;
       /* cada núcleo se desintegra al azar, con 1/2 de probabilidad en cada período: nunca sale dos veces igual */
@@ -241,7 +260,7 @@
     }
     dibujar(); datos();
     /* el circuito cerrado sigue andando al cambiar una resistencia: se ve el efecto en el momento */
-    if (S.sim === "circuito" && S.cerr){ S.corre = true; S.ult = 0; S.raf = requestAnimationFrame(paso); }
+    if ((S.sim === "circuito" && S.cerr) || (S.sim === "foto" && S.prend)){ S.corre = true; S.ult = 0; S.raf = requestAnimationFrame(paso); }
     botones();
   }
 
@@ -280,7 +299,7 @@
   function dibujar(){
     const cv = $id("lp-sim-cv"); if (!cv || !S.eng) return;
     const c = col(), I = S.info, W = S.W;
-    const V = lienzo(cv, W, k => S.sim === "choques" ? {y0: I.y - 122 - 66 * k, alto: 134 + 118 * k} : S.sim === "tiro" ? {y0: 62 - 22 * k, alto: 286 + 60 * k} : S.sim === "pendulo" ? {y0: 0, alto: 330 + 28 * k} : S.sim === "ondas" ? {y0: 0, alto: 118 + 62 * (I.A < 0.35 ? 0.8 : 1) + 78 * k} : S.sim === "circuito" ? {y0: 60 - 26 * k, alto: 296 + 26 * k} : S.sim === "luz" ? {y0: 0, alto: 380} : S.sim === "flota" ? {y0: 74, alto: 374} : S.sim === "equil" ? {y0: 0, alto: 262 + 50 * k} : S.sim === "calent" ? {y0: 0, alto: 330 + 20 * k} : S.sim === "nucleos" ? {y0: 0, alto: 352 + 24 * k} : S.sim === "orbita" ? {y0: 0, alto: 370 + 22 * k} : S.sim === "iman" ? {y0: 14 - 8 * k, alto: 326 + 32 * k} : {y0: 0, alto: 450}), {ctx, k, fs} = V;
+    const V = lienzo(cv, W, k => S.sim === "choques" ? {y0: I.y - 122 - 66 * k, alto: 134 + 118 * k} : S.sim === "tiro" ? {y0: 62 - 22 * k, alto: 286 + 60 * k} : S.sim === "pendulo" ? {y0: 0, alto: 330 + 28 * k} : S.sim === "ondas" ? {y0: 0, alto: 118 + 62 * (I.A < 0.35 ? 0.8 : 1) + 78 * k} : S.sim === "circuito" ? {y0: 60 - 26 * k, alto: 296 + 26 * k} : S.sim === "luz" ? {y0: 0, alto: 380} : S.sim === "flota" ? {y0: 74, alto: 374} : S.sim === "equil" ? {y0: 0, alto: 262 + 50 * k} : S.sim === "calent" ? {y0: 0, alto: 330 + 20 * k} : S.sim === "rusa" ? {y0: 40 - 20 * k, alto: 236 + 82 * k} : S.sim === "foto" ? {y0: 0, alto: 330} : S.sim === "relat" ? {y0: 0, alto: 262 + 56 * k} : S.sim === "nucleos" ? {y0: 0, alto: 352 + 24 * k} : S.sim === "orbita" ? {y0: 0, alto: 370 + 22 * k} : S.sim === "iman" ? {y0: 14 - 8 * k, alto: 326 + 32 * k} : {y0: 0, alto: 450}), {ctx, k, fs} = V;
     const sg = `${n2(I.cada, I.cada === 0.5 ? 1 : 2)} s`;
     if (S.sim === "caida"){
       const {piso, esc, h} = I, xr = 84;
@@ -329,6 +348,9 @@
     else if (S.sim === "calent") dibujarCalent(ctx, c, k, fs);
     else if (S.sim === "iman") dibujarIman(ctx, c, k, fs);
     else if (S.sim === "nucleos") dibujarNucleos(ctx, c, k, fs);
+    else if (S.sim === "rusa") dibujarRusa(ctx, c, k, fs);
+    else if (S.sim === "foto") dibujarFoto(ctx, c, k, fs);
+    else if (S.sim === "relat") dibujarRelat(ctx, c, k, fs);
     else if (S.sim === "orbita") dibujarOrbita(ctx, c, k, fs);
     else {
       const {th, u, desliza, pie, L, lado, mu} = I, {blk} = S.cuerpos, nn = {x: Math.sin(th), y: -Math.cos(th)};
@@ -347,7 +369,7 @@
       ctx.fillStyle = c.acc; ctx.font = fs(15, 1); ctx.textAlign = "right"; if (!desliza) ctx.fillText("Se queda quieto", W - 8, 20 * k);
     }
     grafico(c);
-    const p = $id("lp-sim-marca"), txt = S.sim === "nucleos" ? `Hay 400 núcleos. Naranja: todavía no se desintegró. Círculo vacío: ya se desintegró. La línea cortada es la cuenta.` : S.sim === "orbita" ? "Las distancias están a escala; los tamaños del Sol y de los planetas, no. La línea verde es la órbita de la Tierra." : S.sim === "equil" ? "Cada segundo de la simulación es un minuto." : S.sim === "calent" ? "Cada segundo de la simulación son dos minutos. Se supone que todo el calor va al agua." : S.sim === "iman" ? "Va diez veces más lento que en la realidad. Las flechas verdes son la corriente en la parte de adelante de la bobina." : S.sim === "circuito" ? "Los puntos muestran el sentido convencional de la corriente: cuanto más rápido van, más corriente circula." : S.marcas.length ? `Las siluetas marcan la posición cada ${sg}.` : ""; if (p && p.textContent !== txt) p.textContent = txt;
+    const p = $id("lp-sim-marca"), txt = S.sim === "foto" ? "Las ondas cortas son fotones y las bolitas celestes, electrones. Los tamaños no están a escala. La línea cortada del gráfico es la cuenta." : S.sim === "relat" ? "Es una experiencia de pensamiento: la luz va muchísimo más lento que en la realidad para que se pueda ver." : S.sim === "nucleos" ? `Hay 400 núcleos. Naranja: todavía no se desintegró. Círculo vacío: ya se desintegró. La línea cortada es la cuenta.` : S.sim === "orbita" ? "Las distancias están a escala; los tamaños del Sol y de los planetas, no. La línea verde es la órbita de la Tierra." : S.sim === "equil" ? "Cada segundo de la simulación es un minuto." : S.sim === "calent" ? "Cada segundo de la simulación son dos minutos. Se supone que todo el calor va al agua." : S.sim === "iman" ? "Va diez veces más lento que en la realidad. Las flechas verdes son la corriente en la parte de adelante de la bobina." : S.sim === "circuito" ? "Los puntos muestran el sentido convencional de la corriente: cuanto más rápido van, más corriente circula." : S.marcas.length ? `Las siluetas marcan la posición cada ${sg}.` : ""; if (p && p.textContent !== txt) p.textContent = txt;
   }
   function dibujarTiro(ctx, c, k, fs){
     const I = S.info, W = S.W, X = m => I.x0 + m * I.esc, Y = m => I.piso - m * I.esc, p = S.cuerpos.p, rm = I.o.v ** 2 / G;
@@ -508,6 +530,56 @@
     ctx.font = fs(14, 1); ctx.fillStyle = c.nar; ctx.textAlign = "left"; ctx.fillText(`${I.N} vueltas`, X(n - 1) + 28, my - 30);
     const fr = Math.abs(C.x) > 0.004 && on ? (C.x * C.u < 0 ? "La bobina lo rechaza" : "La bobina lo atrae") : ""; if (fr){ ctx.fillStyle = c.verde; ctx.textAlign = "center"; ctx.fillText(fr, cx, 324 + 19 * k); }
   }
+  function dibujarRusa(ctx, c, k, fs){
+    const I = S.info, C = S.cuerpos, z = 5, X = x => 24 + x * z, Y = y => 246 - y * z;
+    ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(0), Y(I.h1)); ctx.lineTo(548, Y(I.h1)); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.moveTo(X(0), 262); for (let x = 0; x <= 104; x++) ctx.lineTo(X(x), Y(I.f(x)[0])); ctx.lineTo(X(104), 262); ctx.closePath(); ctx.fillStyle = c.suelo; ctx.fill();
+    ctx.beginPath(); for (let x = 0; x <= 104; x++) ctx[x ? "lineTo" : "moveTo"](X(x), Y(I.f(x)[0])); ctx.strokeStyle = c.ink; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.font = fs(13, 1); ctx.fillStyle = c.ink; ctx.textAlign = "right"; ctx.fillText(`altura de salida: ${n2(I.h1, 0)} m`, 548, Y(I.h1) - 7); ctx.textAlign = "center"; ctx.fillText(`${n2(I.h2, 0)} m`, X(55), Math.max(Y(I.h2) + 26 * k, Y(I.h2) + 22));
+    const p = I.f(C.x); ctx.save(); ctx.translate(X(C.x), Y(p[0])); ctx.rotate(-Math.atan(p[1]));
+    ctx.fillStyle = c.nar; [-9, 5].forEach(q => { ctx.beginPath(); ctx.arc(q, -24, 5, 0, 7); ctx.fill(); });
+    ctx.fillStyle = c.azul; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-20, -20, 40, 14, 4); else ctx.rect(-20, -20, 40, 14); ctx.fill();
+    ctx.fillStyle = c.ink; [-12, 12].forEach(q => { ctx.beginPath(); ctx.arc(q, -5, 5, 0, 7); ctx.fill(); }); ctx.restore();
+    /* la barra entera es la energía de la salida: solo cambia cómo se reparte */
+    const yb = 262 + 24 * k, al = 16 * k; let x = 12; ctx.font = fs(13, 1); ctx.textAlign = "left"; ctx.fillStyle = c.ink; ctx.fillText("Cómo se reparte la energía", 12, yb - 7 * k);
+    [[C.Ep, c.azul], [C.Ec, c.nar], [C.Q, c.rojo]].forEach(([e, co]) => { const w = 536 * e / I.E; ctx.fillStyle = co; ctx.fillRect(x, yb, w, al); x += w; });
+    let xl = 12; [["potencial", c.azul], ["cinética", c.nar]].concat(I.mu ? [["calor", c.rojo]] : []).forEach(([t, co]) => { ctx.fillStyle = co; ctx.fillText(t, xl, yb + al + 15 * k); xl += ctx.measureText(t).width + 18 * k; });
+  }
+  function dibujarFoto(ctx, c, k, fs){
+    const I = S.info, t = S.t / 1000 + I.off, lx = 470, ly = 46, px = 92, vf = 270, N = [2, 5, 11][+S.inten - 1] || 5, co = colorLuz(I.l), claro = "#e8f0ec";
+    /* fondo oscuro en los dos temas, para que se vean los colores de la luz */
+    ctx.fillStyle = "#13201b"; ctx.fillRect(0, 0, S.W, 330);
+    ctx.fillStyle = "#9aa9a2"; ctx.fillRect(px - 18, 84, 18, 222); ctx.fillStyle = "#5d6b65"; ctx.fillRect(px - 26, 84, 8, 222);
+    ctx.font = fs(14, 1); ctx.fillStyle = claro; ctx.textAlign = "left"; ctx.fillText(I.n, 10, 74);
+    ctx.save(); ctx.translate(lx, ly); ctx.rotate(-0.38); ctx.fillStyle = "#5d6b65"; ctx.fillRect(0, -20, 62, 40); ctx.fillStyle = S.prend ? co : "#34413b"; ctx.fillRect(-10, -24, 12, 48); ctx.restore();
+    if (S.prend){
+      const desde = Math.max(0, Math.floor((t - 12) * N));
+      for (let i = desde; i / N <= t; i++){
+        const yh = 104 + (i * 73 % 184), dx = px - lx, dy = yh - ly, L = Math.hypot(dx, dy), d = (t - i / N) * vf;
+        if (d < L){
+          const a = Math.atan2(dy, dx); ctx.save(); ctx.translate(lx + dx * d / L, ly + dy * d / L); ctx.rotate(a); ctx.strokeStyle = co; ctx.lineWidth = 2.5; ctx.beginPath();
+          for (let u = -22; u <= 0; u++){ const w = 7 * Math.sin(Math.PI * (u + 22) / 22) * Math.sin(u * 2 * Math.PI * 55 / I.l); if (u > -22) ctx.lineTo(u, w); else ctx.moveTo(u, w); } ctx.stroke(); ctx.restore();
+        } else if (I.sale){
+          const e = px + 8 + (d - L) / vf * (30 + 110 * Math.sqrt(I.Ec)); if (e < S.W + 8){ ctx.fillStyle = "#6db3f2"; ctx.beginPath(); ctx.arc(e, yh, 7, 0, 7); ctx.fill(); ctx.strokeStyle = "#0b1512"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(e - 3.5, yh); ctx.lineTo(e + 3.5, yh); ctx.stroke(); }
+        } else if (d - L < 40){ ctx.globalAlpha = 1 - (d - L) / 40; ctx.strokeStyle = co; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, yh, 4 + (d - L) / 4, -1.5, 1.5); ctx.stroke(); ctx.globalAlpha = 1; }
+      }
+    }
+    ctx.textAlign = "left"; ctx.fillStyle = claro; ctx.fillText(`Luz ${nombreLuz(I.l)}`, 10, 22 * k); 
+    if (S.prend){ ctx.textAlign = "right"; ctx.fillStyle = I.sale ? "#6db3f2" : "#ffb3a8"; ctx.fillText(I.sale ? "Salen electrones" : "No sale ningún electrón", 550, 320); }
+  }
+  function dibujarRelat(ctx, c, k, fs){
+    const I = S.info, t = S.cuerpos.t, H = 100, C = 50, y1 = 14 + 22 * k, y2 = y1 + H + 34 + 26 * k, tri = f => { const m = f % 2; return m < 1 ? m : 2 - m; };
+    const reloj = (x, y, f, co, camino) => {
+      if (camino.length > 1){ ctx.globalAlpha = 0.55; ctx.strokeStyle = co; ctx.lineWidth = 2.5; ctx.beginPath(); camino.forEach(([a, b], i) => ctx[i ? "lineTo" : "moveTo"](a, y + H - b * H)); ctx.stroke(); ctx.globalAlpha = 1; }
+      ctx.fillStyle = c.ink; ctx.fillRect(x - 24, y - 8, 48, 8); ctx.fillRect(x - 24, y + H, 48, 8); ctx.fillStyle = co; ctx.beginPath(); ctx.arc(x, y + H - tri(f) * H, 8, 0, 7); ctx.fill();
+    };
+    const traza = (f, x0, v) => { const L = []; for (let i = 0; i < f; i++) L.push([x0 + v * i, tri(i)]); L.push([x0 + v * f, tri(f)]); return L; };
+    const fq = t * C / H, fm = fq / I.g, x0 = 42, xm = x0 + I.b * C * t, g = f => { const n = Math.floor(f + 1e-6); return `${n} ${n === 1 ? "golpe" : "golpes"}`; };
+    ctx.textAlign = "left"; ctx.font = fs(14, 1); ctx.fillStyle = c.nar; ctx.fillText(`Reloj quieto: ${g(fq)}`, 12, y1 - 14); ctx.fillStyle = c.azul; ctx.fillText(`Reloj de la nave, visto desde afuera: ${g(fm)}`, 12, y2 - 26);
+    reloj(x0, y1, fq, c.nar, traza(fq, x0, 0));
+    ctx.fillStyle = c.azul; ctx.globalAlpha = 0.13; ctx.beginPath(); ctx.moveTo(xm - 34, y2 - 16); ctx.lineTo(xm + 28, y2 - 16); ctx.quadraticCurveTo(xm + 62, y2 + H / 2, xm + 28, y2 + H + 16); ctx.lineTo(xm - 34, y2 + H + 16); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = c.azul; ctx.lineWidth = 2; ctx.stroke();
+    reloj(xm, y2, fm, c.azul, traza(fm, x0, I.b * H * I.g));
+  }
   function dibujarNucleos(ctx, c, k, fs){
     const I = S.info, p = S.cuerpos.p, y0 = 8 + 24 * k;
     ctx.font = fs(15, 1); ctx.textAlign = "left"; ctx.fillStyle = c.nar; ctx.fillText(`Quedan ${S.cuerpos.q} de 400`, 14, 18 * k);
@@ -587,6 +659,12 @@
     } else if (S.sim === "luz"){
       tit = "Ángulo de refracción (°)"; ejx = "Ángulo de incidencia (°)"; tm = 92; hi = 95; const lim = I.lim ? I.lim * 180 / Math.PI : 90;
       teo = {f: x => Math.asin(Math.min(1, I.n1 / I.nr * Math.sin(Math.min(x, lim) * Math.PI / 180))) * 180 / Math.PI, t: lim, n: I.lim ? `ángulo límite: ${n2(lim, 0)}°` : "", al: true}; ser = [[1, "azul", I.r == null ? "" : `${n2(I.r * 180 / Math.PI, 0)}°`, 4]];
+    } else if (S.sim === "rusa"){
+      tit = "Energía (kJ)"; tm = Math.max(I.tm, t * 1.38); hi = I.E * 1.22; teo = {f: () => I.E, t: tm, n: "total"}; ser = [[1, "azul", "Ep", 4], [2, "nar", "Ec", 4]].concat(I.mu ? [[3, "rojo", "calor", 4]] : []);
+    } else if (S.sim === "foto"){
+      tit = "Energía de los electrones (eV)"; ejx = "Frecuencia de la luz (10¹⁴ Hz)"; tm = 15.5; hi = 4.5; teo = {f: x => Math.max(0, 0.41357 * x - I.W), t: 15.4, n: ""}; ser = [[1, "azul", I.sale ? `${n2(I.Ec, 1)} eV` : "", 4]];
+    } else if (S.sim === "relat"){
+      tit = "Cuánto se estira el tiempo (γ)"; ejx = "Velocidad (fracción de c)"; tm = 1; hi = 3.6; teo = {f: x => 1 / Math.sqrt(1 - x * x), t: 0.96, n: ""}; ser = [[1, "azul", `γ = ${n2(I.g)}`, 4]];
     } else if (S.sim === "nucleos"){
       tit = "Núcleos sin desintegrar"; ejx = `Tiempo (${I.u})`; tm = I.T * I.pm * 1.03; hi = 430; teo = {f: x => I.N * 2 ** (-x / I.T), t: I.T * I.pm, n: ""}; ser = [[1, "nar", String(S.cuerpos.q), 4]];
     } else if (S.sim === "orbita"){
@@ -624,7 +702,7 @@
     });
     /* el nombre va en la punta de cada línea; si dos quedan juntas, se corren */
     fin.sort((a, b) => a.y - b.y); let ant = -99;
-    ctx.font = fs(13, 1); fin.forEach(f => { ctx.fillStyle = c[f.cc]; ctx.beginPath(); ctx.arc(f.x, f.y, 4 * Math.min(k, 1.4), 0, 7); ctx.fill(); if (!f.n) return; let y = Math.max(f.y + 4 * k, ant + 15 * k); ant = y; const der = f.x < x1 - 56 * k; ctx.textAlign = der ? "left" : "right"; ctx.fillText(f.n, f.x + (der ? 8 : 4), der ? y : y - 4 * k - 9); });
+    ctx.font = fs(13, 1); fin.forEach(f => { ctx.fillStyle = c[f.cc]; ctx.beginPath(); ctx.arc(f.x, f.y, 4 * Math.min(k, 1.4), 0, 7); ctx.fill(); if (!f.n) return; let y = Math.max(f.y + 4 * k, ant + 15 * k); if (f.y > y2 - 3 && y > y2 - 6 * k) y = y2 - 6 * k; ant = y; const der = f.x < x1 - 56 * k; ctx.textAlign = der ? "left" : "right"; ctx.fillText(f.n, f.x + (der ? 8 : 4), der ? y : y - 4 * k - 9); });
   }
   /* una muestra por paso del motor: velocidades para el gráfico y posiciones para las siluetas */
   function registrar(){
@@ -652,6 +730,27 @@
     } else if (S.sim === "ondas"){
       if (I.fin) return;
       S.hist.push([t, S.cuerpos.y = enOnda(I, I.xb, t)]); if (t >= I.tm) I.fin = true;
+    } else if (S.sim === "rusa"){
+      if (I.fin) return;
+      const C = S.cuerpos, N = 20, h = DT / 1000 / N, ac = () => { const y = I.f(C.x)[1], q = Math.hypot(1, y); return (-G * y - I.mu * G * Math.sign(C.v)) / q; };
+      for (let i = 0; i < N && !I.fin; i++){
+        const va = C.v, xa = C.x; C.v += ac() * h / 2; C.x += C.v * h / Math.hypot(1, I.f(C.x)[1]); C.v += ac() * h / 2;
+        if (C.x < 0){ C.x = 0; C.v = 0; }
+        C.d += Math.abs(C.x - xa);
+        /* si se frena donde la pendiente no alcanza para vencer al rozamiento, queda quieto */
+        if (I.mu && va * C.v <= 0 && va && Math.abs(I.f(C.x)[1]) <= I.mu){ C.v = 0; I.fin = true; }
+        if (C.vv == null && C.x >= 35) C.vv = C.v; if (C.vl == null && C.x >= 55) C.vl = C.v;
+        if (C.x >= 100){ C.x = 100; I.fin = I.llega = true; }
+      }
+      C.y = I.f(C.x)[0];
+      /* sin rozamiento, la velocidad se ajusta a la energía para que no se corra con el paso del tiempo */
+      if (!I.mu && I.h1 - C.y > 0.05) C.v = Math.sign(C.v) * Math.sqrt(2 * G * (I.h1 - C.y));
+      C.Ep = I.m * G * C.y / 1000; C.Ec = I.m * C.v * C.v / 2000; C.Q = I.mu * I.m * G * C.d / 1000;
+      S.hist.push([t, C.Ep, C.Ec, C.Q]); if (t >= (I.mu ? 45 : 25)) I.fin = true;
+    } else if (S.sim === "foto"){
+      /* el dibujo sale del tiempo: no hay nada para guardar */
+    } else if (S.sim === "relat"){
+      if (I.fin) return; S.cuerpos.t = Math.min(I.tm, t); if (t >= I.tm) I.fin = true;
     } else if (S.sim === "nucleos"){
       if (I.fin) return;
       const p = Math.min(I.pm, t / 2.4), C = S.cuerpos; C.p = p; C.q = I.r.filter(r => r >= p).length; S.hist.push([p * I.T, C.q]);
@@ -761,6 +860,28 @@
         <tr><th>Se refleja</th><td>${I.n1 === I.nr ? "nada" : `${I.R > 0.0995 ? n2(I.R * 100, 0) : n2(I.R * 100, 1)} % de la luz`}</td></tr>
         ${I.lim ? `<tr><th>Ángulo límite</th><td>sen θ = n₂ / n₁ = ${n2(I.nr / I.n1)}, θ = ${gr(I.lim)}°</td></tr>` : ""}</tbody></table>
         <p class="lp-sim-cta">${I.n1 === I.nr ? "Es el mismo material: la luz sigue derecho." : I.total ? "Pasado el ángulo límite, toda la luz se refleja. Así viaja la luz por la fibra óptica." : I.i < 0.01 ? "De frente, la luz pasa sin desviarse." : I.nr > I.n1 ? `En el ${b[0].toLowerCase()} la luz va más lento que en el ${a[0].toLowerCase()}: el rayo se acerca a la normal.` : `En el ${b[0].toLowerCase()} la luz va más rápido que en el ${a[0].toLowerCase()}: el rayo se aleja de la normal. Probá aumentar el ángulo.`}</p>`;
+    } else if (S.sim === "rusa"){
+      const I = S.info, C = S.cuerpos, kh = v => `${n2(v, 1)} m/s (${n2(v * 3.6, 0)} km/h)`, hv = I.h1 - I.mu * 35, hl = I.h1 - I.h2 - I.mu * 55, med = v => v == null ? "…" : kh(v);
+      h = `<table class="lp-sim-t"><thead><tr><th>Lugar</th><th>La cuenta: v = √(2·g·Δh)</th><th>En la simulación</th></tr></thead><tbody>
+        <tr><th>En el valle</th><td>Δh = ${n2(I.h1, 0)} m${I.mu ? ` − ${n2(I.mu * 35)} m` : ""}<br>v = ${kh(Math.sqrt(2 * G * hv))}</td><td>${med(C.vv)}</td></tr>
+        <tr><th>Arriba de la loma</th><td>Δh = ${n2(I.h1, 0)} m − ${n2(I.h2, 0)} m${I.mu ? ` − ${n2(I.mu * 55)} m` : ""} = ${n2(hl, I.mu ? 2 : 0).replace("-", "\u2212")} m<br>${hl > 0 ? `v = ${kh(Math.sqrt(2 * G * hl))}` : hl < 0 ? "No llega: le falta energía" : "Está justo en el límite: necesita un poco más de altura para pasar"}</td><td>${C.vl == null ? (I.fin ? "No llegó" : "…") : kh(C.vl)}</td></tr>
+        <tr><th>Ahora</th><td colspan="2">a ${n2(C.y, 1)} m de altura, va a ${kh(Math.abs(C.v))}</td></tr></tbody></table>
+        <p class="lp-sim-cta">${!S.t ? "Antes de iniciar, anticipen: ¿el carro pasa la loma? ¿Y si lleva más pasajeros?" : I.mu ? `El rozamiento pasa parte de la energía a calor: es como perder 0,15 m de altura por cada metro que avanza.${I.fin && !I.llega ? " Al final el carro queda quieto y toda la energía que tenía de más terminó en calor." : ""}` : "Sin rozamiento la suma de las dos energías no cambia: el carro nunca puede subir más alto que la salida. La masa cambia la energía, pero no la velocidad."}</p>`;
+    } else if (S.sim === "foto"){
+      const I = S.info;
+      h = `<table class="lp-sim-t"><tbody>
+        <tr><th>Energía de cada fotón</th><td>E = h·f = h·c / λ = 1240 / ${n2(I.l, 0)} = ${n2(I.E)} eV</td></tr>
+        <tr><th>Para arrancar un electrón (${esc(I.n.toLowerCase())})</th><td>${n2(I.W, 1)} eV: alcanza con luz de hasta ${n2(1240 / I.W, 0)} nm</td></tr>
+        <tr><th>Energía con la que sale el electrón</th><td>${I.sale ? `Ec = ${n2(I.E)} − ${n2(I.W)} = ${n2(I.E - I.W)} eV, a unos ${mil(Math.round(593 * Math.sqrt(I.E - I.W) / 10) * 10)} km/s` : "No sale: a cada fotón no le alcanza la energía"}</td></tr></tbody></table>
+        <p class="lp-sim-cta">${!S.prend ? "Antes de encender, anticipen: ¿salen electrones? ¿Cambia algo si la luz es más intensa?" : I.sale ? "Más intensidad son más fotones: salen más electrones, pero no más rápidos. Para que salgan más rápido hay que bajar la longitud de onda." : "Aunque pongas mucha intensidad no sale ninguno: cada electrón recibe un solo fotón, y ese fotón no tiene energía suficiente. Bajá la longitud de onda."} 1 eV es la energía de un electrón que pasa por 1 V: 1,6 · 10⁻¹⁹ J.</p>`;
+    } else if (S.sim === "relat"){
+      const I = S.info;
+      h = `<table class="lp-sim-t"><tbody>
+        <tr><th>Velocidad de la nave</th><td>${n2(I.b)}·c = ${mil(I.b * 300000)} km/s</td></tr>
+        <tr><th>Cuánto se estira el tiempo</th><td>γ = 1 / √(1 − v²/c²) = 1 / √(1 − ${n2(I.b)}²) = ${n2(I.g)}</td></tr>
+        <tr><th>Si en la nave pasan 6 minutos</th><td>afuera pasan 6 · ${n2(I.g)} = ${n2(6 * I.g, 1)} minutos</td></tr>
+        <tr><th>Si el viaje dura 10 años para la Tierra</th><td>quien viaja envejece 10 / ${n2(I.g)} = ${n2(10 / I.g, 1)} años</td></tr></tbody></table>
+        <p class="lp-sim-cta">${I.b === 0 ? "Con la nave quieta los dos relojes van iguales. Subí la velocidad." : "La luz va igual de rápido en los dos relojes, pero en la nave recorre un camino más largo, en diagonal: por eso tarda más entre golpe y golpe. Quien viaja no nota nada raro en su reloj."} ${I.b > 0 && I.b <= 0.3 ? "A esta velocidad la diferencia es muy chica, y a la de un auto o un avión no se nota." : ""}</p>`;
     } else if (S.sim === "nucleos"){
       const I = S.info, C = S.cuerpos;
       h = `<table class="lp-sim-t"><thead><tr><th>Períodos</th><th>Tiempo (${I.u})</th><th>Quedan</th><th>La cuenta: 400 · (½)ⁿ</th></tr></thead><tbody>${[1, 2, 3, 4, 5].map(i => `<tr><th>${i}</th><td>${tie(I.T * i)}</td><td>${C.tras[i - 1] == null ? "…" : C.tras[i - 1]}</td><td>${C.tras[i - 1] == null ? "…" : n2(400 / 2 ** i, i > 4 ? 1 : 0)}</td></tr>`).join("")}</tbody></table>
@@ -834,13 +955,13 @@
   }
   function botones(){
     const i = document.querySelector('[data-lpsim="iniciar"]'), p = document.querySelector('[data-lpsim="pausa"]'), l = document.querySelector('[data-lpsim="lento"]');
-    if (i) i.textContent = S.sim === "circuito" ? (S.cerr ? "Abrir el interruptor" : "Cerrar el interruptor") : S.sim === "luz" ? (S.laser ? "Apagar el láser" : "Encender el láser") : S.sim === "flota" && !S.t && !S.corre ? "Soltar el cuerpo" : S.sim === "calent" && !S.t && !S.corre ? "Encender" : S.t > 0 || S.corre ? "Reiniciar" : "Iniciar";
+    if (i) i.textContent = S.sim === "foto" ? (S.prend ? "Apagar la luz" : "Encender la luz") : S.sim === "circuito" ? (S.cerr ? "Abrir el interruptor" : "Cerrar el interruptor") : S.sim === "luz" ? (S.laser ? "Apagar el láser" : "Encender el láser") : S.sim === "flota" && !S.t && !S.corre ? "Soltar el cuerpo" : S.sim === "calent" && !S.t && !S.corre ? "Encender" : S.t > 0 || S.corre ? "Reiniciar" : "Iniciar";
     if (l) l.hidden = S.sim === "circuito" || S.sim === "luz";
     if (p) p.hidden = S.sim === "luz";
     if (p){ p.disabled = !S.corre; p.textContent = S.pausa ? "Seguir" : "Pausar"; }
     if (l) l.setAttribute("aria-pressed", String(!!S.lento));
     const cv = $id("lp-sim-cv"); if (cv) cv.setAttribute("aria-label", `Simulación: ${SIMS[S.sim]}. Los valores están en la tabla de abajo.`);
-    const gr = $id("lp-sim-gr"); if (gr) gr.setAttribute("aria-label", S.sim === "pendulo" ? "Gráfico de la energía potencial y cinética en función del tiempo" : S.sim === "ondas" ? "Gráfico de la altura de la cinta en función del tiempo" : S.sim === "circuito" ? "Gráfico de la corriente en función de la tensión de la pila" : S.sim === "luz" ? "Gráfico del ángulo de refracción en función del ángulo de incidencia" : S.sim === "flota" ? "Gráfico del peso y del empuje en función del tiempo" : S.sim === "equil" ? "Gráfico de las dos temperaturas en función del tiempo" : S.sim === "calent" ? "Gráfico de la temperatura del agua en función del tiempo" : S.sim === "nucleos" ? "Gráfico de los núcleos sin desintegrar en función del tiempo" : S.sim === "orbita" ? "Gráfico de la velocidad en función del tiempo, comparada con la de la Tierra" : S.sim === "iman" ? "Gráfico de la tensión inducida en función del tiempo" : "Gráfico de la velocidad en función del tiempo");
+    const gr = $id("lp-sim-gr"); if (gr) gr.setAttribute("aria-label", S.sim === "pendulo" ? "Gráfico de la energía potencial y cinética en función del tiempo" : S.sim === "ondas" ? "Gráfico de la altura de la cinta en función del tiempo" : S.sim === "circuito" ? "Gráfico de la corriente en función de la tensión de la pila" : S.sim === "luz" ? "Gráfico del ángulo de refracción en función del ángulo de incidencia" : S.sim === "flota" ? "Gráfico del peso y del empuje en función del tiempo" : S.sim === "equil" ? "Gráfico de las dos temperaturas en función del tiempo" : S.sim === "calent" ? "Gráfico de la temperatura del agua en función del tiempo" : S.sim === "rusa" ? "Gráfico de las energías potencial y cinética en función del tiempo" : S.sim === "foto" ? "Gráfico de la energía de los electrones en función de la frecuencia de la luz" : S.sim === "relat" ? "Gráfico de cuánto se estira el tiempo en función de la velocidad" : S.sim === "nucleos" ? "Gráfico de los núcleos sin desintegrar en función del tiempo" : S.sim === "orbita" ? "Gráfico de la velocidad en función del tiempo, comparada con la de la Tierra" : S.sim === "iman" ? "Gráfico de la tensión inducida en función del tiempo" : "Gráfico de la velocidad en función del tiempo");
     const cs = $id("lp-sim-cvs"); if (cs) cs.dataset.sim = S.sim;
   }
   async function preparar(){
@@ -852,6 +973,7 @@
   async function iniciar(){
     if (!window.lpLibLista("matter") && !(await preparar())) return;
     if (S.sim === "circuito"){ S.cerr = !S.cerr; armar(); return; }
+    if (S.sim === "foto"){ S.prend = !S.prend; armar(); S.info.off = 0; return; }
     if (S.sim === "luz"){ S.laser = !S.laser; armar(); return; }
     armar();
     S.corre = true; S.pausa = false; S.ult = 0;
@@ -867,7 +989,7 @@
   }
   window.lpSimulaciones = abrir;
   /* ---------- modo aula: un botón debajo de cada paso que nombra una herramienta para proyectar ---------- */
-  const PASO_SIM = [[/\(circuito\)/, "circuito"], [/\(ondas\)/, "ondas"], [/\(luz\)/, "luz"], [/\(flotaci[oó]n\)/, "flota"], [/\(equilibrio t[eé]rmico\)/, "equil"], [/«Calentar agua»/, "calent"], [/\(im[aá]n y bobina\)/, "iman"], [/\(semidesintegraci[oó]n\)/, "nucleos"], [/\([oó]rbitas\)/, "orbita"], [/\(plano inclinado/, "plano"]];
+  const PASO_SIM = [[/\(circuito\)/, "circuito"], [/\(ondas\)/, "ondas"], [/\(luz\)/, "luz"], [/\(flotaci[oó]n\)/, "flota"], [/\(equilibrio t[eé]rmico\)/, "equil"], [/«Calentar agua»/, "calent"], [/\(im[aá]n y bobina\)/, "iman"], [/\(semidesintegraci[oó]n\)/, "nucleos"], [/\([oó]rbitas\)/, "orbita"], [/\(montaña rusa\)/, "rusa"], [/\(efecto fotoel[eé]ctrico\)/, "foto"], [/\(reloj de luz\)/, "relat"], [/\(plano inclinado/, "plano"], [/ca[ií]da libre/, "caida"], [/tiro oblicuo/, "tiro"], [/p[eé]ndulo/, "pendulo"]];
   const PASO_HERR = [[/«Graficar funciones»/, "Graficar funciones", "lpGraficarFunciones"], [/«Tabla periódica»/, "Tabla periódica", "lpTablaPeriodica"]];
   function enAula(){
     const P = $id("aula-panel"); if (!P) return;
@@ -943,6 +1065,6 @@
     document.head.appendChild(s);
   }
 
-  window.lpAcceso({id: "btn-sim", nombre: "Simulaciones de física", sub: "Movimiento, ondas, luz, calor, circuitos, imanes, núcleos y órbitas", refs: ["btn-funciones", "btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
-    ruta: {id: "simulaciones", d: "Simulaciones para proyectar: caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz, flotación, calor, imanes, semidesintegración y órbitas, con las cuentas al lado.", p: [[/simulac(ion|iones)|simulador|caida libre|plano inclinado|tiro oblicuo|pendulo|\bondas?\b|circuitos?|refraccion|reflexion|flotacion|\bflota|semidesintegracion|radiactiv|\borbitas?\b|kepler|equilibrio termico|calorimetr|cambios? de estado|induccion|\bbobina|\biman(es)?\b|empuje|en serie|en paralelo|choques?( elastico| plastico)?|cantidad de movimiento|phet/, 6]]}});
+  window.lpAcceso({id: "btn-sim", nombre: "Simulaciones de física", sub: "Movimiento, ondas, luz, calor, circuitos, imanes, núcleos, órbitas y física moderna", refs: ["btn-funciones", "btn-calc", "btn-ruido", "btn-dinam"], junto: "btn-ruido", abrir,
+    ruta: {id: "simulaciones", d: "Simulaciones para proyectar: caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz, flotación, calor, imanes, semidesintegración, órbitas, montaña rusa, efecto fotoeléctrico y reloj de luz, con las cuentas al lado.", p: [[/simulac(ion|iones)|simulador|caida libre|plano inclinado|tiro oblicuo|pendulo|\bondas?\b|circuitos?|refraccion|reflexion|flotacion|\bflota|montana rusa|fotoelectric|foton(es)?\b|relatividad|dilatacion del tiempo|semidesintegracion|radiactiv|\borbitas?\b|kepler|equilibrio termico|calorimetr|cambios? de estado|induccion|\bbobina|\biman(es)?\b|empuje|en serie|en paralelo|choques?( elastico| plastico)?|cantidad de movimiento|phet/, 6]]}});
 })();
