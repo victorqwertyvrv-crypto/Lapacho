@@ -111,14 +111,14 @@
       f: () => ["E = h \\cdot f", "c = \\lambda \\cdot f"],
       v: () => "E es la energía de un fotón (J), h la constante de Planck (6,63 · 10⁻³⁴ J·s), f la frecuencia de la luz (Hz), c la velocidad de la luz (3 · 10⁸ m/s) y λ la longitud de onda (m)",
       p: () => "La luz verde tiene una longitud de onda de 530 nm (5,3 · 10⁻⁷ m). ¿Cuál es su frecuencia? ¿Qué energía tiene cada fotón? ¿Por qué una luz roja muy intensa puede no arrancar electrones de un metal y una luz violeta débil sí?",
-      soloCtx: /fisica moderna/,
+      soloCtx: /fisica moderna|fotoelectric|cuantic|onda particula/,
       ctx: {ver: "una foto de la fotocélula de un farol del alumbrado público y de los paneles solares de una escuela rural", q: "¿Cómo “sabe” el farol de la calle que se hizo de noche para prenderse solo?", cts: "las fotocélulas del alumbrado público, los paneles solares y los sensores de las cámaras de los celulares"},
       h: ["sim", "calc"]},
     {id: "nuclear", re: /nuclear|radiactiv|fision|fusion/,
       f: () => ["E = m \\cdot c^2"],
       v: () => "E es la energía liberada (J), m la masa que desaparece en la reacción (kg) y c la velocidad de la luz (3 · 10⁸ m/s)",
       p: () => "Si en una reacción de fisión desaparece 1 gramo de masa (0,001 kg), ¿cuánta energía se libera? (c = 3 · 10⁸ m/s) ¿Cuántos años podría funcionar con esa energía un caloventor de 2000 W prendido día y noche?",
-      soloCtx: /fisica nuclear/,
+      soloCtx: /fisica nuclear|radiactiv|fision|fusion nuclear|energia nuclear/,
       ctx: {ver: "una foto de la central nuclear Atucha, en Lima (provincia de Buenos Aires), y otra del reactor RA-10 que se construye en Ezeiza", q: "¿Cómo se obtiene energía eléctrica partiendo átomos, y por qué hay que guardar con tanto cuidado lo que queda?", cts: "la generación nucleoeléctrica en la Argentina, la medicina nuclear y la gestión de los residuos radiactivos"},
       h: ["sim", "calc", "tabla"]},
     {id: "relat", re: /relatividad/,
@@ -127,7 +127,7 @@
       p: () => "Una nave viaja a 0,8 veces la velocidad de la luz. Si el reloj de la nave marca 6 minutos, ¿cuántos minutos pasan para quien la ve desde la Tierra? ¿Qué pasaría con ese tiempo si la nave fuera a 0,99 veces la velocidad de la luz?",
       exp: "Experiencia de pensamiento con un «reloj de luz»: en parejas dibujan un pulso de luz que rebota entre dos espejos dentro de un tren quieto, y el mismo reloj visto desde el andén cuando el tren avanza; comparan el largo de los dos caminos y discuten qué tiene que pasar con el tiempo si la luz va igual de rápido para los dos observadores. Antes de dibujar, cada pareja anota qué espera que pase",
       mat: "Hojas lisas, reglas y lápices para dibujar el reloj de luz",
-      soloCtx: /relatividad/,
+      soloCtx: /relatividad|relativista/,
       ctx: {ver: "una captura de la aplicación de mapas del celular marcando la ubicación de la escuela con el GPS", q: "¿Por qué los relojes de los satélites del GPS tienen que corregirse todos los días para que el celular nos ubique bien?", cts: "el sistema de posicionamiento global (GPS), las comunicaciones satelitales y la medición precisa del tiempo"},
       h: ["sim", "calc"]},
     {id: "astro", re: /astronom|sistema solar|universo|estrellas?\b/,
@@ -333,7 +333,7 @@
     relat: {s5: "¿Las cuentas del atraso de los relojes están bien? ¿El video se entiende sin que lo expliquemos?", t: "otro equipo rehace las cuentas del atraso de los relojes del GPS y las compara; muestran el podcast o el video a estudiantes de otro curso y les preguntan qué entendieron"},
     astro: {s5: "¿El reloj de sol marca bien la hora? ¿Cuánto se adelanta o se atrasa respecto del celular?", t: "comparan la hora del reloj de sol con la del celular a distintas horas del día y anotan la diferencia; ajustan la orientación con una brújula o con la aplicación de planetario"}
   };
-  const proyDe = (L, tn, a) => { const x = L[0]; if (!x) return null; if (x.id === "emec" && /trabajo|potencia/.test(tn)) return PROY.trab; if (x.id === "calor" && a === "10") return PROY.term; return PROY[x.id] || null; };
+  const proyDe = (L, tn, a) => { const x = L[0]; if (!x) return null; if (x.de) return PROY[x.id] || null; if (x.id === "emec" && /trabajo|potencia/.test(tn)) return PROY.trab; if (x.id === "calor" && a === "10") return PROY.term; return PROY[x.id] || null; };
   const minus = s => s.charAt(0).toLowerCase() + s.slice(1);
   const sinPunto = s => String(s).replace(/[.\s]+$/, "");
 
@@ -382,9 +382,41 @@
   }
 
   const MAX_F = 5;
+  /* temas puntuales (desde la versión 226): tienen contenido propio en fisica-temas.js y ganan sobre su tema
+     grande. FAMILIA son otros nombres que no se reconocían y van a un tema grande. */
+  const PUNT = Array.isArray(window.LP_FISICA_TEMAS) ? window.LP_FISICA_TEMAS : [];
+  const PROPIO = /newton|\bdinamica|cinematica|\bohm\b|circuito|refraccion|arquimedes|pascal|sonido|conservacion/;
+  const FAMILIA = [
+    ["cine", /\bmruv?\b|aceleracion|velocidad|rapidez|posicion|encuentro/],
+    ["elec", /resistencias?\b|en serie|en paralelo|\bvoltaje\b/],
+    ["emag", /transformador|magnetismo|\bimanes\b|\bmotor(es)? electric|generador/],
+    ["optica", /\bcolor(es)?\b/],
+    ["calor", /entropia/],
+    ["astro", /big bang|agujeros? negros?|galaxia|planeta|cosmolog/],
+    ["soc", /efecto invernadero|energias? (limpia|alternativa)|eficiencia energetica/]
+  ];
   const temas = tn => {
     const out = [];
-    for (const x of T){ if (x.re.test(tn) && !out.some(y => y.id === x.id)) out.push(x); }
+    if (PUNT.length){
+      const pun = PUNT.filter(x => x.re.test(tn)).sort((x, y) => tn.search(x.re) - tn.search(y.re)).slice(0, 2);
+      if (pun.length){
+        if (pun.length === 1){
+          const resto = tn.replace(pun[0].re, " "), otro = temas0(resto).find(y => y.id !== pun[0].de || PROPIO.test(resto));
+          if (otro && !pun[0].re.test(resto)) return tn.search(otro.re) < tn.search(pun[0].re) ? [otro, pun[0]] : [pun[0], otro];
+        }
+        return pun;
+      }
+    }
+    const l = temas0(tn);
+    if (l.length) return l;
+    const f = FAMILIA.find(([, re]) => re.test(tn));
+    return f ? T.filter(x => x.id === f[0]) : out;
+  };
+  const temas0 = tn => {
+    const out = [];
+    /* «fotoeléctrico» no es un tema de circuitos */
+    const tn2 = tn.replace(/fotoelectric/g, "foto");
+    for (const x of T){ if (x.re.test(x.id === "elec" ? tn2 : tn) && !out.some(y => y.id === x.id)) out.push(x); }
     /* «Energía» sola no es calor ni energía y sociedad */
     return out.filter(x => !(x.id === "ener" && out.some(y => y.id === "soc" || y.id === "emec"))).slice(0, 2);
   };
@@ -428,6 +460,7 @@
       if (L.some(x => x.id === "emag")) extra.push("- Con «Simulaciones de física» de Lapacho (imán y bobina) anticipan qué marca el medidor con el imán quieto adentro de la bobina y con el imán en movimiento; después cambian la rapidez, el polo y la cantidad de vueltas, de a una por vez, y lo comparan con la ley de Faraday.");
       if (L.some(x => x.id === "nuclear")) extra.push("- Con «Simulaciones de física» de Lapacho (semidesintegración) anticipan cuántos núcleos quedan después de dos períodos, lo comprueban y repiten la prueba: comparan qué cambia y qué se mantiene cada vez.");
       if (L.some(x => x.id === "astro")) extra.push("- Con «Simulaciones de física» de Lapacho (órbitas) anticipan si un planeta más lejano va más rápido o más lento que la Tierra, comparan Mercurio, Marte y Júpiter, y con el cometa Encke miran cómo cambia la velocidad al acercarse al Sol.");
+      L.forEach(x => { if (x.de && x.sim) extra.push(x.sim); });
       D.splice(k + 1, 0, ...extra);
       o.desarrollo = D.join("\n");
     }
@@ -459,11 +492,29 @@
   }
 
   /* disparador que no era del tema: se cambia en todos los campos donde aparece (inicio, secuencia, fundamentación) */
+  const PREG = {
+    astro: "Si miramos el cielo de noche, ¿estamos viendo las estrellas como son hoy o como eran hace años?",
+    calor: "¿Por qué el metal de un banco se siente más frío que la madera, si los dos están en el mismo patio?",
+    optica: "¿Por qué el cielo es celeste al mediodía y anaranjado al atardecer?",
+    fluidos: "¿Por qué se nos tapan los oídos cuando subimos a los valles?",
+    elec: "¿Por qué si se quema una lámpara de la casa las demás siguen prendidas?",
+    emag: "¿Cómo se carga un celular apoyado sobre una base, sin enchufarle ningún cable?",
+    ondas: "¿Por qué escuchamos a alguien que habla del otro lado de la puerta, aunque no lo veamos?",
+    din: "¿Por qué cuando el colectivo frena de golpe los pasajeros se van hacia adelante?",
+    cine: "¿Qué dato falta si alguien dice que un auto va a 60 km/h y queremos saber a dónde llega?",
+    emec: "¿De dónde sale la energía con la que baja un skate por una rampa, y a dónde va cuando se detiene?",
+    ener: "¿A dónde va la energía de la comida, de la nafta o de la batería cuando se «gasta»?"
+  };
   function cambiarDisparador(o, L, tn){
     const x = L.find(y => y.ctx && (!y.soloCtx || y.soloCtx.test(tn)));
-    if (!x) return false;
     const fuente = [o.sc1_a, o.fundsec].filter(s => typeof s === "string").join("\n");
     const m = /se muestra (.+?) y se pregunta «(.+?)»/.exec(fuente);
+    if (!x){
+      /* tema sin disparador propio: al menos la pregunta deja de ser «¿Qué ven en esta imagen que tenga que ver con…?» */
+      const g = m && /^¿Qué ven en esta imagen/.test(m[2]) && L.map(y => val(y.g, "", tn) || PREG[y.id]).find(Boolean);
+      if (g) for (const k in o) if (typeof o[k] === "string") o[k] = o[k].split(m[2]).join(g);
+      return false;
+    }
     if (!m || m[2] === x.ctx.q) return false;
     const vieja = {ver: m[1], q: m[2]};
     const c = /presentes en (.+?), donde/.exec(o.fundepi || "");
@@ -542,6 +593,8 @@
     if (med.length){
       const txt = "- Instrumentos y materiales: " + (med.length > 1 ? med.slice(0, -1).join(", ") + " y " + med[med.length - 1] : med[0]);
       R = R.map(l => /^-\s*Instrumentos de medici[oó]n\s*$/i.test(l) ? txt : l);
+      /* en el proyecto de un tema puntual los materiales ya son esos: que no salgan dos veces */
+      if (L[0].proy && R.some(l => l === "- " + L[0].proy.mat)) R = R.filter(l => l !== txt);
     } else if (L.every(x => x.id === "nuclear" || x.id === "relat")) R = R.filter(l => !/^-\s*Instrumentos de medici[oó]n\s*$/i.test(l));
     const hs = [];
     L.forEach(x => (x.h || []).forEach(h => { if (!hs.includes(h)) hs.push(h); }));
@@ -658,6 +711,12 @@
     if (slots.some(Boolean)){
       let i = 0;
       F = F.map(l => { if (!l.startsWith(PRE_R)) return l; const n = slots[i++]; return n ? PRE_R + n : l; });
+    }
+    /* temas puntuales: los dos problemas van siempre, aunque la página haya puesto otra consigna */
+    if (L.length === 1 && L[0].de && slots[1] && !F.some(l => l.includes(slots[1]))){
+      const j = F.findIndex(l => /^Medí tres veces el largo de tu banco/.test(l));
+      if (j >= 0 && L[0].id !== "medir") F[j] = PRE_R + slots[1];
+      else { let u = -1; F.forEach((l, i) => { if (l.startsWith(PRE_R)) u = i; }); if (u >= 0) F.splice(u + 1, 0, PRE_R + slots[1]); }
     }
     const conc = L.map(x => CONC[x.id] && CONC[x.id](a, tn)).filter(Boolean);
     const k = F.findIndex(l => /^Explicá con tus palabras (en qué consist|qué relación hay entre)/.test(l));
@@ -905,7 +964,8 @@
         if (!m) return l;
         let sobre = m[2].replace("los principios de Pascal y el De Arquímedes", "los principios de Pascal y de Arquímedes");
         if (/^las nociones b[aá]sicas$/.test(sobre) && L.some(x => x.id === "relat")) sobre = "las ideas básicas de la relatividad";
-        const f = SINT_SAB.find(([re]) => re.test(sobre));
+        const pun = L.find(x => x.de && x.sin);
+        const f = pun ? [0, pun.sin] : SINT_SAB.find(([re]) => re.test(sobre));
         return `${m[1]}${sobre}.${f ? " " + escrito(f[1]) : ""}`;
       }).join("\n");
     }
@@ -1193,6 +1253,20 @@
     astro: {t: "con una aplicación de planetario (por ejemplo, Stellarium) y la brújula del celular ubican desde el patio por dónde sale el Sol y en qué fase está la Luna esa semana, y lo anotan para comparar dentro de quince días"}
   };
   function enMedir(o, L){
+    /* temas puntuales: si la página pedía «una experiencia sencilla», va la medición del tema, y en lugar de la
+       guía de preguntas, los dos problemas de la ficha */
+    const pu = L.find(x => x.de && x.me);
+    if (pu && typeof o.sc2_a === "string"){
+      const S = lineas(o.sc2_a), i = S.findIndex(l => /^-\s*Experiencia sencilla con materiales del aula/.test(l));
+      const j = S.findIndex(l => /^-\s*Guía de preguntas y situaciones problemáticas sobre .+, resuelta en parejas\.$/.test(l));
+      if (i >= 0){
+        S[i] = `- ${pu.exp}. Antes de hacerla, cada grupo anota qué cree que va a pasar; después compara con lo observado y discute las diferencias.`;
+        if (j >= 0) S.splice(j, 1, ...pu.fi.map(p => `- Problema para resolver en parejas: «${p[0]}»`));
+        o.sc2_a = S.join("\n");
+        if (pu.me.cel) o.sc2_a = o.sc2_a.replace(/^(Recursos: .+?)\.?$/m, "$1; aplicación phyphox en un celular por grupo.");
+        return;
+      }
+    }
     const m = L.map(x => MEDIR[x.id]).find(Boolean);
     if (!m || typeof o.sc2_a !== "string") return;
     let hecho = false;
@@ -1423,6 +1497,8 @@
         ? `- Ticket de salida: «¿Es cierto que ${idea}? Explicá por qué con lo que trabajamos hoy».` : l).join("\n");
     };
     ticket("sc2_a", t2); ticket("sc3_a", t3);
+    if (t3 && typeof o.sc3_a === "string") o.sc3_a = lineas(o.sc3_a).map(l => /^-\s*Ticket de salida: explicá con tus palabras lo que aprendiste sobre .+ y da un ejemplo\.$/.test(l)
+      ? `- Ticket de salida: «¿Es cierto que ${t3}? Explicá por qué con lo que trabajamos hoy».` : l).join("\n");
     const P = P3[a + ":" + L[0].id];
     if (!P || typeof o.sc3_a !== "string" || o.sc3_a.includes(P.p)) return;
     const S = lineas(o.sc3_a), k = S.findIndex(l => /^-\s*Guía de preguntas y situaciones problemáticas sobre .+, resuelta en parejas\.$/.test(l));
@@ -1571,7 +1647,43 @@
     }
   }
 
+  /* temas puntuales: arregla lo que la página armó para otro tema antes de que pasen los demás pasos */
+  function ajustarPuntual(o, x, L){
+    const campos = Object.keys(o).filter(k => typeof o[k] === "string" && o[k] && !/^an\d/.test(k));
+    /* «Ley de gravitación universal» tomaba los saberes de «el universo, el Sistema Solar y las estrellas» */
+    if (x.id === "gravi" && L.length === 1) for (const k of campos) o[k] = o[k]
+      .replace(/a partir del universo, el Sistema Solar y las estrellas/g, "a partir de las masas y las distancias")
+      .replace(/¿Cómo se relacionan el universo y el Sistema Solar\?/g, "¿Cómo se relacionan la fuerza, las masas y la distancia?")
+      .replace(/el universo, el Sistema Solar y las estrellas|el Sistema Solar y las estrellas|\bel universo\b/gi, "la ley de gravitación universal")
+      .replace(/\bdel universo\b/g, "de la ley de gravitación universal");
+    /* clase 3 de la secuencia: una pregunta del tema para anticipar y la experiencia de la clase 2 con un cambio */
+    if (typeof o.sc3_a === "string") o.sc3_a = lineas(o.sc3_a).map(l => l
+      .replace(/^(\s*-\s*Situación para anticipar: )el docente presenta un ejemplo cotidiano .+ y cada estudiante escribe qué cree que va a pasar y por qué, antes de discutirlo en grupo\.$/, (m, p) => x.oq && x.oq[0] ? `${p}«${x.oq[0]}» Cada estudiante escribe su respuesta y la justifica antes de discutirla en grupo.` : m)
+      .replace(/^(\s*-\s*)Experiencia sencilla con materiales del aula.*$/, (m, p) => `${p}Segunda parte de la experiencia de la clase anterior: cada grupo elige una sola cosa para cambiar, anticipa qué va a pasar, repite la medición o la observación y compara los dos resultados en una tabla.`)).join("\n");
+    if (x.an){
+      for (const k of campos) o[k] = lineas(o[k]).map(l => l
+        .replace(/^(\s*-\s*Situación para anticipar: )el docente presenta un ejemplo cotidiano .+ y cada estudiante escribe qué cree que va a pasar y por qué, antes de discutirlo en grupo\.$/, (m, p) => `${p}«${x.an}» Cada estudiante escribe su respuesta y la justifica antes de discutirla en grupo.`)
+        .replace(/^- Se plantea al grupo una situación cotidiana vinculada con .+ y se pregunta: «¿Qué ocurre\? .+$/, `- Se plantea al grupo una situación para anticipar: «${x.an}» Cada estudiante anota su respuesta en la carpeta.`)).join("\n");
+    }
+    if (x.ph !== undefined && L.length === 1){
+      let viejo = "", url = "";
+      for (const k of campos){ const m = o[k].match(/«([^»]+)» \(PhET, Universidad de Colorado\)/); if (m && !viejo) viejo = m[1]; const u = o[k].match(/phet\.colorado\.edu\/es\/simulations\/([a-z0-9-]+)/); if (u && !url) url = u[1]; }
+      if (!viejo && !url) return;
+      for (const k of campos){
+        if (x.ph) o[k] = o[k].replace(/«[^»]+» \(PhET, Universidad/g, `«${x.ph[0]}» (PhET, Universidad`).replace(/(PhET, Universidad de Colorado\. )[^.]+?(\. Disponible)/g, `$1${x.ph[0]}$2`)
+          .replace(/(phet\.colorado\.edu\/es\/simulations\/)[a-z0-9-]+/g, `$1${x.ph[1]}`);
+        else o[k] = lineas(o[k])
+          .map(l => /^-\s*En pequeños grupos trabajan con la simulación «[^»]+» \(PhET/.test(l) ? `- ${x.exp}. Antes de hacerla, cada grupo anota qué espera que pase; después lo compara con lo observado.`
+            : /^-\s*Simulación «[^»]+» \(PhET, Universidad de Colorado\): los estudiantes/.test(l) ? "- Experiencia sencilla con materiales del aula sobre el tema: antes de hacerla, cada grupo anota qué cree que va a pasar."
+            : l.replace(/; Simulación «[^»]+» \(PhET, Universidad de Colorado\): https:\/\/phet\S+?(?=;|\.?$)/, ""))
+          .filter(l => !(/^-\s*(Simulación «[^»]+» \()?PhET, Universidad de Colorado/.test(l) && l.includes("phet.colorado.edu"))).join("\n");
+      }
+    }
+  }
+
   function sumar(o, ctx){
+    /* la página pasaba a minúscula la primera letra de las siglas: «Aplicación: mRU y MRUV» */
+    if (ctx && ctx.materia === "fisica") for (const k in o) if (typeof o[k] === "string" && o[k].includes("mRU")) o[k] = o[k].replace(/\bmRU(V?)\b/g, "MRU$1");
     if (!o || !ctx || ctx.materia !== "fisica") return o;
     let modo = ""; try { modo = typeof state !== "undefined" && state ? state.modo : ""; } catch (e) {}
     if (modo === "anual"){ enAnual(o); try { enAnual2(o, String(ctx.anio || "")); } catch (e) { try { window.registrarError && window.registrarError("fisicaAnual", e, "aviso"); } catch (e2) {} } return o; }
@@ -1581,8 +1693,9 @@
     const L = temas(tn);
     if (!L.length) return o;
     try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
+    try { L.filter(x => x.de).forEach(x => ajustarPuntual(o, x, L)); } catch (e) { try { window.registrarError && window.registrarError("fisica-temas", e, "aviso"); } catch (e2) {} }
     enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enInstrumentos(o, L, a, tn); enVocabulario(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo); enCiudadania(o, L, a, tn); enMetas(o, L, a, tn, modo);
-    if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); return o; }
+    if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); if (L[0].de && !proyDe(L, tn, a)) o.pregunta_g = L[0].g; return o; }
     const cambio = cambiarDisparador(o, L, tn);
     if (modo === "secuencia"){ arreglarSim(o, tn); enAnticipar(o); }
     if (modo === "clase"){ enClase(o, L, a, tn); enClaseProblemas(o, L, a, tn); enOrientar(o, L, a); } else { enSecuencia(o, L, a, tn); enClase3(o, L, a, tn); enClase5(o, L, a, tn); enMapa(o, L, a); enMedir(o, L); enRepaso(o, L, a); }
@@ -1590,6 +1703,7 @@
     /* pregunta guía: la del disparador nuevo en la secuencia, o una que se entienda sola si era corta o dependía de una imagen */
     const x = L.find(y => y.ctx && (!y.soloCtx || y.soloCtx.test(tn)));
     if (cambio && modo === "secuencia" && x) o.pregunta_g = x.ctx.q;
+    else if (L[0].de) o.pregunta_g = L[0].g;
     else if (!o.pregunta_g || o.pregunta_g.length < 45 || DEBIL.test(o.pregunta_g)){
       const g = L.map(y => val(y.g, a, tn)).find(Boolean);
       if (g) o.pregunta_g = g;
@@ -1786,8 +1900,8 @@
      la del segundo tema (o el cuadro de la carpeta) en la 3 y la pregunta del mapa conceptual (MAPA) en la 4;
      «Justificá: ¿dónde aparece…?» pasa a ser el problema con números de la clase 2 y de la 3, y la situación
      cercana (CERCA) en la 4. Si algo no está, la consigna queda como estaba. */
-  const SING = {expliquen: "explicá", Expliquen: "Explicá", pasen: "pasá", Pasen: "Pasá", dibujen: "dibujá", Dibujen: "Dibujá", calculen: "calculá", Calculen: "Calculá", comparen: "compará", Comparen: "Compará"};
-  const singular = t => String(t).replace(/\b(expliquen|Expliquen|pasen|Pasen|dibujen|Dibujen|calculen|Calculen|comparen|Comparen)\b/g, m => SING[m]);
+  const SING = {escriban: "escribí", Escriban: "Escribí", ordenen: "ordená", Ordenen: "Ordená", expliquen: "explicá", Expliquen: "Explicá", pasen: "pasá", Pasen: "Pasá", dibujen: "dibujá", Dibujen: "Dibujá", calculen: "calculá", Calculen: "Calculá", comparen: "compará", Comparen: "Compará"};
+  const singular = t => String(t).replace(/\b(escriban|Escriban|ordenen|Ordenen|expliquen|Expliquen|pasen|Pasen|dibujen|Dibujen|calculen|Calculen|comparen|Comparen)\b/g, m => SING[m]);
   function problemaDe(txt){
     const S = lineas(txt);
     for (let i = 1; i < S.length; i++){
@@ -2169,9 +2283,44 @@
     }
   } catch (e) {}
 
+  /* ---------- temas puntuales: su contenido pasa a las mismas tablas de los temas grandes ----------
+     Lo que un tema no trae (ambiente, salud, científicas) lo toma del tema grande. */
+  (() => {
+    const pone = (M, x, v) => { M[x.id] = v !== undefined && v !== null ? v : M[x.de]; };
+    PUNT.forEach(x => {
+      x.ctx = {ver: x.vi, q: x.g};
+      x.exp = "Experiencia: " + x.me.t + (x.me.cel ? " (con la aplicación gratuita phyphox)" : "");
+      pone(MED, x, x.med); pone(FICHA2, x, () => x.fi.map(p => p[0])); pone(CONC, x, () => x.conc); pone(CERCA, x, x.cer);
+      pone(RUB, x, () => x.rub); pone(ERR, x, () => x.err); pone(SINT_ID, x, () => x.sin); pone(IDEAS, x, x.ide);
+      pone(AV, x, x.av); pone(TARJ, x, x.ta); pone(VID, x, x.vid); pone(INT, x, x.int); pone(INTEG, x, x.integ);
+      pone(MEDIR, x, x.me); pone(PISTAS, x, () => x.pis); pone(MAPA, x, {q: x.g, c: x.map}); pone(ORI, x, {t: () => x.ot, q: x.oq});
+      pone(EVAL, x, {p: x.ev.p, r: x.ev.r, f: x.ev.f, rf: x.ev.rf}); pone(CORR, x, x.co[0]); pone(CORR2, x, x.co[1]); pone(MC, x, x.mc);
+      pone(EAI, x, x.eai); pone(SAL, x); pone(CIENT, x); pone(ACC, x, x.acc);
+      if (x.proy){ PROY[x.id] = x.proy; PRUEBA[x.id] = x.prueba; }
+      if (x.h.includes("sim")) HERR_A[x.id] = "«Simulaciones de física»";
+      ["7", "8", "9", "10", "11", "12"].forEach(a => { P3[a + ":" + x.id] = {p: x.q}; });
+      const com = t => t.slice(0, 45);
+      RES.push([com(x.p), x.r], [com(x.q), x.qr]);
+      x.fi.forEach(([p, r]) => { CLAVE.push([com(p), r]); RES.push([com(p), r]); });
+    });
+    if (typeof VERBOS_3P !== "undefined" && typeof IRREG_1P !== "undefined"){
+      ["predice", "elige", "ordena", "ubica", "pasa"].forEach(v => VERBOS_3P.add(v));
+      IRREG_1P.predice = "Predigo"; IRREG_1P.elige = "Elijo";
+    }
+  })();
+
   const orig = window.sugerencias;
   window.sugerencias = function(ctx){
-    const o = orig.apply(this, arguments);
+    /* con temas puntuales, los contenidos son los del tema y no los del saber completo del diseño curricular,
+       salvo que el docente haya elegido los saberes a mano */
+    let c = ctx;
+    try {
+      if (ctx && ctx.materia === "fisica" && state.modo !== "anual" && !state.saberesSel){
+        const L = temas(norm(ctx.tema || ""));
+        if (L.length && L.every(x => x.de && x.ct)) c = Object.assign({}, ctx, {saberes: L.map(x => (ctx.tema || "").trim() + ": " + x.ct.join(", ") + ".")});
+      }
+    } catch (e) {}
+    const o = orig.call(this, c);
     try { return sumar(o, ctx); }
     catch (e) { try { window.registrarError && window.registrarError("fisica", e, "aviso"); } catch (e2) {} return o; }
   };
