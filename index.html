@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-e9d438f94f.js">
+<link rel="preload" as="script" href="app-cbd457f1a9.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-7cc5f299cd.css">
+<link rel="stylesheet" href="estilo-b562b567cb.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -564,9 +564,12 @@
       <div class="lib-head"><h2 id="salidas-t">Salidas educativas</h2><button type="button" class="linkbtn" data-cerrar="salidas">Cerrar</button></div>
       <div class="lib-empty ppi-vacio" id="sal-vacio"><p>Con los datos de la salida se arman las autorizaciones para las familias (una por estudiante, con la lista de Mi curso) y la planilla del día.</p><button type="button" class="btn btn-sm btn-primary" id="sal-crear">Planificar una salida</button></div>
       <div class="ppi" id="sal-cuerpo" hidden="">
-        <div class="ppi-top"><label class="sr-only" for="sal-sel">Salida</label><select id="sal-sel"></select><button type="button" class="btn btn-sm" id="sal-nueva">Nueva salida</button><button type="button" class="btn btn-sm lib-del" id="sal-borrar">Borrar</button></div>
-        <div class="cfg-grid" id="sal-form"></div>
-        <div class="lib-foot"><button type="button" class="btn btn-sm btn-primary" id="sal-aut">Autorizaciones (Word)</button><button type="button" class="btn btn-sm" id="sal-plan">Planilla de la salida</button><button type="button" class="btn btn-sm" id="sal-ag">Agregar a la agenda del curso</button></div>
+        <div class="sal-dos">
+          <div class="sal-cab"><div id="sal-cab"></div>
+            <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="sal-aut">Autorizaciones (Word)</button><button type="button" class="btn btn-sm" id="sal-plan">Planilla de la salida (Word)</button><button type="button" class="btn btn-sm" id="sal-ag">Agregar a la agenda</button></div></div>
+          <div class="sal-main"><h3 class="ent-h">Datos de la salida</h3><ul class="tra-filas" id="sal-form"></ul><div id="sal-lista"></div></div>
+          <div class="sal-fin"><div id="sal-otras"></div><div class="cur-bar"><button type="button" class="btn btn-sm" id="sal-nueva">Nueva salida</button><button type="button" class="linkbtn lib-del" id="sal-borrar">Borrar esta salida</button></div></div>
+        </div>
       </div>
     </div>
   </dialog>
@@ -825,7 +828,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-e9d438f94f.js"></script>
+<script src="app-cbd457f1a9.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
