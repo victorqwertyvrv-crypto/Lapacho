@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-2cf264c974.js">
+<link rel="preload" as="script" href="app-08b2f5dca4.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-ee39f8a7cf.css">
+<link rel="stylesheet" href="estilo-e1d58b250a.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -322,24 +322,17 @@
   <dialog class="lib ppidlg" id="ppi" aria-labelledby="ppi-t">
     <div class="lib-in">
       <div class="lib-head"><h2 id="ppi-t">Proyecto Pedagógico para la Inclusión (PPI)</h2><button type="button" class="linkbtn" data-cerrar="ppi">Cerrar</button></div>
-      <p class="hint">Plantilla con los ejes de la Res. CFE N.º 311/16 para acordar con el equipo de apoyo y la familia. Tiene datos sensibles: se guarda solo en este navegador y no viaja en las copias de «Mis planificaciones». No hace falta consignar diagnósticos.</p>
-      <div class="lib-empty ppi-vacio" id="ppi-vacio" hidden=""><p>Todavía no armaste ningún PPI.</p><button type="button" class="btn btn-sm btn-primary" id="ppi-crear">Crear un PPI</button></div>
+      <div class="lib-empty ppi-vacio" id="ppi-vacio" hidden=""><p>Armá el PPI de un estudiante con los ejes de la Res. CFE N.º 311/16 y registrá qué apoyos usaste en cada clase.</p><button type="button" class="btn btn-sm btn-primary" id="ppi-crear">Crear un PPI</button></div>
       <div class="ppi" id="ppi-cuerpo">
-        <div class="ppi-top">
-          <label class="sr-only" for="ppi-sel">PPI que estás editando</label>
-          <select id="ppi-sel"></select>
-          <button type="button" class="btn btn-sm" id="ppi-nuevo">Nuevo PPI</button>
-          <button type="button" class="btn btn-sm lib-del" id="ppi-borrar">Borrar</button>
-        </div>
-        <div class="ppi-form" id="ppi-form"></div>
-        <div id="ppi-reg"></div>
-        <div class="lib-foot">
-          <button type="button" class="btn btn-sm btn-primary" id="ppi-word">Descargar en Word</button>
-          <button type="button" class="btn btn-sm" id="ppi-pdf">PDF</button>
-          <button type="button" class="btn btn-sm" id="ppi-ver" aria-expanded="false" aria-controls="ppi-prev">Ver cómo queda</button>
+        <div class="sal-dos">
+          <div class="sal-cab"><div id="ppi-cab"></div><div id="ppi-reg"></div></div>
+          <div class="sal-main"><h3 class="ent-h">El documento del PPI</h3><ul class="tra-filas" id="ppi-form"></ul>
+            <div class="cur-bar"><button type="button" class="btn btn-sm" id="ppi-word">Descargar en Word</button><button type="button" class="btn btn-sm" id="ppi-pdf">Descargar en PDF</button><button type="button" class="btn btn-sm" id="ppi-ver" aria-expanded="false" aria-controls="ppi-prev">Ver cómo queda</button></div></div>
+          <div class="sal-fin"><div id="ppi-otros"></div><div class="cur-bar"><button type="button" class="btn btn-sm" id="ppi-nuevo">Nuevo PPI</button><button type="button" class="linkbtn lib-del" id="ppi-borrar">Borrar este PPI</button></div></div>
         </div>
         <div class="ppi-prev" id="ppi-prev" hidden=""></div>
       </div>
+      <div id="ppi-norma"><p class="hint">Tiene datos sensibles: no viaja en las copias de «Mis planificaciones». No hace falta consignar diagnósticos.</p></div>
     </div>
   </dialog>
 
@@ -831,7 +824,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-2cf264c974.js"></script>
+<script src="app-08b2f5dca4.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
