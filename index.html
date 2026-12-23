@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-cbd457f1a9.js">
+<link rel="preload" as="script" href="app-2cf264c974.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-b562b567cb.css">
+<link rel="stylesheet" href="estilo-ee39f8a7cf.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -681,9 +681,12 @@
       <div class="lib-head"><h2 id="actas-t">Actas de reunión</h2><button type="button" class="linkbtn" data-cerrar="actas">Cerrar</button></div>
       <div class="lib-empty ppi-vacio" id="acta-vacio"><p>Registrá lo que se habló y lo que se acordó en reuniones con familias, de área o institucionales, y descargalo listo para firmar.</p><button type="button" class="btn btn-sm btn-primary" id="acta-crear">Nueva acta</button></div>
       <div class="ppi" id="acta-cuerpo" hidden="">
-        <div class="ppi-top"><label class="sr-only" for="acta-sel">Acta</label><select id="acta-sel"></select><button type="button" class="btn btn-sm" id="acta-nueva">Nueva acta</button><button type="button" class="btn btn-sm lib-del" id="acta-borrar">Borrar</button></div>
-        <div class="cfg-grid" id="acta-form"></div>
-        <div class="lib-foot"><button type="button" class="btn btn-sm btn-primary" id="acta-word">Descargar en Word</button><button type="button" class="btn btn-sm" id="acta-pdf">PDF</button></div>
+        <div class="sal-dos">
+          <div class="sal-cab"><div id="acta-hoja"></div>
+            <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="acta-word">Descargar en Word</button><button type="button" class="btn btn-sm" id="acta-pdf">Descargar en PDF</button></div></div>
+          <div class="sal-main"><h3 class="ent-h">Datos del acta</h3><ul class="tra-filas" id="acta-form"></ul></div>
+          <div class="sal-fin"><div id="acta-otras"></div><div class="cur-bar"><button type="button" class="btn btn-sm" id="acta-nueva">Nueva acta</button><button type="button" class="linkbtn lib-del" id="acta-borrar">Borrar esta acta</button></div></div>
+        </div>
       </div>
     </div>
   </dialog>
@@ -828,7 +831,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-cbd457f1a9.js"></script>
+<script src="app-2cf264c974.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
