@@ -129,9 +129,7 @@
 #lp-egr .lp-egr-fuentes li{margin:6px 0}
 #lp-egr .lp-egr-fuentes a{overflow-wrap:anywhere}
 #lp-egr h3{margin-top:18px}
-#actos .lp-egr-acceso{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:var(--radius-m,12px);padding:10px 12px;margin:10px 0}
-#actos .lp-egr-acceso p{margin:0;flex:1 1 200px}
-#actos .lp-egr-acceso .btn{min-height:44px}`;
+#actos .lp-egr-acceso{border-bottom:1px solid var(--line)}`;
   document.head.appendChild(css);
 
   /* ---------- ventana ---------- */
@@ -382,11 +380,11 @@
     try { if (typeof lpIconizar === "function") lpIconizar(S); } catch (e) {}
   }
   function accesoActos(){
-    const box = document.getElementById("actos-list"); if (!box || box.parentNode.querySelector(".lp-egr-acceso")) return;
+    const box = document.getElementById("ac-datos"); if (!box || box.parentNode.querySelector(".lp-egr-acceso")) return;
     const d = document.createElement("div"); d.className = "lp-egr-acceso";
-    d.innerHTML = `<p><b>Acto de egresados</b><br><span class="hint">Guion para la locución, nómina para los diplomas y lo que hay que preparar.</span></p><button type="button" class="btn btn-sm">Organizar el acto</button>`;
+    d.innerHTML = `<button type="button" class="tra-fila"><b>Acto de egresados</b><small>Guion para la locución, nómina para los diplomas y lo que hay que preparar.</small></button>`;
     d.querySelector("button").addEventListener("click", abrir);
-    box.insertAdjacentElement("beforebegin", d);
+    box.insertAdjacentElement("afterend", d);
   }
   sidenav(); accesoActos();
   try { if (typeof lpIconizar === "function") lpIconizar(document.getElementById("m-herr") || document); } catch (e) {}

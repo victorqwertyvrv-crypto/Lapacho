@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-e835555336.js">
+<link rel="preload" as="script" href="app-e9d438f94f.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-3ff58f70b5.css">
+<link rel="stylesheet" href="estilo-7cc5f299cd.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -657,13 +657,19 @@
   <dialog class="lib bancodlg" id="actos" aria-labelledby="actos-t">
     <div class="lib-in">
       <div class="lib-head"><h2 id="actos-t">Actos y efemérides</h2><button type="button" class="linkbtn" data-cerrar="actos">Cerrar</button></div>
-      <p class="hint">Fechas del calendario escolar con una idea para trabajar en clase. El guion se descarga en Word para completarlo con tu curso. Revisá las fechas con el calendario de tu escuela.</p>
-      <div class="cfg-grid">
-        <div class="f"><label for="ac-anio">Año</label><input id="ac-anio" type="number" min="2024" max="2035"></div>
-        <div class="f"><label for="ac-cur">Curso a cargo del acto</label><input id="ac-cur" placeholder="Ej.: 3.º B"></div>
-        <div class="f full"><label for="ac-resp">Docentes responsables</label><input id="ac-resp"></div>
+      <div class="ac-dos">
+        <div>
+          <section id="ac-prox" aria-label="Próximo acto"></section>
+          <details class="tra-abre" id="ac-datos"><summary><b>Datos para el guion</b><small id="ac-datos-r">Curso a cargo y docentes responsables.</small></summary><div class="tra-mas">
+            <div class="f"><label for="ac-cur">Curso a cargo del acto</label><input id="ac-cur" placeholder="Ej.: 3.º B"></div>
+            <div class="f"><label for="ac-resp">Docentes responsables</label><input id="ac-resp"></div>
+          </div></details>
+        </div>
+        <section aria-labelledby="ac-t2">
+          <div class="ac-cab"><h3 class="ent-h" id="ac-t2">Fechas del año</h3><label for="ac-anio">Año</label><select id="ac-anio"></select></div>
+          <div id="actos-list"></div>
+        </section>
       </div>
-      <div class="lib-list" id="actos-list"></div>
     </div>
   </dialog>
 
@@ -819,7 +825,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-e835555336.js"></script>
+<script src="app-e9d438f94f.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
