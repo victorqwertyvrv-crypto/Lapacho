@@ -165,8 +165,8 @@
   window.lpAccesible = {prueba, ficha};
 
   function enPrueba(){
-    const clave = $id("pr-clave"); if (!clave || document.querySelector(".lp-acc-pr")) return;
-    const bar = clave.parentElement;
+    const word = $id("pr-word"); if (!word || document.querySelector(".lp-acc-pr")) return;
+    const bar = word.parentElement;
     bar.insertAdjacentHTML("afterend", `<div class="lp-acc-pr" role="group" aria-label="Versión accesible de la prueba"><span>Versión accesible (letra grande, sin cursiva):</span><button type="button" class="btn btn-sm" data-lpacc="pr-docx">Word</button><button type="button" class="btn btn-sm" data-lpacc="pr-pdf">PDF</button></div>`);
   }
   function enMenu(){

@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-e5981d79b1.js">
-<link rel="preload" as="script" href="app-f8d54512d3.js">
+<link rel="preload" as="script" href="app-49ce19926b.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-a36bb0d2f5.css">
+<link rel="stylesheet" href="estilo-455c194e59.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -519,7 +519,9 @@
     <div class="lib-in">
       <div class="lib-head"><h2 id="preg-t">Preguntas y pruebas</h2><button type="button" class="linkbtn" data-cerrar="preg">Cerrar</button></div>
       <div class="lib-in-scroll">
-        <details class="cur-sub" open=""><summary>Escribir una pregunta</summary>
+        <div class="pq-banco">
+        <div class="cur-bar pq-sumar"><button type="button" class="btn btn-sm" id="pq-traer">Traer de la planificación</button></div>
+        <details class="cur-sub" id="pq-form"><summary>Escribir una pregunta</summary>
           <div class="cfg-grid">
             <div class="f"><label for="pq-tipo">Tipo</label><select id="pq-tipo"><option value="mc">Opción múltiple</option><option value="vf">Verdadero o falso</option><option value="des">Desarrollo</option><option value="prob">Problema</option></select></div>
             <div class="f"><label for="pq-tema">Tema</label><input id="pq-tema"></div>
@@ -530,22 +532,29 @@
             <div class="f"><label for="pq-pts">Puntaje (opcional)</label><input id="pq-pts" inputmode="decimal"></div>
             <div class="f full"><label for="pq-r">Explicación o resolución (opcional)</label><textarea id="pq-r" rows="2" aria-describedby="pq-r-h"></textarea><p class="hint" id="pq-r-h">Sale en la clave, en los juegos para proyectar y en la práctica por QR, después de responder. En la prueba no aparece.</p></div>
           </div>
-          <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pq-guardar">Guardar la pregunta</button><button type="button" class="btn btn-sm" id="pq-cancelar" hidden="">Cancelar</button><button type="button" class="btn btn-sm" id="pq-traer">Traer las consignas de la planificación</button></div>
+          <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pq-guardar">Guardar la pregunta</button><button type="button" class="btn btn-sm" id="pq-cancelar" hidden="">Cancelar</button></div>
         </details>
-        <div class="f"><label for="pq-q">Buscar en tu banco</label><input id="pq-q" type="search" placeholder="Palabras del enunciado, tema o materia"></div>
-        <p class="hint" id="pq-cuenta"></p>
-        <div class="cur-bar" id="pq-marcas" hidden=""><button type="button" class="btn btn-sm" id="pq-marcar">Marcar las que se ven</button><button type="button" class="btn btn-sm" id="pq-desmarcar">Desmarcar todas</button></div>
+        <div class="f" id="pq-q-f"><label for="pq-q">Buscar en tu banco</label><input id="pq-q" type="search" placeholder="Palabras del enunciado, tema o materia"></div>
+        <div class="lf-est" id="pq-est" role="group" aria-label="Tipo de pregunta" hidden=""></div>
+        <div class="pq-linea"><p class="hint" id="pq-cuenta" aria-live="polite"></p>
+        <div class="cur-bar" id="pq-marcas" hidden=""><button type="button" class="linkbtn" id="pq-marcar">Marcar las que se ven</button><button type="button" class="linkbtn" id="pq-desmarcar">Desmarcar todas</button></div></div>
         <div class="lib-list pq-list" id="pq-list"></div>
-        <details class="cur-sub" open=""><summary>Armar la prueba</summary>
+        <div class="pq-barra" id="pq-barra" hidden=""><span id="pq-barra-n"></span><button type="button" class="btn btn-sm btn-primary" id="pq-ir">Armar la prueba</button></div>
+        </div>
+        <div class="pq-uso">
+        <details class="cur-sub" id="pr-armar" open=""><summary>Armar la prueba</summary>
           <div class="cfg-grid">
             <div class="f full"><label for="pr-tit">Título</label><input id="pr-tit" placeholder="Evaluación de…"></div>
             <div class="f"><label for="pr-curso">Curso</label><input id="pr-curso"></div>
             <div class="f"><label for="pr-fecha">Fecha</label><input id="pr-fecha" type="date"></div>
             <div class="f"><label for="pr-ver">Versiones</label><select id="pr-ver"><option value="1">Una sola</option><option value="2">A y B (otro orden de preguntas y opciones)</option></select></div>
           </div>
-          <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pr-word">Prueba en Word</button><button type="button" class="btn btn-sm" id="pr-pdf">PDF</button><button type="button" class="btn btn-sm" id="pr-clave">Clave de corrección</button><button type="button" class="btn btn-sm" id="pr-hoja">Hoja de respuestas</button><button type="button" class="btn btn-sm" id="pr-corregir">Corregir con foto</button></div>
+          <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pr-word">Prueba en Word</button><button type="button" class="btn btn-sm" id="pr-pdf">Prueba en PDF</button></div>
+          <p class="pq-gr">Para corregir</p>
+          <div class="cur-bar"><button type="button" class="btn btn-sm" id="pr-clave">Clave de corrección</button><button type="button" class="btn btn-sm" id="pr-hoja">Hoja de respuestas</button><button type="button" class="btn btn-sm" id="pr-corregir">Corregir con foto</button></div>
           <p class="hint">La hoja de respuestas sirve para opción múltiple y verdadero o falso: cada estudiante marca su número de lista y la corregís con una foto.</p>
         </details>
+        </div>
       </div>
     </div>
   </dialog>
@@ -814,7 +823,7 @@
   </dialog>
 </div>
 <script src="datos-e5981d79b1.js"></script>
-<script src="app-f8d54512d3.js"></script>
+<script src="app-49ce19926b.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>

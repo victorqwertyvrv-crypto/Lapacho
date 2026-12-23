@@ -32,7 +32,7 @@
     box.hidden = false;
     const tipo = {mc: "Opción múltiple", vf: "V o F", des: "Desarrollo", prob: "Problema"};
     box.innerHTML = `<p class="lp-arr-tit">Orden de las preguntas <small>(arrastrá desde ⠿ o usá las flechas)</small></p>
-      <ol class="lp-arr-lista" id="lp-arr-lista">${qs.map((q, i) => `<li class="lp-arr-item" data-id="${esc(q.id)}"><span class="lp-arr-asa" aria-hidden="true" title="Arrastrar">⠿</span><span class="lp-arr-n">${i + 1}.</span><span class="lp-arr-txt">${esc(corto(q.e, 110))}<small>${esc(tipo[q.tipo] || "")}${q.pts ? ` · ${esc(q.pts)} pts` : ""}</small></span>
+      <ol class="lp-arr-lista" id="lp-arr-lista">${qs.map((q, i) => `<li class="lp-arr-item" data-id="${esc(q.id)}"><span class="lp-arr-asa" aria-hidden="true" title="Arrastrar">⠿</span><span class="lp-arr-n">${i + 1}.</span><span class="lp-arr-txt">${esc(corto(typeof pregCorta === "function" ? pregCorta(q) : q.e, 110))}<small>${esc(tipo[q.tipo] || "")}${q.pts ? ` · ${esc(q.pts)} pts` : ""}</small></span>
         <span class="lp-arr-fl"><button type="button" class="btn btn-sm" data-lparr="sube" data-i="${i}" aria-label="Subir la pregunta ${i + 1}"${i === 0 ? " disabled" : ""}>↑</button><button type="button" class="btn btn-sm" data-lparr="baja" data-i="${i}" aria-label="Bajar la pregunta ${i + 1}"${i === qs.length - 1 ? " disabled" : ""}>↓</button></span></li>`).join("")}</ol>`;
     const ol = $id("lp-arr-lista");
     window.lpLib("sortable").then(() => {
@@ -48,6 +48,7 @@
     /* se reordenan solo las marcadas que se ven; cualquier otra queda al final, como estaba */
     const resto = PRUEBA.sel.filter(id => !ids.includes(id));
     PRUEBA.sel.splice(0, PRUEBA.sel.length, ...ids, ...resto);
+    try { if (typeof pregNumeros === "function") pregNumeros(); } catch (e) {}
     pintarPrueba();
   }
   function moverPrueba(i, k){
