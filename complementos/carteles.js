@@ -205,7 +205,7 @@
   }
   /* un botón «Cartel A4» en cada efeméride del calendario de actos */
   function enActos(){
-    const L = $id("actos-list"); if (!L) return;
+    const L = $id("actos"); if (!L) return;
     L.querySelectorAll("[data-efe]").forEach(g => {
       const box = g.parentElement; if (!box || box.querySelector(".lp-car-acto")) return;
       const b = document.createElement("button");
