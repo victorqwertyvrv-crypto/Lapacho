@@ -389,9 +389,15 @@
   const FAMILIA = [
     ["cine", /\bmruv?\b|aceleracion|velocidad|rapidez|posicion|encuentro/],
     ["elec", /resistencias?\b|en serie|en paralelo|\bvoltaje\b/],
-    ["emag", /transformador|magnetismo|\bimanes\b|\bmotor(es)? electric|generador/],
-    ["optica", /\bcolor(es)?\b/],
-    ["calor", /entropia/],
+    ["emag", /magnetismo|\bimanes\b|\biman\b/],
+    ["din", /inercia|accion y reaccion|cuerpo libre|fisica (del|y) (el )?deporte/],
+    ["emec", /energia potencial|energia elastica|montana rusa/],
+    ["fluidos", /prensa hidraulica|tension superficial|capilaridad|viscosidad/],
+    ["nuclear", /vida media|semivida|periodo de semi|\bisotopos?\b/],
+    ["moderna", /semiconductor|nanotecnolog|particulas elementales|\blaser(es)?\b|onda ?-? ?particula/],
+    ["ondas", /difraccion|interferencia|ultrasonido/],
+    ["optica", /reflexion total|fibra optica|\bsombras?\b/],
+    ["calor", /entropia|calorimetria|maquinas? termicas?/],
     ["astro", /big bang|agujeros? negros?|galaxia|planeta|cosmolog/],
     ["soc", /efecto invernadero|energias? (limpia|alternativa)|eficiencia energetica/]
   ];
@@ -503,7 +509,10 @@
     din: "¿Por qué cuando el colectivo frena de golpe los pasajeros se van hacia adelante?",
     cine: "¿Qué dato falta si alguien dice que un auto va a 60 km/h y queremos saber a dónde llega?",
     emec: "¿De dónde sale la energía con la que baja un skate por una rampa, y a dónde va cuando se detiene?",
-    ener: "¿A dónde va la energía de la comida, de la nafta o de la batería cuando se «gasta»?"
+    ener: "¿A dónde va la energía de la comida, de la nafta o de la batería cuando se «gasta»?",
+    moderna: "¿Por qué una luz violeta muy débil puede arrancar electrones de un metal y una roja muy fuerte no?",
+    nuclear: "¿Cómo se sabe la edad de un hueso o de una momia sin que nadie la haya anotado?",
+    relat: "¿Por qué los relojes de los satélites del GPS se tienen que corregir todos los días?"
   };
   function cambiarDisparador(o, L, tn){
     const x = L.find(y => y.ctx && (!y.soloCtx || y.soloCtx.test(tn)));
@@ -1252,6 +1261,25 @@
     relat: {cel: true, t: "con «Ubicación (GPS)» registran la posición y la precisión (en metros) en distintos lugares del patio, y calculan qué error acumularía en un día si los relojes de los satélites no se corrigieran (38 microsegundos por día, a 300 m por microsegundo)"},
     astro: {t: "con una aplicación de planetario (por ejemplo, Stellarium) y la brújula del celular ubican desde el patio por dónde sale el Sol y en qué fase está la Luna esa semana, y lo anotan para comparar dentro de quince días"}
   };
+  /* títulos que la página no conoce («Láser», «Vida media»): lo que quedaba genérico pasa a la medición y a la pregunta del tema */
+  function sinGenericos(o, L, tn, modo){
+    const x = L.find(y => MEDIR[y.id]), M = x && MEDIR[x.id];
+    if (M) for (const k of modo === "clase" ? ["desarrollo"] : ["sc2_a", "sc3_a"]){
+      if (typeof o[k] !== "string" || [o.desarrollo, o.sc2_a, o.sc3_a].some(s => typeof s === "string" && s.includes(M.t))) continue;
+      let hecho = false;
+      o[k] = lineas(o[k]).map(l => {
+        if (hecho || !/^-\s.*experiencia sencilla con materiales del aula/i.test(l)) return l;
+        hecho = true;
+        return `- ${M.cel ? "Experiencia con la aplicación gratuita phyphox, un celular por grupo" : "Experiencia"}: ${M.t}. Antes de hacerla, cada grupo anota qué cree que va a pasar; después compara con lo observado y discute las diferencias.`;
+      }).join("\n");
+    }
+    /* si la clase 2 ya trae esa medición, el renglón genérico sobra */
+    if (M && modo !== "clase" && typeof o.sc2_a === "string" && o.sc2_a.includes(M.t)) o.sc2_a = lineas(o.sc2_a).filter(l => !/^-\s*Experiencia sencilla con materiales del aula/.test(l)).join("\n");
+    if (/^¿Qué nos permite explicar .+ a nuestro alrededor\?$/.test(o.pregunta_g || "")){
+      const g = L.map(y => val(y.g, "", tn) || PREG[y.id]).find(Boolean);
+      if (g) o.pregunta_g = g;
+    }
+  }
   function enMedir(o, L){
     /* temas puntuales: si la página pedía «una experiencia sencilla», va la medición del tema, y en lugar de la
        guía de preguntas, los dos problemas de la ficha */
@@ -1365,7 +1393,9 @@
       const t = o[`an${n}_t`], sb = o[`an${n}_s`];
       if (typeof t !== "string" || !t) continue;
       const tn = norm(t + " " + (sb || ""));
-      const L = temas(tn);
+      /* una unidad entera no se reemplaza por un tema puntual que solo nombran sus saberes */
+      let L = temas(tn);
+      if (L.some(x => x.de) && !temas(norm(t)).some(x => x.de)){ const G = temas0(tn); if (G.length) L = G; }
       if (L.length) U.push({n, nom: t.replace(/^Unidad\s+\d+:\s*/, "").trim(), L, tn});
     }
     if (!U.length) return;
@@ -1524,7 +1554,8 @@
 
   /* «Una clase»: los «dos o tres problemas de complejidad creciente» pasan a ser uno concreto, el de la clase 3 de la secuencia */
   function enClaseProblemas(o, L, a, tn){
-    const P = P3[a + ":" + L[0].id];
+    /* si el tema no tiene problema para ese año («Vida media» en 5.º), sirve el del año más cercano */
+    const P = P3[a + ":" + L[0].id] || ["7", "8", "9", "10", "11", "12"].filter(n => P3[n + ":" + L[0].id]).sort((x, y) => Math.abs(x - a) - Math.abs(y - a)).map(n => P3[n + ":" + L[0].id])[0];
     if (!P || typeof o.desarrollo !== "string" || o.desarrollo.includes(P.p)) return;
     const D = lineas(o.desarrollo), k = D.findIndex(l => /^-\s*Resuelven dos o tres situaciones problemáticas de complejidad creciente/.test(l));
     if (k < 0) return;
@@ -1693,6 +1724,8 @@
     const L = temas(tn);
     if (!L.length) return o;
     try { arreglarDimensiones(o, norm([].concat(ctx.saberes || []).join(" "))); } catch (e) {}
+    /* «Circuitos en serie y en paralelo»: la página ponía «y el en paralelo» */
+    if (/ y en /.test(tn)) for (const k in o) if (typeof o[k] === "string") o[k] = o[k].replace(/ y (?:el|la|los|las|del|de la|al) en /g, " y en ");
     try { L.filter(x => x.de).forEach(x => ajustarPuntual(o, x, L)); } catch (e) { try { window.registrarError && window.registrarError("fisica-temas", e, "aviso"); } catch (e2) {} }
     enFicha(o, L, a, tn); enEvaluacion(o, L, a, tn); enRubrica(o, L, a, tn); enInstrumentos(o, L, a, tn); enVocabulario(o, L, a, tn); enFormativa(o, L, a, tn); enSintesis(o, L, a, tn, modo); enAtencion(o, L, a, tn); enIntereses(o, L, modo); enIntegracion(o, L, a, tn, modo); enCiudadania(o, L, a, tn); enMetas(o, L, a, tn, modo);
     if (modo === "proyecto"){ enProyecto(o, L, a, tn); recursos(o, L); if (L[0].de && !proyDe(L, tn, a)) o.pregunta_g = L[0].g; return o; }
@@ -1708,6 +1741,7 @@
       const g = L.map(y => val(y.g, a, tn)).find(Boolean);
       if (g) o.pregunta_g = g;
     }
+    sinGenericos(o, L, tn, modo);
     return o;
   }
 
