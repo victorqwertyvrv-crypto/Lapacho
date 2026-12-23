@@ -21,7 +21,7 @@
 
   const HERR = {
     graf: "«Graficar funciones» de Lapacho (en Herramientas), para proyectar los gráficos de posición y velocidad en función del tiempo",
-    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz, flotación, calor, e imán y bobina",
+    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz, flotación, calor, imán y bobina, semidesintegración y órbitas",
     calc: "«Calculadora con unidades» de Lapacho (en Herramientas), para hacer las cuentas sin perder las unidades",
     tabla: "«Tabla periódica» de Lapacho (en Herramientas)"
   };
@@ -120,7 +120,7 @@
       p: () => "Si en una reacción de fisión desaparece 1 gramo de masa (0,001 kg), ¿cuánta energía se libera? (c = 3 · 10⁸ m/s) ¿Cuántos años podría funcionar con esa energía un caloventor de 2000 W prendido día y noche?",
       soloCtx: /fisica nuclear/,
       ctx: {ver: "una foto de la central nuclear Atucha, en Lima (provincia de Buenos Aires), y otra del reactor RA-10 que se construye en Ezeiza", q: "¿Cómo se obtiene energía eléctrica partiendo átomos, y por qué hay que guardar con tanto cuidado lo que queda?", cts: "la generación nucleoeléctrica en la Argentina, la medicina nuclear y la gestión de los residuos radiactivos"},
-      h: ["calc", "tabla"]},
+      h: ["sim", "calc", "tabla"]},
     {id: "relat", re: /relatividad/,
       f: () => ["\\Delta t = \\frac{\\Delta t_0}{\\sqrt{1 - \\frac{v^2}{c^2}}}", "E = m \\cdot c^2"],
       v: () => "Δt es el tiempo que mide quien ve pasar el reloj, Δt₀ el tiempo que marca el reloj que viaja, v la velocidad del reloj y c la velocidad de la luz (300 000 km/s); E es la energía (J) y m la masa (kg)",
@@ -136,7 +136,7 @@
       p: () => "La luz del Sol recorre unos 150 millones de kilómetros hasta la Tierra a 300 000 km/s. ¿Cuántos minutos tarda en llegar? Y la luz de la Luna, que está a 384 000 km, ¿cuántos segundos tarda? ¿Qué quiere decir que vemos el Sol «en el pasado»?",
       mat: "Un rollo de papel higiénico y carteles con el nombre de cada planeta",
       exp: "Experiencia: con un rollo de papel higiénico se arma en el pasillo o en el patio un Sistema Solar a escala (un cuadradito equivale a unos 10 millones de kilómetros: Mercurio a 6 cuadraditos del Sol, la Tierra a 15, Marte a 23, Júpiter a 78 y Neptuno a 450). Antes de desplegarlo, cada grupo anota dónde cree que va a quedar cada planeta; después lo compara con el modelo",
-      h: ["calc"]}
+      h: ["sim", "calc"]}
   ];
 
   /* v161: un proyecto propio por tema (modo «Proyecto»): desafío, producto, audiencia, disparador, medición,
@@ -423,6 +423,8 @@
       if (L.some(x => x.id === "fluidos")) extra.push("- Con «Simulaciones de física» de Lapacho (flotación) anticipan si cada cuerpo flota o se hunde comparando densidades, lo sueltan y comparan el peso con el empuje; prueban la misma papa en agua y en agua con mucha sal.");
       if (L.some(x => x.id === "calor")) extra.push(a === "7" ? "- Con «Simulaciones de física» de Lapacho (equilibrio térmico) ponen en contacto agua fría y agua caliente: anticipan a qué temperatura van a quedar, miran hacia dónde pasa el calor y comparan con lo que habían pensado." : "- Con «Simulaciones de física» de Lapacho (equilibrio térmico) anticipan a qué temperatura quedan el agua fría y un trozo de hierro caliente de la misma masa, y lo comprueban con Q = m · c · ΔT; en «Calentar agua» buscan en qué momentos entra calor y la temperatura no sube.");
       if (L.some(x => x.id === "emag")) extra.push("- Con «Simulaciones de física» de Lapacho (imán y bobina) anticipan qué marca el medidor con el imán quieto adentro de la bobina y con el imán en movimiento; después cambian la rapidez, el polo y la cantidad de vueltas, de a una por vez, y lo comparan con la ley de Faraday.");
+      if (L.some(x => x.id === "nuclear")) extra.push("- Con «Simulaciones de física» de Lapacho (semidesintegración) anticipan cuántos núcleos quedan después de dos períodos, lo comprueban y repiten la prueba: comparan qué cambia y qué se mantiene cada vez.");
+      if (L.some(x => x.id === "astro")) extra.push("- Con «Simulaciones de física» de Lapacho (órbitas) anticipan si un planeta más lejano va más rápido o más lento que la Tierra, comparan Mercurio, Marte y Júpiter, y con el cometa Encke miran cómo cambia la velocidad al acercarse al Sol.");
       D.splice(k + 1, 0, ...extra);
       o.desarrollo = D.join("\n");
     }
@@ -1168,7 +1170,7 @@
     relat: "armar una infografía para la cartelera sobre la basura espacial que dejan los satélites, como los del GPS, y cómo se intenta evitarla",
     astro: "organizar una observación del cielo nocturno y relevar las luces del barrio que impiden ver las estrellas, con propuestas para reducirlas"
   };
-  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", optica: "«Simulaciones de física»", fluidos: "«Simulaciones de física»", calor: "«Simulaciones de física»", emag: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Tabla periódica»"};
+  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", optica: "«Simulaciones de física»", fluidos: "«Simulaciones de física»", calor: "«Simulaciones de física»", emag: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Simulaciones de física» y «Tabla periódica»", astro: "«Simulaciones de física»"};
   /* clase 2 de la secuencia: una medición concreta del tema, con los sensores del celular (phyphox) cuando sirven (desde la versión 179) */
   const MEDIR = {
     cine: {cel: true, t: "con el «Cronómetro acústico» (arranca con un aplauso y para con otro) miden cuánto tarda una pelota que rueda en recorrer 5 m marcados con tiza, repiten tres veces y calculan la rapidez media en m/s"},
