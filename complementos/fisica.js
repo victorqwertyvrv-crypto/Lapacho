@@ -21,7 +21,7 @@
 
   const HERR = {
     graf: "«Graficar funciones» de Lapacho (en Herramientas), para proyectar los gráficos de posición y velocidad en función del tiempo",
-    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz, flotación, calor, imán y bobina, semidesintegración y órbitas",
+    sim: "«Simulaciones de física» de Lapacho (en Herramientas): caída libre, choques, plano inclinado, tiro oblicuo, péndulo, ondas, circuitos, luz, flotación, calor, imán y bobina, semidesintegración, órbitas, montaña rusa, efecto fotoeléctrico y reloj de luz",
     calc: "«Calculadora con unidades» de Lapacho (en Herramientas), para hacer las cuentas sin perder las unidades",
     tabla: "«Tabla periódica» de Lapacho (en Herramientas)"
   };
@@ -113,7 +113,7 @@
       p: () => "La luz verde tiene una longitud de onda de 530 nm (5,3 · 10⁻⁷ m). ¿Cuál es su frecuencia? ¿Qué energía tiene cada fotón? ¿Por qué una luz roja muy intensa puede no arrancar electrones de un metal y una luz violeta débil sí?",
       soloCtx: /fisica moderna/,
       ctx: {ver: "una foto de la fotocélula de un farol del alumbrado público y de los paneles solares de una escuela rural", q: "¿Cómo “sabe” el farol de la calle que se hizo de noche para prenderse solo?", cts: "las fotocélulas del alumbrado público, los paneles solares y los sensores de las cámaras de los celulares"},
-      h: ["calc"]},
+      h: ["sim", "calc"]},
     {id: "nuclear", re: /nuclear|radiactiv|fision|fusion/,
       f: () => ["E = m \\cdot c^2"],
       v: () => "E es la energía liberada (J), m la masa que desaparece en la reacción (kg) y c la velocidad de la luz (3 · 10⁸ m/s)",
@@ -129,7 +129,7 @@
       mat: "Hojas lisas, reglas y lápices para dibujar el reloj de luz",
       soloCtx: /relatividad/,
       ctx: {ver: "una captura de la aplicación de mapas del celular marcando la ubicación de la escuela con el GPS", q: "¿Por qué los relojes de los satélites del GPS tienen que corregirse todos los días para que el celular nos ubique bien?", cts: "el sistema de posicionamiento global (GPS), las comunicaciones satelitales y la medición precisa del tiempo"},
-      h: ["calc"]},
+      h: ["sim", "calc"]},
     {id: "astro", re: /astronom|sistema solar|universo|estrellas?\b/,
       f: () => ["t = \\frac{d}{c}", "F = G \\cdot \\frac{m_1 \\cdot m_2}{d^2}"],
       v: () => "t es el tiempo que tarda la luz (s), d la distancia (m), c la velocidad de la luz (3 · 10⁸ m/s); F es la fuerza de gravedad (N), G la constante de gravitación (6,67 · 10⁻¹¹ N·m²/kg²) y m₁ y m₂ las masas (kg)",
@@ -416,7 +416,10 @@
       if (k < 0) k = D.length - 1;
       const extra = [...B.txt];
       if (L.some(x => x.id === "cine") && a !== "7") extra.push("- Con «Graficar funciones» de Lapacho se proyectan los gráficos de posición en función del tiempo de un MRU y de un MRUV: se lee la velocidad como la pendiente de la recta y se compara con lo que anticiparon.");
-      if (L.some(x => x.id === "emec" || x.id === "din")) extra.push("- Con «Simulaciones de física» de Lapacho (plano inclinado, caída libre, tiro oblicuo o péndulo) se cambia una variable por vez; antes de cada prueba anticipan el resultado con la fórmula y después lo comparan con lo que muestra la simulación.");
+      if (L.some(x => x.id === "din")) extra.push("- Con «Simulaciones de física» de Lapacho (plano inclinado, caída libre, tiro oblicuo o péndulo) se cambia una variable por vez; antes de cada prueba anticipan el resultado con la fórmula y después lo comparan con lo que muestra la simulación.");
+      if (L.some(x => x.id === "emec" || x.id === "ener")) extra.push("- Con «Simulaciones de física» de Lapacho (montaña rusa) anticipan si el carro pasa la loma y miran cómo la energía potencial se transforma en cinética; después suman el rozamiento, buscan desde qué altura hay que largarlo para que pase y explican adónde fue la energía.");
+      if (L.some(x => x.id === "moderna")) extra.push("- Con «Simulaciones de física» de Lapacho (efecto fotoeléctrico) iluminan un metal con luz roja muy intensa y con luz violeta débil: anticipan en qué caso salen electrones, lo comprueban y buscan la longitud de onda en la que empiezan a salir.");
+      if (L.some(x => x.id === "relat")) extra.push("- Con «Simulaciones de física» de Lapacho (reloj de luz) comparan el camino de la luz en un reloj quieto y en uno que viaja; anticipan cuántos golpes marca cada uno y calculan cuánto se estira el tiempo a 0,5, 0,8 y 0,95 veces la velocidad de la luz.");
       if (L.some(x => x.id === "elec")) extra.push("- Con «Simulaciones de física» de Lapacho (circuito) conectan dos lámparas en serie y después en paralelo: antes de cerrar el interruptor anticipan cuál va a brillar más y calculan la corriente con la ley de Ohm.");
       if (L.some(x => x.id === "ondas")) extra.push("- Con «Simulaciones de física» de Lapacho (ondas) cambian la frecuencia y anticipan qué pasa con la longitud de onda y con la velocidad; después lo comparan con λ = v / f.");
       if (L.some(x => x.id === "optica")) extra.push("- Con «Simulaciones de física» de Lapacho (luz) hacen pasar un rayo del aire al agua y calculan el ángulo con la ley de Snell; después lo mandan del agua al aire y buscan desde qué ángulo la luz ya no sale.");
@@ -1170,7 +1173,7 @@
     relat: "armar una infografía para la cartelera sobre la basura espacial que dejan los satélites, como los del GPS, y cómo se intenta evitarla",
     astro: "organizar una observación del cielo nocturno y relevar las luces del barrio que impiden ver las estrellas, con propuestas para reducirlas"
   };
-  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", optica: "«Simulaciones de física»", fluidos: "«Simulaciones de física»", calor: "«Simulaciones de física»", emag: "«Simulaciones de física»", moderna: "«Tabla periódica»", nuclear: "«Simulaciones de física» y «Tabla periódica»", astro: "«Simulaciones de física»"};
+  const HERR_A = {cine: "«Graficar funciones»", din: "«Simulaciones de física»", emec: "«Simulaciones de física»", elec: "«Simulaciones de física»", ondas: "«Simulaciones de física»", optica: "«Simulaciones de física»", fluidos: "«Simulaciones de física»", calor: "«Simulaciones de física»", emag: "«Simulaciones de física»", moderna: "«Simulaciones de física» y «Tabla periódica»", relat: "«Simulaciones de física»", ener: "«Simulaciones de física»", nuclear: "«Simulaciones de física» y «Tabla periódica»", astro: "«Simulaciones de física»"};
   /* clase 2 de la secuencia: una medición concreta del tema, con los sensores del celular (phyphox) cuando sirven (desde la versión 179) */
   const MEDIR = {
     cine: {cel: true, t: "con el «Cronómetro acústico» (arranca con un aplauso y para con otro) miden cuánto tarda una pelota que rueda en recorrer 5 m marcados con tiza, repiten tres veces y calculan la rapidez media en m/s"},
