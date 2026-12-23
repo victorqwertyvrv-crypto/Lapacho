@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-e5981d79b1.js">
-<link rel="preload" as="script" href="app-fdfb6fee42.js">
+<link rel="preload" as="script" href="app-6c6bcb1800.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-be48fa8439.css">
+<link rel="stylesheet" href="estilo-729e70fd7a.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -699,13 +699,12 @@
   <dialog class="lib bancodlg" id="cargos" aria-labelledby="cargos-t">
     <div class="lib-in">
       <div class="lib-head"><h2 id="cargos-t">Cargos disponibles</h2><button type="button" class="linkbtn" data-cerrar="cargos">Cerrar</button></div>
-      <p class="hint">Las vacantes se publican en el SIME. Sacá una captura de la pantalla de vacantes y cargala acá: el planificador arma la lista con la dirección de cada escuela y el tiempo de viaje desde donde salís, y te muestra los cargos de tus materias. Nunca te pide la clave del SIME.</p>
       <div class="cg-acc">
-        <label class="btn btn-sm btn-primary foto-btn">Cargar capturas del SIME<input type="file" id="cg-file" accept="image/*" multiple="" hidden=""></label>
-        <button type="button" class="btn btn-sm" id="cg-pegar">Pegar el listado</button>
+        <label class="btn btn-sm btn-primary foto-btn">Cargar capturas<input type="file" id="cg-file" accept="image/*" multiple="" hidden=""></label>
+        <button type="button" class="btn btn-sm" id="cg-pegar">Pegar listado</button>
         <a class="btn btn-sm" href="https://sime.educaciontuc.gov.ar" target="_blank" rel="noopener">Abrir el SIME</a>
       </div>
-      <p class="hint cg-estado"><span id="cg-estado"></span> <span id="cg-motor"></span></p>
+      <p class="hint cg-estado" id="cg-estado"></p>
       <p class="aviso-c" id="cg-leyendo" hidden="" role="status"></p>
       <div class="f" id="cg-pegar-box" hidden=""><label for="cg-txt">En el SIME seleccioná todo el listado, copialo y pegalo acá</label><textarea id="cg-txt" rows="5"></textarea><div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="cg-leer">Armar la lista</button></div></div>
       <div class="cg-panel" id="cg-panel"></div>
@@ -821,7 +820,7 @@
   </dialog>
 </div>
 <script src="datos-e5981d79b1.js"></script>
-<script src="app-fdfb6fee42.js"></script>
+<script src="app-6c6bcb1800.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
