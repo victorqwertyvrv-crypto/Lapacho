@@ -168,9 +168,10 @@ async function aligerar(destino){
   h = h.replace(/<html lang="es">/, '<html lang="es-AR">');
   /* Desde la versión 214: política de seguridad de la página. El navegador solo ejecuta los archivos propios y los de Google
      y de respaldo que Lapacho usa; un «onerror=» o un script metidos en un dato no corren. Los scripts escritos dentro de
-     index.html se permiten por su huella, así que esto va al final, cuando la página ya no cambia. */
+     index.html se permiten por su huella, así que esto va al final, cuando la página ya no cambia. De los sitios que alojan
+     cualquier paquete se nombra solo el que usa Lapacho, con su versión: si se cambia una versión en la página, cambiarla acá. */
   const huellas = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${require('crypto').createHash('sha256').update(m[1]).digest('base64')}'`);
-  const csp = `script-src 'self' blob: 'unsafe-eval' ${huellas.join(' ')} https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'`;
+  const csp = `script-src 'self' blob: 'unsafe-eval' ${huellas.join(' ')} https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'`;
   /* Con esa etiqueta, Chrome deja de adelantar las descargas y baja los archivos de a uno: se los pide de entrada */
   const antes = [...h.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => `<link rel="preload" as="script" href="${m[1]}">`).join('\n');
   if (!/<meta charset="utf-8">/i.test(h)) throw new Error('No se encontró <meta charset> para poner la política de seguridad');
