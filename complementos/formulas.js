@@ -22,7 +22,7 @@
   window.lpTieneFormula = t => tiene(String(t || ""));
 
   /* ---------- en pantalla ---------- */
-  const DONDE = "#doc, #grande-in, #aula-panel .mom, #aula-lib-doc, #lp-prac-c, #lp-ppal-c, #pq-list, #lp-fx-prev, #lp-arr-lista, .pi-q, .lp-rt-en, .bc-txt, .bc-tit, .bc-ck, .ia-t";
+  const DONDE = "#doc, #grande-in, #aula-panel .mom, #aula-lib-doc, #lp-prac-c, #lp-ppal-c, #pq-list, #lp-fx-prev, #lp-arr-lista, .pi-q, .lp-rt-en, .bc-txt, .bc-tit, .bc-ck, .ia-t, #sv-g-t, .sv-tx";
   const SALTEAR = "script,style,textarea,input,select,option,code,pre,.katex,[contenteditable='true']";
   function partes(t){
     const out = []; let i = 0, m;
