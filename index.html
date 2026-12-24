@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-d67dbff1f7.js">
+<link rel="preload" as="script" href="app-c65aa7de91.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-c3f36cc185.css">
+<link rel="stylesheet" href="estilo-e6f0d05af0.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -99,7 +99,7 @@
           <button type="button" role="menuitem" id="btn-preg"><b>Preguntas y pruebas</b><small>Armá evaluaciones con versión A y B y la clave</small></button>
           <button type="button" role="menuitem" id="btn-rutinas"><b>Rutinas de pensamiento</b><small>Para proyectar al empezar, durante o al cerrar</small></button>
           <button type="button" role="menuitem" id="btn-dinam"><b>Dinámicas que funcionan</b><small>Instrucción entre pares, recuperación, minipizarras y preguntas para proyectar</small></button>
-          <button type="button" role="menuitem" id="btn-ia"><b>IA en el aula</b><small>Criterios y actividades listas para usar</small></button>
+          <button type="button" role="menuitem" id="btn-ia"><b>IA en el aula</b><small>Cuánta se puede usar en cada actividad</small></button>
           <button type="button" role="menuitem" id="btn-coher"><b>Revisar la coherencia</b><small>Objetivos, actividades y evaluación: avisa vacíos y contradicciones</small></button>
           <span class="menu-g">Para la escuela</span>
           <button type="button" role="menuitem" id="btn-feria"><b>Feria de ciencias</b><small>Proyecto, informe, carpeta de campo, registro pedagógico y stand</small></button>
@@ -284,15 +284,12 @@
       </div>
       <div id="ru-tema-f" hidden=""><label for="ru-tema">¿Para qué tema?<input id="ru-tema" type="text" autocomplete="off" placeholder="Por ejemplo, la fotosíntesis"></label><button type="button" class="linkbtn" id="ru-tema-plan" hidden="">Usar el de la planificación</button></div>
       <section class="tab-panel" data-panel="banco:mias">
-        <p class="hint">Tus actividades y consignas guardadas, para reutilizarlas. Se guardan en este navegador y viajan con «Descargar copia» de Mis planificaciones.</p>
-        <label class="sr-only" for="banco-q">Buscar en el banco</label>
-        <input id="banco-q" type="search" placeholder="Buscar por tema, materia o texto…" autocomplete="off">
-        <div class="lib-list" id="banco-list"></div>
-        <div class="lib-foot banco-nueva">
-          <label class="sr-only" for="banco-txt">Nueva actividad</label>
-          <textarea id="banco-txt" class="ta-sm" rows="2" placeholder="Escribí una actividad o consigna nueva para guardarla"></textarea>
-          <button type="button" class="btn btn-sm" id="banco-add">Guardar en el banco</button>
-        </div>
+        <div class="bc-busca" id="banco-filtros"><label class="sr-only" for="banco-q">Buscar en el banco</label>
+        <input id="banco-q" type="search" placeholder="Buscar por tema o por texto" autocomplete="off"><label class="sr-only" for="banco-mat">Espacio curricular</label><select id="banco-mat"></select><label class="pasos-uno"><input type="checkbox" id="banco-agr"> Agrupar por tema</label></div>
+        <p class="sr-only" id="banco-cuenta" role="status"></p>
+        <ul class="tra-filas" id="banco-alta"></ul>
+        <div id="banco-list"></div>
+        <p class="hint">Se guardan en este dispositivo y viajan en tus copias de seguridad.</p>
       </section>
       <section class="tab-panel" data-panel="banco:rutinas" hidden="">
         <div class="ru-fil">        <div class="seg rut-filtro" role="group" aria-label="Momento de la clase">
@@ -307,9 +304,9 @@
         <div id="dinam-panel"></div>
       </section>
       <section class="tab-panel" data-panel="banco:ia" hidden="">
-        <p class="hint">Criterios para usar la inteligencia artificial con estudiantes y actividades para aprender a usarla con juicio crítico. Para que figure en el documento, sumá el eje «Educación digital e IA» en Ejes transversales.</p>
-        <ul class="ia-crit" id="ia-crit"></ul>
-        <div class="lib-list" id="ia-list"></div>
+        <div id="ia-resp-box"></div>
+        <div id="ia-list"></div>
+        <div id="ia-crit"></div>
       </section>
     </div>
   </dialog>
@@ -836,7 +833,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-d67dbff1f7.js"></script>
+<script src="app-c65aa7de91.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
