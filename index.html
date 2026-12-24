@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/ https://cdnjs.cloudflare.com/ajax/libs/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-7e366edd89.js">
+<link rel="preload" as="script" href="app-07fab9d9ce.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -69,7 +69,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-c97876ac2a.css">
+<link rel="stylesheet" href="estilo-0e8c5b6b44.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -628,17 +628,31 @@
   <dialog class="lib bancodlg" id="feria" aria-labelledby="feria-t">
     <div class="lib-in">
       <div class="lib-head"><h2 id="feria-t">Feria de ciencias</h2><button type="button" class="linkbtn" data-cerrar="feria">Cerrar</button></div>
-      <p class="hint">Arma el proyecto completo a partir de tu planificación, con la estructura de la Feria Nacional 2026: proyecto, cronograma, informe, carpeta de campo, registro pedagógico, stand, video y criterios de valoración. Si la feria de tu escuela o de la provincia pide algo distinto, ajustalo en el Word.</p>
-      <div class="cfg-grid">
-        <div class="f"><label for="fe-mat">Espacio curricular</label><select id="fe-mat"></select></div>
-        <div class="f"><label for="fe-anio">Año</label><select id="fe-anio"></select></div>
-        <div class="f full"><label for="fe-tema">Tema</label><input id="fe-tema" placeholder="Ej.: energía mecánica, residuos, historia del pueblo"></div>
-        <div class="f full"><label for="fe-q">Pregunta del proyecto</label><textarea id="fe-q" rows="2"></textarea></div>
-        <div class="f"><label for="fe-cur">Curso</label><input id="fe-cur" placeholder="Ej.: 3.º B"></div>
-        <div class="f"><label for="fe-fecha">Fecha de la feria</label><input id="fe-fecha" type="date"></div>
+      <div class="fe-arr">
+        <div class="fe-dat">
+          <div class="f fe-todo"><label for="fe-tema">Tema</label><input id="fe-tema" autocomplete="off" placeholder="Ej.: energía mecánica, residuos"></div>
+          <div class="f"><label for="fe-mat">Espacio curricular</label><select id="fe-mat"></select></div>
+          <div class="f"><label for="fe-anio">Año</label><select id="fe-anio"></select></div>
+          <div class="f"><label for="fe-cur">Curso</label><input id="fe-cur" autocomplete="off" placeholder="Ej.: 3.º B"></div>
+          <div class="f"><label for="fe-fecha">Fecha de la feria</label><input id="fe-fecha" type="date"></div>
+        </div>
+        <fieldset id="fe-ideas"></fieldset>
+      <div class="f" id="fe-qf"><label for="fe-q">Pregunta del proyecto</label><textarea id="fe-q" rows="2" maxlength="400"></textarea><button type="button" class="linkbtn" id="fe-qv" hidden="">Volver a la pregunta sugerida</button></div>
       </div>
-      <div id="fe-res" aria-live="polite"></div>
-      <div class="fe-acc"><button type="button" class="btn btn-sm btn-primary" data-fe="docx">Descargar en Word</button><button type="button" class="btn btn-sm" data-fe="pdf">Descargar en PDF</button><button type="button" class="btn btn-sm" data-festand="">Lista para armar el stand</button></div>
+      <h3 class="sal-t">Así queda el stand</h3>
+      <div id="fe-stand"></div>
+      <div class="fe-fin">
+        <div id="fe-res"></div>
+        <div>
+          <div id="fe-como"></div>
+          <h3 class="sal-t">Descargar</h3>
+          <p class="sal-cu">El proyecto trae el cronograma, el informe con sus partes, la carpeta de campo, la tabla de datos, el registro pedagógico, el guion del video y de la exposición, y los criterios con que lo van a valorar.</p>
+          <div class="fe-acc"><button type="button" class="btn btn-sm btn-primary" data-fe="docx">Descargar en Word</button><button type="button" class="btn btn-sm" data-fe="pdf">Descargar en PDF</button></div>
+          <p class="sal-cu" style="margin-top:18px">Para el día de la feria, qué llevar, las medidas y lo que no se permite.</p>
+          <div class="fe-acc"><button type="button" class="btn btn-sm" data-festand="">Lista para armar el stand</button></div>
+          <p class="hint">Sigue la estructura de la Feria Nacional 2026. Si la de tu escuela o la de la provincia pide algo distinto, ajustalo en el Word.</p>
+        </div>
+      </div>
     </div>
   </dialog>
 
@@ -823,7 +837,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-7e366edd89.js"></script>
+<script src="app-07fab9d9ce.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
