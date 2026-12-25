@@ -20,7 +20,7 @@ Son unos 20 minutos. Crear la cuenta de Supabase, aceptar sus términos y elegir
    lo más rápido).
 2. **Crear el proyecto.** «New project»: nombre `lapacho`, una contraseña de la base (guardala en tu gestor de
    contraseñas; la app no la usa), región **South America (São Paulo)** y plan **Free**. Si elegís otra región,
-   cambiá «ubicado en Brasil» en `privacidad.html`.
+   cambiá «ubicado en …» en `privacidad.html` (el proyecto de Lapacho quedó en Estados Unidos, us-west-2).
 3. **Crear las tablas.** Menú › «SQL Editor» › «New query». En GitHub abrí
    `supabase/migrations/20261225000000_cuentas.sql`, tocá «Raw», copiá todo, pegalo y tocá «Run». Tiene que
    decir «Success. No rows returned». Se corre una sola vez.
