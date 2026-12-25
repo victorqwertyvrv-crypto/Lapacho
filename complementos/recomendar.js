@@ -4,6 +4,8 @@
    con el QR para la sala de profesores. Solo viaja el enlace a la aplicación: ningún dato del docente.
    Suma también «Instalar en el celular» cuando el navegador lo permite, y una bienvenida de una sola vez
    para quien abre por primera vez un enlace que le pasó un colega (una planificación o preguntas).
+   Al pie de Ajustes suma el aviso de la licencia (GPL-3.0, Proyecto Lapacho) con enlaces al texto de la
+   licencia y a las de las librerías.
    La práctica de estudiantes no muestra la bienvenida. No publica nada por su cuenta: cada envío lo
    hace el docente desde su teléfono. Guarda solo «lapacho-bienvenida» (si ya se mostró la bienvenida).
    Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
@@ -198,6 +200,11 @@
   if (r1) r1.addEventListener("click", () => abrir());
   const r2 = boton("btn-instalar", "Instalar en el celular", "Abrí Lapacho como una aplicación, también sin internet", $id("btn-recomendar"), "aj-item");
   if (r2){ r2.dataset.lprec = "instalar"; r2.hidden = true; }
+  /* Aviso de la licencia al pie de Ajustes (GPL-3.0, sección 5 d: avisos legales en la interfaz). */
+  const ajPop = aj && aj.parentElement;
+  if (ajPop && !$id("aj-licencia")){
+    ajPop.insertAdjacentHTML("beforeend", `<div class="aj-sep"></div><p class="hint aj-lic" id="aj-licencia">Lapacho es software libre, con licencia GPL-3.0. © 2026 Proyecto Lapacho. Se da sin garantía. <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener">Leer la licencia</a> · <a href="lib/LICENCIAS.txt" target="_blank" rel="noopener">Licencias de las librerías</a></p>`);
+  }
   const cmp = $id("btn-compartir");
   const r3 = boton("btn-recomendar2", "Recomendar Lapacho", "Mandale la aplicación a un colega que no la usa", cmp, "", "menuitem");
   if (r3) r3.addEventListener("click", () => abrir());
@@ -218,6 +225,7 @@
 .lp-rec-grande{text-align:center}.lp-rec-grande h2{font-size:2.4em;margin:0 0 .2em}
 .lp-rec-qrg{width:min(70vmin,520px);margin:12px auto}.lp-rec-qrg svg{width:100%;height:auto;background:#fff;border-radius:12px}
 .lp-bienv{margin:10px 12px 4px;padding:14px 16px;border-radius:14px;border:1px solid var(--line,#ccc);border-left:6px solid var(--accent);background:var(--card,transparent)}
+.aj-lic{font-size:12px;line-height:1.45;overflow-wrap:break-word}.aj-lic a{color:inherit;text-decoration:underline}
 .lp-bienv h2{font-size:1.1em;margin:0 0 6px}.lp-bienv p{margin:0 0 8px;overflow-wrap:break-word}`;
     document.head.appendChild(s);
   }

@@ -24,6 +24,9 @@ Qué hay en esta carpeta
   (pdf-lib) y los datos de la tabla periódica (tabla-periodica-2026-12.json, licencia CC BY-SA 3.0, ver
   tabla-periodica-LICENCIA.txt). Para los cuadros y diagramas suma Mermaid, Frappe Gantt, jsMind y
   vis-timeline. Subí la carpeta completa.
+- LICENSE: la licencia de Lapacho, GPL-3.0 (Copyright © 2026 Proyecto Lapacho). Cualquiera puede usarla,
+  modificarla y compartirla, siempre que la copia siga siendo libre y con la misma licencia. Las librerías
+  de lib/ y ocr/ conservan sus propias licencias, que son compatibles.
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.
 - icon-192.png, icon-512.png, icon-maskable-512.png: íconos.
