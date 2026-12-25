@@ -83,10 +83,11 @@
       if (!c || !alumnosActivos(c).length || h.indexOf('<ul class="lista-asis">') < 0) return h;
       const ver = !!(c.mapa && c.mapa.ver);
       const sw = `<div class="lpm-sw" role="group" aria-label="Cómo ver la asistencia"><button type="button" data-lpm="ver-lista" aria-pressed="${!ver}">Lista</button><button type="button" data-lpm="ver-mapa" aria-pressed="${ver}">Mapa del aula</button></div>`;
-      if (!ver) return sw + h;
-      const h2 = h.replace("Tocá P, A, T o R, o tocá el nombre para pasar al estado siguiente.", "Tocá cada banco para tomar lista.");
+      /* la página deja el lugar del botón (<!--sw-->) junto a la fecha */
+      const h2 = h.includes("<!--sw-->") ? h.replace("<!--sw-->", () => sw) : sw + h;
+      if (!ver) return h2;
       const conMapa = h2.replace(/<ul class="lista-asis">[\s\S]*?<\/ul>\s*<p class="hint">[\s\S]*?<\/p>/, () => htmlMapa(c));
-      return sw + (conMapa === h2 ? h2.replace(/<ul class="lista-asis">[\s\S]*?<\/ul>/, () => htmlMapa(c)) : conMapa);
+      return conMapa === h2 ? h2.replace(/<ul class="lista-asis">[\s\S]*?<\/ul>/, () => htmlMapa(c)) : conMapa;
     } catch (e) { return h; }
   };
 
@@ -288,7 +289,7 @@
 .lpm-ayuda{margin:8px 0}
 .lpm-scroll{overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
 .lpm-aula{min-width:min-content;border:1px solid var(--line);border-radius:var(--radius,12px);background:var(--surface);padding:10px}
-.lpm-piz{background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;text-align:center;border-radius:6px;padding:6px;margin:0 auto 12px;max-width:60%}
+.lpm-piz{background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.95rem;text-align:center;border-radius:6px;padding:6px;margin:0 auto 12px;max-width:60%}
 .lpm-grid{display:grid;grid-template-columns:repeat(var(--lpm-co,6),minmax(72px,1fr));gap:6px}
 .lpm-sin{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px;margin:6px 0 8px}
 .lpm-sinh{margin:10px 0 0;font-size:.9rem;color:var(--warn)}
