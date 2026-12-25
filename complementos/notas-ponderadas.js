@@ -61,18 +61,18 @@
   htmlNotas = function(c){
     let h = htmlNotasOriginal(c);
     try {
-      if (!c || CUR.notasAnual || !h.includes('data-act="grupos-notas"')) return h;
+      if (!c || CUR.notasAnual || !/data-act="grupos-notas"|data-ntw="/.test(h)) return h;
       const on = usa(c);
       const btn = `<button type="button" class="btn btn-sm" data-lppond="abrir">${on ? "Pesos de las notas: activados" : "Pesos de las notas"}</button>`;
       h = h.replace(/(data-act="grupos-notas"[^>]*>[^<]*<\/button>)/, "$1" + btn);
       if (!on) return h;
+      /* la página deja un lugar vacío (data-ntw) en la columna, en la lista y en la página de cada evaluación */
       const evs = evalsDe(c, CUR.per), pc = porcentajes(evs, peso);
       evs.forEach(e => {
-        const tag = `<small class="lp-pond-w">${peso(e) > 0 ? `cuenta ${fmt(pc[e.id])} %` : "no cuenta"}</small>`;
-        const quitar = `<button type="button" class="seg-x" data-act="eval-del" data-eid="${esc(e.id)}"`;
-        h = h.replace(quitar, () => tag + quitar);
+        const lugar = `<small data-ntw="${esc(e.id)}">`;
+        h = h.split(lugar + "</small>").join(`${lugar}${peso(e) > 0 ? `cuenta ${fmt(pc[e.id])} %` : "no cuenta"}</small>`);
       });
-      h = h.replace("<th>Promedio</th>", "<th>Promedio ponderado</th>");
+      h = h.replace(">Promedio</th>", ">Promedio ponderado</th>");
     } catch (e) { try { logSilencioso(e); } catch (err) {} }
     return h;
   };
@@ -185,8 +185,7 @@
 
   if (!$id("lp-pond-css")){
     const s = document.createElement("style"); s.id = "lp-pond-css";
-    s.textContent = `.lp-pond-w{display:block;font-weight:600;color:var(--accent)}
-.lp-pond-sw{display:flex;align-items:center;gap:10px;font-weight:600;margin:10px 0 2px;min-height:44px}
+    s.textContent = `.lp-pond-sw{display:flex;align-items:center;gap:10px;font-weight:600;margin:10px 0 2px;min-height:44px}
 .lp-pond-sw input{width:22px;height:22px;flex:0 0 auto}
 .lp-pond-h{font-size:1em;margin:14px 0 4px}
 .lp-pond-l{list-style:none;padding:0;margin:0}
