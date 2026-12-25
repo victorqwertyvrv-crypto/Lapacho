@@ -63,7 +63,9 @@ Qué hace `aligerar.js`:
   Cropper.js) y `festejo.js` (papelitos con canvas-confetti cuando gana un equipo en los juegos). Para «Cuadros y
   diagramas» se suman `cuadros.js` (diagramas con Mermaid y cuadros sinóptico, comparativo, T y SQA),
   `cuadros-cronograma.js` (cronograma con Frappe Gantt), `cuadros-escala.js` (línea de tiempo a escala con
-  vis-timeline) y `mapa-editable.js` (mapa mental editable tocando, con jsMind).
+  vis-timeline) y `mapa-editable.js` (mapa mental editable tocando, con jsMind). Para Lapacho Plus se suma `cuentas.js`
+  (cuenta opcional de docente sobre Supabase, en Ajustes › Mi cuenta; sin las claves de `lapacho-config.js` no
+  hace nada).
 - Marca la página como español de la Argentina (`lang="es-AR"`).
 
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
