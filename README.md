@@ -2,6 +2,10 @@
 
 Planificador de clases para docentes de secundaria de Tucumán. Funciona en el navegador y se instala en el celular como aplicación, también sin internet.
 
+## Privacidad
+
+Lapacho guarda todo en el dispositivo y no tiene cuentas, publicidad ni estadísticas. La política completa, que también usa la ficha de Google Play, está en [privacidad.html](privacidad.html) (en el sitio: https://victorqwertyvrv-crypto.github.io/Lapacho/privacidad.html).
+
 ## Licencia
 
 Copyright © 2026 Proyecto Lapacho

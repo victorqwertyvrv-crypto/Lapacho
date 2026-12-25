@@ -27,3 +27,7 @@ Estas herramientas no deben recibir datos de estudiantes: para probar, usar curs
 ## Licencia
 
 Lapacho se comparte con la licencia GPL-3.0 (`LICENSE`, texto sin cambios de la Free Software Foundation), con el aviso «Copyright © 2026 Proyecto Lapacho» en `README.md`. El titular es «Proyecto Lapacho»: no poner el nombre de una persona. Las librerías de `lib/` y `ocr/` conservan sus licencias (`lib/LICENCIAS.txt`, `ocr/LICENCIA.txt`); los datos de la tabla periódica siguen con CC BY-SA 3.0. Antes de sumar una librería, comprobar que su licencia sea compatible con la GPL-3.0 (MIT, ISC, BSD, Apache 2.0 o la misma GPL; no sirven las que prohíben el uso comercial ni las CC BY-SA para código) y copiar su aviso completo en `lib/LICENCIAS.txt`. `complementos/recomendar.js` pone al pie de Ajustes el aviso de la licencia (`#aj-licencia`), como pide la sección 5 d de la GPL-3.0.
+
+## Google Play
+
+`privacidad.html` es la política de privacidad de Lapacho, la que se carga en la ficha de Google Play. Es una página suelta: no va en `sw.js` ni cambia la `VERSION`. Si una función nueva manda datos a otro servicio (búsqueda, IA, Drive, una librería de un CDN), actualizá la sección «Cuándo se conecta a otros servicios» y la fecha de vigencia. La app de Android es una Trusted Web Activity que abre este mismo sitio; para que se abra sin barra del navegador, el archivo `.well-known/assetlinks.json` tiene que estar en la raíz del dominio (`victorqwertyvrv-crypto.github.io`), es decir, en el repositorio `victorqwertyvrv-crypto.github.io`, no en este.

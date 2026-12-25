@@ -63,6 +63,12 @@ Qué hay en esta carpeta
      (para instalar directo) y el AAB (para Google Play).
    - Guardá el archivo de firma (signing key) que viene en el .zip: lo vas a necesitar
      para cada actualización. Google Play pide una cuenta de desarrollador (pago único de USD 25).
+   - En la ficha de Google Play, la política de privacidad es:
+     https://victorqwertyvrv-crypto.github.io/Lapacho/privacidad.html
+   - Para que la app se abra sin la barra del navegador, el archivo assetlinks.json del .zip va en
+     https://victorqwertyvrv-crypto.github.io/.well-known/assetlinks.json (repositorio
+     victorqwertyvrv-crypto.github.io, con un archivo .nojekyll), con la huella de la clave de subida
+     y la de la clave de firma de Google Play (Play Console > Integridad de la app).
 
 Para actualizar la aplicación
    - Armá los archivos con herramientas/construir_android.js (ver herramientas/LEEME.md): genera index.html,
