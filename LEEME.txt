@@ -15,7 +15,8 @@ Qué hay en esta carpeta
   errores, ordenar arrastrando, calculadora con unidades, graficar funciones, simulaciones de física,
   tabla periódica, juntar PDFs, recortar la foto antes de leerla, papelitos cuando gana un equipo, y
   cuadros y diagramas: flujo, línea de tiempo, Venn, causa y efecto, árbol, mapa conceptual, sinóptico,
-  comparativo, cuadro T, SQA, cronograma del proyecto, línea a escala y mapa mental editable tocando).
+  comparativo, cuadro T, SQA, cronograma del proyecto, línea a escala y mapa mental editable tocando, y la
+  cuenta opcional de docente en Ajustes › Mi cuenta, que aparece solo con las claves de Supabase cargadas).
   Subí la carpeta completa.
 - lib/: las librerías para armar y leer PDF (jsPDF y pdf.js) y, desde la versión 153, las de fórmulas (KaTeX),
   lector de QR, gráficos, búsqueda, ordenar arrastrando y mapas mentales, con sus licencias en LICENCIAS.txt.
@@ -30,7 +31,11 @@ Qué hay en esta carpeta
 - manifest.json: nombre, colores e íconos de la aplicación.
 - sw.js: hace que funcione sin conexión una vez abierta.
 - icon-192.png, icon-512.png, icon-maskable-512.png: íconos.
-- lapacho-config.js: configuración de Google Drive (sin claves: solo el ID de cliente).
+- lapacho-config.js: configuración de Google Drive (sin claves: solo el ID de cliente) y de la cuenta
+  opcional de docente (la dirección y la clave pública de Supabase; nunca la clave secreta).
+- cuenta.html: la página a la que vuelve el enlace del correo (o Google) al entrar a la cuenta opcional.
+- supabase/: las tablas y reglas del servidor de cuentas y la guía para armarlo (supabase/LEEME.md).
+  No hace falta para usar Lapacho.
 - version.json: la versión publicada; la app instalada lo consulta para avisar que hay una nueva.
 - noticias.json: las noticias para docentes (paritarias, fechas de cobro, calendario). Si lo cambiás,
   la app publicada muestra las noticias nuevas sin necesidad de subir otro index.html. Subí la fecha de "act".

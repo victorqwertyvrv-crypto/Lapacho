@@ -4,7 +4,7 @@ Planificador de clases para docentes de secundaria de Tucumán. Funciona en el n
 
 ## Privacidad
 
-Lapacho guarda todo en el dispositivo y no tiene cuentas, publicidad ni estadísticas. La política completa, que también usa la ficha de Google Play, está en [privacidad.html](privacidad.html) (en el sitio: https://victorqwertyvrv-crypto.github.io/Lapacho/privacidad.html).
+Lapacho guarda todo en el dispositivo y no tiene publicidad ni estadísticas. Se usa sin cuenta; la cuenta de docente es opcional y guarda solo el correo, un nombre para mostrar y si tiene Lapacho Plus (ver [supabase/LEEME.md](supabase/LEEME.md)). La política completa, que también usa la ficha de Google Play, está en [privacidad.html](privacidad.html) (en el sitio: https://victorqwertyvrv-crypto.github.io/Lapacho/privacidad.html).
 
 ## Licencia
 
