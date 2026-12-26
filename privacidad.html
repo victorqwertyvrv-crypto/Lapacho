@@ -30,14 +30,14 @@
   <p>Lapacho, planificador de clases para docentes de secundaria</p>
 </header>
 <main>
-<p class="fecha">Vigente desde el 25 de diciembre de 2026. Incluye la cuenta opcional de docente.</p>
+<p class="fecha">Vigente desde el 26 de diciembre de 2026. Incluye la cuenta opcional de docente y la sincronización opcional con Google Drive.</p>
 
 <p>Lapacho es una aplicación gratuita y de código abierto, hecha por el Proyecto Lapacho para que docentes de secundaria armen sus planificaciones y lleven sus cursos. Esta página explica qué pasa con la información que cargás, tanto si usás Lapacho en el navegador como si lo instalaste desde Google Play.</p>
 
 <h2>En pocas palabras</h2>
 <ul>
   <li>Lapacho se usa sin cuenta. Si querés, podés crear una cuenta opcional de docente: guarda solo tu correo, un nombre para mostrar si lo escribís y si tenés Lapacho Plus.</li>
-  <li>Todo lo que escribís (planificaciones, cursos, listas, asistencia, notas, legajo) se guarda solo en tu dispositivo, tengas cuenta o no. Nunca se sube al servidor de cuentas.</li>
+  <li>Todo lo que escribís (planificaciones, cursos, listas, asistencia, notas, legajo) se guarda solo en tu dispositivo, tengas cuenta o no. Nunca se sube al servidor de cuentas. Sale de tu dispositivo solo si vos lo mandás: cuando compartís un archivo o si conectás tu propio Google Drive.</li>
   <li>Lapacho no usa publicidad, no vende datos y no incluye herramientas de seguimiento ni de estadísticas.</li>
 </ul>
 
@@ -66,11 +66,22 @@
   <li><strong>Cuenta opcional:</strong> solo si creaste una cuenta, Lapacho se conecta al servidor de cuentas para entrar, revisar si tenés Plus y guardar tu nombre para mostrar.</li>
   <li><strong>Actualizaciones:</strong> al abrirla con conexión, descarga la versión nueva de la aplicación, las noticias y la normativa desde el mismo sitio donde está publicada (GitHub Pages).</li>
   <li><strong>Búsqueda de imágenes:</strong> si buscás una imagen para una planificación, las palabras que escribiste se envían a Wikimedia Commons y a Openverse para traer resultados con licencia libre. No se envía nada más.</li>
+  <li><strong>Google Drive (opcional):</strong> si conectás tu cuenta de Google en Ajustes, Lapacho sube a una carpeta de tu propio Drive una copia de tus datos cifrada con una contraseña que elegís vos y, solo si lo marcás, una planilla por curso con nombres, notas, asistencia, conducta y libro de temas, sin cifrar. El Proyecto Lapacho no recibe esos archivos ni la contraseña. Los detalles están más abajo, en «Google Drive».</li>
   <li><strong>Enlaces externos:</strong> los recursos sugeridos (Educ.ar, PhET, sitios del Ministerio y otros) se abren en el navegador cuando los tocás.</li>
   <li><strong>Pedidos a la IA:</strong> Lapacho arma un texto sin datos personales, lo copia y abre Claude, Gemini o ChatGPT. Lapacho no envía nada por su cuenta: lo que pegues ahí queda sujeto a la política de ese servicio. Podés ocultar estas opciones con «Usar Lapacho sin IA».</li>
   <li><strong>Compartir:</strong> cuando compartís una planificación, unas preguntas o un enlace por WhatsApp u otra aplicación, lo hacés con las herramientas de tu teléfono. Los enlaces de preguntas para colegas y estudiantes no llevan datos tuyos ni de tus cursos.</li>
   <li><strong>Librerías de respaldo:</strong> si una librería no está guardada en el dispositivo, se puede descargar de un servidor público de archivos (cdnjs o jsDelivr).</li>
 </ul>
+
+<h2>Google Drive</h2>
+<p>La sincronización con Google Drive es opcional y aparece solo si está habilitada en la versión que usás. El permiso que pide Lapacho (<code>drive.file</code>) alcanza únicamente a los archivos que crea la aplicación y a la carpeta que vos elijas: no puede ver el resto de tu Drive.</p>
+<ul>
+  <li><strong>Para qué se usa:</strong> solo para guardar, actualizar y traer tus propias copias y planillas. Los archivos van directo de tu dispositivo a tu Drive, sin pasar por ningún servidor de Lapacho. Cada archivo lleva una marca que solo ve Lapacho, con un código al azar y el tipo de dispositivo que lo subió (por ejemplo, «Celular con Android»).</li>
+  <li><strong>Qué queda en tu dispositivo:</strong> la dirección de la carpeta y de los archivos, y la fecha de la última subida. El permiso de Google y la contraseña de la copia quedan en memoria y se pierden al cerrar Lapacho.</li>
+  <li><strong>Quién puede ver los archivos:</strong> vos y las personas con las que compartas la carpeta. Las planillas por curso van sin cifrar, así que quien entre a la carpeta ve los datos de tus estudiantes.</li>
+  <li><strong>Cómo dejar de usarlo:</strong> tocá «Dejar de usar Google Drive» en Lapacho o quitá el acceso desde tu cuenta de Google. Los archivos que ya subiste quedan en tu Drive hasta que los borres.</li>
+</ul>
+<p>El uso que hace Lapacho de la información que recibe de las API de Google cumple la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Datos del Usuario de los Servicios de las API de Google</a>, incluidos los requisitos de uso limitado. Lapacho no usa esos datos para publicidad, no los vende y no los usa para entrenar inteligencia artificial.</p>
 
 <h2>Cámara y micrófono</h2>
 <p>La cámara se usa solo cuando vos la abrís para leer un código QR o sacar una foto de una lista o un documento. La lectura del texto se hace en el dispositivo. El micrófono se usa solo en el medidor de ruido del aula: mide el volumen, no graba, no guarda y no envía audio.</p>
