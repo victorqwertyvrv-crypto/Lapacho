@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-e26810d7ba.js">
+<link rel="preload" as="script" href="app-8514efe68c.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -70,7 +70,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-de3a01bdef.css">
+<link rel="stylesheet" href="estilo-72096db367.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -423,6 +423,7 @@
       <div class="aula-tt"><h2 id="aula-t">Modo aula</h2><span id="aula-sub"></span></div>
       <span class="aula-acc"><button type="button" class="btn btn-sm" id="aula-sinvoz" data-proxy="btn-sinvoz">Sin voz</button><button type="button" class="btn btn-sm" id="aula-cerrar">Salir</button></span>
     </div>
+    <div class="aula-cab" id="aula-cab"><div id="aula-reloj"></div><div class="timer-box" id="timer-box"></div></div>
     <div class="seg tabs aula-tabs" role="group" aria-label="Sección del modo aula" data-tabs="aula">
       <button type="button" data-tab="clase" aria-pressed="true">La clase</button>
       <button type="button" data-tab="lista" aria-pressed="false">Lista</button>
@@ -576,8 +577,7 @@
   <dialog class="lib bancodlg" id="grdlg" aria-labelledby="grdlg-t">
     <div class="lib-in">
       <div class="lib-head"><h2 id="grdlg-t">Grupos para acompañarse</h2><button type="button" class="linkbtn" data-cerrar="grdlg">Cerrar</button></div>
-      <p class="hint">Elegí la estrategia. Lapacho ordena el curso por la nota que elijas y lo dobla al medio: cada grupo junta estudiantes de la mitad de arriba con los de la mitad de abajo que están cerca en el orden. Quien acompaña sabe un poco más, pero no tanto como para que la distancia desaliente: el mejor promedio queda con estudiantes del medio y nunca con el más bajo.</p>
-      <div id="gp-panel" aria-live="polite"></div>
+      <div id="gp-panel"></div>
     </div>
   </dialog>
 
@@ -834,7 +834,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-e26810d7ba.js"></script>
+<script src="app-8514efe68c.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
