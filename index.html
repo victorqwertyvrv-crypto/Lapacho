@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-61e859f56c.js">
+<link rel="preload" as="script" href="app-a0d35ba3dc.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -70,7 +70,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-12d768e5d1.css">
+<link rel="stylesheet" href="estilo-c76c380f3f.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -381,7 +381,7 @@
       <details class="faq"><summary>¿Funciona sin internet?</summary><p>Sí. En «Ajustes › Usar sin internet» descargás el planificador como un archivo y lo abrís con el navegador del celular o la computadora aunque no haya señal. Esa versión guarda sus datos aparte: para pasarlos de una a otra usá la copia de seguridad.</p></details>
       <details class="faq"><summary>¿Qué significan «Norma verificada», «A confirmar con tu escuela» y «Sugerencia didáctica»?</summary><p>Dicen de dónde sale cada aviso. «Norma verificada»: lo leímos en una fuente oficial, que figura al lado, y lo podés citar. «A confirmar con tu escuela»: aparece en copias no oficiales o en la prensa; no lo des por cierto sin preguntar en secretaría. «Sugerencia didáctica»: viene de autores reconocidos, no de una norma; vos decidís si la tomás. La lista completa está en «Entregas y constancias › Normas».</p></details>
 <details class="faq"><summary>¿Cómo dejo constancia de que entregué algo en la escuela?</summary><p>En «Entregas y constancias» anotá qué te piden y la fecha límite. Cuando lo entregues, tocá «Marcar entregada» y guardá el día y quién lo recibió. «Constancia en Word» arma una hoja con esos datos y el renglón de firma y sello: imprimila y pedí que te la firmen. «Nota de elevación» hace lo mismo antes de entregar. Todo queda en tu dispositivo y entra en la copia de seguridad.</p></details>
-<details class="faq"><summary>¿Cómo le paso una planificación a un colega?</summary><p>Abrí la planificación y, en el documento, tocá «Más › Compartir con un colega». Lapacho arma un enlace y un código con el contenido. No se envían tu nombre, tu escuela, el curso, las fechas ni las imágenes, y no pasa por ningún servidor: todo va dentro del texto que mandás. Tu colega abre el enlace o pega el código en «Mis planificaciones › Abrir una compartida», ve un resumen y decide si la guarda. Queda como una copia suya: lo que cambie no modifica la tuya.</p></details>
+<details class="faq"><summary>¿Cómo le paso una planificación a un colega?</summary><p>Con la planificación abierta, tocá «Más › Compartir con un colega», o usá «Compartir» en «Mis planificaciones». Podés mandar un enlace, mostrar un QR o mandar un archivo. Tu escuela, tu nombre, el curso, la fecha y el registro de clase van en blanco, y las imágenes que subiste no se mandan. Lapacho también saca de los textos los nombres completos que están en tus listas, pero no reconoce un apodo o un nombre suelto: releela antes de mandarla. No pasa por ningún servidor de Lapacho. Tu colega toca el enlace, o entra a «Mis planificaciones › Abrir una compartida», la lee y decide si guarda una copia.</p></details>
 <details class="faq"><summary>¿De dónde salen las fechas de «Tu año docente»?</summary><p>De los cargos que cargaste en «Mi legajo › Cargos y horas» (situación de revista, alta y baja), de tu fecha de nacimiento si la cargaste y de los plazos de la Ley 3470. Son orientativas: si tu legajo está incompleto o tuviste un traslado posterior, la fecha real cambia. Cada una dice el artículo en que se apoya y «Revisar requisitos» abre el cuestionario completo.</p></details>
 <details class="faq"><summary>¿Por qué cambian los atajos de «Hoy»?</summary><p>Lapacho cuenta, solo en tu dispositivo, cuántas veces abrís cada herramienta, y pone como atajos las cuatro que más usás. Ese registro no se envía a ningún lado. Lo ves y lo borrás en «Hoy › Ver qué usás más». El resto de las herramientas está en «Más», ordenado por grupos y con buscador.</p></details>
 <details class="faq"><summary>¿Me corresponde un traslado, una permuta o un ascenso?</summary><p>En «Tu carrera › Trámites docentes», pestaña «¿Me corresponde?», elegís el trámite y respondés unas pocas preguntas (por ejemplo, cuántos años pasaron desde tu último traslado o tu concepto). Lapacho te dice si cumplís cada requisito, con el artículo del Estatuto del Docente (Ley 3470). En «Papeles» está la lista de lo que pide el Ministerio en cada caso. Es orientativo: lo que vale es lo que resuelvan la Junta y el Ministerio.</p></details>
@@ -825,13 +825,13 @@
       <div class="lib-foot">
         <button type="button" class="btn btn-sm" id="lib-export">Descargar copia (.json)</button>
         <button type="button" class="btn btn-sm" id="lib-import">Importar…</button>
-        <input type="file" id="lib-file" accept="application/json,.json" hidden="">
+        <input type="file" id="lib-file" accept="application/json,.json,.txt" hidden="">
       </div>
     </div>
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-61e859f56c.js"></script>
+<script src="app-a0d35ba3dc.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
