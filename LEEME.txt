@@ -95,7 +95,8 @@ Para que los docentes entren con su cuenta de Google, la app necesita un «ID de
 2. «APIs y servicios > Biblioteca»: habilitá «Google Drive API» (y «Google Picker API» si querés
    que puedan elegir la carpeta de la cátedra).
 3. «Pantalla de consentimiento de OAuth» (o «Google Auth Platform»): tipo Externo, nombre Lapacho,
-   tu correo de contacto. En permisos agregá solo «.../auth/drive.file». Mientras esté «En prueba»,
+   tu correo de contacto. Página principal: https://victorqwertyvrv-crypto.github.io/Lapacho/ y política
+   de privacidad: la misma dirección terminada en privacidad.html. En permisos agregá solo «.../auth/drive.file». Mientras esté «En prueba»,
    sumá como usuarios de prueba los correos de los docentes (hasta 100). Para abrirla a todos,
    tocá «Publicar app»: con el permiso drive.file alcanza con la verificación de marca.
 4. «Credenciales > Crear credenciales > ID de cliente de OAuth > Aplicación web».
@@ -104,4 +105,7 @@ Para que los docentes entren con su cuenta de Google, la app necesita un «ID de
 5. (Opcional) «Crear credenciales > Clave de API», restringida al sitio github.io y a la Picker API.
 6. En GitHub, abrí lapacho-config.js, tocá el lápiz para editarlo, pegá el ID entre las comillas de
    clientId (y la clave en apiKey) y guardá con «Commit changes». No hace falta tocar nada más.
+Unos minutos después, en Ajustes aparece «Sincronizar con Google Drive». Hasta entonces el botón está
+oculto. Antes de avisar a otros docentes, probalo con tu cuenta y un curso inventado: conectar, poner la
+contraseña, «Subir ahora» y, desde otro dispositivo, «Ver qué trae».
 La sincronización funciona en la app instalada desde GitHub, no dentro de claude.ai.

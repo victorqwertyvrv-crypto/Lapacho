@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-5765a76b7b.js">
+<link rel="preload" as="script" href="app-61e859f56c.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -70,7 +70,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-fd67064ec9.css">
+<link rel="stylesheet" href="estilo-12d768e5d1.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -170,7 +170,7 @@
           <button type="button" class="aj-item" id="btn-respaldo"><b>Copia de seguridad</b><small>Guardá todo en un archivo o pasalo a otro dispositivo</small></button>
           <button type="button" class="aj-item" id="btn-offline"><b>Usar sin internet</b><small>Descargá el planificador para abrirlo sin conexión</small></button>
           <button type="button" class="aj-item" id="btn-pin"><b>Proteger con PIN</b><small>Para los datos de tus estudiantes</small></button>
-          <button type="button" class="aj-item" id="btn-gdrive"><b>Sincronizar con Google Drive</b><small>Asistencia y notas en tu Drive o en el de la cátedra</small></button>
+          <button type="button" class="aj-item" id="btn-gdrive"><b>Sincronizar con Google Drive</b><small>Una copia de tus datos en tu propio Drive</small></button>
           <button type="button" class="aj-item" id="btn-bloquear" hidden=""><b>Bloquear ahora</b><small>Pide el PIN para volver a ver los datos</small></button>
           <button type="button" class="aj-item" id="btn-diag"><b>Diagnóstico y errores</b><small>Qué falló, espacio usado y un informe para exportar</small></button>
         </div>
@@ -350,7 +350,7 @@
       <details class="faq"><summary>¿Para qué sirve «Mi curso»?</summary><p>Es tu libreta de cada curso: lista, asistencia con un toque, notas por trimestre o cuatrimestre (vos elegís), conducta, libro de temas, agenda de evaluaciones, notas para las familias y el cierre con recuperatorios y acta de examen. En «Para entregar» descargás la planilla para preceptoría en Excel o PDF; con «Copiar las notas en orden» las pegás en el sistema de la escuela.</p></details>
       <details class="faq"><summary>¿Qué es el modo aula?</summary><p>Una pantalla pensada para el celular durante la clase: la planificación del día por momentos, la lista para tomar asistencia, un temporizador, elegir a alguien al azar, armar grupos y, al final, guardar lo que se dio en el libro de temas. Si cargás tu horario, «Tu día» te muestra arriba las clases de hoy.</p></details>
       <details class="faq"><summary>¿Qué hay en «Más herramientas»?</summary><p>Para la clase: el banco de actividades, un banco de preguntas que arma pruebas con versión A y B y la clave, rutinas de pensamiento y actividades para usar la IA en el aula. Para la escuela: el proyecto para la feria de ciencias, autorizaciones de salidas educativas, guiones de actos, actas de reunión y el PPI. Para vos: tu legajo docente.</p></details>
-      <details class="faq"><summary>¿Puedo guardar la asistencia y las notas en Google Drive?</summary><p>Sí, en la aplicación instalada: «Ajustes › Sincronizar con Google Drive». Entrás con tu cuenta de Google y Lapacho guarda en tu Drive una planilla por curso (asistencia, notas, conducta y libro de temas) y una copia completa. Se actualiza sola cuando hacés cambios, y podés elegir la carpeta de la cátedra para compartirla. Lapacho solo ve los archivos que crea o la carpeta que elegís, y nunca guarda tu contraseña.</p></details>
+      <details class="faq"><summary>¿Puedo guardar la asistencia y las notas en Google Drive?</summary><p>Sí. En «Ajustes › Copia de seguridad», tocá «Compartir la copia» y elegí Drive: guarda todo en un archivo. Si en Ajustes aparece «Sincronizar con Google Drive», también podés conectar tu cuenta: Lapacho sube una copia completa con contraseña y, si querés, una planilla de cada curso con notas, asistencia, conducta y libro de temas. Los cambios se suben mientras Lapacho está abierto. Solo ve los archivos que crea, y nunca la contraseña de tu cuenta.</p></details>
       <details class="faq"><summary>¿Qué es la devolución didáctica?</summary><p>Es una revisión de lo que estás armando: la planificación, la ficha y los instrumentos. «Ver la devolución», debajo del documento, muestra cada observación al lado de lo que escribiste, y ahí mismo podés cambiarlo. También arma un pedido para corregirla con Claude, Gemini o ChatGPT: pegás la respuesta y elegís qué cambios aceptar.</p></details>
       <details class="faq"><summary>¿Con qué criterios se arma una secuencia?</summary><p>Cada secuencia trae una fundamentación epistemológica (solo el saber a enseñar, con enfoque CTS y la ciencia como construcción humana) y una didáctica (cómo se pasa de las ideas previas al conflicto cognitivo), un objetivo general y objetivos específicos. Cada clase empieza con la intención docente y tiene inicio, desarrollo y cierre, preguntas exactas para el docente y recursos concretos. La clase 1 abre con un disparador visual de tu localidad; las intermedias trabajan los conceptos con experiencias, simulaciones o analogías; y el caso o problema de cierre se analiza en la última clase, nunca al empezar, separando lo que explica la disciplina del diseño o las decisiones humanas. Escribí el lugar y el caso en «Clases de la secuencia».</p></details>
       <details class="faq"><summary>¿Puedo armar las clases a partir de un libreto o cuadernillo?</summary><p>Sí. En «Más herramientas › Clases desde un libreto» pegás el texto o subís el PDF, el Word o fotos de las páginas. La app reconoce los apartados, las actividades, las definiciones, las fórmulas y las experiencias, y arma una secuencia (o una sola clase) con inicio, desarrollo y cierre, evidencias de aprendizaje, los NAP y los saberes del diseño curricular de Tucumán. Al final muestra un control de estructura para que veas qué falta. El libreto se lee en tu dispositivo y no se guarda.</p></details>
@@ -785,7 +785,7 @@
 
   <dialog class="lib" id="gdrive" aria-labelledby="gdrive-t">
     <div class="lib-in">
-      <div class="lib-head"><h2 id="gdrive-t">Sincronizar con Google Drive</h2><button type="button" class="linkbtn" data-cerrar="gdrive">Cerrar</button></div>
+      <div class="lib-head"><h2 id="gdrive-t">Google Drive</h2><button type="button" class="linkbtn" data-cerrar="gdrive">Cerrar</button></div>
       <div class="cp-panel" id="gd-panel"></div>
     </div>
   </dialog>
@@ -831,7 +831,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-5765a76b7b.js"></script>
+<script src="app-61e859f56c.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
