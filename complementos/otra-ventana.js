@@ -12,14 +12,15 @@
   try { ls = window.localStorage; ls.getItem("x"); } catch (e) { return; }
 
   /* Claves con datos del docente. Quedan afuera las que la app toca sola al abrir (preferencias,
-     registro de errores, contadores de uso, avisos vistos), para no avisar sin motivo. */
+     registro de errores, contadores de uso, avisos vistos) y las de la cuenta opcional (lapacho-cuenta…): la sesión se renueva sola y no tiene
+     datos de la planificación ni de los cursos, así que no avisan sin motivo. */
   const FUERA = new Set([
     "planificador-preferencias-v1", "planificador-errores-v1", "planificador-uso-v1",
     "planificador-pin-intentos", "planificador-novedades-visto", "planificador-version-datos",
     "planificador-bienvenida-v1", "planificador-prueba", "lapacho-actividad-v1", "lapacho-bienvenida",
     "lapacho-ruido-limite"
   ]);
-  const vigilada = k => typeof k === "string" && /^(planificador|lapacho)-/.test(k) && !FUERA.has(k);
+  const vigilada = k => typeof k === "string" && /^(planificador|lapacho)-/.test(k) && !FUERA.has(k) && !/^lapacho-cuenta(-|$)/.test(k);
 
   /* Huella corta de cada valor (FNV-1a), para no tener copias enteras en memoria. */
   function huella(s){
