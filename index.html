@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-e4f3355ef6.js">
+<link rel="preload" as="script" href="app-ce7b795769.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -70,7 +70,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-4202f09fbd.css">
+<link rel="stylesheet" href="estilo-ca2d720bf0.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -246,7 +246,7 @@
           <div class="menu" id="m-copiar">
             <button type="button" class="btn" data-menu="" aria-haspopup="true" aria-expanded="false">Más<span class="caret" aria-hidden="true"></span></button>
             <div class="menu-pop izq" role="menu" hidden="">
-              <button type="button" role="menuitem" id="btn-devol"><b>Devolución didáctica</b><small>Qué está bien, qué mejorar y el prompt para corregirlo</small></button>
+              <button type="button" role="menuitem" id="btn-devol"><b>Devolución didáctica</b><small>Qué está logrado y qué conviene revisar</small></button>
               <button type="button" role="menuitem" id="btn-formato"><b>Copiar con formato</b><small>Para pegar en Word o Google Docs</small></button>
               <button type="button" role="menuitem" id="btn-texto"><b>Copiar solo el texto</b><small>Para pegar en un mensaje o una plataforma</small></button>
               <button type="button" role="menuitem" id="btn-imprimir"><b>Imprimir</b><small>Directo desde el navegador, sin descargar</small></button>
@@ -351,7 +351,7 @@
       <details class="faq"><summary>¿Qué es el modo aula?</summary><p>Una pantalla pensada para el celular durante la clase: la planificación del día por momentos, la lista para tomar asistencia, un temporizador, elegir a alguien al azar, armar grupos y, al final, guardar lo que se dio en el libro de temas. Si cargás tu horario, «Tu día» te muestra arriba las clases de hoy.</p></details>
       <details class="faq"><summary>¿Qué hay en «Más herramientas»?</summary><p>Para la clase: el banco de actividades, un banco de preguntas que arma pruebas con versión A y B y la clave, rutinas de pensamiento y actividades para usar la IA en el aula. Para la escuela: el proyecto para la feria de ciencias, autorizaciones de salidas educativas, guiones de actos, actas de reunión y el PPI. Para vos: tu legajo docente.</p></details>
       <details class="faq"><summary>¿Puedo guardar la asistencia y las notas en Google Drive?</summary><p>Sí, en la aplicación instalada: «Ajustes › Sincronizar con Google Drive». Entrás con tu cuenta de Google y Lapacho guarda en tu Drive una planilla por curso (asistencia, notas, conducta y libro de temas) y una copia completa. Se actualiza sola cuando hacés cambios, y podés elegir la carpeta de la cátedra para compartirla. Lapacho solo ve los archivos que crea o la carpeta que elegís, y nunca guarda tu contraseña.</p></details>
-      <details class="faq"><summary>¿Qué es la devolución didáctica?</summary><p>Debajo del documento ves cuántos criterios de didáctica cumple lo que estás armando (la planificación, la ficha o los instrumentos, según lo que estés viendo). Al tocar «Ver la devolución y el prompt» aparece qué está logrado, qué falta y qué conviene mejorar, con un botón para ir al campo, y un prompt listo para copiar en Claude que trae los problemas, tus criterios y el contenido actual. Dentro de claude.ai, «Corregir con Claude» aplica las correcciones y se puede deshacer.</p></details>
+      <details class="faq"><summary>¿Qué es la devolución didáctica?</summary><p>Es una revisión de lo que estás armando: la planificación, la ficha y los instrumentos. «Ver la devolución», debajo del documento, muestra cada observación al lado de lo que escribiste, y ahí mismo podés cambiarlo. También arma un pedido para corregirla con Claude, Gemini o ChatGPT: pegás la respuesta y elegís qué cambios aceptar.</p></details>
       <details class="faq"><summary>¿Con qué criterios se arma una secuencia?</summary><p>Cada secuencia trae una fundamentación epistemológica (solo el saber a enseñar, con enfoque CTS y la ciencia como construcción humana) y una didáctica (cómo se pasa de las ideas previas al conflicto cognitivo), un objetivo general y objetivos específicos. Cada clase empieza con la intención docente y tiene inicio, desarrollo y cierre, preguntas exactas para el docente y recursos concretos. La clase 1 abre con un disparador visual de tu localidad; las intermedias trabajan los conceptos con experiencias, simulaciones o analogías; y el caso o problema de cierre se analiza en la última clase, nunca al empezar, separando lo que explica la disciplina del diseño o las decisiones humanas. Escribí el lugar y el caso en «Clases de la secuencia».</p></details>
       <details class="faq"><summary>¿Puedo armar las clases a partir de un libreto o cuadernillo?</summary><p>Sí. En «Más herramientas › Clases desde un libreto» pegás el texto o subís el PDF, el Word o fotos de las páginas. La app reconoce los apartados, las actividades, las definiciones, las fórmulas y las experiencias, y arma una secuencia (o una sola clase) con inicio, desarrollo y cierre, evidencias de aprendizaje, los NAP y los saberes del diseño curricular de Tucumán. Al final muestra un control de estructura para que veas qué falta. El libreto se lee en tu dispositivo y no se guarda.</p></details>
       <details class="faq"><summary>¿Tiene los horarios de los colectivos?</summary><p>Sí, los de TESA y Exprebus de días hábiles, entre la Capital y el sur (Lules, Famaillá, Monteros, Concepción, Aguilares, Alberdi, La Cocha y otras paradas), con el precio del pasaje. Están en «Más herramientas › Colectivos TESA y Exprebus». Si en «Cargos disponibles» elegís viajar en colectivo, cada cargo te muestra con qué colectivo llegás a horario, con cuál volvés y el último del día. Son horarios orientativos: confirmalos en la terminal.</p></details>
@@ -834,7 +834,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-e4f3355ef6.js"></script>
+<script src="app-ce7b795769.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
