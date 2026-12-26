@@ -8,8 +8,12 @@
    estudiantes, notas ni archivos. Lo único que viaja al servidor es el correo, el nombre para mostrar si
    se escribe uno y el consentimiento de la política de privacidad. Plus lo marca solo el servidor.
    Guarda en este dispositivo «lapacho-cuenta» (la sesión), «lapacho-cuenta-plus» (el último estado de
-   Plus, para usarlo sin conexión) y, por un rato, «lapacho-cuenta-consiente» y «lapacho-cuenta-recien».
+   Plus, para usarlo sin conexión) y, por un rato, «lapacho-cuenta-consiente» y «lapacho-cuenta-pkce».
    Ninguna va en las copias de seguridad.
+   El enlace del correo y Google usan PKCE: al pedir la entrada se guarda acá una clave al azar
+   («lapacho-cuenta-pkce») y a Supabase va solo su huella. La vuelta trae un código que sirve únicamente con
+   esa clave, así que nadie puede hacer entrar a otra persona en una cuenta ajena mandándole un enlace.
+   Nunca se guarda una sesión que venga escrita en la dirección.
    Para otras partes de Lapacho deja window.lpCuenta: activa(), correo(), plus(), plusHasta(), abrir() y
    alCambiar(fn); además avisa con el evento «lapacho-cuenta» en document.
    Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
@@ -22,7 +26,8 @@
   if (!document.getElementById("app") || typeof abrirDialogo !== "function") return;
 
   const VERSION_PRIVACIDAD = "2026-12-25";
-  const K_SES = "lapacho-cuenta", K_PLUS = "lapacho-cuenta-plus", K_CONS = "lapacho-cuenta-consiente", K_RECIEN = "lapacho-cuenta-recien";
+  const K_SES = "lapacho-cuenta", K_PLUS = "lapacho-cuenta-plus", K_CONS = "lapacho-cuenta-consiente", K_PKCE = "lapacho-cuenta-pkce";
+  const DURA_PKCE = 3600000; /* lo mismo que dura el enlace del correo */
   const $id = id => document.getElementById(id);
   const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"})[c]);
   const aviso = t => { try { toast(t); } catch (e) {} };
@@ -30,6 +35,8 @@
   const poner = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const volver = () => new URL("cuenta.html", location.href.split("#")[0]).href;
   const fecha = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("es-AR", {day: "numeric", month: "long", year: "numeric"}); };
+
+  const OTRO_LUGAR = "Ese enlace no se pidió desde este navegador, o ya venció. Para entrar acá, pedí un código y escribí los 6 números que llegan al correo.";
 
   /* ---------- conexión con Supabase (sin librerías: Auth y PostgREST por fetch) ---------- */
   class ErrorCuenta extends Error { constructor(m, estado, red){ super(m); this.estado = estado || 0; this.red = !!red; } }
@@ -58,16 +65,19 @@
   }
 
   /* ---------- sesión ---------- */
-  const sesion = () => leer(K_SES);
-  function guardarSesion(j, extra){
+  /* «v» la pone solo guardarSesion: una sesión sin esa marca no la abrió Lapacho y no se usa */
+  const sesion = () => { const s = leer(K_SES); return s && s.v === 2 && s.at && s.rt ? s : null; };
+  function guardarSesion(j, renueva){
     if (!j || !j.access_token || !j.refresh_token) return null;
-    const ant = sesion() || {};
-    const s = {at: j.access_token, rt: j.refresh_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000,
-      id: (j.user && j.user.id) || ant.id || "", correo: (j.user && j.user.email) || ant.correo || "", ...(extra || {})};
+    /* al renovar se conserva quién es; al entrar, nunca se hereda la identidad de la sesión anterior */
+    const ant = (renueva && sesion()) || {};
+    if (!renueva){ poner(K_PLUS, null); perfil = null; }
+    const s = {v: 2, at: j.access_token, rt: j.refresh_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000,
+      id: (j.user && j.user.id) || ant.id || "", correo: (j.user && j.user.email) || ant.correo || ""};
     poner(K_SES, s);
     return s;
   }
-  let refrescando = null;
+  let refrescando = null, perfil = null;
   async function token(){
     const s = sesion();
     if (!s) return null;
@@ -75,7 +85,7 @@
     if (!refrescando) refrescando = (async () => {
       try {
         const j = await pedir("/auth/v1/token?grant_type=refresh_token", {metodo: "POST", cuerpo: {refresh_token: s.rt}});
-        return guardarSesion(j).at;
+        return guardarSesion(j, true).at;
       } catch (e) {
         if (e.red) throw e;
         /* otra ventana pudo haber renovado la sesión con el mismo token: se mira de nuevo antes de salir */
@@ -87,11 +97,36 @@
     })();
     return refrescando;
   }
-  function salirLocal(){ poner(K_SES, null); poner(K_PLUS, null); avisarCambio(); }
+  function salirLocal(){ poner(K_SES, null); poner(K_PLUS, null); poner(K_PKCE, null); avisarCambio(); }
+
+  /* ---------- PKCE: la vuelta solo sirve en el navegador que pidió entrar ---------- */
+  const b64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  /* guarda la clave y devuelve su huella; null si el navegador no puede (sin https): queda el código de 6 dígitos */
+  async function empezarPkce(){
+    if (!(window.crypto && crypto.subtle && crypto.getRandomValues)) return null;
+    const clave = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    const huella = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clave))));
+    poner(K_PKCE, {clave, t: Date.now()});
+    return (leer(K_PKCE) || {}).clave === clave ? huella : null;
+  }
+  function clavePkce(){
+    const p = leer(K_PKCE);
+    if (!p || !p.clave) return null;
+    if (!(Date.now() - p.t < DURA_PKCE)){ poner(K_PKCE, null); return null; }
+    return p.clave;
+  }
+  async function canjear(codigo){
+    const clave = clavePkce();
+    if (!clave) throw new ErrorCuenta(OTRO_LUGAR);
+    let j;
+    try { j = await pedir("/auth/v1/token?grant_type=pkce", {metodo: "POST", cuerpo: {auth_code: codigo, code_verifier: clave}}); }
+    catch (e) { throw e.red || e.estado === 429 ? e : new ErrorCuenta("El enlace no sirvió: ya venció, ya se usó o no es del último correo que pediste. Pedí un código nuevo.", e.estado); }
+    if (!guardarSesion(j)) throw new ErrorCuenta("No se pudo entrar. Pedí un código nuevo.");
+    poner(K_PKCE, null);
+  }
 
   /* ---------- datos de la cuenta ---------- */
   const plusVigente = p => !!(p && p.activo && (!p.hasta || Date.parse(p.hasta) > Date.now()));
-  let perfil = null;
   async function cargar(){
     const t = await token(); if (!t) return null;
     let s = sesion();
@@ -192,7 +227,7 @@
           <div class="cur-bar"><button type="button" class="btn" data-lpcta="salir">Cerrar la sesión</button><button type="button" class="btn lp-cta-peligro" data-lpcta="borrar">Borrar mi cuenta</button></div>`;
       }
     } else if (paso === "codigo"){
-      c.innerHTML = `${TXT_QUE}<p>Te mandamos un correo a <b>${esc(correoPedido)}</b>. Escribí el código que trae, o tocá el enlace del correo.</p>
+      c.innerHTML = `${TXT_QUE}<p>Te mandamos un correo a <b>${esc(correoPedido)}</b>. Escribí el código que trae, o tocá el enlace del correo en este mismo dispositivo.</p>
         <div class="f"><label for="lp-cta-cod">Código del correo</label><input id="lp-cta-cod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*"></div>
         <div class="cur-bar"><button type="button" class="btn btn-primary" data-lpcta="entrar">Entrar</button><button type="button" class="btn" data-lpcta="reenviar" id="lp-cta-reenv">Mandar otro código</button><button type="button" class="btn" data-lpcta="otro">Usar otro correo</button></div>
         <p class="hint">Si no llega en unos minutos, mirá en Spam o Promociones.</p>`;
@@ -235,7 +270,15 @@
     if (Date.now() < esperaHasta){ reloj(); return; }
     poner(K_CONS, Date.now());
     estado("Mandando el código…");
-    await pedir("/auth/v1/otp?redirect_to=" + encodeURIComponent(volver()), {metodo: "POST", cuerpo: {email: mail, create_user: true}});
+    const antes = leer(K_PKCE), huella = await empezarPkce();
+    try {
+      await pedir("/auth/v1/otp?redirect_to=" + encodeURIComponent(volver()), {metodo: "POST",
+        cuerpo: {email: mail, create_user: true, ...(huella ? {code_challenge: huella, code_challenge_method: "s256"} : {})}});
+    } catch (e) {
+      /* si el servidor no mandó otro correo, sigue sirviendo el enlace del anterior */
+      if (!e.red) poner(K_PKCE, antes);
+      throw e;
+    }
     correoPedido = mail; esperaHasta = Date.now() + 60000; paso = "codigo"; mensaje = "";
     pintar();
     const cod = $id("lp-cta-cod"); if (cod) cod.focus();
@@ -246,6 +289,7 @@
     estado("Entrando…");
     const j = await pedir("/auth/v1/verify", {metodo: "POST", cuerpo: {type: "email", email: correoPedido, token: cod}});
     if (!guardarSesion(j)) throw new ErrorCuenta("No se pudo entrar. Pedí un código nuevo.");
+    poner(K_PKCE, null);
     paso = "cuenta"; mensaje = "";
     await cargar();
     pintar(); aviso("Listo: entraste a tu cuenta.");
@@ -261,11 +305,14 @@
         case "enviar": case "reenviar": await enviarCodigo(); break;
         case "entrar": await entrar(); break;
         case "otro": paso = "correo"; mensaje = ""; pintar(); break;
-        case "google":
+        case "google": {
           if (!($id("lp-cta-acepto") || {}).checked){ estado("Para crear la cuenta tenés que aceptar la política de privacidad."); break; }
+          const huella = await empezarPkce();
+          if (!huella){ estado("Este navegador no permite entrar con Google. Usá el código del correo."); break; }
           poner(K_CONS, Date.now());
-          location.href = BASE + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(volver());
+          location.href = BASE + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(volver()) + "&code_challenge=" + huella + "&code_challenge_method=s256";
           break;
+        }
         case "nombre": {
           const n = String(($id("lp-cta-nombre") || {}).value || "").trim().slice(0, 60);
           const t = await token(); if (!t) break;
@@ -311,22 +358,35 @@
   });
 
   /* ---------- vuelta desde el enlace del correo o desde Google ---------- */
-  /* cuenta.html guarda la sesión y vuelve acá; si Supabase volvió a la página principal, se toma de la dirección */
-  (function(){
-    const h = String(location.hash || "");
-    if (/[#&]access_token=/.test(h)){
-      const q = new URLSearchParams(h.replace(/^#/, ""));
-      if (guardarSesion({access_token: q.get("access_token"), refresh_token: q.get("refresh_token"), expires_in: q.get("expires_in")})) poner(K_RECIEN, 1);
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    } else if (/[#&]error_description=/.test(h)){
-      const q = new URLSearchParams(h.replace(/^#/, ""));
-      aviso(/expired|invalid/i.test(q.get("error_description") || "") ? "El enlace del correo ya venció o se usó. Pedí un código nuevo en Ajustes › Mi cuenta." : "No se pudo entrar a la cuenta. Probá de nuevo en Ajustes › Mi cuenta.");
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  /* cuenta.html deja el código en sessionStorage y vuelve acá; si Supabase volvió a la página principal, se toma
+     de la dirección. En los dos casos se canjea con la clave guardada en este navegador. */
+  function tomarVuelta(){
+    let codigo = "", error = "";
+    try { codigo = sessionStorage.getItem("lapacho-cuenta-codigo") || ""; sessionStorage.removeItem("lapacho-cuenta-codigo"); } catch (e) {}
+    const q = new URLSearchParams(location.search), h = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
+    const enDir = /^[0-9a-f-]{36}$/i.test(q.get("code") || "") ? q.get("code") : "";
+    error = q.get("error_description") || h.get("error_description") || "";
+    if (enDir || error || h.has("access_token")){
+      codigo = codigo || enDir;
+      ["code", "error", "error_code", "error_description"].forEach(k => q.delete(k));
+      const resto = q.toString(), deCuenta = h.has("access_token") || h.has("error_description");
+      try { history.replaceState(null, "", location.pathname + (resto ? "?" + resto : "") + (deCuenta ? "" : location.hash)); } catch (e) {}
+      /* una sesión escrita en la dirección no se usa: pudo armarla cualquiera */
+      if (!codigo && !error) error = "otro lugar";
     }
-  })();
-  if (leer(K_RECIEN)){
-    poner(K_RECIEN, null);
-    setTimeout(() => { abrir().then(() => { if (sesion()) aviso("Listo: entraste a tu cuenta."); }); }, 400);
+    return {codigo, error};
+  }
+  const vuelta = tomarVuelta();
+  if (vuelta.codigo){
+    setTimeout(async () => {
+      try {
+        await canjear(vuelta.codigo);
+        paso = "cuenta"; avisarCambio();
+        await abrir(); if (sesion()) aviso("Listo: entraste a tu cuenta.");
+      } catch (e) { await abrir(); estado(e.message); }
+    }, 400);
+  } else if (vuelta.error){
+    aviso(vuelta.error === "otro lugar" ? OTRO_LUGAR : /expired|invalid/i.test(vuelta.error) ? "El enlace del correo ya venció o se usó. Pedí un código nuevo en Ajustes › Mi cuenta." : "No se pudo entrar a la cuenta. Probá de nuevo en Ajustes › Mi cuenta.");
   } else if (sesion() && navigator.onLine){
     /* revisa Plus en segundo plano, sin frenar la apertura */
     setTimeout(() => { cargar().catch(() => {}); }, 3000);
