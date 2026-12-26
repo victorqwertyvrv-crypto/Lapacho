@@ -24,24 +24,27 @@
 </main>
 <script>
 /* Vuelta desde el enlace del correo o desde Google (cuenta opcional, complementos/cuentas.js).
-   Supabase trae la sesión en la dirección, después de #. Se guarda en este dispositivo y se vuelve a
-   Lapacho, que termina de entrar. No se manda nada a ningún lado desde esta página. */
+   Supabase trae un código de un solo uso en la dirección. Acá solo se comprueba que la entrada se haya pedido en
+   este navegador (clave «lapacho-cuenta-pkce») y se le pasa el código a Lapacho, que lo canjea por la sesión.
+   Una sesión escrita en la dirección (access_token) nunca se guarda: cualquiera puede armar un enlace así para
+   hacerte entrar en su cuenta. No se manda nada a ningún lado desde esta página. */
 (function(){
-  var q = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
+  var q = new URLSearchParams(location.search), h = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
   try { history.replaceState(null, "", location.pathname); } catch (e) {}
-  var at = q.get("access_token"), rt = q.get("refresh_token");
-  if (at && rt){
+  var codigo = q.get("code") || "", err = q.get("error_description") || h.get("error_description") || "", pedido = null;
+  try { pedido = JSON.parse(localStorage.getItem("lapacho-cuenta-pkce") || "null"); } catch (e) {}
+  if (/^[0-9a-f-]{36}$/i.test(codigo) && pedido && pedido.clave){
     try {
-      localStorage.setItem("lapacho-cuenta", JSON.stringify({at: at, rt: rt, exp: Date.now() + (Number(q.get("expires_in")) || 3600) * 1000, id: "", correo: ""}));
-      localStorage.setItem("lapacho-cuenta-recien", "1");
+      sessionStorage.setItem("lapacho-cuenta-codigo", codigo);
       location.replace("./");
       return;
     } catch (e) {}
   }
-  var err = q.get("error_description") || "";
   document.getElementById("t").textContent = "No se pudo entrar";
   document.getElementById("m").textContent = /expired|invalid/i.test(err)
     ? "El enlace ya venció o ya se usó. Abrí Lapacho y pedí un código nuevo en Ajustes › Mi cuenta."
+    : codigo || h.has("access_token")
+    ? "Este enlace no se pidió desde este navegador. Volvé al dispositivo donde escribiste tu correo y poné ahí los 6 números que trae el mensaje. Si querés entrar en este, abrí Lapacho y pedí un código en Ajustes › Mi cuenta."
     : "Abrí Lapacho y probá de nuevo desde Ajustes › Mi cuenta. Lapacho funciona igual sin cuenta.";
 })();
 </script>

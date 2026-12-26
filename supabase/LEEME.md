@@ -12,6 +12,11 @@ Qué hay en esta carpeta:
 El código de la app está en `complementos/cuentas.js` y la vuelta desde el enlace del correo o desde Google, en
 `cuenta.html`.
 
+El enlace del correo sirve solo en el navegador donde se pidió (PKCE), así nadie puede mandarle a un docente un
+enlace que lo haga entrar en una cuenta ajena. En Supabase no hay que activar nada para eso. Si el correo se abre en
+otro teléfono o en otro navegador, hay que escribir el código de 6 números donde se pidió: por eso el mensaje del
+paso 4 tiene que llevar siempre `{{ .Token }}`.
+
 ## Armarlo desde el celular
 
 Son unos 20 minutos. Crear la cuenta de Supabase, aceptar sus términos y elegir el plan lo hacés vos.
@@ -33,7 +38,7 @@ Son unos 20 minutos. Crear la cuenta de Supabase, aceptar sus términos y elegir
      ```html
      <p>Tu código para entrar a Lapacho es:</p>
      <h2>{{ .Token }}</h2>
-     <p>También podés tocar este enlace: <a href="{{ .ConfirmationURL }}">entrar a Lapacho</a>.</p>
+     <p>Si estás en el mismo dispositivo donde lo pediste, también podés tocar este enlace: <a href="{{ .ConfirmationURL }}">entrar a Lapacho</a>.</p>
      <p>Si no lo pediste vos, ignorá este correo.</p>
      ```
 
@@ -52,7 +57,8 @@ Son unos 20 minutos. Crear la cuenta de Supabase, aceptar sus términos y elegir
 
    Guardá con «Commit changes». También podés pasarle las dos a Claude para que abra el cambio: no son secretas.
 8. **Probar.** Abrí Lapacho › Ajustes › «Mi cuenta», escribí el correo con el que creaste Supabase, tildá la
-   política y tocá «Mandarme el código». Probá entrar, poner un nombre, cerrar la sesión y «Borrar mi cuenta».
+   política y tocá «Mandarme el código». Probá entrar con el código y también con el enlace, poner un nombre, cerrar la
+   sesión y «Borrar mi cuenta».
 
 ## Antes de abrirlo a otros docentes
 
