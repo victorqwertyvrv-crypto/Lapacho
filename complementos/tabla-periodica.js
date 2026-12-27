@@ -155,6 +155,7 @@
 .lp-tp-hueco{border:1px dashed var(--line);border-radius:5px;background:color-mix(in srgb,var(--c) 22%,transparent);font-size:10px;display:grid;place-items:center;color:var(--muted)}
 .lp-tp-gr{pointer-events:none}
 .lp-tp-ref{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+@media (max-width:760px),(pointer:coarse){button.lp-tp-chip{min-height:44px}}
 .lp-tp-chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 10px 4px 8px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .lp-tp-chip:before{content:"";width:12px;height:12px;border-radius:3px;background:var(--c)}.lp-tp-chip.on{border-color:var(--ink);font-weight:600}
 .lp-tp-ficha{margin-bottom:8px}.lp-tp-fcab{display:flex;gap:12px;align-items:center}

@@ -178,9 +178,9 @@
     d.className = "lib"; d.id = "lp-sc"; d.setAttribute("aria-labelledby", "lp-sc-t");
     d.innerHTML = `<div class="lib-in"><div class="lib-head"><h2 id="lp-sc-t">Sopa de letras y crucigrama</h2><button type="button" class="linkbtn" data-lpsc="cerrar">Cerrar</button></div>
       <div class="lib-in-scroll">
-        <p class="hint">Escribí las palabras del tema, una por renglón. Para el crucigrama, poné la pista después de dos puntos. Se arma en el teléfono, sin internet.</p>
+        <p class="hint">Una palabra por renglón. Para el crucigrama, la pista va después de dos puntos.</p>
         <div class="f"><label for="lp-sc-tit">Título de la hoja</label><input id="lp-sc-tit" data-lpscv="tit" autocomplete="off" placeholder="Por ejemplo: La célula"></div>
-        <div class="f"><label for="lp-sc-pal">Palabras</label><textarea id="lp-sc-pal" data-lpscv="pal" rows="7" placeholder="Célula: unidad básica de los seres vivos&#10;Núcleo: guarda la información genética&#10;Membrana: rodea la célula y regula lo que entra y sale&#10;Citoplasma: medio donde están las organelas"></textarea><small class="hint">Hasta ${MAXP} palabras de ${MAXL} letras como máximo. Las tildes no van en la grilla; la Ñ sí.</small></div>
+        <div class="f"><label for="lp-sc-pal">Palabras</label><textarea id="lp-sc-pal" data-lpscv="pal" rows="5" placeholder="Célula: unidad básica de los seres vivos&#10;Núcleo: guarda la información genética&#10;Membrana: rodea la célula y regula lo que entra y sale&#10;Citoplasma: medio donde están las organelas"></textarea><small class="hint">Hasta ${MAXP} palabras de ${MAXL} letras. Las tildes no van en la grilla; la Ñ sí.</small></div>
         <div class="lp-sc-fila">
           <div class="f"><label for="lp-sc-tipo">Actividad</label><select id="lp-sc-tipo" data-lpscv="tipo"><option value="sopa">Sopa de letras</option><option value="cruci">Crucigrama</option><option value="dos">Las dos</option></select></div>
           <div class="f" id="lp-sc-dif-f"><label for="lp-sc-dif">Sopa de letras</label><select id="lp-sc-dif" data-lpscv="dif"><option value="facil">Fácil: → y ↓</option><option value="media">Media: con diagonales</option><option value="dificil">Difícil: también al revés</option></select></div>

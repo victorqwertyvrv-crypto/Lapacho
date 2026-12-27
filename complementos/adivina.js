@@ -152,9 +152,9 @@
     d.className = "lib"; d.id = "lp-ad"; d.setAttribute("aria-labelledby", "lp-ad-t");
     d.innerHTML = `<div class="lib-in"><div class="lib-head"><h2 id="lp-ad-t">Adiviná la palabra</h2><button type="button" class="linkbtn" data-lpad="cerrar">Cerrar</button></div>
       <div class="lib-in-scroll">
-        <p class="hint">Escribí las palabras del tema, una por renglón, con la pista después de dos puntos. El juego es el ahorcado, pero sin horca: con cada letra que no está cae una flor del lapacho. Se arma en el teléfono, sin internet.</p>
+        <p class="hint">Una palabra por renglón, con la pista después de dos puntos. Es el ahorcado sin horca: con cada error cae una flor del lapacho.</p>
         <div class="f"><label for="lp-ad-tit">Título</label><input id="lp-ad-tit" data-lpadv="tit" autocomplete="off" placeholder="Por ejemplo: Estados de la materia"></div>
-        <div class="f"><label for="lp-ad-pal">Palabras</label><textarea id="lp-ad-pal" data-lpadv="pal" rows="7" placeholder="Fusión: paso de sólido a líquido&#10;Evaporación: paso de líquido a gas&#10;Condensación: paso de gas a líquido&#10;Solidificación: paso de líquido a sólido"></textarea><small class="hint">Hasta ${MAXP} palabras o expresiones cortas. Son las mismas de «Sopa de letras y crucigrama» y de «Bingo y memotest».</small></div>
+        <div class="f"><label for="lp-ad-pal">Palabras</label><textarea id="lp-ad-pal" data-lpadv="pal" rows="5" placeholder="Fusión: paso de sólido a líquido&#10;Evaporación: paso de líquido a gas&#10;Condensación: paso de gas a líquido&#10;Solidificación: paso de líquido a sólido"></textarea><small class="hint">Hasta ${MAXP} palabras o expresiones cortas.</small></div>
         <div class="lp-ad-fila">
           <div class="f"><label for="lp-ad-tipo">Actividad</label><select id="lp-ad-tipo" data-lpadv="tipo"><option value="juego">Juego para proyectar</option><option value="ficha">Ficha para imprimir</option></select></div>
           <div class="f" data-lpad-de="juego"><label for="lp-ad-vidas">Flores (errores permitidos)</label><select id="lp-ad-vidas" data-lpadv="vidas"><option value="5">5</option><option value="7">7</option><option value="10">10</option></select></div>
