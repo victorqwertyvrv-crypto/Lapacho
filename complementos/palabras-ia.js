@@ -116,7 +116,7 @@
           <div class="cur-bar">${SITIOS.map(s => `<button type="button" class="btn btn-sm" data-pia="ir" data-pias="${s[0]}">Abrir ${s[1]}</button>`).join("")}<button type="button" class="btn btn-sm" data-pia="copiar">Solo copiar el pedido</button></div>
           <details class="lp-pia-ver"><summary>Ver el pedido</summary><pre class="lp-pia-pre"></pre></details>
         </details><p class="lp-pia-nota" role="status"></p>`;
-        const f = ta.closest(".f") || ta;
+        const f = d.querySelector(".lp-pj-t") || ta.closest(".f") || ta;
         f.insertAdjacentElement("afterend", caja);
         caja.addEventListener("toggle", () => { const pre = caja.querySelector(".lp-pia-pre"); if (pre) pre.textContent = anonimo(pedido(id)).texto; }, true);
       }

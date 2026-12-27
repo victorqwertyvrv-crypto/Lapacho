@@ -48,7 +48,8 @@ Qué hace `aligerar.js`:
   con las mismas palabras de la sopa), `adivina.js` (ahorcado sin horca para proyectar y ficha con letras
   mezcladas o que faltan, también con esas palabras), `abecedario.js` (una palabra del tema por letra, con su pista: rueda para proyectar
   con reloj y ficha para imprimir), `palabras-qr.js` (un QR para que cada estudiante repase esas palabras en su
-  celular, con tarjetas o escribiéndolas; no se guarda ni se envía nada), `palabras-ia.js` (pide esas palabras a
+  celular, con tarjetas o escribiéndolas; no se guarda ni se envía nada), `palabras-juegos.js` (pasa de un juego de
+  palabras a otro sin cerrar y trae las palabras de la planificación), `palabras-ia.js` (pide esas palabras a
   Claude, Gemini o ChatGPT con el tema de la planificación y ordena la lista al pegarla) y `ruleta-temas.js` (juego de preguntas por equipos para
   proyectar: la ruleta elige el tema y cada acierto gana la flor de ese tema; usa el banco de preguntas). Desde la
   versión 153 se suman `librerias.js` (carga las librerías de `lib/` recién cuando se usan), `formulas.js` (fórmulas

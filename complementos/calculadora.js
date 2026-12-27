@@ -142,6 +142,7 @@
   if (!$id("lp-calc-css")){
     const s = document.createElement("style"); s.id = "lp-calc-css";
     s.textContent = `.lp-calc-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.lp-calc-form .f{flex:1 1 220px}
+@media (max-width:760px),(pointer:coarse){.lp-calc-ej .cchip{min-height:44px}}
 .lp-calc-ej{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .lp-calc-res{margin-top:12px}.lp-calc-res:fullscreen{background:var(--surface);display:flex;flex-direction:column;justify-content:center;padding:5vw}
 .lp-calc-cuenta{margin:0;color:var(--muted);overflow-wrap:anywhere}.lp-calc-num{margin:2px 0 8px;font-size:28px;font-weight:700;color:var(--accent);overflow-wrap:anywhere;line-height:1.2}

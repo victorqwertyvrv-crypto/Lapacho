@@ -1325,10 +1325,14 @@
     relat: () => [["luz", "lo único que viaja a la misma velocidad para todos los observadores"], ["observador", "quien mide desde su propio sistema de referencia"], ["dilatación", "el tiempo pasa más lento para un reloj que se mueve muy rápido (… del tiempo)"], ["simultaneidad", "dos hechos que pasan al mismo tiempo para un observador pueden no serlo para otro"], ["GPS", "sistema de ubicación que necesita correcciones de la relatividad"], ["Einstein", "científico que propuso la teoría de la relatividad"]],
     astro: () => [["galaxia", "conjunto enorme de estrellas, gas y polvo, como la Vía Láctea"], ["órbita", "camino que sigue un planeta alrededor del Sol"], ["eclipse", "cuando la Luna tapa al Sol o la Tierra le da sombra a la Luna"], ["estación", "época del año que depende de la inclinación del eje de la Tierra"], ["fase", "forma con que vemos iluminada a la Luna según el día"], ["telescopio", "instrumento para observar objetos lejanos del cielo"]]
   };
-  function enRepaso(o, L, a){
-    if (typeof o.sc4_a !== "string" || !/^-\s*Repaso orientado por los criterios de evaluación y consultas para la evaluación\.$/m.test(o.sc4_a)) return;
+  function pistasDe(L, a){
     const P = [], cupo = L.length > 1 ? 4 : 6;
     L.forEach(x => { const f = PISTAS[x.id]; if (f) f(a).slice(0, cupo).forEach(q => { if (!P.some(y => y[0] === q[0])) P.push(q); }); });
+    return P;
+  }
+  function enRepaso(o, L, a){
+    if (typeof o.sc4_a !== "string" || !/^-\s*Repaso orientado por los criterios de evaluación y consultas para la evaluación\.$/m.test(o.sc4_a)) return;
+    const P = pistasDe(L, a);
     if (!P.length) return;
     o.sc4_a = o.sc4_a.replace(/^-\s*Repaso orientado por los criterios de evaluación y consultas para la evaluación\.$/m,
       "- Repaso jugando, por equipos: se proyecta «Adiviná la palabra» o «Abecedario del tema» de Lapacho (en Herramientas) con las palabras del tema y su pista. Al terminar se comparte la «Práctica por QR» del mismo juego, para que cada uno repase en su celular antes de la evaluación. Los últimos minutos quedan para consultas sobre la evaluación." +
@@ -2358,6 +2362,8 @@
     try { return sumar(o, ctx); }
     catch (e) { try { window.registrarError && window.registrarError("fisica", e, "aviso"); } catch (e2) {} return o; }
   };
+  /* las palabras del tema con su pista, para los juegos (desde la versión 291) */
+  window.lpPistasTema = (tema, anio) => pistasDe(temas(norm(tema)), String(anio));
   window.lpFisicaTemas = tema => temas(norm(tema)).map(x => x.id);
   /* Al abrir, la página ya completó las sugerencias sin este complemento ni actualidad.js: se arman de nuevo.
      Los campos que el docente cambió no se tocan. */
