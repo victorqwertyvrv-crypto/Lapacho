@@ -17,6 +17,7 @@
     matter: {js: ["lib/matter-0.20.0.min.js"], listo: () => !!(window.Matter && window.Matter.Engine)},
     cropper: {js: ["lib/cropper-1.7.0.min.js"], css: ["lib/cropper-1.7.0.min.css"], listo: () => typeof window.Cropper === "function"},
     confetti: {js: ["lib/confetti-1.9.4.min.js"], listo: () => typeof window.confetti === "function"},
+    driver: {js: ["lib/driver-1.14.0.min.js"], css: ["lib/driver-1.14.0.css"], listo: () => !!(window.driver && window.driver.js && typeof window.driver.js.driver === "function")},
     pdflib: {js: ["lib/pdf-lib-1.17.1.min.js"], listo: () => !!(window.PDFLib && window.PDFLib.PDFDocument)},
     mermaid: {js: ["lib/mermaid-13.0.0.min.js"], listo: () => !!(window.mermaid && typeof window.mermaid.render === "function")},
     gantt: {js: ["lib/frappe-gantt-1.4.2.umd.js"], css: ["lib/frappe-gantt-1.4.2.css"], listo: () => typeof window.Gantt === "function"},
