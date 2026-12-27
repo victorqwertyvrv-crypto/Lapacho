@@ -59,8 +59,8 @@
       const clic = e => {
         const b = e.target.closest("[data-lprf]"); if (!b || !cr) return;
         switch (b.dataset.lprf){
-          case "izq": base -= 90; cr.rotateTo(base + (+fino.value || 0)); return;
-          case "der": base += 90; cr.rotateTo(base + (+fino.value || 0)); return;
+          case "izq": base -= 90; cr.rotateTo(base + (+fino.value || 0)); encuadrar(cr); return;
+          case "der": base += 90; cr.rotateTo(base + (+fino.value || 0)); encuadrar(cr); return;
           case "entera": fin({f}); return;
           case "todas": fin({f, todas: true}); return;
           case "usar": {
@@ -88,6 +88,16 @@
       img.src = url;
       try { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); } catch (e) { d.setAttribute("open", ""); }
     });
+  }
+  /* Al girar un cuarto de vuelta, el marco quedaba con la forma anterior y cortaba la foto: se vuelve a poner sobre la foto entera */
+  function encuadrar(cr){
+    try {
+      cr.clear();
+      const m = cr.getContainerData(), c = cr.getCanvasData(), k = Math.min(m.width / c.width, m.height / c.height), w = c.width * k, h = c.height * k;
+      cr.setCanvasData({left: (m.width - w) / 2, top: (m.height - h) / 2, width: w});
+      cr.crop();
+      cr.setCropBoxData({left: (m.width - w) / 2, top: (m.height - h) / 2, width: w, height: h});
+    } catch (e) {}
   }
   async function recortar(files, siempre){
     const lista = [...(files || [])];
