@@ -1,0 +1,5 @@
+
+# html-validate: no revisa librerías ni el mapa de Graphify
+lib/
+ocr/
+graphify-out/

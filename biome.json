@@ -1,0 +1,52 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!lib/**",
+      "!ocr/**",
+      "!app-*.js",
+      "!datos-*.js",
+      "!graphify-out/**",
+      "!.serena/**"
+    ]
+  },
+  "formatter": {
+    "enabled": false
+  },
+  "assist": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "domains": {
+      "qwik": "none",
+      "react": "none",
+      "solid": "none",
+      "next": "none",
+      "vue": "none"
+    },
+    "rules": {
+      "preset": "none",
+      "correctness": {
+        "preset": "recommended",
+        "noUndeclaredVariables": "off",
+        "noUnusedVariables": "warn",
+        "noUnusedFunctionParameters": "off"
+      },
+      "suspicious": {
+        "preset": "recommended",
+        "noRedundantUseStrict": "off",
+        "noGlobalIsFinite": "off",
+        "noGlobalIsNan": "off",
+        "noAssignInExpressions": "warn",
+        "useIterableCallbackReturn": "warn"
+      }
+    }
+  }
+}
