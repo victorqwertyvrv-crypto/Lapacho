@@ -1,2 +1,6 @@
 # Mapa de Graphify: se arma en cada equipo, no se sube
 graphify-out/
+
+# Serena: solo se sube la configuración del proyecto
+.serena/*
+!.serena/project.yml

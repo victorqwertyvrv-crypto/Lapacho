@@ -11,10 +11,17 @@
         "source": "github",
         "repo": "Community-Access/accessibility-agents"
       }
+    },
+    "ast-grep-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "ast-grep/agent-skill"
+      }
     }
   },
   "enabledPlugins": {
     "accessibility-agents@community-access": true,
+    "ast-grep@ast-grep-marketplace": true,
     "modern-web-guidance@claude-plugins-official": true,
     "security-guidance@claude-plugins-official": true,
     "superpowers@claude-plugins-official": true,
@@ -22,13 +29,15 @@
   },
   "enabledMcpjsonServers": [
     "playwright",
-    "chrome-devtools"
+    "chrome-devtools",
+    "serena"
   ],
   "env": {
     "SUPERPOWERS_DISABLE_TELEMETRY": "1",
     "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1",
     "GRAPHIFY_BACKEND": "none",
-    "GRAPHIFY_QUERY_LOG_DISABLE": "1"
+    "GRAPHIFY_QUERY_LOG_DISABLE": "1",
+    "SERENA_USAGE_REPORTING": "false"
   },
   "permissions": {
     "deny": [
