@@ -1,0 +1,8 @@
+// Qué programas de otros sitios deja correr la página: solo los que Lapacho usa, con su versión
+const {chromium}=require('playwright');let mal=0;(async()=>{const b=await chromium.launch(),x=await b.newContext({serviceWorkers:'block'}),p=await x.newPage();
+await p.route(/cdn\.jsdelivr|cdnjs/,r=>r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:'window.OKS=(window.OKS||0)+1'}));
+await p.goto('http://localhost:8803/index.html');await p.waitForTimeout(2500);
+const t=u=>p.evaluate(u=>new Promise(r=>{const s=document.createElement('script');s.src=u;s.onload=()=>r('corre');s.onerror=()=>r('frena');document.head.appendChild(s)}),u);
+for(const u of [...await p.evaluate(()=>[JSPDF_URL,TESS_URL,TESS_WORKER,TESS_CORE+'/tesseract-core-simd-lstm.wasm.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js']),'https://cdn.jsdelivr.net/npm/otro@1.0.0/x.js','https://cdnjs.cloudflare.com/ajax/libs/angular.js/1.0.1/angular.min.js']){const r=await t(u),e=/otro@|angular/.test(u)?'frena':'corre';console.log(r===e?'bien ':'MAL  ',r,u);if(r!==e)mal++}
+// dato de una copia preparada
+{const [corre,t2]=await p.evaluate(()=>{const c=cursoNuevo({curso:'X',ciclo:'2026',alumnos:['a']});c.temas=[{id:'t1',f:'2026-05-05',tema:'Dinámica fuerzas',val:'"><img src=x id=malo>'}];cdatos().cursos.push(c);$('tema').value='Dinámica fuerzas';pintarMemoria();return [!!document.getElementById('malo'),$('memoria-box').innerText.slice(0,80)]});if(corre||!t2){mal++;console.log('MAL   dato preparado en el libro de temas')}else console.log('bien  un dato preparado en el libro de temas no ejecuta nada')}console.log(mal?'FALLAS '+mal:'TODO BIEN');await b.close()})()

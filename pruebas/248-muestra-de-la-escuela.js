@@ -1,0 +1,40 @@
+const {chromium}=require('playwright'),fs=require('fs'),{execSync}=require('child_process');const axe=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');let mal=0;
+const ok=(w,c,m)=>{if(!c){mal++;console.log('MAL',w,m)}};
+(async()=>{const b=await chromium.launch();await Promise.all([[390,'light'],[320,'dark'],[1280,'light'],[760,'dark']].map(async([w,cs])=>{try{
+const x=await b.newContext({viewport:{width:w,height:850},serviceWorkers:'block',bypassCSP:true,colorScheme:cs,acceptDownloads:true}),p=await x.newPage();p.setDefaultTimeout(8000);p.on('pageerror',e=>ok(w,0,'error '+e.message));
+await p.clock.install({time:new Date('2026-10-20T10:00:00')});await p.goto('http://localhost:8803/index.html');await p.waitForTimeout(2500);
+const T=s=>p.locator(s).innerText(),foco=()=>p.evaluate(()=>document.activeElement.id||document.activeElement.outerHTML.slice(0,90)),st=()=>p.evaluate(()=>muLeer().stands||'');
+const ax=async n=>{await p.waitForTimeout(350);await p.evaluate(axe);const r=await p.evaluate(()=>axe.run('#muestra',{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}));r.violations.forEach(v=>ok(w,0,n+' axe '+v.id+' '+v.nodes[0].html.slice(0,160)));const o=await p.evaluate(()=>{const D=document.getElementById('muestra'),d=D.querySelector('.lib-in');return Math.max(d.scrollWidth-d.clientWidth,D.scrollWidth-D.clientWidth)});ok(w,o<=1,n+' ancho '+o)};
+await p.evaluate(()=>{for(const [n,y] of [['3.º B','2026'],['1.º Z','2025']]){const c=cursoNuevo({curso:n,materia:'fisica',ciclo:y,escuela:'Escuela Inventada',alumnos:['Prueba, Ana']});c.horario=[{dia:1,ini:'08:00',fin:'09:20'}];cdatos().cursos.push(c)}cguardar();document.getElementById('btn-muestra').click()});
+await ax('vacio');
+await p.click('[data-mu=cursos]');let s=await st();ok(w,s.includes('3.º B')&&!s.includes('1.º Z'),'cursos '+s);
+await p.click('[data-mu=sumar]');ok(w,await foco()==='mu-s-curso','foco sumar '+await foco());
+await p.fill('#mu-s-curso','4.º C');await p.fill('#mu-s-resp','Prof. Ejemplo');ok(w,(await T('#mu-plano')).includes('Falta el tema'),'falta');
+const S=await p.evaluate(()=>muStands(muLeer().stands));ok(w,S[1].tema===''&&S[1].resp==='Prof. Ejemplo','corre '+JSON.stringify(S));
+ok(w,await p.evaluate(()=>{const a=muStands('4.º C · · Prof. X\n2.º A - Luz - Y\n3.º | a; b - c | Z');return a[0].tema===''&&a[0].resp==='Prof. X'&&a[1].tema==='Luz'&&a[2].tema==='a; b - c'}),'lineas viejas');
+await p.fill('#mu-s-tema','Circuitos eléctricos');let t=await T('#mu-ideas');ok(w,t.includes('Armá tu circuito')&&!t.includes('coordinación'),'ideas '+t.slice(0,300));
+await p.locator('[data-muact]').nth(0).check();await p.locator('[data-muact]').nth(1).check();await p.locator('[data-muact]').nth(2).click();ok(w,!await p.locator('[data-muact]').nth(2).isChecked(),'tercera');
+await p.fill('#mu-s-curso','4.º D');await p.fill('#mu-s-tema','Electricidad | luz');ok(w,await p.locator('[data-muact]:checked').count()===2,'conserva actividades');ok(w,await p.evaluate(()=>Object.keys(muLeer().act).length)===1,'clave act');ok(w,(await st()).includes('Electricidad / luz'),'barra');
+await p.click('[data-mu=otras]');ok(w,(await foco()).includes('data-muact'),'foco otras '+await foco());
+await p.fill('#mu-s-tema','La energía en casa');t=await T('#mu-ideas');ok(w,!t.includes('1816'),'casa');if(w===390)console.log(t.split('\n').filter(l=>l.length<45).join(' | '));
+for(const [c,te] of [['1.º A','Mujeres tucumanas en la historia'],['5.º B','Estadística del barrio'],['6.º A','Fotosíntesis']]){await p.click('[data-mu=sumar]');await p.fill('#mu-s-curso',c);await p.fill('#mu-s-tema',te);if(w===390)console.log(te+': '+(await p.locator('#mu-ideas b').allInnerTexts()).join(' | '))}
+await p.click('[data-musel="1"]');ok(w,await foco()==='mu-ed-t'&&await p.locator('[aria-current=true]').innerText().then(t=>t.includes('4.º D')),'elegir');
+await p.click('[data-mumov="-1"]');ok(w,(await st()).startsWith('4.º D')&&(await foco()).includes('data-mumov="1"'),'mover '+await foco());ok(w,await p.locator('[data-muact]:checked').count()===2,'act tras mover');
+// geometría del plano: nadie se pisa y el orden va y vuelve
+const g=await p.evaluate(()=>[...document.querySelectorAll('.mu-pl button')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]}));ok(w,g.every((a,i)=>g.every((c,j)=>i===j||a[2]<=c[0]||c[2]<=a[0]||a[3]<=c[1]||c[3]<=a[1])),'pisan '+JSON.stringify(g));
+await p.click('[data-mu=quitar]');ok(w,!(await st()).includes('4.º D')&&await p.evaluate(()=>!Object.keys(muLeer().act).length),'quitar');await p.locator('.toast button, #toast button').first().click();ok(w,(await st()).startsWith('4.º D')&&await p.locator('[data-muact]:checked').count()===2,'deshacer');
+await p.fill('#mu-fecha','2026-11-16');t=await T('#mu-etapas');ok(w,/vie 13\/11\s+Montaje/.test(t)&&!/(sáb|dom) /.test(t),'fechas '+t.slice(0,600));if(w===390)console.log(t.replace(/\n+/g,' ').slice(0,900));
+await p.fill('#mu-hini','12:00');await p.fill('#mu-hfin','09:00');ok(w,(await T('#mu-av')).includes('cierre'),'hora');await p.fill('#mu-hini','08:00');ok(w,!(await T('#mu-av')).trim(),'hora ok');
+await p.fill('#mu-fecha','2026-12-25');ok(w,(await T('#mu-av')).includes('no hay clases'),'feriado');if(w===390)console.log(await T('#mu-av'));
+await p.fill('#mu-fecha','2026-11-16');
+await p.click('#mu-esp-d summary');await p.locator('[data-muesp]').first().click();await p.waitForFunction(()=>document.activeElement!==document.body,null,{timeout:3000}).catch(()=>{});ok(w,/data-muesp|mu-esp-mat/.test(await foco()),'foco guia '+await foco());ok(w,await p.locator('[data-muact]:checked').count()>0,'act guia');await p.selectOption('#mu-esp-mat','historia');ok(w,await foco()==='mu-esp-mat','foco mat');
+await ax('lleno');
+await p.locator('[data-mudoc=dia] summary').click();ok(w,(await T('[data-mudoc=dia] .paper')).includes('orden del recorrido'),'previa');await p.locator('[data-mudoc=proyecto] summary').click();ok(w,!(await p.locator('[data-mudoc=dia]').evaluate(e=>e.open)),'uno abierto');await p.fill('#mu-titulo','Prueba <b>x</b>');await p.waitForTimeout(500);ok(w,(await T('[data-mudoc=proyecto] .paper')).includes('Prueba <b>x</b>'),'previa viva');await ax('doc');
+if(w===390||w===1280){const f=w===390?'docx':'pdf';for(const k of ['proyecto','fichas','invitacion','valoracion','dia','imagen','carteles']){const d0=p.locator(`[data-mudoc=${k}]`);if(!await d0.evaluate(e=>e.open))await d0.locator('summary').click();const [d]=await Promise.all([p.waitForEvent('download'),d0.locator(`[data-mudl=${f}]`).click()]);await d.saveAs(`mu-${k}.${f}`);ok(w,fs.statSync(`mu-${k}.${f}`).size>2500,k)}
+const [d]=await Promise.all([p.waitForEvent('download'),p.click('[data-mu=ics]')]);const i=fs.readFileSync(await d.path(),'utf8');ok(w,i.includes('20261113')&&!i.includes('20261115')&&!i.includes('20261019'),'ics');const [h]=await Promise.all([p.waitForEvent('download'),p.click('[data-mu=esp-docx]')]);ok(w,/muestra-de-historia/.test(h.suggestedFilename()),'guia')}
+await p.click('[data-cerrar=muestra]');await p.evaluate(()=>abrirMuestra());ok(w,(await T('#mu-plano')).includes('4.º D'),'reabrir');
+await p.evaluate(()=>{muPoner(Array.from({length:40},(_, i)=>({curso:(i%6+1)+'.º A',tema:'Tema con un nombre bastante largo número '+i,resp:'X'})));renderMuestra()});await ax('40');
+await p.evaluate(()=>{document.documentElement.style.fontSize='24px';document.body.style.fontSize='24px'});await ax('24px');await p.evaluate(()=>{document.documentElement.style.fontSize='';document.body.style.fontSize=''});
+await p.fill('#mu-fecha','2026-09-01');await p.click('[data-mu=nueva]');ok(w,!await st()&&await foco()==='mu-fecha','nueva');await p.locator('.toast button, #toast button').first().click();ok(w,(await st()).split('\n').length===40,'deshacer nueva');
+}catch(e){ok(w,0,e.message.slice(0,400))}}));await b.close();
+const tx=f=>execSync(`unzip -p ${f} word/document.xml|sed 's/<\\/w:p>/\\n/g;s/<[^>]*>//g'|grep .`,{shell:'/bin/bash'}).toString();console.log(tx('mu-dia.docx').split('\n').slice(0,45).join(' | ').slice(0,1500));console.log(mal?'FALLAS '+mal:'TODO BIEN')})()
