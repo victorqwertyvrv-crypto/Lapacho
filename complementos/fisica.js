@@ -2175,8 +2175,8 @@
           const a = v0("anio"), tn = norm(v0("tema")), L = temas(tn);
           const ya = new Set(antes);
           let cambio = 0;
-          /* el cierre de la ficha («Antes de irte…») ya va al banco como verdadero o falso */
-          const todas = leerLista(PREG_KEY, []), base = todas.filter(q => ya.has(q.id) || !/^Antes de irte, respondé:/.test(q.e));
+          /* el cierre de la ficha («Antes de irte…») y el ticket «¿Es cierto que…?» ya van al banco como verdadero o falso */
+          const todas = leerLista(PREG_KEY, []), ideas = (val(IDEAS[L[0].id], a, tn) || []).slice(0, 2).map(norm), base = todas.filter(q => ya.has(q.id) || !(/^Antes de irte, respondé:/.test(q.e) || (/^¿Es cierto que/.test(q.e) && ideas.some(i => norm(q.e).includes(i)))));
           let l = base.map(q => {
             if (!ya.has(q.id) && q.tipo === "des" && q.e.startsWith(PRE_R)){ cambio++; return {...q, tipo: "prob"}; }
             return q;

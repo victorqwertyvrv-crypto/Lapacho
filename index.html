@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="script-src 'self' blob: 'unsafe-eval' 'sha256-QOjXUmSDxTlL/OZ99h4BtjaTrS3jsJ4IozfRRoHvV/w=' https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'">
 <link rel="preload" as="script" href="lapacho-config.js">
 <link rel="preload" as="script" href="datos-f6bb2e78bd.js">
-<link rel="preload" as="script" href="app-c97370e438.js">
+<link rel="preload" as="script" href="app-2230394361.js">
 <link rel="preload" as="script" href="complementos/normativa.js">
 <link rel="preload" as="script" href="complementos/modo-simple.js">
 <link rel="preload" as="script" href="complementos/carga-sge.js">
@@ -70,7 +70,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="lapacho-config.js"></script>
-<link rel="stylesheet" href="estilo-cf6242b54b.css">
+<link rel="stylesheet" href="estilo-f5c67ed9c8.css">
 </head>
 <body>
 <div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
@@ -534,14 +534,17 @@
         <details class="cur-sub" id="pr-armar" open=""><summary>Armar la prueba</summary>
           <div class="cfg-grid">
             <div class="f full"><label for="pr-tit">Título</label><input id="pr-tit" placeholder="Evaluación de…"></div>
-            <div class="f"><label for="pr-curso">Curso</label><input id="pr-curso"></div>
+            <div class="f" id="pr-cid-f" hidden=""><label for="pr-cid">Curso</label><select id="pr-cid"></select></div>
+            <div class="f" id="pr-curso-f"><label for="pr-curso">Curso</label><input id="pr-curso"></div>
             <div class="f"><label for="pr-fecha">Fecha</label><input id="pr-fecha" type="date"></div>
             <div class="f"><label for="pr-ver">Versiones</label><select id="pr-ver"><option value="1">Una sola</option><option value="2">A y B (otro orden de preguntas y opciones)</option></select></div>
           </div>
+          <div id="pr-av"></div>
           <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pr-word">Prueba en Word</button><button type="button" class="btn btn-sm" id="pr-pdf">Prueba en PDF</button></div>
           <p class="pq-gr">Para corregir</p>
           <div class="cur-bar"><button type="button" class="btn btn-sm" id="pr-clave">Clave de corrección</button><button type="button" class="btn btn-sm" id="pr-hoja">Hoja de respuestas</button><button type="button" class="btn btn-sm" id="pr-corregir">Corregir con foto</button></div>
           <p class="hint">La hoja de respuestas sirve para opción múltiple y verdadero o falso: cada estudiante marca su número de lista y la corregís con una foto.</p>
+          <div class="pr-pie" id="pr-pie" hidden=""><div class="f" id="pr-ant-f"><label for="pr-ant">Retomar una prueba que descargaste</label><select id="pr-ant"></select></div><button type="button" class="linkbtn" id="pr-otra">Empezar otra prueba</button></div>
         </details>
         </div>
       </div>
@@ -830,7 +833,7 @@
   </dialog>
 </div>
 <script src="datos-f6bb2e78bd.js"></script>
-<script src="app-c97370e438.js"></script>
+<script src="app-2230394361.js"></script>
 <script src="complementos/normativa.js"></script>
 <script src="complementos/modo-simple.js"></script>
 <script src="complementos/carga-sge.js"></script>
