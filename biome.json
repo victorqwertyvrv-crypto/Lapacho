@@ -13,7 +13,9 @@
       "!app-*.js",
       "!datos-*.js",
       "!graphify-out/**",
-      "!.serena/**"
+      "!.serena/**",
+      "!.claude/skills/impeccable/**",
+      "!.impeccable/**"
     ]
   },
   "formatter": {
