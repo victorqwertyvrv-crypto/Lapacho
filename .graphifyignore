@@ -1,0 +1,4 @@
+# Graphify: librerías de terceros, lectura de fotos y datos fijos
+lib/
+ocr/
+datos-*.js
