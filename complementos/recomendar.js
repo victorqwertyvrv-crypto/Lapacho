@@ -117,6 +117,7 @@
   }
   window.lpRecomendar = abrir;
   window.lpInstalar = instalar;
+  window.lpPintarInstalar = pintarInstalar; /* «Tus primeros pasos» vuelve a dibujar su botón */
 
   document.addEventListener("click", async e => {
     const b = e.target.closest && e.target.closest("[data-lprec]"); if (!b) return;
