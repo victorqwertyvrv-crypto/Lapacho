@@ -26,7 +26,9 @@
   ],
   "env": {
     "SUPERPOWERS_DISABLE_TELEMETRY": "1",
-    "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+    "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1",
+    "GRAPHIFY_BACKEND": "none",
+    "GRAPHIFY_QUERY_LOG_DISABLE": "1"
   },
   "permissions": {
     "deny": [
@@ -35,6 +37,42 @@
       "mcp__plugin_accessibility-agents_accessibility-agents__glow_fix_document",
       "mcp__plugin_accessibility-agents_accessibility-agents__glow_convert_document",
       "mcp__plugin_accessibility-agents_accessibility-agents__glow_generate_report"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v graphify >/dev/null 2>&1; then graphify hook-guard search; fi",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v graphify >/dev/null 2>&1; then graphify hook-guard read; fi",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v graphify >/dev/null 2>&1; then graphify hook-guard compact; fi",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
