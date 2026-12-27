@@ -1,0 +1,49 @@
+const {chromium}=require('playwright'),fs=require('fs');const axe=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');let mal=0;
+const ok=(w,c,m)=>{if(!c){mal++;console.log('MAL',w,m)}};
+(async()=>{const b=await chromium.launch();for(const [w,cs] of [[390,'light'],[320,'dark'],[1280,'light'],[760,'dark']]){try{
+const x=await b.newContext({viewport:{width:w,height:850},serviceWorkers:'block',bypassCSP:true,colorScheme:cs,acceptDownloads:true}),p=await x.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>ok(w,0,'error '+e.message));p.on('dialog',d=>{ok(w,0,'dialogo');d.accept()});
+await p.clock.install({time:new Date('2026-08-20T09:00:00')});await p.goto('http://localhost:8803/index.html');await p.waitForTimeout(2500);
+const T=s=>p.locator(s).first().innerText(),ev=(f,a)=>p.evaluate(f,a),n=s=>p.locator(s).count(),foco=()=>ev(()=>{const a=document.activeElement;return a.id||JSON.stringify({...a.dataset})||a.tagName}),click=s=>p.locator(s).first().click(),V=s=>p.inputValue(s);
+const ax=async q=>{await p.waitForTimeout(350);await ev(axe);const r=await ev(()=>axe.run('#cur-panel',{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}));r.violations.forEach(v=>ok(w,0,q+' '+v.id+' '+v.nodes[0].html.slice(0,150)));ok(w,await ev(()=>{const d=$('micurso').querySelector('.lib-in');return d.scrollWidth<=d.clientWidth+1&&$('micurso').scrollWidth<=$('micurso').clientWidth+1}),q+' ancho')};
+const foto=async q=>{if(process.env.V){await p.waitForTimeout(200);await p.screenshot({path:`v258${q}_${w}.png`})}};
+const deshacer=()=>p.locator('#toast button').evaluate(e=>e.click());
+await ev(()=>{const D=cdatos(),mk=o=>{const c=cursoNuevo({materia:'fisica',anio:'9',ciclo:'2026',escuela:'Escuela Inventada',alumnos:['Prueba, Ana'],planes:[],...o});D.cursos.push(c);return c};
+const c=mk({curso:'3.º B',planes:['s1','s2']}),o=mk({curso:'3.º A'});c.horario=[{dia:2,ini:'07:30',fin:'08:50'},{dia:4,ini:'10:00',fin:'11:20'}];o.horario=[{dia:1,ini:'07:30',fin:'08:50'}];
+o.agenda=[{id:'o1',f:'2026-09-01',tipo:'evaluacion',t:'Prueba'}];
+c.agenda=[{id:'g1',f:'2026-09-01',tipo:'evaluacion',t:'Evaluación de Leyes de Newton'},{id:'g2',f:'2026-09-09',tipo:'entrega',t:'Informe <b>x</b> "a"'},{id:'g3',f:'2026-08-11',tipo:'evaluacion',t:'Evaluación de MRU'},{id:'g4',f:'2026-10-12',tipo:'otro',t:'Algo'},{id:'g5',f:'2026-05-05',tipo:'acto',t:'Acto viejo'},{id:'g6',f:'2026-09-18',tipo:'salida',t:'Salida educativa a Dique',sal:'s9'},{id:'g7',f:'2026-09-09',tipo:'reunion',t:'Reunión de área'}];
+guardarLista(SAL_KEY,[{id:'s9',curso:c.id,fecha:'2026-09-18',destino:'Dique'}]);
+const P=(id,v,modo)=>{const f=foto();f.modo=modo;Object.assign(f.v,{curso:'3.º B',materia:'fisica',institucion:'Escuela Inventada',...v});return {id,data:f,t:Date.now()}};const L=[P('s1',{tema:'La energía',fecha:'2026-08-25',dias:'2,4',nclases:'5'},'secuencia'),P('s2',{tema:'Calor',fecha:'2026-06-02',dias:'2,4',nclases:'3'},'secuencia')];
+libGuardar?0:0;localStorage.setItem(LIB_KEY,JSON.stringify([...libLeer(),...L]));D.sel=c.id;cguardar()});
+await ev(()=>abrirMiCurso('agenda'));await p.waitForSelector('#agd-res');
+ok(w,/Lo próximo es el martes 1 de septiembre: Evaluación de Leyes de Newton\. Te quedan 3 clases antes/.test(await T('#agd-res')),'res '+await T('#agd-res'));
+let R=await ev(()=>({t:[...document.querySelectorAll('.agd-tr')].map(e=>e.innerText.trim()),f:agDatos(cursoSel()).fila.map(o=>o.f+(o.x?o.x.id:'p')),p:agPropuestas(cursoSel())}));if(w===390)console.log(JSON.stringify(R));
+ok(w,/3 clases antes/.test(R.t[0]),'tramo');ok(w,R.p.nuevas.length===1&&R.p.pasadas.length===1&&R.p.nuevas[0].pid==='s1','propuestas');ok(w,!(await n('.agd-l b b')),'html');
+const L=await T('.agd-l');ok(w,/también evaluás a 3.º A/.test(L)&&/Los miércoles no tenés clase/.test(L)&&/no hay clases/.test(L)&&/Cierra el/.test(L),'avisos '+L);
+ok(w,/Ya pasó «Evaluación de MRU»/.test(await T('.cla-pend')),'sin nota');await ax('inicio');await foto('');if(process.env.V)await p.locator('.agd').screenshot({path:`v258t_${w}.png`});
+// alta
+await click('[data-act=agd-abrir][data-id=nueva]');ok(w,await foco()==='ag-t'&&await V('#ag-f')==='2026-08-25','alta '+await foco()+await V('#ag-f'));await ax('alta');await foto('a');
+await click('[data-act=ag-ok]');ok(w,/Escribí qué es/.test(await T('#toast'))&&await foco()==='ag-t','vacío');await p.locator('[data-act=agd-dia]').nth(1).click();ok(w,await V('#ag-f')==='2026-08-27'&&/jueves 27 de agosto, clase de 10:00 a 11:20.*Tenés 2 clases antes/i.test(await T('#agd-dia'))&&await p.locator('[data-act=agd-dia]').nth(1).getAttribute('aria-pressed')==='true','dia '+await T('#agd-dia'));
+await p.fill('#ag-f','2026-08-23');ok(w,/Cae domingo/.test(await T('#agd-dia')),'domingo');await p.fill('#ag-f','2026-09-01');ok(w,/ya está «Evaluación de Leyes/.test(await T('#agd-dia')),'choca');await p.fill('#ag-f','2026-08-01');ok(w,/Ya pasó/.test(await T('#agd-dia')),'pasada');
+await p.fill('#ag-f','');await p.fill('#ag-t','Trabajo <i>');await click('[data-act=ag-ok]');ok(w,await foco()==='ag-f','sin fecha');await p.fill('#ag-f','2026-08-27');await p.selectOption('#ag-tipo','entrega');
+await click('.agd-l [data-id=g1]');ok(w,await foco()==='agd-h','abre');await click('[data-act=agd-abrir][data-id=nueva]');ok(w,await V('#ag-t')==='Trabajo <i>'&&await V('#ag-tipo')==='entrega','borrador');await click('[data-act=ag-ok]');
+R=await ev(()=>{const g=cursoSel().agenda.at(-1);return {g,f:JSON.parse(localStorage.getItem(CURSOS_KEY)).cursos.find(c=>c.curso==='3.º B').agenda.length}});ok(w,R.g.f==='2026-08-27'&&R.g.tipo==='entrega'&&R.f===8,'guardó');ok(w,(await foco()).includes(R.g.id),'foco fila '+await foco());
+// editar con teclado
+await p.keyboard.press('Enter');ok(w,await foco()==='agd-h','enter');await p.fill('#ag-t','Trabajo 2');await click('[data-act=ag-ok]');ok(w,await ev(i=>cursoSel().agenda.find(g=>g.id===i).t,R.g.id)==='Trabajo 2','editó');
+await p.keyboard.press('Enter');await ax('editar');await click('[data-act=agd-no]');ok(w,(await foco()).includes(R.g.id),'cancela');await p.keyboard.press('Enter');await click('[data-act=ag-del]');ok(w,!(await ev(i=>cursoSel().agenda.some(g=>g.id===i),R.g.id))&&await foco()==='agd-res','borra');await deshacer();ok(w,await ev(i=>cursoSel().agenda.some(g=>g.id===i),R.g.id),'deshace');
+// traer
+await click('[data-act=ag-traer][data-q="0"]');ok(w,await ev(()=>cursoSel().agenda.at(-1).pid)==='s1'&&!(await n('.agd-pro')),'traer');await deshacer();ok(w,await n('.agd-pro')===1,'deshace traer');await click('[data-act=ag-traer][data-q=pas]');ok(w,await ev(()=>$('agd-pas').open&&cursoSel().agenda.at(-1).pid==='s2'),'pasadas');await click('[data-act=ag-traer]');
+await ev(()=>{const L=libLeer();L.find(e=>e.id==='s1').data.v.fecha='2026-09-01';localStorage.setItem(LIB_KEY,JSON.stringify(L));reCur()});ok(w,/en la planificación, el/.test(await T('.agd-pro')),'cambio');await ax('cambio');await foto('c');
+const f0=await ev(()=>cursoSel().agenda.find(g=>g.pid==='s1').f);await click('[data-act=agd-pasar]');ok(w,await ev(()=>cursoSel().agenda.find(g=>g.pid==='s1').f)>f0&&!(await n('.agd-pro')),'pasa');await deshacer();ok(w,await ev(()=>cursoSel().agenda.find(g=>g.pid==='s1').f)===f0,'deshace pasar');await click('[data-act=agd-dejar]');ok(w,!(await n('.agd-pro'))&&await ev(()=>cursoSel().agenda.find(g=>g.pid==='s1').f)===f0,'deja');
+// mensaje
+R=await V('#wa-agenda');ok(w,/Martes 1 de septiembre: Evaluación de Leyes de Newton\./.test(R)&&!/Reunión/.test(R)&&/Evaluación de cierre: La energía/.test(R),'mensaje '+R);await p.fill('#wa-agenda','hola & chau');ok(w,(await p.getAttribute('[data-wago=agenda]','href')).endsWith('hola%20%26%20chau'),'wa');
+if(w===1280){const [d]=await Promise.all([p.waitForEvent('download'),click('.agd [data-act=ag-ics]')]);const s=fs.readFileSync(await d.path(),'utf8');ok(w,/BEGIN:VEVENT/.test(s)&&/Newton/.test(s)&&/cierre del/.test(s),'ics');console.log('ms',await ev(()=>{const t=performance.now();for(let i=0;i<10;i++)htmlAgenda(cursoSel());return (performance.now()-t)/10}))}
+// notas
+await click('.cla-pend [data-act=agd-nota]');ok(w,await ev(()=>state.tabs.cur)==='notas'&&await V('#ev-f')==='2026-08-11'&&await V('#ev-t')==='Evaluación de MRU'&&await foco()==='ev-ok','notas '+await foco());await p.keyboard.press('Enter');await ev(()=>setTab('cur','agenda'));ok(w,!/MRU/.test(await n('.cla-pend')?await T('.cla-pend'):''),'ya está en notas');
+// salida
+await click('.agd-l [data-id=g6]');ok(w,/Salidas educativas/.test(await T('.agd-form')),'salida');await ax('salida');await click('[data-act=agd-salida]');await p.waitForTimeout(300);ok(w,await ev(()=>$('salidas').open&&salSel)==='s9','abre salida');await foto('s');await ev(()=>$('salidas').close());
+await ev(()=>{guardarLista(SAL_KEY,[]);AGD.sel='g6';reCur()});ok(w,await n('#ag-f')===1,'salida borrada se edita');
+// otro curso, vacío, sin horario
+await ev(()=>{const D=cdatos();D.sel=D.cursos.find(c=>c.curso==='3.º A').id;reCur()});ok(w,!(await n('.agd-form'))&&/Prueba/.test(await T('#agd-res')),'otro');await ev(()=>{const c=cursoSel();c.agenda=[];c.horario=[];reCur()});ok(w,/No hay nada agendado/.test(await T('#agd-res'))&&/Cargá el horario/.test(await T('.agd')),'vacío');await ax('vacío');await foto('v');
+await click('[data-act=agd-abrir]');await p.fill('#ag-t','Hoy mismo');await click('[data-act=ag-ok]');ok(w,/^Hoy: Hoy mismo/.test(await T('#agd-res')),'hoy '+await T('#agd-res'));
+await ev(()=>{const D=cdatos();D.sel=D.cursos.find(c=>c.curso==='3.º B').id;reCur()});await p.addStyleTag({content:'html{font-size:24px!important}#cur-panel *{font-size:max(1em,20px)}'});await click('.agd-l [data-id=g1]');ok(w,await ev(()=>{const d=$('micurso').querySelector('.lib-in');return d.scrollWidth<=d.clientWidth+1}),'24px');await foto('g');
+await x.close()}catch(e){ok(w,0,'corte '+e.message.slice(0,300))}}console.log(mal?mal+' MAL':'TODO BIEN');await b.close()})()

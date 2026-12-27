@@ -1,0 +1,34 @@
+# Pruebas de Lapacho
+
+Abren Lapacho en un navegador, lo usan como lo haría un docente y avisan si algo dejó de andar. No forman parte de la aplicación: no se guardan en el celular ni cambian la versión.
+
+## Cómo correrlas
+
+Hace falta Node 20 o posterior. La primera vez:
+
+    cd pruebas
+    npm install
+    npx playwright install chromium
+
+Después:
+
+    node correr.js                todas (unos 10 minutos)
+    node correr.js notas 246      solo las que tengan eso en el nombre
+
+Al terminar dice cuántas pasaron, qué falló en las demás y en qué carpeta temporal quedaron las salidas y las capturas. Con `V=1 node correr.js notas` algunas guardan además fotos de cada pantalla. Usan el puerto 8803, que tiene que estar libre.
+
+## Qué hay
+
+- `241-…` a `289-…`: una por pantalla o recorrido. El número es la versión en la que se rediseñó. Casi todas pasan por 320, 390, 760 y 1280 píxeles de ancho, en claro y en oscuro, y revisan la accesibilidad.
+- `navegacion-del-celular`, `letra-grande`, `accesibilidad`: lo general.
+- `archivos-ajenos`: abre una planificación y una copia preparadas para ejecutar código y comprueba que no lo logren.
+- `permisos-de-la-pagina`: qué programas de otros sitios puede cargar.
+- `sin-conexion`: abrir sin señal y actualizar con la descarga cortada.
+- `comun/`: lo que comparten varias.
+
+## Al cambiar Lapacho
+
+- Correr las de la pantalla que se tocó y, antes del pull request, todas.
+- Si una falla porque la pantalla cambió a propósito, se actualiza la prueba en ese mismo pull request. No se borra para que dé bien.
+- Las fechas van fijas (`p.clock`). Lo que Lapacho calcula no se escribe a mano: el receso de un año sin calendario oficial se carga con `prefSet("calMio", …)`, no en `CAL`.
+- El repositorio es público: cursos, estudiantes, docentes, teléfonos y correos, siempre inventados.

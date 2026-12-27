@@ -27,3 +27,7 @@ graphify-out/
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# Pruebas: las librerías se instalan en cada equipo
+pruebas/node_modules/
+pruebas/package-lock.json

@@ -1,0 +1,3 @@
+// abrir la página puede tardar si la computadora está ocupada: hasta un minuto
+// las pruebas esperan a que la página termine de armarse, no solo a que la red quede quieta
+const {chromium}=require('playwright');const L=chromium.launch.bind(chromium);let ok=0;chromium.launch=async(...a)=>{const b=await L(...a);const nc=b.newContext.bind(b);b.newContext=async(...o)=>{const c=await nc(...o);const np=c.newPage.bind(c);c.newPage=async()=>{const p=await np();for(const m of ['goto','reload']){const g=p[m].bind(p);p[m]=async(...x)=>{const i=m==='goto'?1:0;x[i]={timeout:60000,...x[i]};const r=await g(...x);if(String((x[1]||x[0]||{}).waitUntil)==='networkidle'){await p.waitForLoadState('load');await p.waitForLoadState('networkidle')}return r}}return p};return c};return b};

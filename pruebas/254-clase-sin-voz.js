@@ -1,0 +1,49 @@
+const {chromium}=require('playwright'),fs=require('fs');const axe=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');let mal=0;
+const ok=(w,c,m)=>{if(!c){mal++;console.log('MAL',w,m)}};
+(async()=>{const b=await chromium.launch();await Promise.all([[390,'light'],[320,'dark'],[1280,'light'],[760,'dark']].map(async([w,cs])=>{try{
+const x=await b.newContext({viewport:{width:w,height:850},serviceWorkers:'block',bypassCSP:true,colorScheme:cs,acceptDownloads:true}),p=await x.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>ok(w,0,'error '+e.message));
+await x.addInitScript(()=>{window.DICHO=[];window.SpeechSynthesisUtterance=function(t){this.text=t};speechSynthesis.speak=u=>DICHO.push(u.text);speechSynthesis.getVoices=()=>[{name:'Voz <b>',lang:'es-AR',localService:true}]});
+await p.clock.install({time:new Date('2026-08-19T08:00:00')});await p.goto('http://localhost:8803/index.html');await p.waitForTimeout(2500);
+const T=s=>p.locator(s).first().innerText(),ev=(f,a)=>p.evaluate(f,a),n=s=>p.locator(s).count(),foco=()=>ev(()=>{const a=document.activeElement;return a.id||JSON.stringify({...a.dataset})||a.tagName});
+const ax=async(q,s='#sinvoz')=>{await p.waitForTimeout(350);await ev(()=>{const f=document.querySelector('.sv-pie');if(f)f.style.position='static'});await ev(axe);const r=await ev(s=>axe.run(s,{runOnly:['wcag2a','wcag2aa','wcag21aa','wcag22aa']}),s);r.violations.forEach(v=>ok(w,0,q+' '+v.id+' '+v.nodes[0].html.slice(0,150)));ok(w,await ev(s=>{const d=document.querySelector(s);return d.scrollWidth<=d.clientWidth+1},s),q+' ancho')};
+const click=s=>p.locator(s).first().click();
+// ejemplo: no se cuela
+await ev(()=>abrirSinVoz('clase'));ok(w,/Todavía no hay una clase/.test(await T('#sv-panel')),'ejemplo '+(await T('#sv-panel')).slice(0,80));await ev(()=>cerrarDialogo('sinvoz'));
+await ev(()=>abrirSinVoz());ok(w,await n('#sv-libre')===1,'abre en decir');await ax('decir');
+await p.fill('#sv-libre','Hola <b>curso</b>');await p.press('#sv-libre','Enter');ok(w,(await T('#sv-g-t'))==='Hola <b>curso</b>','enter '+await T('#sv-g-t'));ok(w,(await foco())==='sv-g-leer','foco '+await foco());await click('#sv-g-leer');ok(w,(await ev(()=>DICHO.join()))==='Hola <b>curso</b>','dicho');await ax('grande','#sv-grande');await click('#sv-g-cerrar');
+ok(w,await p.inputValue('#sv-libre')==='Hola <b>curso</b>','queda');await click('[data-sv=libre-guardar]');ok(w,(await T('.sv-fr'))==='Hola <b>curso</b>','guarda');await ax('mis');
+await click('[data-svdel]');ok(w,!(await ev(()=>svPropias().length)),'borra');await p.locator('#toast button').evaluate(e=>e.click());ok(w,await ev(()=>svPropias().length)===1&&await n('[data-svdel]')===1,'deshace');
+await click('[data-svgr="Tiempo"]');ok(w,/svgr/.test(await foco()),'foco grupo '+await foco());await click('[data-svg="1"]');ok(w,(await T('#sv-g-t'))==='Faltan 5 minutos.','frase');
+// reloj
+await click('#sv-g-timb');await ax('minutos','#sv-grande');await click('[data-svmin="1"]');ok(w,/^(1:00|0:59)$/.test(await T('#sv-g-reloj')),'reloj '+await T('#sv-g-reloj'));await click('#sv-g-cerrar');ok(w,await p.locator('#sv-m-reloj').isVisible(),'reloj afuera');await ax('reloj');
+await click('[data-svg="0"]');await click('#sv-g-timb');await click('#sv-g-mas');ok(w,/^1:5/.test(await T('#sv-g-reloj')),'sumar '+await T('#sv-g-reloj'));await p.clock.runFor(121000);ok(w,/¡Tiempo!/.test(await T('#sv-g-reloj')),'fin '+await T('#sv-g-reloj'));await click('#sv-g-par');ok(w,await p.locator('#sv-g-reloj').isHidden(),'parar');await p.keyboard.press('Escape');await p.waitForTimeout(50);ok(w,!(await ev(()=>$('sv-grande').open))&&await ev(()=>$('sinvoz').open),'escape');
+// voz
+await ev(()=>{document.querySelector('.sv-cfg').open=true});await p.selectOption('#sv-vel','1.1');ok(w,await ev(()=>svPref().vel)==='1.1','vel');await ax('voz');
+await ev(()=>cerrarDialogo('sinvoz'));
+// plan
+await ev(()=>{const s=(k,v)=>{$(k).value=v;$(k).dispatchEvent(new Event('input',{bubbles:true}));$(k).dispatchEvent(new Event('change',{bubbles:true}))};s('materia','fisica');s('anio','4');s('tema','Energía mecánica');s('curso','4.º B')});await p.waitForTimeout(800);const antes=await ev(()=>JSON.stringify(foto().v));
+await ev(()=>abrirSinVoz('clase'));let R=await ev(()=>svPasos(true));ok(w,R.length>12&&R.some(r=>!r.ver)&&!R.some(r=>/Resultado para|docente|estudiante/i.test(r.t)&&r.ver),'pasos');ok(w,!R.some(r=>/simulación de la pantalla/.test(r.t)&&r.cam),'cambio de más');
+await p.waitForTimeout(600);ok(w,await n('#sv-panel .katex')>3,'katex lista');await ax('clase');
+await click('[data-svver="0"]');ok(w,!(await ev(()=>svPasos(true)[0].ver)),'ocultar');await click('[data-svver="0"]');
+await click('[data-sved="1"]');ok(w,(await foco())==='sv-ed','foco ed');await p.fill('#sv-ed','¿Y vos qué pensás?');await ax('cambiar');await click('[data-svok]');ok(w,await ev(()=>svPasos()[1].t)==='¿Y vos qué pensás?','cambia');ok(w,/"sved":"1"/.test(await foco()),'foco '+await foco());
+ok(w,await ev(()=>JSON.stringify(foto().v))===antes,'la planificación cambió');
+await click('[data-svpaso="1"]');ok(w,/2 de/.test(await T('#sv-g-n')),'paso '+await T('#sv-g-n'));await p.keyboard.press('PageDown');ok(w,/3 de/.test(await T('#sv-g-n')),'pagedown');
+await click('#sv-g-alto');ok(w,await ev(()=>$('sv-grande').classList.contains('alto')),'alto');await ax('alto','#sv-grande');await click('#sv-g-volver');ok(w,/3 de/.test(await T('#sv-g-n'))&&!(await ev(()=>$('sv-grande').classList.contains('alto'))),'vuelve');
+await click('#sv-g-escb');ok(w,(await foco())==='sv-g-tx','foco tx');await p.keyboard.type('Miren acá');ok(w,(await T('#sv-g-t'))==='Miren acá','en vivo');await ax('escribir','#sv-grande');await p.keyboard.press('Enter');await click('#sv-g-alto');await click('#sv-g-volver');ok(w,/3 de/.test(await T('#sv-g-n')),'vuelve 2');
+await click('#sv-g-escb');await p.keyboard.press('Escape');await p.waitForTimeout(80);ok(w,await ev(()=>$('sv-grande').open)&&/3 de/.test(await T('#sv-g-n')),'escape vuelve');
+// todas entran
+const N=await ev(()=>SV.grande.L.length);for(let i=0;i<N;i++){await ev(i=>{SV.grande.i=i;svPintarGrande()},i);await p.waitForTimeout(120);const q=await ev(()=>{const t=$('sv-g-t');return [t.scrollHeight-t.clientHeight,t.scrollWidth-t.clientWidth,parseFloat(t.style.fontSize)]});ok(w,q[0]<=1&&q[1]<=1&&q[2]>=(w<500?17:26),'entra '+i+' '+q)}
+await ev(()=>{DICHO.length=0;const i=SV.grande.L.findIndex(t=>/\$/.test(t));SV.grande.i=i;svPintarGrande()});await click('#sv-g-leer');R=await ev(()=>DICHO[0]);ok(w,!/\$|\\/.test(R)&&/La fórmula está/.test(R),'hablado '+R);await click('#sv-g-cerrar');
+if(w===1280)for(const [s,f] of [['guia-pdf','sv.pdf'],['guia-word','sv.docx']]){const [d]=await Promise.all([p.waitForEvent('download',{timeout:40000}),click(`[data-sv=${s}]`)]);await d.saveAs(f)}
+// señales y salud
+await click('[data-svtab=senales]');await click('[data-svsen="2"]');ok(w,/Señal 3 de 8/.test(await T('#sv-g-n')),'señal');await click('#sv-g-cerrar');await ax('señales');
+await click('[data-svtab=salud]');await click('[data-svq="a:si"]');ok(w,/Hoy no des clase/.test(await T('#sv-panel')),'alerta');await ax('salud');for(const s of await p.locator('#sv-panel summary').all())await s.click();await ax('salud abierta');
+await click('[data-svtab=tarjetas]');ok(w,/Hoy no des clase/.test(await T('#sv-panel')),'alerta en todas');await click('[data-svtab=salud]');await click('[data-svir=btn-ausencia]');await p.waitForTimeout(200);ok(w,await ev(()=>$('ausdlg').open&&!$('sinvoz').open),'ausencia');await ev(()=>{cerrarDialogo('ausdlg');SV.triage=null});
+// curso de hoy con secuencia (miércoles 19/8) y modo aula
+await ev(()=>{const D=cdatos(),c=cursoNuevo({materia:'fisica',ciclo:'2026',curso:'2.º A',escuela:'Escuela Inventada',alumnos:['Prueba, Ana','Ficticio, Leo','Inventado, Sol','Nadie, Eva','Falso, Teo','Ausente, Paz'],planes:['s1']});c.horario=[{dia:3,ini:'07:30',fin:'08:50'}];D.cursos.push(c);D.sel=c.id;const al=alumnosActivos(c);c.asis={'2026-08-19':{[al.find(a=>/Ausente/.test(a.n)).id]:'A'}};cguardar();const f=foto();f.modo='secuencia';Object.assign(f.v,{curso:'2.º A',fecha:'2026-08-12',dias:'1,3',nclases:'4',sc1_t:'Uno',sc1_a:'- Leen el texto.',sc2_t:'Energía cinética',sc2_a:'- Resuelven en grupos el problema 1.\n- Puesta en común: el docente explica.'});const L=libLeer();L.push({id:'s1',upd:1,data:f});libGuardar(L)});
+await ev(()=>{SV.op='';abrirSinVoz('clase')});R=await ev(()=>[svPlan().rot,svPasos(true).map(x=>x.t+x.ver).join('|'),svOpciones().length].join('~'));ok(w,/^2\.º A, 07:30: Energía cinética~Resuelvan en grupos el problema 1\.true\|.*false~2$/.test(R),'hoy '+R);await ax('hoy');
+await p.selectOption('#sv-op','a|1');ok(w,/Energía mecánica|Cuando una pelota|montaña/.test(await T('#sv-panel'))&&await ev(()=>svPasos().length)>8,'elige');ok(w,(await foco())==='sv-op','foco op');await ev(()=>{SV.op=''});
+await click('[data-svtab=senales]');await click('[data-sv=sortear]');R=await T('#sv-sorteo');ok(w,/Prueba, Ana/.test(R)&&!/Ausente/.test(R),'sorteo '+R);await ax('sorteo');await click('[data-sv=roles-grande]');ok(w,/^Voz de la clase: \S+, \S+/.test(await T('#sv-g-t')),'rol '+await T('#sv-g-t'));await click('#sv-g-cerrar');await ev(()=>cerrarDialogo('sinvoz'));
+await ev(()=>abrirAula(cdatos().sel));await p.waitForTimeout(200);await click('#aula-sinvoz');await p.waitForTimeout(100);R=await ev(()=>[SV.tab,svPlan().k,svPlan().tema].join());ok(w,R==='clase,aula,Energía cinética','aula '+R);await ax('aula');
+await p.addStyleTag({content:'html{font-size:24px!important}#sinvoz *{font-size:max(1em,20px)}'});for(const t of ['tarjetas','clase','senales','salud']){await ev(t=>abrirSinVoz(t),t);ok(w,await ev(()=>{const d=$('sinvoz');return d.scrollWidth<=d.clientWidth+1}),'24px '+t)}
+}catch(e){ok(w,0,'corte '+e.message.slice(0,300))}}));console.log(mal?mal+' MAL':'TODO BIEN');await b.close()})()
