@@ -35,7 +35,7 @@ await E(()=>abrirMiCurso('notas'));ok('notas en el 2.º',await E(()=>CUR.per===1
 // ocultar y deshacer
 await hoy();await p.click('[data-cie=no]');await T(200);ok('oculta',await E(()=>!$('pri')));ok('vuelven avisos',await E(()=>!cieCursos().length));await p.click('#toast button');await T(300);ok('deshace',await E(()=>!!$('pri')));
 // dos cursos
-await E(()=>{const d=cdatos(),x=JSON.parse(JSON.stringify(d.cursos[0]));x.id='cu2';x.curso='4.º B';d.cursos.push(x);cguardar()});await hoy();ok('dos cursos',await E(()=>document.querySelectorAll('.cie-c').length===2&&!document.querySelector('.cie-c[open]')));await p.click('.cie-c >> nth=1 >> summary');await T(200);await hoy();ok('sigue abierto',await E(()=>document.querySelectorAll('.cie-c')[1].open));await S('d');await axe('#tudia');
+await E(()=>{const d=cdatos(),x=JSON.parse(JSON.stringify(d.cursos[0]));x.id='cu2';x.curso='4.º B';d.cursos.push(x);cguardar()});await hoy();ok('dos cursos',await E(()=>document.querySelectorAll('.cie-c').length===2&&!document.querySelector('.cie-c[open]')));await p.click('.cie-c >> nth=1 >> summary');/* el aviso «toggle» llega en tiempo real, no con el reloj simulado */await p.waitForFunction(()=>CIE.ab.cu2);await hoy();ok('sigue abierto',await E(()=>document.querySelectorAll('.cie-c')[1].open));await S('d');await axe('#tudia');
 await p.click('.cie-c >> nth=1 >> [data-cie=ent]');await T(300);ok('cambia de curso',await E(()=>cursoSel().id==='cu2'&&$('cur-sel').value==='cu2'));
 await E(()=>{[...$('cur-panel').querySelectorAll('button')].find(x=>/Anotar la entrega/.test(x.textContent)).click()});await hoy();ok('entregado sale',await E(()=>/de 2.º A$/.test($('pri-t').innerText)));
 // evaluación del trimestre nuevo

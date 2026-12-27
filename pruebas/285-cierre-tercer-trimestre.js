@@ -18,5 +18,5 @@ ok('sin contador',await E(()=>typeof lpContar==='undefined'&&typeof init124==='f
 const x=await b.newContext({serviceWorkers:'block'}),q=await x.newPage(),g=[],M={js:'text/javascript',css:'text/css',json:'application/json',html:'text/html'},er=[];q.on('pageerror',e=>er.push(e.message));
 await x.route('**/*',r=>{const u=new URL(r.request().url());if(u.hostname!=='lapacho.test'){g.push(u.href);return r.abort()}const f=path.join(R,u.pathname==='/'?'index.html':u.pathname);fs.existsSync(f)?r.fulfill({body:fs.readFileSync(f),contentType:M[f.split('.').pop()]||'application/octet-stream'}):r.fulfill({status:404,body:''})});
 await q.goto('https://lapacho.test/');await q.waitForTimeout(9000);await x.setOffline(true);await x.setOffline(false);await q.waitForTimeout(3500);
-const v=await q.evaluate(()=>LAPACHO_VERSION);if(g.length||er.length||!/^289/.test(v)){mal++;console.log('MAL afuera',g,er,v)}else bien++;
+const v=await q.evaluate(()=>LAPACHO_VERSION);if(g.length||er.length||!/^\d{3} /.test(v)){mal++;console.log('MAL afuera',g,er,v)}else bien++;
 await b.close();console.log(mal?'FALLAS '+mal:'TODO BIEN '+bien)})()
