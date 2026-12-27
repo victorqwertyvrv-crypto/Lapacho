@@ -225,7 +225,7 @@
 .lp-rec-est{min-height:1.2em;color:var(--muted)}
 .lp-rec-grande{text-align:center}.lp-rec-grande h2{font-size:2.4em;margin:0 0 .2em}
 .lp-rec-qrg{width:min(70vmin,520px);margin:12px auto}.lp-rec-qrg svg{width:100%;height:auto;background:#fff;border-radius:12px}
-.lp-bienv{margin:10px 12px 4px;padding:14px 16px;border-radius:14px;border:1px solid var(--line,#ccc);border-left:6px solid var(--accent);background:var(--card,transparent)}
+.lp-bienv{margin:10px 12px 4px;padding:14px 16px;border-radius:12px;border:1px solid var(--line,#ccc);background:var(--card,transparent)}
 .aj-lic{font-size:12px;line-height:1.45;overflow-wrap:break-word}.aj-lic a{color:inherit;text-decoration:underline}
 .lp-bienv h2{font-size:1.1em;margin:0 0 6px}.lp-bienv p{margin:0 0 8px;overflow-wrap:break-word}`;
     document.head.appendChild(s);

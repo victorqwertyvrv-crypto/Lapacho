@@ -51,12 +51,12 @@ html:not(.lp-sn-buscando) .sn-i.lp-oculto{display:none}
     let B = L.querySelector(":scope > .lp-simple");
     const conGrupos = L.querySelector(".hoja-d[data-g]") && grupos().length;
     if (!conGrupos){ if (B) B.remove(); return; }
-    const html = bloque(), arriba = eligiendo || (!pref.visto && !pref.ocultos.length);
+    const html = bloque(), arriba = eligiendo;
     if (!B){ B = document.createElement("div"); B.className = "lp-simple"; }
     if (B.dataset.html !== html){ B.innerHTML = html; B.dataset.html = html; }
     /* cuando solo queda el enlace para elegir, va sin recuadro */
     B.classList.toggle("lp-solo", html.startsWith('<div class="lp-acc">'));
-    /* la propuesta y la elección van arriba, debajo del buscador; el resto, antes de Ajustes */
+    /* la elección va arriba, debajo del buscador; el resto, antes de Ajustes */
     const busca = L.querySelector(":scope > .hoja-busca"), aj = L.querySelector(":scope > .hoja-daj");
     if (arriba){ const ref = busca ? busca.nextSibling : L.firstChild; if (B !== ref && B.previousSibling !== busca) L.insertBefore(B, ref); }
     else if (aj){ if (B.nextSibling !== aj) L.insertBefore(B, aj); }
@@ -76,7 +76,7 @@ html:not(.lp-sn-buscando) .sn-i.lp-oculto{display:none}
     if (a === "no") pref.visto = true;
     if (a === "todo"){ pref.ocultos = []; pref.visto = true; }
     guardar(pref); actualizar();
-    if (a === "listo"){ const L = document.getElementById("hoja-l"); if (L) L.scrollTop = 0; }
+    if (a === "listo" || a === "elegir"){ const L = document.getElementById("hoja-l"); if (L) L.scrollTop = 0; }
   });
   document.addEventListener("change", e => {
     const c = e.target.closest("input[data-lp-g]"); if (!c) return;
