@@ -303,6 +303,11 @@
 
     depurar(o, ctx);
     if (modo === "secuencia") clases(o, c, X, T, t, ctx, N);
+    /* Ética: el objetivo de elaborar propuestas y el de argumentar no tenían una actividad que los trabajara */
+    if (ctx.materia === "etica"){
+      if (modo === "clase" && o.desarrollo && !/propuesta/i.test(o.desarrollo)) o.desarrollo += `\n- Cada grupo elabora una propuesta de participación para la escuela o el barrio vinculada con ${T}: qué quiere cambiar, a quién se la presenta y qué derecho o norma la justifica.`;
+      if (modo === "proyecto" && o.etapa4 && !/debate/i.test(o.etapa4)) o.etapa4 += `\n- Debate con turnos de palabra: cada equipo argumenta su posición sobre ${T} con un derecho o una norma, responde una objeción y revisa lo que pensaba.`;
+    }
     ficha(o, X, T, t, D, propia, ctx);
     if (ctx.materia === "ingles") ingles(o, tema);
     if (o.avanzada) o.avanzada = o.avanzada.replace(/- Situación de mayor complejidad sobre .*, que requiera integrar varios conceptos\./, () => "- " + X.av(T));
