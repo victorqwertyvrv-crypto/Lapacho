@@ -5,6 +5,8 @@
    hace falta y anda sin conexión.
    - «Leer esta parte» usa el recorte; «Leer la foto entera» sigue como antes.
    - Con varias fotos, «Leer todas enteras» saltea el recorte de las que faltan.
+   - «Subir una foto» (versión 276) no lo ofrece antes de leer: tiene su botón «Recortar», que llama a
+     lpRecortarFotos([foto], true).
    - La foto no sale del teléfono y no se guarda: el recorte vive solo mientras se lee.
    Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
 (function(){
@@ -87,10 +89,10 @@
       try { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); } catch (e) { d.setAttribute("open", ""); }
     });
   }
-  async function recortar(files){
+  async function recortar(files, siempre){
     const lista = [...(files || [])];
     const fotos = lista.filter(esImagen);
-    if (!fotos.length || Date.now() < saltear) return lista;
+    if (!fotos.length || (!siempre && Date.now() < saltear)) return lista;
     const out = [];
     let k = 0, todas = false;
     for (const f of lista){
@@ -118,7 +120,7 @@
 
   if (!$id("lp-rf-css")){
     const s = document.createElement("style"); s.id = "lp-rf-css";
-    s.textContent = `dialog.lp-rf-dlg{width:min(760px,100vw - 16px);max-height:96vh}
+    s.textContent = `dialog.lp-rf-dlg{width:min(760px,100% - 16px);max-height:96vh}
 .lp-rf-dlg .lib-in{gap:8px;padding:14px;overflow:auto}
 .lp-rf-n{color:var(--muted);font-size:14px}
 .lp-rf-marco{height:min(46vh,500px);background:#222;border-radius:var(--radius-s);overflow:hidden}
