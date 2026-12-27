@@ -322,7 +322,7 @@ function crearCuestionario() {
   }
   if (!$id("lp-pqa-css")){
     const s = document.createElement("style"); s.id = "lp-pqa-css";
-    s.textContent = `.lp-porque{box-sizing:border-box;width:100%;max-width:900px;margin:4px auto 10px;padding:10px 16px;border-left:4px solid var(--accent,#7a2048);background:var(--accent-soft,#f4eef1);border-radius:0 8px 8px 0;text-align:left;overflow-wrap:anywhere}
+    s.textContent = `.lp-porque{box-sizing:border-box;width:100%;max-width:900px;margin:4px auto 10px;padding:10px 16px;background:var(--accent-soft,#f4eef1);border-radius:8px;text-align:left;overflow-wrap:anywhere}
 .grande-in .lp-porque p{margin:0;max-width:none;white-space:pre-wrap;line-height:1.4;font-size:clamp(16px,2.2vw,22px)}
 @media (min-width:700px) and (max-height:820px){.grande-in:has(.lp-porque) .pi-op{gap:6px;margin-block:8px}.grande-in:has(.lp-porque) .pi-op li{padding-block:6px}.grande-in:has(.lp-porque) .pi-q{font-size:clamp(22px,3vw,34px);margin-block:6px}.grande-in:has(.lp-porque) .pi-ctrl{margin-block:6px}}
 .lp-pqa-panel{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px}

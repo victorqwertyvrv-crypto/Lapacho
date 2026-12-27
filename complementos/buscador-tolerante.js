@@ -69,7 +69,7 @@
   if (!document.getElementById("lp-bt-css")){
     const s = document.createElement("style"); s.id = "lp-bt-css";
     s.textContent = `.lp-bt-aviso{margin:6px 10px;color:var(--muted);font-size:.88rem}.lp-bt-aviso[hidden]{display:none}
-.lp-bt-parecida{box-shadow:inset 3px 0 0 var(--accent)}`;
+.lp-bt-parecida{background:var(--accent-soft)}`;
     document.head.appendChild(s);
   }
 })();
