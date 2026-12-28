@@ -448,6 +448,12 @@ function pantallaGrande(html){
   o.hidden = false;
   try { if (o.requestFullscreen) o.requestFullscreen().catch(() => {}); } catch (e) { logSilencioso(e); }
 }
+/* Si se cierra antes de que termine de entrar en pantalla completa, ahí todavía no hay de qué salir y quedaba todo vacío:
+   se sale apenas entra, si lo que quedó en pantalla completa ya no se ve. Vale para todo lo que se proyecta. */
+document.addEventListener("fullscreenchange", () => {
+  const o = document.fullscreenElement;
+  if (o && !o.getClientRects().length) document.exitFullscreen().catch(() => {});
+});
 function cerrarGrande(){ $("grande").hidden = true; try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) { logSilencioso(e); } }
 /* Cuántos grupos salen. De a dos, con un número impar queda un trío: nadie solo */
 const cuantosGrupos = (total, n) => Math.max(1, n <= 2 ? Math.floor(total / 2) : Math.round(total / n));
