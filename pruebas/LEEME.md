@@ -24,6 +24,7 @@ Al terminar dice cuántas pasaron, qué falló en las demás y en qué carpeta t
 - `archivos-ajenos`: abre una planificación y una copia preparadas para ejecutar código y comprueba que no lo logren.
 - `permisos-de-la-pagina`: qué programas de otros sitios puede cargar.
 - `sin-conexion`: abrir sin señal y actualizar con la descarga cortada.
+- `293-pin-y-nombres`: con PIN, «Hoy» no nombra a ningún estudiante hasta ingresarlo.
 - `comun/`: lo que comparten varias.
 
 ## Al cambiar Lapacho
