@@ -1,4 +1,6 @@
 const NOVEDADES = [
+  {id:"2026-12-28-mejoras299", fecha:"2026-12-28", items:["Antes de armar un pedido para la IA, un enlace para un colega o una práctica por QR, Lapacho reconoce mejor los nombres de tus estudiantes: en cualquier orden, sin tildes, solo el nombre o abreviados. También saca domicilios, fechas de nacimiento y más datos de salud.",
+    "Si no sabe si algo es de un estudiante, como «Rosa» o «Victoria», te lo muestra marcado y decidís vos. Ya no cambia palabras de la clase, como «teléfono». Igual revisá el texto antes de mandarlo: puede escaparse algún dato."]},
   {id:"2026-12-28-mejoras298", fecha:"2026-12-28", items:["En «IA en el aula», la lista para elegir el nivel ya no se sale del renglón en celulares angostos."]},
   {id:"2026-12-28-mejoras297", fecha:"2026-12-28", items:["Si descargabas la versión sin conexión desde otra versión sin conexión, la nueva no abría. Ahora sale completa y también sin internet."]},
   {id:"2026-12-28-mejoras296", fecha:"2026-12-28", items:["El lector de PDF que usa Lapacho pasó a una versión más nueva y segura. Lo usás igual que antes para leer programas, libretos y fotos en PDF."]},

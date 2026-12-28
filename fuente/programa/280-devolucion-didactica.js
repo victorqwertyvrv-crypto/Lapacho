@@ -406,7 +406,8 @@ function dvRecibir(texto){
   DV.prop = {...r, no:{}}; DV.msg = ""; dvPintarIA("#dv-ia-t");
   const h = $("dv-ia-t"); if (h) h.scrollIntoView({block:"start"});
 }
-async function corregirConClaude(){
+function corregirConClaude(){ if (caps.sample && !DV.ocupado) iaSalida(dvTextos(), corregirYa, m => { if (m){ DV.msg = m; dvPintarIA(); } }); }
+async function corregirYa(){
   if (!caps.sample || DV.ocupado) return;
   const P = dvPedido(), k = dvClave(); DV.ocupado = true; DV.msg = P.nota; dvPintarIA();
   let r = null;
@@ -420,7 +421,10 @@ async function corregirConClaude(){
   if (r != null && k === dvClave()){ try { dvRecibir(r); return; } catch (e) { DV.msg = "La respuesta no vino en el formato esperado. Probá de nuevo."; } }
   if ($("devol").open) dvPintarIA('[data-dv="claude"]');
 }
-function dvCopiar(sitio){
+/* Lo dudoso se pregunta campo por campo: el que tenga algo de un estudiante queda afuera del pedido */
+const dvTextos = () => { const L = camposPrompt(DV.vista).filter(id => $(id) && val(id)); return [...L.map(val), promptCorreccion(evaluarDidactica(DV.vista)).texto]; };
+function dvCopiar(sitio){ iaSalida(dvTextos(), () => dvCopiarYa(sitio), m => { DV.msg = m || "No se copió nada."; const s = $("dv-st"); if (s) s.textContent = DV.msg; }); }
+function dvCopiarYa(sitio){
   const P = dvPedido(), st = $("dv-st"), U = {claude:"https://claude.ai/new", gemini:"https://gemini.google.com/app", chatgpt:"https://chatgpt.com/"}[sitio];
   /* Sin esperar antes de abrir la pestaña: algunos navegadores la bloquean */
   try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(P.texto).catch(() => copyTextFallback(P.texto)); else copyTextFallback(P.texto); } catch (e) { copyTextFallback(P.texto); }

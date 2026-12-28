@@ -7,7 +7,7 @@
      cuadro SQA (qué sé, qué quiero saber, qué aprendí), con renglones vacíos para completar si se quiere.
    - Otros complementos suman tipos con window.lpCuadros.registrar: el cronograma (cuadros-cronograma.js) y la línea
      de tiempo a escala (cuadros-escala.js).
-   Todo se arma en el teléfono y anda sin conexión. El pedido a la IA se copia, pasa por iaAnonimizar y se abre en
+   Todo se arma en el teléfono y anda sin conexión. El pedido a la IA se copia, pasa por iaSalida y se abre en
    otra pestaña, como «Pedidos a la IA»; se oculta con «Usar Lapacho sin IA». No guarda nada: lo escrito queda en
    la ventana mientras la app está abierta.
    Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
@@ -333,7 +333,7 @@
     $id("lp-cd-tit").addEventListener("input", e => { C.tit = e.target.value; });
     $id("lp-cd-txt").addEventListener("input", e => { C.txt[C.tipo] = e.target.value; });
     $id("lp-cd-vacn").addEventListener("change", e => { C.vacias = +e.target.value || 0; if (C.res && C.res.tabla) armar(); });
-    $id("lp-cd-ia").addEventListener("toggle", () => { $id("lp-cd-pre").textContent = anonimo(pedido()).texto; }, true);
+    $id("lp-cd-ia").addEventListener("toggle", () => { $id("lp-cd-pre").textContent = iaMostrar(pedido()); }, true);
     d.addEventListener("close", () => { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); });
     pintarTipos();
     return d;
@@ -378,11 +378,12 @@
       T.ejemplo || ""
     ].join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
-  function anonimo(t){ try { if (typeof iaAnonimizar === "function") return iaAnonimizar(t); } catch (e) {} return {texto: t, nombres: 0, salud: 0, otros: 0}; }
   function copiarYa(t){ let ok = true; try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(() => { try { copyTextFallback(t); } catch (e) {} }); else copyTextFallback(t); } catch (e) { try { copyTextFallback(t); } catch (e2) { ok = false; } } return ok; }
   function pedirIA(sitio){
     if (sinIA()) return;
-    const a = anonimo(pedido()), ok = copiarYa(a.texto), nota = $id("lp-cd-iant");
+    const nota = $id("lp-cd-iant");
+    iaSalida(pedido(), a => {
+    const ok = copiarYa(a.texto);
     $id("lp-cd-pre").textContent = a.texto;
     const q = [];
     if (a.nombres) q.push(`${a.nombres} ${a.nombres === 1 ? "nombre" : "nombres"} de estudiantes`);
@@ -395,6 +396,7 @@
       window.open(s[2], "_blank", "noopener");
       nota.textContent = `${quito}${ok ? `El pedido quedó copiado: en ${s[1]}, pegalo en el chat y envialo. Después copiá la respuesta y pegala en «Contenido».` : "No se pudo copiar: abrí «Ver el pedido» y copialo a mano."}`;
     } else nota.textContent = `${quito}${ok ? "Pedido copiado." : "No se pudo copiar: abrí «Ver el pedido» y copialo a mano."}`;
+    }, m => { nota.textContent = m || "No se copió nada."; });
   }
   /* lo que se pega de la IA: sin bloques de código, negritas ni viñetas de Markdown */
   function limpiarPegado(t){

@@ -258,35 +258,12 @@ function textoEsperar(p, meses){
 }
 
 /* ---------- 4. Privacidad: IA sin datos de estudiantes ----------
-   Todo envío a Claude pasa por iaEnvolver: se quitan nombres de estudiantes, documentos, correos,
-   teléfonos y datos de salud, y se pide consentimiento diciendo qué se envía, a quién y para qué.
+   Todo envío a Claude pasa por iaEnvolver: se quitan los datos personales (372-datos-personales.js)
+   y se pide consentimiento diciendo qué se envía, a quién y para qué.
    Las imágenes no se pueden anonimizar: se pide permiso cada vez. Las funciones pedagógicas
    siguen funcionando sin IA (Ajustes › Privacidad e IA). */
 GEN_ERR.cancelado = "No se envió nada a Claude.";
 GEN_ERR.ia_off = "Las funciones con IA están apagadas en Ajustes › Privacidad e IA.";
-const IA_SALUD = /\b(TEA|TDAH|TDA|TGD|TEL|autismo|autista|asperger|s[ií]ndrome(?:\s+de\s+[A-ZÁÉÍÓÚ][\wáéíóúñ-]+)?|dislexia|disl[eé]xic[oa]|discalculia|disgraf[ií]a|epilepsia|epil[eé]ptic[oa]|hipoacusia|ceguera|par[aá]lisis cerebral|CUD|certificado [uú]nico de discapacidad|medicad[oa]s?|medicaci[oó]n|psiqui[aá]tric[oa]s?|neurol[oó]gic[oa]s?|trastorno(?:\s+(?:del?|por)\s+[\wáéíóúñ]+)?|discapacidad(?:\s+(?:intelectual|motora|motriz|visual|auditiva|mental|psicosocial))?)\b/gi;
-const IA_DNI = /\b\d{1,2}\.?\d{3}\.?\d{3}\b/g, IA_MAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g, IA_TEL = /(?:\+?54\s?)?(?:\(?0?381\)?|\(?0?3\d{2,3}\)?)[\s-]?\d{3,4}[\s-]?\d{3,4}\b/g;
-function iaNombresEstudiantes(){
-  const set = new Set();
-  const sumar = n => { const t = String(n || "").replace(/\s+/g, " ").trim(); if (t.length < 4) return; set.add(t);
-    const p = t.replace(/,/g, " ").split(" ").filter(Boolean);
-    if (p.length >= 2){ set.add(`${p[0]} ${p[1]}`); set.add(`${p[1]} ${p[0]}`); set.add(`${p[p.length - 1]} ${p[0]}`); set.add(`${p[0]}, ${p.slice(1).join(" ")}`); } };
-  try { (cdatos().cursos || []).forEach(c => (c.alumnos || []).forEach(a => sumar(a.n))); } catch (e) { logSilencioso(e); }
-  try { const P = JSON.parse(localStorage.getItem(PPI_KEY) || "[]"); (Array.isArray(P) ? P : Object.values(P || {})).forEach(x => x && x.v && sumar(x.v.est)); } catch (e) { logSilencioso(e); }
-  return [...set].filter(n => n.split(" ").length >= 2).sort((a, b) => b.length - a.length);
-}
-function iaAnonimizar(texto){
-  let t = String(texto == null ? "" : texto), nombres = 0, salud = 0, otros = 0;
-  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const L = iaNombresEstudiantes(), mapa = new Map();
-  L.forEach(n => {
-    const re = new RegExp(`(^|[^\\p{L}])(${reEsc(n)})(?=[^\\p{L}]|$)`, "giu");
-    t = t.replace(re, (m, pre) => { nombres++; const k = norm(n); if (!mapa.has(k)) mapa.set(k, `Estudiante ${mapa.size + 1}`); return pre + mapa.get(k); });
-  });
-  t = t.replace(IA_SALUD, () => { salud++; return "[dato de salud omitido]"; });
-  t = t.replace(IA_MAIL, () => { otros++; return "[correo omitido]"; }).replace(IA_DNI, () => { otros++; return "[documento omitido]"; }).replace(IA_TEL, () => { otros++; return "[teléfono omitido]"; });
-  return {texto:t, nombres, salud, otros};
-}
 function iaFinalidad(p){
   const s = norm(String(p || "").slice(0, 400));
   if (/flyer|publicacion de un curso/.test(s)) return "leer los datos del curso que aparece en la imagen";
@@ -321,7 +298,7 @@ function iaPedirPermiso(info){
   const d = iaDialogo();
   const quitado = [info.nombres ? `${info.nombres} ${info.nombres === 1 ? "nombre de estudiante" : "nombres de estudiantes"}` : "", info.salud ? `${info.salud} ${info.salud === 1 ? "dato de salud" : "datos de salud"}` : "", info.otros ? `${info.otros} ${info.otros === 1 ? "dato de contacto o documento" : "datos de contacto o documentos"}` : ""].filter(Boolean);
   $("ia-cons-b").innerHTML = `<dl class="esc-dl">
-      <div><dt>Qué se envía</dt><dd>${info.imagenes ? `${info.imagenes} ${info.imagenes === 1 ? "imagen" : "imágenes"} y una instrucción de trabajo.` : "El texto necesario para la tarea (por ejemplo, el tema, los contenidos y las actividades)."}${quitado.length ? ` Antes de enviar se quitaron ${quitado.join(", ")}.` : " No se encontraron nombres de estudiantes ni datos de salud."}</dd></div>
+      <div><dt>Qué se envía</dt><dd>${info.imagenes ? `${info.imagenes} ${info.imagenes === 1 ? "imagen" : "imágenes"} y una instrucción de trabajo.` : "El texto necesario para la tarea (por ejemplo, el tema, los contenidos y las actividades)."}${quitado.length ? ` Antes de enviar se quitaron ${quitado.join(", ")}.` : " No se encontraron nombres de estudiantes ni datos de salud. Puede escaparse alguno: si escribiste sobre alguien, revisalo antes."}</dd></div>
       <div><dt>A quién</dt><dd>A Claude, el asistente de Anthropic, a través de claude.ai y con tu cuenta.</dd></div>
       <div><dt>Para qué</dt><dd>Para ${esc(info.fin)}.</dd></div></dl>
     ${info.imagenes ? `<p class="aviso-c">Las imágenes no se pueden anonimizar. Si muestran nombres, notas, fotos o datos de salud de estudiantes, recortalas antes o elegí «No enviar».</p>` : `<label class="cp-ck"><input type="checkbox" id="ia-recordar"> No volver a preguntar para textos (se puede cambiar en Ajustes › Privacidad e IA)</label>`}
@@ -336,7 +313,11 @@ function iaEnvolver(s){
   if (!s) return s;
   const guardia = async (prompt, opts) => {
     if (leerPref().iaOff) throw {code:"ia_off"};
-    const P = iaPreparar(prompt, opts);
+    let P;
+    try {
+      if (!(await new Promise(ok => iaPreguntar(iaAnonimizar(prompt).dudas, () => ok(true), () => ok(false))))) throw {code:"cancelado"};
+      P = iaPreparar(prompt, opts);
+    } catch (e) { if (e && e.code === "cancelado") throw e; registrarError("datosPersonales", e); throw {code:"sin_revisar"}; }
     if (!(await iaPedirPermiso(P.info))) throw {code:"cancelado"};
     return iaReglaEnteros(P.prompt);
   };
@@ -350,9 +331,9 @@ function iaEnvolver(s){
 function htmlPrivacidadIAV90(){
   const p = leerPref();
   return `<section class="aj-sec" id="aj-ia"><h3>Privacidad e IA</h3>
-    <p class="hint">Las funciones con IA solo existen dentro de Claude. Antes de cada envío, Lapacho quita nombres de estudiantes, documentos, correos, teléfonos y datos de salud, y te dice qué se envía, a quién y para qué. Las imágenes se consultan siempre.</p>
+    <p class="hint">Las funciones con IA solo existen dentro de Claude. Antes de cada envío, Lapacho quita los nombres de tus estudiantes, documentos, correos, teléfonos, domicilios y datos de salud, te pregunta por lo dudoso y te dice qué se envía, a quién y para qué. No reconoce todo: no escribas datos de nadie en un pedido. Las imágenes se consultan siempre.</p>
     <label class="cp-ck"><input type="checkbox" data-iapref="iaOff"${p.iaOff ? " checked" : ""}> Usar Lapacho sin IA (oculta los botones de Claude)</label>
-    <label class="cp-ck"><input type="checkbox" data-iapref="iaTextoOk"${p.iaTextoOk === 1 ? " checked" : ""}${p.iaOff ? " disabled" : ""}> Enviar textos sin preguntar cada vez (los datos se anonimizan igual)</label>
+    <label class="cp-ck"><input type="checkbox" data-iapref="iaTextoOk"${p.iaTextoOk === 1 ? " checked" : ""}${p.iaOff ? " disabled" : ""}> Enviar textos sin preguntar cada vez (los datos se quitan igual)</label>
     <p class="hint"><b>El PIN no cifra los datos.</b> Bloquea la pantalla de Lapacho en este dispositivo. Lo que sí se cifra, con AES-256-GCM y la contraseña que elijas, es la copia de seguridad.</p></section>`;
 }
 

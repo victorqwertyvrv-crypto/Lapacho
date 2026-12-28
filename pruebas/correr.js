@@ -41,7 +41,9 @@ function correr({f, w}) {
       clearTimeout(reloj); fs.writeFileSync(path.join(dir, 'salida.txt'), texto);
       const bien = cod === 0 && /TODO BIEN|Todas las pruebas pasaron/.test(texto) && !/^\s*(MAL|✗)/m.test(texto);
       console.log(`${bien ? 'bien ' : 'FALLA'}  ${nombre}  (${Math.round((Date.now() - desde) / 1000)} s)`);
-      if (!bien) console.log(texto.split('\n').filter(l => /MAL|✗|Error/.test(l)).slice(0, 8).map(l => '         ' + l.slice(0, 240)).join('\n'));
+      /* si no hay un renglón marcado, van los últimos: una falla nunca queda sin motivo */
+      const lin = texto.split('\n').filter(l => l.trim()), malas = lin.filter(l => /MAL|✗|Error/.test(l));
+      if (!bien) console.log((malas.length ? malas.slice(0, 8) : lin.slice(-8)).map(l => '         ' + l.slice(0, 240)).join('\n'));
       listo(bien);
     });
   });

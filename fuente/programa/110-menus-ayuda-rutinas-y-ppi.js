@@ -365,12 +365,12 @@ IA_ACT.unshift({id:"ia-real", n:"¿Lo hizo una IA?", m:"inicio",
 function iaPedido(id){
   const x = IA_X[id]; if (!x || !x.ped) return "";
   const c = valPlan("anio") ? anioSec(valPlan("anio")) : "", t = fill([x.ped("{t}", c || "la escuela secundaria")], temaParaRutina())[0];
-  try { return iaAnonimizar(t).texto; } catch (e) { logSilencioso(e); return t; }
+  return t;
 }
 const IA_SITIOS = [["Claude", "https://claude.ai/new"], ["Gemini", "https://gemini.google.com/app"], ["ChatGPT", "https://chatgpt.com/"]];
 function htmlIaPedido(id){
   if (leerPref().iaOff || !(IA_X[id] || {}).ped) return "";
-  return `<details class="ia-ped" data-ru="ped-${id}"${RUT.ab["ped-" + id] ? " open" : ""}><summary>${id === "ia-pregunta" ? "Ver dos preguntas de ejemplo" : "Pedirle el material a la IA"}</summary><p class="ia-ped-t">${esc(iaPedido(id))}</p>
+  return `<details class="ia-ped" data-ru="ped-${id}"${RUT.ab["ped-" + id] ? " open" : ""}><summary>${id === "ia-pregunta" ? "Ver dos preguntas de ejemplo" : "Pedirle el material a la IA"}</summary><p class="ia-ped-t">${esc(iaMostrar(iaPedido(id)))}</p>
     <div class="ru-act"><button type="button" class="btn btn-sm" data-iaped="${id}">Copiar</button>${IA_SITIOS.map(s => `<a class="btn btn-sm" href="${s[1]}" target="_blank" rel="noopener" data-iaped="${id}">Copiar y abrir ${s[0]}</a>`).join("")}</div>
     <p class="hint">Lapacho lo copia y vos lo pegás. Leé la respuesta entera antes de llevarla al aula.</p></details>`;
 }
