@@ -128,7 +128,9 @@ async function descargarSinConexion(){
   } catch (e) { logSilencioso(e); compl = ""; }
   let html = `<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Lapacho, planificador docente</title>\n<style>body{margin:0}\n${css}</style>\n</head>\n<body>\n${FUENTE.app}\n${datosJs}<script>${js}<\/script>\n${compl}${pdfLib ? `<script type="text/plain" id="jspdf-lib">${pdfLib}<\/script>\n` : ""}</body>\n</html>\n`;
   let pdfjs = "";
-  try { const [a, b] = await Promise.all([fetch(urlLib131("pdfjs-lib") || PDFJS_URL), fetch(urlLib131("pdfjs-worker") || PDFJS_WORKER)]); if (a.ok && b.ok){ const esc2 = t => t.replace(/<\/script/gi, "<\\/script"); pdfjs = `<script type="text/plain" id="pdfjs-lib">${esc2(await a.text())}<\/script>\n<script type="text/plain" id="pdfjs-worker">${esc2(await b.text())}<\/script>\n`; } } catch (e) { logSilencioso(e); }
+  /* la copia sin conexión y la privada ya lo traen como texto; en la app instalada está en lib/ */
+  const textoPdfjs = async (id, url) => { const el = document.getElementById(id), t = el ? el.textContent : ""; if (t.trim()) return t; const r = await fetch(urlLib131(id) || url); if (!r.ok) throw new Error(id); return r.text(); };
+  try { const [a, b] = await Promise.all([textoPdfjs("pdfjs-lib", PDFJS_URL), textoPdfjs("pdfjs-worker", PDFJS_WORKER)]); pdfjs = `<script type="text/plain" id="pdfjs-lib">${a.replace(/<\/script/gi, "<\\/script")}<\/script>\n<script type="text/plain" id="pdfjs-worker">${b.replace(/<\/script/gi, "<\\/script")}<\/script>\n`; } catch (e) { logSilencioso(e); }
   if (pdfjs){ const k = html.lastIndexOf("</body>"); html = html.slice(0, k) + pdfjs + html.slice(k); }
   if (!pdfLib) toast("Ojo: no se pudo incluir la librería de PDF. Sin internet, usá Word o «Más › Imprimir».");
   await guardarArchivo("lapacho.html", new Blob([html], {type:"text/html"}), "Versión sin conexión descargada. Abrila con el navegador del celular o la computadora.");

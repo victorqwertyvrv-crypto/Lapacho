@@ -45,6 +45,10 @@ Desde la versión 131 (09/12/2026) también saca jsPDF y pdf.js (unos 1,7 MB) a 
 leer uno; el service worker los guarda para usarlos sin internet. Así `index.html` pasa de 2,1 MB a 400 KB y la
 primera apertura es más rápida.
 
+Desde la versión 296, pdf.js (4.10.38) sale de `preparar_pdfjs.js`, que lo baja de npm y lo pasa de módulo a script común
+con esbuild. `node herramientas/preparar_pdfjs.js` lo deja en `lib/`; el comienzo de ese archivo dice qué más cambiar al
+pasar a otra versión.
+
 Desde la versión 148 (13/12/2026), al terminar llama a `aligerar.js`, que también se puede correr solo:
 
     node herramientas/aligerar.js index.html

@@ -1,17 +1,23 @@
 /* ============================================================
    Archivos PDF como fotos, recorte automático, notas leídas y viaje por horario
    ============================================================ */
-const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
-const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+/* pdf.js pasado a script común por herramientas/preparar_pdfjs.js. Si la página no lo trae, se pide al sitio de Lapacho:
+   los servidores de librerías solo tienen el módulo original */
+const PDFJS_VER = "4.10.38", PDFJS_SITIO = "https://victorqwertyvrv-crypto.github.io/Lapacho/lib/";
+const PDFJS_URL = `${PDFJS_SITIO}pdf-${PDFJS_VER}.min.js`, PDFJS_WORKER = `${PDFJS_SITIO}pdf.worker-${PDFJS_VER}.min.js`;
 /* En la versión sin conexión, pdf.js viaja dentro del archivo como texto y se carga recién cuando hace falta */
 const pdfLocal = {};
 /* En la app instalada (versión 131) las librerías van en archivos aparte (lib/…), que el service worker guarda */
 function urlLib131(id){ const el = document.getElementById(id); return el && el.dataset && el.dataset.src ? new URL(el.dataset.src, location.href).href : null; }
 function urlLocal(id){ if (pdfLocal[id]) return pdfLocal[id]; const lib = urlLib131(id); if (lib) return (pdfLocal[id] = lib); const el = document.getElementById(id); if (!el || !el.textContent.trim()) return null; return (pdfLocal[id] = URL.createObjectURL(new Blob([el.textContent], {type:"text/javascript"}))); }
-async function pdfAImagenes(file, max){
+/* Todo PDF del docente se abre acá, y nunca se ejecuta código que venga en el archivo */
+async function abrirPdf(file){
   if (!window.pdfjsLib) await cargarScript(urlLocal("pdfjs-lib") || PDFJS_URL);
   window.pdfjsLib.GlobalWorkerOptions.workerSrc = urlLocal("pdfjs-worker") || PDFJS_WORKER;
-  const doc = await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false}).promise, out = [];
+  return window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false}).promise;
+}
+async function pdfAImagenes(file, max){
+  const doc = await abrirPdf(file), out = [];
   for (let i = 1; i <= Math.min(doc.numPages, max || 8); i++){
     const pg = await doc.getPage(i), vp0 = pg.getViewport({scale:1}), esc = Math.min(2.2, 1700 / Math.max(vp0.width, vp0.height)), vp = pg.getViewport({scale:esc});
     const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
