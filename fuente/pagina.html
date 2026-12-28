@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lapacho, planificador docente</title>
+<style>/*@@estilo.css*/
+</style>
+</head>
+<body>
+<div class="app" id="app" data-accent="verde" data-view="form" data-modo="clase">
+  <div class="splash" id="splash" aria-hidden="true"><div class="sp-in"><svg class="sp-flor" viewBox="66 76 380 380" aria-hidden="true"><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(0 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(72 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(144 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(216 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(288 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><circle cx="256" cy="268" r="62" fill="#F7C3D8"></circle><path d="M256 238 L256 194" transform="rotate(36 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><path d="M256 238 L256 194" transform="rotate(108 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><path d="M256 238 L256 194" transform="rotate(180 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><path d="M256 238 L256 194" transform="rotate(252 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><path d="M256 238 L256 194" transform="rotate(324 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><circle cx="256" cy="268" r="30" fill="#F4C93F"></circle></svg><p class="sp-nom">Lapacho</p><p class="sp-tag">tu día docente</p><div class="sp-bar"><span></span></div><p class="sp-lento">La primera vez tarda un poco más: se está descargando Lapacho. Después abre al instante, aunque no haya internet.</p></div></div>
+  <a class="skip" href="#doc">Ir al documento</a>
+  <aside class="sidenav" id="sidenav" aria-label="Navegación principal"></aside>
+  <header class="topbar">
+    <div class="brand">
+      <h1><svg class="marca" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#1F6B52"></rect><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(0 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(72 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(144 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(216 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><ellipse cx="256" cy="182" rx="66" ry="80" transform="rotate(288 256 268)" fill="#E8709F" stroke="#C94B80" stroke-width="5"></ellipse><circle cx="256" cy="268" r="62" fill="#F7C3D8"></circle><path d="M256 238 L256 194" transform="rotate(36 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><path d="M256 238 L256 194" transform="rotate(108 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><path d="M256 238 L256 194" transform="rotate(180 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><path d="M256 238 L256 194" transform="rotate(252 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><path d="M256 238 L256 194" transform="rotate(324 256 268)" stroke="#C94B80" stroke-width="7" stroke-linecap="round"></path><circle cx="256" cy="268" r="30" fill="#F4C93F"></circle></svg>Lapacho</h1>
+      <p>Planificador de clases para secundaria, Ciclo Básico y Orientado <span class="status" id="status" aria-live="polite"></span></p>
+    </div>
+    <div class="sec-ctx"><h2 class="sec-t" id="sec-t">Planificar</h2><small>Lapacho · planificador docente</small></div>
+    <nav class="tools" aria-label="Herramientas">
+      <button class="btn btn-sm btn-primary" id="btn-nueva">Nueva planificación</button>
+      <button class="btn btn-sm" id="btn-lib">Mis planificaciones</button>
+      <button class="btn btn-sm" id="btn-curso">Mi curso</button>
+      <div class="menu" id="m-herr">
+        <button type="button" class="btn btn-sm" data-menu="" aria-haspopup="true" aria-expanded="false">Más herramientas<span class="caret" aria-hidden="true"></span></button>
+        <div class="menu-pop menu-grupos" role="menu" hidden="">
+          <button type="button" role="menuitem" id="btn-fotoia"><b>Subir una foto</b><small>Programa, lista, evaluaciones, pizarrón o un documento: reconoce qué es</small></button>
+          <span class="menu-g">Para la clase</span>
+          <button type="button" role="menuitem" id="btn-repaso"><b>Repasar la clase</b><small>El libreto de tu planificación: qué hacer y qué decir, minuto a minuto</small></button>
+          <button type="button" role="menuitem" id="btn-ausencia"><b>Actividades para cuando no estés</b><small>Una hoja por curso para que sigan con el tema</small></button>
+          <button type="button" role="menuitem" id="btn-sinvoz"><b>Clase sin voz</b><small>Para mostrar o leer lo que querés decir, y la clase escrita</small></button>
+          <button type="button" role="menuitem" id="btn-libreto"><b>Clases desde un libreto</b><small>Pegá el texto o subí PDF, Word o fotos: arma la secuencia con los NAP</small></button>
+          <button type="button" role="menuitem" id="btn-banco"><b>Banco de actividades</b><small>Las actividades que guardaste</small></button>
+          <button type="button" role="menuitem" id="btn-preg"><b>Preguntas y pruebas</b><small>Armá evaluaciones con versión A y B y la clave</small></button>
+          <button type="button" role="menuitem" id="btn-rutinas"><b>Rutinas de pensamiento</b><small>Para proyectar al empezar, durante o al cerrar</small></button>
+          <button type="button" role="menuitem" id="btn-dinam"><b>Dinámicas que funcionan</b><small>Instrucción entre pares, recuperación, minipizarras y preguntas para proyectar</small></button>
+          <button type="button" role="menuitem" id="btn-ia"><b>IA en el aula</b><small>Cuánta se puede usar en cada actividad</small></button>
+          <button type="button" role="menuitem" id="btn-coher"><b>Revisar la coherencia</b><small>Objetivos, actividades y evaluación: avisa vacíos y contradicciones</small></button>
+          <span class="menu-g">Para la escuela</span>
+          <button type="button" role="menuitem" id="btn-feria"><b>Feria de ciencias</b><small>Proyecto, informe, carpeta de campo, registro pedagógico y stand</small></button>
+          <button type="button" role="menuitem" id="btn-lab"><b>Laboratorio</b><small>Montaje, materiales, protocolo, informe y rúbricas</small></button>
+          <button type="button" role="menuitem" id="btn-muestra"><b>Muestra de la escuela</b><small>Proyecto, fichas de stand, invitación, valoración y lista del día</small></button>
+          <button type="button" role="menuitem" id="btn-conv"><b>Convivencia: qué hacer</b><small>Cómo actuar y a quién acudir ante cada situación, según los acuerdos de convivencia</small></button>
+          <button type="button" role="menuitem" id="btn-diasesc"><b>Días sin clases de tu escuela</b><small>Asuetos, jornadas y receso: Lapacho los saltea al contar tus clases</small></button>
+          <button type="button" role="menuitem" id="btn-clases"><b>Clases dadas y perdidas</b><small>El año de cada curso, clase por clase: lo que diste, lo que se perdió y por qué</small></button>
+          <button type="button" role="menuitem" id="btn-cierre"><b>Cierre del año</b><small>Lo que falta entregar y las fechas de diciembre y febrero de cada escuela</small></button>
+          <button type="button" role="menuitem" id="btn-salidas"><b>Salidas educativas</b><small>Autorizaciones y planilla del día</small></button>
+          <button type="button" role="menuitem" id="btn-actos"><b>Actos y efemérides</b><small>Calendario y guion del acto</small></button>
+          <button type="button" role="menuitem" id="btn-actas"><b>Actas de reunión</b><small>Con familias, de área o institucionales</small></button>
+          <button type="button" role="menuitem" id="btn-ppi"><b>PPI</b><small>Proyecto Pedagógico para la Inclusión</small></button>
+        </div>
+      </div>
+      <div class="menu" id="m-carrera">
+        <button type="button" class="btn btn-sm" data-menu="" aria-haspopup="true" aria-expanded="false">Tu carrera<span class="caret" aria-hidden="true"></span></button>
+        <div class="menu-pop" role="menu" hidden="">
+          <button type="button" role="menuitem" id="btn-cargos"><b>Cargos disponibles</b><small>Vacantes del SIME filtradas por tus materias</small></button>
+          <button type="button" role="menuitem" id="btn-capac"><b>Capacitaciones con puntaje</b><small>Cursos que suman en la Junta y cuánto subís</small></button>
+          <button type="button" role="menuitem" id="btn-legajo"><b>Mi legajo</b><small>Títulos, capacitaciones, Junta, cargos y licencias</small></button>
+          <button type="button" role="menuitem" id="btn-licalc"><b>Licencias y feriados</b><small>Contá los días con los feriados y armá tu plan de descanso</small></button>
+          <button type="button" role="menuitem" id="btn-carpeta"><b>Mi carpeta digital</b><small>Tus documentos en el celular, CV e impresión en dos toques</small></button>
+          <button type="button" role="menuitem" id="btn-cole"><b>Colectivos TESA y Exprebus</b><small>Horarios y pasajes entre la Capital y el sur</small></button>
+        </div>
+      </div>
+      <div class="menu" id="m-ajustes">
+        <button type="button" class="btn btn-sm" data-menu="" aria-haspopup="true" aria-expanded="false">Ajustes<span class="caret" aria-hidden="true"></span></button>
+        <div class="menu-pop menu-aj izq" hidden="">
+          <div class="aj-row"><span>Color</span>
+            <div class="swatches" role="group" aria-label="Color de la interfaz">
+              <button class="swatch" data-a="verde" aria-label="Verde" aria-pressed="true"></button>
+              <button class="swatch" data-a="azul" aria-label="Azul" aria-pressed="false"></button>
+              <button class="swatch" data-a="bordo" aria-label="Bordó" aria-pressed="false"></button>
+            </div>
+          </div>
+          <div class="aj-row"><span>Tamaño de letra</span>
+            <div class="a11y" role="group" aria-label="Tamaño de letra">
+              <button type="button" class="btn btn-sm" id="a-menos" aria-label="Achicar la letra">A−</button>
+              <button type="button" class="btn btn-sm" id="a-mas" aria-label="Agrandar la letra">A+</button>
+            </div>
+          </div>
+          <div class="aj-row"><span>Contraste</span><button type="button" class="btn btn-sm" id="a-contraste" aria-pressed="false">Alto contraste</button></div>
+          <div class="aj-row"><span>Letra del documento</span>
+            <div class="seg" role="group" aria-label="Tipografía del documento">
+              <button data-font="serif" aria-pressed="true">Serif</button>
+              <button data-font="sans" aria-pressed="false">Sans</button>
+            </div>
+          </div>
+          <div class="aj-row"><span>Tema</span>
+            <div class="seg" role="group" aria-label="Tema de la interfaz">
+              <button type="button" data-tema="auto" aria-pressed="true">Automático</button>
+              <button type="button" data-tema="claro" aria-pressed="false">Claro</button>
+              <button type="button" data-tema="oscuro" aria-pressed="false">Oscuro</button>
+            </div>
+          </div>
+          <div class="aj-row" id="aj-bloqueo" hidden=""><label for="aj-pinmin">Bloqueo automático</label><select id="aj-pinmin"><option value="5">A los 5 minutos</option><option value="10">A los 10 minutos</option><option value="15">A los 15 minutos</option><option value="30">A los 30 minutos</option><option value="0">Nunca</option></select></div>
+          <label class="aj-row aj-check"><span>Imprimir en escala de grises</span><input type="checkbox" id="aj-gris"></label>
+          <div class="aj-row"><label for="aj-nombre">Tu nombre</label><input id="aj-nombre" autocomplete="given-name" maxlength="40" placeholder="Para saludarte"></div>
+          <div class="aj-row"><span>Al abrir</span>
+            <div class="seg" role="group" aria-label="Qué mostrar al abrir Lapacho">
+              <button type="button" data-abrir="hoy" aria-pressed="true">Hoy</button>
+              <button type="button" data-abrir="plan" aria-pressed="false">Planificar</button>
+            </div>
+          </div>
+          <div class="aj-sep"></div>
+          <button type="button" class="aj-item" id="btn-respaldo"><b>Copia de seguridad</b><small>Guardá todo en un archivo o pasalo a otro dispositivo</small></button>
+          <button type="button" class="aj-item" id="btn-offline"><b>Usar sin internet</b><small>Descargá el planificador para abrirlo sin conexión</small></button>
+          <button type="button" class="aj-item" id="btn-pin"><b>Proteger con PIN</b><small>Para los datos de tus estudiantes</small></button>
+          <button type="button" class="aj-item" id="btn-gdrive"><b>Sincronizar con Google Drive</b><small>Una copia de tus datos en tu propio Drive</small></button>
+          <button type="button" class="aj-item" id="btn-bloquear" hidden=""><b>Bloquear ahora</b><small>Pide el PIN para volver a ver los datos</small></button>
+          <button type="button" class="aj-item" id="btn-diag"><b>Diagnóstico y errores</b><small>Qué falló, espacio usado y un informe para exportar</small></button>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" id="btn-ayuda">Ayuda</button>
+    </nav>
+  </header>
+
+  <nav class="viewswitch" aria-label="Vista">
+    <div class="seg" role="group">
+      <button data-view="form" aria-pressed="true">Completar</button>
+      <button data-view="doc" aria-pressed="false">Ver documento</button>
+    </div>
+  </nav>
+
+  <main class="layout">
+    <section class="pane-form" aria-label="Formulario">
+      <section class="tudia" id="tudia" hidden="" aria-label="Tu día"></section>
+      <section class="panel" id="panel" aria-label="Resumen de tus datos"></section>
+      <div class="modo-bar">
+        <span id="modo-lbl">Tipo de planificación</span>
+        <div class="seg" role="group" aria-labelledby="modo-lbl">
+          <button type="button" data-modo="clase" aria-pressed="true">Clase</button>
+          <button type="button" data-modo="secuencia" aria-pressed="false">Secuencia</button>
+          <button type="button" data-modo="proyecto" aria-pressed="false" title="Proyecto (aprendizaje basado en proyectos)">Proyecto</button>
+          <button type="button" data-modo="anual" aria-pressed="false">Anual</button>
+        </div>
+        <p class="modo-desc" id="modo-desc"></p>
+      </div>
+      <div class="note bienvenida" id="example-note" hidden="">
+        <div class="bv-txt">
+          <b class="bv-t">Cómo se usa, en tres pasos</b>
+          <ol>
+            <li>Elegí arriba qué vas a planificar.</li>
+            <li>Completá espacio curricular, año y tema: lo demás se sugiere solo y lo podés cambiar.</li>
+            <li>Revisá el documento y descargalo en Word o PDF.</li>
+          </ol>
+          <p class="hint">Ahora estás viendo un ejemplo de Física (2.º año, «Leyes de Newton»).</p>
+        </div>
+        <div class="bv-btns">
+          <button type="button" class="btn btn-primary btn-sm" id="empezar">Empezar la mía</button>
+          <button type="button" class="btn btn-sm" id="dismiss-note">Seguir con el ejemplo</button>
+        </div>
+      </div>
+      <details class="nov" id="nov" hidden="">
+        <summary><span class="nov-tt"><b id="nov-t"></b><span class="nov-ver">Ver qué hay de nuevo</span></span><span class="chev" aria-hidden="true"></span></summary>
+        <ul id="nov-list"></ul>
+        <button type="button" class="linkbtn" id="nov-cerrar">Entendido, no mostrar más</button>
+      </details>
+      <div id="form-secs" style="display:flex;flex-direction:column;gap:12px"></div>
+      <div class="form-foot">
+        <button class="btn btn-primary" id="btn-ver">Ver documento</button>
+      </div>
+      <p class="pie">Las sugerencias son un punto de partida: revisalas con el diseño curricular vigente y los acuerdos de tu escuela. Todo lo que escribís se guarda solo en este navegador; nadie más lo ve. <button type="button" class="linkbtn" data-ayuda="">¿Dudas? Mirá cómo se usa.</button></p>
+    </section>
+
+    <section class="pane-doc" aria-label="Documento">
+      <div class="doc-bar">
+        <label class="vista-sel"><span class="vista-lbl">Ver</span>
+          <select id="vista">
+            <option value="plan">Planificación</option>
+            <option value="libreto">Libreto para repasar</option>
+            <option value="ficha">Ficha para estudiantes</option>
+            <option value="inst">Instrumentos de evaluación</option>
+            <option value="registro">Registro de clase</option>
+            <option value="slides">Presentación para el aula</option>
+          </select>
+        </label>
+        <div class="doc-actions">
+          <button class="btn btn-primary" id="btn-docx">Descargar Word</button>
+          <button class="btn" id="btn-pdf">PDF</button>
+          <button class="btn" id="btn-proy" hidden="">Proyectar</button>
+          <div class="menu" id="m-copiar">
+            <button type="button" class="btn" data-menu="" aria-haspopup="true" aria-expanded="false">Más<span class="caret" aria-hidden="true"></span></button>
+            <div class="menu-pop izq" role="menu" hidden="">
+              <button type="button" role="menuitem" id="btn-devol"><b>Devolución didáctica</b><small>Qué está logrado y qué conviene revisar</small></button>
+              <button type="button" role="menuitem" id="btn-formato"><b>Copiar con formato</b><small>Para pegar en Word o Google Docs</small></button>
+              <button type="button" role="menuitem" id="btn-texto"><b>Copiar solo el texto</b><small>Para pegar en un mensaje o una plataforma</small></button>
+              <button type="button" role="menuitem" id="btn-imprimir"><b>Imprimir</b><small>Directo desde el navegador, sin descargar</small></button>
+              <button type="button" role="menuitem" id="btn-qr"><b>Código QR</b><small>Para que los estudiantes vean las consignas en el celular</small></button>
+              <button type="button" role="menuitem" id="btn-suplente"><b>Guía para el suplente</b><small>Lo que se venía haciendo y la clase de hoy, en Word</small></button>
+              <button type="button" role="menuitem" id="btn-sintec"><b>Versión sin proyector</b><small>La clase con alternativas si no hay luz ni internet</small></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pend" id="pend" aria-live="polite"></div>
+      <div class="doc-scroll">
+        <article class="paper" id="doc" data-font="serif"></article>
+      </div>
+    </section>
+  </main>
+  <nav class="tabbar" id="tabbar" aria-label="Secciones">
+    <button type="button" data-sec="hoy" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M8 3v4M16 3v4M4 10h16"></path><path d="M10 15h4"></path></svg><span>Hoy</span></button>
+    <button type="button" data-sec="plan" aria-current="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9.5L19 7v13.5H6z"></path><path d="M15 3.5V7h4M9 11h7M9 14.5h7M9 18h4"></path></svg><span>Planificar</span></button>
+    <button type="button" data-go="curso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"></circle><path d="M3.5 19a5.5 5.5 0 0 1 11 0"></path><circle cx="17" cy="9.5" r="2.3"></circle><path d="M15.8 14a4.5 4.5 0 0 1 4.9 5"></path></svg><span>Mi curso</span></button>
+    <button type="button" data-go="carrera"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2"></rect><path d="M9 7.5V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"></path></svg><span>Carrera</span></button>
+    <button type="button" data-go="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"></rect></svg><span>Más</span></button>
+  </nav>
+
+
+  <div class="toast" id="toast" role="status" hidden=""></div>
+
+  <dialog class="lib bancodlg" id="banco" aria-labelledby="banco-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="banco-t">Ideas para tus clases</h2><button type="button" class="linkbtn" data-cerrar="banco">Cerrar</button></div>
+      <div class="seg tabs" role="group" aria-label="Sección" data-tabs="banco">
+        <button type="button" data-tab="mias" aria-pressed="true">Mis actividades</button>
+        <button type="button" data-tab="rutinas" aria-pressed="false">Rutinas de pensamiento</button>
+        <button type="button" data-tab="dinam" aria-pressed="false">Dinámicas</button>
+        <button type="button" data-tab="ia" aria-pressed="false">IA en el aula</button>
+      </div>
+      <div id="ru-tema-f" hidden=""><label for="ru-tema">¿Para qué tema?<input id="ru-tema" type="text" autocomplete="off" placeholder="Por ejemplo, la fotosíntesis"></label><button type="button" class="linkbtn" id="ru-tema-plan" hidden="">Usar el de la planificación</button></div>
+      <section class="tab-panel" data-panel="banco:mias">
+        <div class="bc-busca" id="banco-filtros"><label class="sr-only" for="banco-q">Buscar en el banco</label>
+        <input id="banco-q" type="search" placeholder="Buscar por tema o por texto" autocomplete="off"><label class="sr-only" for="banco-mat">Espacio curricular</label><select id="banco-mat"></select><label class="pasos-uno"><input type="checkbox" id="banco-agr"> Agrupar por tema</label></div>
+        <p class="sr-only" id="banco-cuenta" role="status"></p>
+        <ul class="tra-filas" id="banco-alta"></ul>
+        <div id="banco-list"></div>
+        <p class="hint">Se guardan en este dispositivo y viajan en tus copias de seguridad.</p>
+      </section>
+      <section class="tab-panel" data-panel="banco:rutinas" hidden="">
+        <div class="ru-fil">        <div class="seg rut-filtro" role="group" aria-label="Momento de la clase">
+          <button type="button" data-rutf="todas" aria-pressed="true">Todas</button>
+          <button type="button" data-rutf="inicio" aria-pressed="false">Para empezar</button>
+          <button type="button" data-rutf="desarrollo" aria-pressed="false">Durante</button>
+          <button type="button" data-rutf="cierre" aria-pressed="false">Para cerrar</button>
+        </div><label class="sr-only" for="rut-min">Cuánto tiempo tenés</label><select id="rut-min"><option value="0">Cualquier duración</option><option value="5">Hasta 5 minutos</option><option value="10">Hasta 10 minutos</option><option value="15">Hasta 15 minutos</option></select></div>
+        <div id="rut-list"></div>
+      </section>
+      <section class="tab-panel" data-panel="banco:dinam" hidden="">
+        <div id="dinam-panel"></div>
+      </section>
+      <section class="tab-panel" data-panel="banco:ia" hidden="">
+        <div id="ia-resp-box"></div>
+        <div id="ia-list"></div>
+        <div id="ia-crit"></div>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="proy" id="proy" hidden="" role="dialog" aria-label="Presentación en pantalla completa">
+    <div class="proy-slide" id="proy-slide"></div>
+    <div class="proy-ctrl"><button type="button" id="proy-prev" aria-label="Anterior">‹</button><button type="button" id="proy-next" aria-label="Siguiente">›</button><button type="button" id="proy-cerrar">Salir</button></div>
+  </div>
+
+  <dialog class="lib ppidlg" id="ppi" aria-labelledby="ppi-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="ppi-t">Proyecto Pedagógico para la Inclusión (PPI)</h2><button type="button" class="linkbtn" data-cerrar="ppi">Cerrar</button></div>
+      <div class="lib-empty ppi-vacio" id="ppi-vacio" hidden=""><p>Armá el PPI de un estudiante con los ejes de la Res. CFE N.º 311/16 y registrá qué apoyos usaste en cada clase.</p><button type="button" class="btn btn-sm btn-primary" id="ppi-crear">Crear un PPI</button></div>
+      <div class="ppi" id="ppi-cuerpo">
+        <div class="sal-dos">
+          <div class="sal-cab"><div id="ppi-cab"></div><div id="ppi-reg"></div></div>
+          <div class="sal-main"><h3 class="ent-h">El documento del PPI</h3><ul class="tra-filas" id="ppi-form"></ul>
+            <div class="cur-bar"><button type="button" class="btn btn-sm" id="ppi-word">Descargar en Word</button><button type="button" class="btn btn-sm" id="ppi-pdf">Descargar en PDF</button><button type="button" class="btn btn-sm" id="ppi-ver" aria-expanded="false" aria-controls="ppi-prev">Ver cómo queda</button></div></div>
+          <div class="sal-fin"><div id="ppi-otros"></div><div class="cur-bar"><button type="button" class="btn btn-sm" id="ppi-nuevo">Nuevo PPI</button><button type="button" class="linkbtn lib-del" id="ppi-borrar">Borrar este PPI</button></div></div>
+        </div>
+        <div class="ppi-prev" id="ppi-prev" hidden=""></div>
+      </div>
+      <div id="ppi-norma"><p class="hint">Tiene datos sensibles: no viaja en las copias de «Mis planificaciones». No hace falta consignar diagnósticos.</p></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib" id="ayuda" aria-labelledby="ayuda-t">
+    <div class="lib-in ayuda">
+      <div class="lib-head"><h2 id="ayuda-t">Cómo se usa</h2><button type="button" class="linkbtn" data-cerrar="ayuda">Cerrar</button></div>
+      <div class="cur-bar"><button type="button" class="btn btn-sm" id="btn-recorrido">Ver el recorrido de bienvenida</button></div>
+      <ol class="ayuda-pasos">
+        <li><b>Elegí qué vas a planificar.</b> Una clase, una secuencia de varias clases, un proyecto o la planificación anual.</li>
+        <li><b>Completá los datos de arriba.</b> Con el espacio curricular, el año y el tema, lo demás se sugiere solo: saberes, objetivos, actividades, evaluación y recursos.</li>
+        <li><b>Revisá y cambiá lo que quieras.</b> Cada sección se abre con un toque. Si cambiaste algo y te arrepentiste, usá «Volver a la sugerencia».</li>
+        <li><b>Descargá.</b> Arriba del documento elegís qué ver (planificación, ficha, instrumentos, registro o presentación) y lo bajás en Word, PDF o PowerPoint.</li>
+      </ol>
+      <h3 class="ayuda-h">Preguntas frecuentes</h3>
+      <details class="faq"><summary>¿Dónde se guarda lo que escribo?</summary><p>En este navegador, automáticamente. Nadie más lo ve. Si borrás los datos del navegador o cambiás de computadora no lo vas a encontrar, así que conviene descargar una copia desde «Mis planificaciones».</p></details>
+      <details class="faq"><summary>¿Cómo la paso a otra computadora o a un colega?</summary><p>En «Mis planificaciones», tocá «Descargar copia». En la otra computadora abrí el planificador y usá «Importar».</p></details>
+      <details class="faq"><summary>¿Para qué sirve «Mi curso»?</summary><p>Es tu libreta de cada curso: lista, asistencia con un toque, notas por trimestre o cuatrimestre (vos elegís), conducta, libro de temas, agenda de evaluaciones, notas para las familias y el cierre con recuperatorios y acta de examen. En «Para entregar» descargás la planilla para preceptoría en Excel o PDF; con «Copiar las notas en orden» las pegás en el sistema de la escuela.</p></details>
+      <details class="faq"><summary>¿Qué es el modo aula?</summary><p>Una pantalla pensada para el celular durante la clase: la planificación del día por momentos, la lista para tomar asistencia, un temporizador, elegir a alguien al azar, armar grupos y, al final, guardar lo que se dio en el libro de temas. Si cargás tu horario, «Tu día» te muestra arriba las clases de hoy.</p></details>
+      <details class="faq"><summary>¿Qué hay en «Más herramientas»?</summary><p>Para la clase: el banco de actividades, un banco de preguntas que arma pruebas con versión A y B y la clave, rutinas de pensamiento y actividades para usar la IA en el aula. Para la escuela: el proyecto para la feria de ciencias, autorizaciones de salidas educativas, guiones de actos, actas de reunión y el PPI. Para vos: tu legajo docente.</p></details>
+      <details class="faq"><summary>¿Puedo guardar la asistencia y las notas en Google Drive?</summary><p>Sí. En «Ajustes › Copia de seguridad», tocá «Compartir la copia» y elegí Drive: guarda todo en un archivo. Si en Ajustes aparece «Sincronizar con Google Drive», también podés conectar tu cuenta: Lapacho sube una copia completa con contraseña y, si querés, una planilla de cada curso con notas, asistencia, conducta y libro de temas. Los cambios se suben mientras Lapacho está abierto. Solo ve los archivos que crea, y nunca la contraseña de tu cuenta.</p></details>
+      <details class="faq"><summary>¿Qué es la devolución didáctica?</summary><p>Es una revisión de lo que estás armando: la planificación, la ficha y los instrumentos. «Ver la devolución», debajo del documento, muestra cada observación al lado de lo que escribiste, y ahí mismo podés cambiarlo. También arma un pedido para corregirla con Claude, Gemini o ChatGPT: pegás la respuesta y elegís qué cambios aceptar.</p></details>
+      <details class="faq"><summary>¿Con qué criterios se arma una secuencia?</summary><p>Cada secuencia trae una fundamentación epistemológica (solo el saber a enseñar, con enfoque CTS y la ciencia como construcción humana) y una didáctica (cómo se pasa de las ideas previas al conflicto cognitivo), un objetivo general y objetivos específicos. Cada clase empieza con la intención docente y tiene inicio, desarrollo y cierre, preguntas exactas para el docente y recursos concretos. La clase 1 abre con un disparador visual de tu localidad; las intermedias trabajan los conceptos con experiencias, simulaciones o analogías; y el caso o problema de cierre se analiza en la última clase, nunca al empezar, separando lo que explica la disciplina del diseño o las decisiones humanas. Escribí el lugar y el caso en «Clases de la secuencia».</p></details>
+      <details class="faq"><summary>¿Puedo armar las clases a partir de un libreto o cuadernillo?</summary><p>Sí. En «Más herramientas › Clases desde un libreto» pegás el texto o subís el PDF, el Word o fotos de las páginas. La app reconoce los apartados, las actividades, las definiciones, las fórmulas y las experiencias, y arma una secuencia (o una sola clase) con inicio, desarrollo y cierre, evidencias de aprendizaje, los NAP y los saberes del diseño curricular de Tucumán. Al final muestra un control de estructura para que veas qué falta. El libreto se lee en tu dispositivo y no se guarda.</p></details>
+      <details class="faq"><summary>¿Tiene los horarios de los colectivos?</summary><p>Sí, los de TESA y Exprebus de días hábiles, entre la Capital y el sur (Lules, Famaillá, Monteros, Concepción, Aguilares, Alberdi, La Cocha y otras paradas), con el precio del pasaje. Están en «Más herramientas › Colectivos TESA y Exprebus». Si en «Cargos disponibles» elegís viajar en colectivo, cada cargo te muestra con qué colectivo llegás a horario, con cuál volvés y el último del día. Son horarios orientativos: confirmalos en la terminal.</p></details>
+      <details class="faq"><summary>¿Cómo veo los cargos disponibles del SIME?</summary><p>En «Más herramientas › Cargos disponibles». Entrá al SIME, sacá una captura de la pantalla de vacantes y cargala: el planificador arma la lista con la escuela y la zona. Si cargás tus materias en «Mi legajo › Junta», te muestra solo las tuyas y te avisa en «Tu día» cuando aparece un cargo nuevo. Cada cargo muestra la dirección de la escuela (del padrón oficial de establecimientos) y, si elegís desde dónde salís, el tiempo aproximado de ida y vuelta, con un botón para ver el recorrido exacto en Google Maps. En cada cargo podés anotar que te postulaste, cargar sus horarios para ver cómo queda tu semana (con los viajes entre escuelas) y, con el valor de la hora cátedra, cuánto rinde. Nunca te pide la clave del SIME.</p></details>
+      <details class="faq"><summary>¿Cómo corrijo una prueba con una foto?</summary><p>En «Preguntas y pruebas», después de elegir las preguntas, tocá «Hoja de respuestas» e imprimila junto con la prueba. Cada estudiante marca su número de lista y sus respuestas. Después, en «Corregir con foto» (o en «Mi curso › Notas»), sacale una foto a cada hoja: la app la lee en tu celular, cuenta los aciertos, te propone la nota y la carga en «Notas» cuando la revisaste. Sirve para opción múltiple y verdadero o falso; el desarrollo lo corregís vos.</p></details>
+      <details class="faq"><summary>¿La app se acuerda de cómo me fue con un tema?</summary><p>Sí. En el libro de temas o al cerrar la clase en el modo aula marcás si salió bien, regular o mal, y escribís qué pasó. Cuando vuelvas a planificar ese tema, debajo del campo «Tema» aparece lo que anotaste.</p></details>
+      <details class="faq"><summary>¿Qué pasa si un alumno muestra señales de riesgo?</summary><p>Si junta dos o más señales (muchas faltas, notas en baja, tareas sin entregar o conducta a mejorar), aparece en «Mi curso › Esta semana» y en «Tu día». Desde ahí registrás la intervención en «Familias › Intervenciones»: qué hiciste, con quién hablaste, qué se acordó y cuándo volver a verlo. Se descarga en Word.</p></details>
+      <details class="faq"><summary>¿Qué pasa si subo una foto?</summary><p>En «Más herramientas › Subir una foto» sacás o elegís una o varias fotos, o un PDF, y Lapacho reconoce qué son por lo que dicen. Con el programa de una materia arma la planificación anual con sus unidades, que revisás antes. Con el aviso de una capacitación te dice si suma puntaje. Con evaluaciones busca el nombre en cada una, la guarda en la carpeta de ese estudiante y, si querés, carga la nota. Las hojas de respuestas de Lapacho las corrige. Con una captura del SIME carga las vacantes, un documento tuyo va a tu carpeta digital, y una foto del pizarrón o de una hoja la pasa a texto. Si no acierta, elegís vos qué es. Las evaluaciones, las listas y tus documentos se leen solo en tu celular.</p></details>
+      <details class="faq"><summary>¿Puedo tener mis documentos en el celular e imprimirlos rápido?</summary><p>Sí. En «Más herramientas › Mi carpeta digital» sacás una foto de cada documento (título, DNI, constancias) y la app la deja como escaneada. Para un trámite, tocás «Tomar posesión», «Inscripción en la Junta», «Revisión de antecedentes» o «Mandar mi CV» y después «Compartir» o «Imprimir»: sale un solo PDF con todo y una hoja para la fotocopiadora. Las imágenes quedan solo en tu celular. Lo que pide copia legalizada o el original firmado está marcado.</p></details>
+      <details class="faq"><summary>¿Cómo decido si me conviene viajar por un cargo?</summary><p>En «Cargos disponibles» cargá tu lugar de partida y tus límites (minutos de viaje, mínimo por hora, no volver de noche). Cada cargo te muestra el viaje, si es una escuela rural, si hay otro cargo cerca para combinar, un escenario sobre si conviene esperar uno más cerca (con al menos seis meses de datos) y, si viajás en colectivo, si llegás al último de vuelta. Con «Medir mi viaje real» tomás el tiempo una vez y desde ahí se usa ese. El mapa muestra todos los cargos con zonas de 30, 45 y 60 minutos.</p></details>
+      <details class="faq"><summary>¿Cómo me protejo para que no me saquen un cargo?</summary><p>En «Cargos disponibles» el planificador marca los cargos que vuelven a publicarse y te avisa en «Tu día» si es uno al que te postulaste o que seguís, para que te postules de nuevo. Si un cargo que se asignó a otra persona vuelve a aparecer, te muestra una alerta y arma una nota para pedirle explicaciones a la Junta de Clasificación. Cuando te asignan un cargo, te da la lista de trámites para no perderlo. Guardá siempre el comprobante del SIME y, ante una irregularidad, consultá con tu gremio cuanto antes: los plazos para reclamar son cortos.</p></details>
+      <details class="faq"><summary>¿Qué cursos me suman puntaje?</summary><p>En «Más herramientas › Capacitaciones con puntaje» tenés un catálogo de cursos con resolución del Ministerio o de INFoD, y «¿Me suma?», donde cargás la captura o el flyer de cualquier curso y te dice si suma en la Junta, cuánto (si se sabe) y si tiene que ver con tu título. En «Cuánto subo» ves cuántos lugares subís en el listado.</p></details>
+      <details class="faq"><summary>¿Cómo se arma el escenario de cada cargo?</summary><p>No hay datos públicos de cuántos docentes se postulan a cada cargo, así que Lapacho no da porcentajes. Arma un escenario orientativo (favorable, intermedio o desfavorable) y te muestra por separado los datos que cargaste (tu número de orden y las vacantes), los datos históricos (tus resultados anteriores y los cortes que anotaste), los supuestos del modelo (cuántos de los que tenés adelante se postularían según las horas, el turno, la zona y la situación de revista) y el resultado. Sirve para comparar cargos, no para saber si te lo van a asignar.</p></details>
+      <details class="faq"><summary>¿Cómo me entero de los cursos nuevos que suman puntaje?</summary><p>El catálogo de «Tu carrera › Capacitaciones con puntaje» se revisa todos los días. Cuando sale un curso que te suma y tiene que ver con tus materias, «Tu día» te avisa, y en el catálogo aparece marcado «Nuevo», con la fecha de cierre de la inscripción si se conoce. Tocá «Me interesa» y te avisamos tres días antes de que cierre. Podés apagar el aviso en el mismo catálogo. La inscripción la hacés vos en el enlace del curso.</p></details>
+<details class="faq"><summary>¿Qué hago ante una pelea, un caso de acoso o algo grave en la escuela?</summary><p>En «Herramientas › Para la escuela › Convivencia: qué hacer» (o desde «Mi curso › Conducta») elegís la situación y ves qué hacer, qué no hacer y a quién avisar, según la guía provincial para situaciones escolares complejas (2025), con los teléfonos (911, 107, 102, 144, 141 y la línea de salud mental) y un acta para completar a mano. Lapacho no guarda lo que pasó en las situaciones graves.</p></details>
+        <details class="faq"><summary>¿Cómo se suma el puntaje de mis capacitaciones?</summary><p>En «Capacitaciones con puntaje › Mi puntaje» ves cada curso de tu legajo con lo que suma y el total: los que tienen el puntaje del certificado, los de INFoD estimados con la tabla publicada en 2026, los que quedan a confirmar porque Lapacho no tiene cargada la escala vigente y los que quedan a verificar (menos de 40 horas o de otra provincia), porque no pudimos leer cómo los valora la escala vigente (Decreto 292/5 de 2026). El módulo está pendiente de validación normativa: el puntaje oficial lo fija la Junta.</p></details>
+        <details class="faq"><summary>¿Qué piden para el stand de la feria de ciencias?</summary><p>En «Feria de ciencias», la sección «Stand y cartel» del proyecto y el botón «Lista para armar el stand» resumen las reglas de la Feria Nacional 2026: tríptico con todo del lado de adentro, cartel de 60 × 22 cm, carpeta de campo a la vista, informe impreso para los visitantes, electricidad y lo que no se puede llevar (seres vivos, fuego, vidrio, químicos, líquidos, alimentos, cinta bifaz). Para la feria de Tucumán, confirmá las reglas con la organización.</p></details>
+        <details class="faq"><summary>¿Cómo organizo la muestra de la escuela?</summary><p>En «Herramientas › Para la escuela › Muestra de la escuela» cargás el tipo de muestra, la fecha, el lugar y un stand por línea (o traés tus cursos). Lapacho arma el proyecto para la dirección con el cronograma de preparación, una ficha por stand con los turnos y el guion, la invitación a las familias con talón, la planilla para valorar la exposición y la lista para el día.</p></details>
+        <details class="faq"><summary>¿Puedo cambiar con qué pantalla abre Lapacho y cómo me saluda?</summary><p>Lapacho abre en «Hoy». En Ajustes podés poner tu nombre para que te salude y elegir si preferís que abra en «Planificar».</p></details>
+        <details class="faq"><summary>¿Qué le dejo al curso si adelanto una hora o falto?</summary><p>En «Herramientas › Para la clase», tocá «Actividades para cuando no estés». Elegís el curso, cuándo y desde qué tema. Lapacho toma los temas que siguen de tu planificación y arma una hoja para que trabajen en parejas sin explicación: recordar sin mirar la carpeta, un texto para leer (de Física, Química y Biología lo trae Lapacho; para otros temas indicá libro y páginas), actividades y preguntas para resolver y un cierre con su duda y un semáforo. Aparte descargás las indicaciones para quien queda a cargo y las respuestas para vos. Si vas a faltar varios días, desde «Licencias y feriados» tocá «Dejar actividades para esos días». Lapacho no envía nada: el mensaje para preceptoría lo copiás y lo mandás vos.</p></details>
+        <details class="faq"><summary>¿Qué dinámicas tienen evidencia de que funcionan?</summary><p>En «Herramientas › Para la clase › Dinámicas que funcionan» están la instrucción entre pares, la práctica de recuperación, el vaciado de memoria, las minipizarras, las preguntas para antes, durante y después de resolver, predecir-observar-explicar y el juego por equipos, cada una con por qué funciona y su fuente. Las preguntas conceptuales se proyectan: el curso vota y Lapacho te dice qué hacer según cuántos acertaron.</p></details>
+        <details class="faq"><summary>¿Cómo armo grupos para que se ayuden entre ellos?</summary><p>En «Mi curso › Notas», tocá «Armar grupos con estas notas». Elegís con qué nota ordenar (la del período, el promedio o una evaluación) y de cuántos integrantes. Lapacho dobla la lista al medio: cada grupo tiene quien acompaña (de la mitad de arriba) y quien es acompañado (de la mitad de abajo), cerca en el orden, para que nadie quede muy lejos. Podés pedir otra combinación, intercambiar a dos estudiantes y mostrarlo al curso sin notas. También arma rompecabezas, piensa-discute-comparte, cabezas numeradas, lápices al centro y tutoría recíproca, evita repetir parejas, separa a quienes marcaste para no juntar y muestra si los acompañados mejoraron en la evaluación siguiente. En el modo aula, elegí «Para acompañarse».</p></details>
+      <details class="faq"><summary>¿Puedo cargar la lista del curso con una foto?</summary><p>Sí. En «Mi curso › Datos del curso», tocá «Cargar desde una foto» al lado de la lista (o elegí «Lista del curso» en «Subir una foto»). La foto se lee en tu celular, sin mandarla a ningún lado; después revisás los nombres, los corregís si hace falta y, al crear el curso, queda lista la planilla de asistencia. Las listas impresas se leen mucho mejor que las escritas a mano.</p></details>
+      <details class="faq"><summary>¿Puedo repasar la clase antes de darla?</summary><p>Sí. En «Herramientas › Repasar la clase», o eligiendo «Libreto para repasar» en la vista del documento, Lapacho arma con tu planificación un libreto: qué llevar, qué hacer y qué decir en cada momento con los minutos (y la hora, si cargaste el horario del curso), las preguntas, las ideas previas que suelen aparecer y cómo retomarlas, el pizarrón y qué hacer si sobra o falta tiempo. Se actualiza solo cuando cambiás la planificación y se descarga en Word o PDF.</p></details>
+      <details class="faq"><summary>¿Cuántas licencias me quedan?</summary><p>En «Mi legajo › Licencias» elegís tu situación de revista y ves todas las licencias que te corresponden según el régimen docente de Tucumán (Decreto 505/14 de 1996 y modificatorias), con los días que te quedan en el año. Cada licencia que registrás descuenta los días sola. En «Tu carrera › Licencias y feriados» calculás hasta qué día va una licencia y qué día volvés, con los feriados contados como dice la norma, y ves las mejores fechas para asuntos particulares o la donación de sangre. En «Plan de descanso» combinás tus licencias con feriados y fines de semana largos para todo el año, y «Tu día» te avisa cuándo pedir cada una. Es una guía: ante dudas, consultá en la dirección de tu escuela.</p></details>
+      <details class="faq"><summary>¿Cómo no perder los datos de mis cursos?</summary><p>En «Ajustes › Copia de seguridad» descargás un archivo con todo, incluidas las fotos. Guardalo en tu Drive una vez por semana: si cambiás de celular o se borra el navegador, lo abrís ahí mismo y recuperás todo. «Tu día» te recuerda cuando pasó una semana sin copia. Si borraste un curso o una planificación sin querer, mirá ahí mismo «Volver a un día anterior».</p></details>
+      <details class="faq"><summary>¿Funciona sin internet?</summary><p>Sí. En «Ajustes › Usar sin internet» descargás el planificador como un archivo y lo abrís con el navegador del celular o la computadora aunque no haya señal. Esa versión guarda sus datos aparte: para pasarlos de una a otra usá la copia de seguridad.</p></details>
+      <details class="faq"><summary>¿Qué significan «Norma verificada», «A confirmar con tu escuela» y «Sugerencia didáctica»?</summary><p>Dicen de dónde sale cada aviso. «Norma verificada»: lo leímos en una fuente oficial, que figura al lado, y lo podés citar. «A confirmar con tu escuela»: aparece en copias no oficiales o en la prensa; no lo des por cierto sin preguntar en secretaría. «Sugerencia didáctica»: viene de autores reconocidos, no de una norma; vos decidís si la tomás. La lista completa está en «Entregas y constancias › Normas».</p></details>
+<details class="faq"><summary>¿Cómo dejo constancia de que entregué algo en la escuela?</summary><p>En «Entregas y constancias» anotá qué te piden y la fecha límite. Cuando lo entregues, tocá «Marcar entregada» y guardá el día y quién lo recibió. «Constancia en Word» arma una hoja con esos datos y el renglón de firma y sello: imprimila y pedí que te la firmen. «Nota de elevación» hace lo mismo antes de entregar. Todo queda en tu dispositivo y entra en la copia de seguridad.</p></details>
+<details class="faq"><summary>¿Cómo le paso una planificación a un colega?</summary><p>Con la planificación abierta, tocá «Más › Compartir con un colega», o usá «Compartir» en «Mis planificaciones». Podés mandar un enlace, mostrar un QR o mandar un archivo. Tu escuela, tu nombre, el curso, la fecha y el registro de clase van en blanco, y las imágenes que subiste no se mandan. Lapacho también saca de los textos los nombres completos que están en tus listas, pero no reconoce un apodo o un nombre suelto: releela antes de mandarla. No pasa por ningún servidor de Lapacho. Tu colega toca el enlace, o entra a «Mis planificaciones › Abrir una compartida», la lee y decide si guarda una copia.</p></details>
+<details class="faq"><summary>¿De dónde salen las fechas de «Tu año docente»?</summary><p>De los cargos que cargaste en «Mi legajo › Cargos y horas» (situación de revista, alta y baja), de tu fecha de nacimiento si la cargaste y de los plazos de la Ley 3470. Son orientativas: si tu legajo está incompleto o tuviste un traslado posterior, la fecha real cambia. Cada una dice el artículo en que se apoya y «Revisar requisitos» abre el cuestionario completo.</p></details>
+<details class="faq"><summary>¿Por qué cambian los atajos de «Hoy»?</summary><p>Lapacho cuenta, solo en tu dispositivo, cuántas veces abrís cada herramienta, y pone como atajos las cuatro que más usás. Ese registro no se envía a ningún lado. Lo ves y lo borrás en «Hoy › Ver qué usás más». El resto de las herramientas está en «Más», ordenado por grupos y con buscador.</p></details>
+<details class="faq"><summary>¿Me corresponde un traslado, una permuta o un ascenso?</summary><p>En «Tu carrera › Trámites docentes», pestaña «¿Me corresponde?», elegís el trámite y respondés unas pocas preguntas (por ejemplo, cuántos años pasaron desde tu último traslado o tu concepto). Lapacho te dice si cumplís cada requisito, con el artículo del Estatuto del Docente (Ley 3470). En «Papeles» está la lista de lo que pide el Ministerio en cada caso. Es orientativo: lo que vale es lo que resuelvan la Junta y el Ministerio.</p></details>
+<details class="faq"><summary>¿Cómo uso los libros de la Biblioteca para planificar?</summary><p>En «Más herramientas › Biblioteca», la pestaña «Tu planificación» mira el tema que escribiste y propone ideas previas, problemas para empezar y libros para fundamentar; con un toque quedan en tu planificación, y se puede deshacer. En «Libros» están los estantes: tocá un lomo para ver qué dice el libro, cómo usarlo en clase y cómo citarlo. Cada ficha aclara si está hecha con el libro entero, con una parte, con el índice o con un resumen. Con «Sumar un libro tuyo» agregás los que usás vos: quedan en tu dispositivo y entran en la copia de seguridad.</p></details>
+<details class="faq"><summary>¿Qué colectivo me deja en la escuela?</summary><p>En «Más herramientas › Líneas de colectivo de Tucumán», pestaña «Por escuela», buscás la escuela y ves las líneas que pasan por su calle o llegan a su localidad. En «De un lugar a otro» escribís tu calle o tu barrio y el de la escuela, y te muestra los ramales que pasan por los dos. El recorrido informa la calle y no la cuadra, así que en una avenida larga puede quedar lejos. Los datos son de colectucus.com.ar (no oficial, 5/12/2026). Para TESA y Exprebus, con horarios por parada, usá «Colectivos TESA y Exprebus».</p></details>
+<details class="faq"><summary>Son muchas herramientas: ¿cómo encuentro la que necesito?</summary><p>Escribí lo que pasa en «Contame qué pasa», arriba en el inicio (o en Herramientas): por ejemplo, «se pelearon dos alumnos» o «la directora me pide quedarme hasta tarde». Lapacho te propone la herramienta y el caso, y te explica por qué. No necesita internet y lo que escribís no se guarda.</p></details>
+<details class="faq"><summary>¿Cómo sé si me corresponde lo que me pide la dirección?</summary><p>En «Herramientas › Para la escuela › Derechos y obligaciones», pestaña «¿Me corresponde?», elegís la situación (mensajes fuera de horario, tareas fuera de tu jornada, cambio de curso, un acta para firmar, una sanción) y te dice si corresponde, por qué, con qué norma y qué hacer. En «Cómo reclamar» armás la nota a la dirección. Es información orientativa: ante un conflicto, consultá a tu gremio.</p></details>
+<details class="faq"><summary>¿Y si otra persona usa mi computadora?</summary><p>En «Ajustes › Proteger con PIN» elegís un número que se pide para abrir Mi curso, el modo aula, el PPI, las actas y tu legajo. El PIN bloquea la pantalla, pero no cifra los datos guardados en el navegador. Lo que sí se cifra, con la contraseña que elijas, es la copia de seguridad.</p></details>
+<details class="faq"><summary>¿Qué se envía cuando uso Claude desde Lapacho?</summary><p>Solo el texto que hace falta para la tarea, sin nombres de estudiantes, documentos, correos, teléfonos ni datos de salud: Lapacho los quita antes de enviar y te muestra qué se envía, a quién y para qué. Las imágenes se consultan cada vez, porque no se pueden anonimizar. En «Ajustes › Privacidad e IA» podés usar Lapacho sin IA.</p></details>
+<details class="faq"><summary>¿Dónde se guardan mis datos?</summary><p>En este navegador, en dos lugares a la vez: una base interna (IndexedDB), donde cada cambio se guarda en el momento, y una copia rápida. Además, Lapacho guarda una versión por día de los últimos siete días. Para llevar los datos a otro dispositivo, o por si se borra el navegador, descargá una copia de seguridad: podés elegir qué lleva y ponerle contraseña.</p></details>
+<details class="faq"><summary>¿Qué tengo que cuidar si uso un iPhone o un iPad?</summary><p>Usalo desde la pantalla de inicio y no desde el navegador: Safari puede borrar lo guardado por un sitio si pasás siete días o más usándolo sin entrar. Si ya cargaste datos, guardá una copia de seguridad, agregá Lapacho al inicio, abrilo desde ahí y traé la copia, porque arranca vacío. «Hoy» te muestra los pasos. En Android y en la compu no hace falta.</p></details>
+<details class="faq"><summary>¿Lapacho cuenta cuántas personas la usan?</summary><p>No. Lapacho no cuenta visitas ni dispositivos y no usa estadísticas ni cookies de seguimiento.</p></details>
+      <details class="faq"><summary>¿Dónde están la ficha, la rúbrica o el registro de clase?</summary><p>Se completan en «Más opciones», al final del formulario, y se ven eligiendo el documento en «Ver», arriba de la hoja.</p></details>
+      <details class="faq"><summary>¿Las sugerencias reemplazan al diseño curricular?</summary><p>No. Son un punto de partida: revisalas con el diseño curricular vigente y con los acuerdos de tu escuela.</p></details>
+    </div>
+  </dialog>
+
+  <dialog class="lib cursodlg" id="micurso" aria-labelledby="curso-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="curso-t">Mi curso</h2><button type="button" class="linkbtn" data-cerrar="micurso">Cerrar</button></div>
+      <div class="cur-top" id="cur-top"></div>
+      <div class="seg tabs cur-tabs" role="group" aria-label="Sección del curso" data-tabs="cur" id="cur-tabs" hidden="">
+        <button type="button" data-tab="semana" aria-pressed="false">Esta semana</button>
+        <button type="button" data-tab="asis" aria-pressed="true">Asistencia</button>
+        <button type="button" data-tab="notas" aria-pressed="false">Notas</button>
+        <button type="button" data-tab="cond" aria-pressed="false">Conducta</button>
+        <button type="button" data-tab="temas" aria-pressed="false">Libro de temas</button>
+        <button type="button" data-tab="agenda" aria-pressed="false">Agenda</button>
+        <button type="button" data-tab="familias" aria-pressed="false">Familias</button>
+        <button type="button" data-tab="cierre" aria-pressed="false">Cierre</button>
+        <button type="button" data-tab="entregar" aria-pressed="false">Para entregar</button>
+      </div>
+      <div class="cur-panel" id="cur-panel"></div>
+    </div>
+    <div class="corr" id="corr" hidden="" role="region" aria-label="Corrección de a un estudiante"><div class="corr-in" id="corr-in"></div></div>
+  </dialog>
+
+  <div class="aula" id="aula" hidden="" role="dialog" aria-modal="true" aria-labelledby="aula-t">
+    <div class="aula-head">
+      <div class="aula-tt"><h2 id="aula-t">Modo aula</h2><span id="aula-sub"></span></div>
+      <span class="aula-acc"><button type="button" class="btn btn-sm" id="aula-sinvoz" data-proxy="btn-sinvoz">Sin voz</button><button type="button" class="btn btn-sm" id="aula-cerrar">Salir</button></span>
+    </div>
+    <div class="aula-cab" id="aula-cab"><div id="aula-reloj"></div><div class="timer-box" id="timer-box"></div></div>
+    <div class="seg tabs aula-tabs" role="group" aria-label="Sección del modo aula" data-tabs="aula">
+      <button type="button" data-tab="clase" aria-pressed="true">La clase</button>
+      <button type="button" data-tab="lista" aria-pressed="false">Lista</button>
+      <button type="button" data-tab="herr" aria-pressed="false">Herramientas</button>
+      <button type="button" data-tab="cierre" aria-pressed="false">Cierre</button>
+    </div>
+    <div class="aula-panel" id="aula-panel"></div>
+  </div>
+
+  <div class="grande" id="grande" hidden="" role="dialog" aria-modal="true" aria-label="Pantalla completa">
+    <div class="grande-in" id="grande-in"></div>
+    <button type="button" class="btn grande-x" data-gcerrar="">Salir</button>
+  </div>
+
+  <dialog class="lib chico" id="pin" aria-labelledby="pin-t">
+    <form class="lib-in" method="dialog">
+      <div class="lib-head"><h2 id="pin-t">Ingresá tu PIN</h2></div>
+      <p class="hint" id="pin-msg"></p>
+      <label class="sr-only" for="pin-in">PIN</label>
+      <input type="password" id="pin-in" class="pin-in" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN">
+      <label class="sr-only" for="pin-in2">Repetí el PIN</label>
+      <input type="password" id="pin-in2" class="pin-in" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Repetí el PIN" hidden="">
+      <p class="pin-err" id="pin-err" role="alert"></p>
+      <div class="lib-foot">
+        <button type="submit" class="btn btn-sm btn-primary" id="pin-ok">Aceptar</button>
+        <button type="button" class="btn btn-sm" id="pin-no">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="lib" id="respaldo" aria-labelledby="respaldo-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="respaldo-t">Copia de seguridad</h2><button type="button" class="linkbtn" data-cerrar="respaldo">Cerrar</button></div>
+      <section class="rsp" id="resp-est"></section>
+      <section class="rsp" aria-labelledby="resp-g-t">
+        <h3 id="resp-g-t">Guardar una copia</h3>
+        <p class="sr-only" id="resp-ult"></p>
+        <label class="cond-check"><input type="checkbox" id="resp-cifrar"> Ponerle contraseña</label>
+        <p class="hint" id="resp-nocif">Sin contraseña, quien tenga el archivo puede leer los nombres y las notas de tus estudiantes. Ponésela si la mandás a Drive, por correo o a un pendrive.</p>
+        <div id="resp-cifra-f" class="rsp-cla" hidden=""><div class="cfg-grid"><div class="f"><label for="resp-pass">Contraseña, de 8 caracteres o más</label><input type="password" id="resp-pass" autocomplete="new-password"></div><div class="f"><label for="resp-pass2">Repetila</label><input type="password" id="resp-pass2" autocomplete="new-password"></div></div><label class="cond-check"><input type="checkbox" id="resp-vercla"> Mostrar lo que escribo</label><p class="hint">Anotala en un lugar seguro: si la olvidás, nadie puede abrir la copia.</p></div>
+        <details class="rsp-op" id="resp-que"><summary><span>Qué lleva la copia</span><small id="resp-lleva"></small></summary>
+          <label class="cond-check"><input type="checkbox" id="resp-fotos" checked=""> <span>Las fotos de las clases y los documentos de «Mi carpeta digital»</span></label>
+        </details>
+        <p class="pin-err" id="resp-err" role="alert"></p>
+        <div class="rsp-bot"><button type="button" class="btn btn-primary" id="resp-compartir" hidden="">Compartir la copia</button><button type="button" class="btn" id="resp-bajar">Descargar la copia</button></div>
+        <p class="hint" id="resp-comp-h" hidden="">«Compartir la copia» abre el menú del celular: elegí Drive para guardarla ahí, o Gmail o WhatsApp para mandártela.</p>
+        <div id="resp-hecho" class="rsp-hecho" role="status" hidden=""></div>
+      </section>
+      <section class="rsp" aria-labelledby="resp-r-t">
+        <h3 id="resp-r-t">Abrir una copia</h3>
+        <p class="hint">Elegir el archivo no cambia nada: primero ves qué trae y qué pasaría con lo que ya tenés acá.</p>
+        <div class="rsp-bot"><button type="button" class="btn" id="resp-subir">Elegir el archivo…</button></div>
+        <input type="file" id="resp-file" accept="application/json,.json,text/plain,.txt" hidden="">
+        <div id="resp-paso" class="rsp-paso" hidden="" aria-live="polite"></div>
+      </section>
+      <section class="rsp" id="resp-previas" hidden=""></section>
+      <section class="rsp" id="resp-otras">
+        <h3>Usarlo sin internet</h3>
+        <p class="hint">Descargá el planificador como un archivo y abrilo con el navegador, aunque en la escuela no haya conexión. Los datos de esa versión se guardan aparte: pasalos con la copia de seguridad.</p>
+        <div class="rsp-bot"><button type="button" class="btn" id="resp-offline">Descargar el planificador</button></div>
+        <details class="rsp-op"><summary><span>Tenerlo en la pantalla de inicio del celular</span></summary><ol class="resp-pasos"><li>Android (Chrome): abrí el enlace del planificador, tocá el menú ⋮ y elegí «Agregar a la pantalla principal».</li><li>iPhone o iPad (Safari): guardá primero una copia, tocá «Compartir» y elegí «Agregar a inicio». Ahí Lapacho arranca vacío: abrilo y traé la copia.</li></ol></details>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="lib" id="qr" aria-labelledby="qr-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="qr-t">Código QR</h2><button type="button" class="linkbtn" data-cerrar="qr">Cerrar</button></div>
+      <label class="resp-modo"><span>Qué va a mostrar</span>
+        <select id="qr-tipo"><option value="ficha">Las consignas de la ficha</option><option value="ticket">El ticket de salida</option><option value="link">Un enlace (Drive, Classroom, un video)</option></select>
+      </label>
+      <div class="f" id="qr-link-f" hidden=""><label for="qr-link">Enlace</label><input id="qr-link" type="url" placeholder="https://"></div>
+      <div class="qr-box" id="qr-box"></div>
+      <div class="lib-foot" id="qr-acc" hidden="">
+        <button type="button" class="btn btn-sm btn-primary" id="qr-grande">Mostrar en pantalla completa</button>
+        <button type="button" class="btn btn-sm" id="qr-bajar">Descargar la imagen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="preg" aria-labelledby="preg-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="preg-t">Preguntas y pruebas</h2><button type="button" class="linkbtn" data-cerrar="preg">Cerrar</button></div>
+      <div class="lib-in-scroll">
+        <div class="pq-banco">
+        <div class="cur-bar pq-sumar"><button type="button" class="btn btn-sm" id="pq-traer">Traer de la planificación</button></div>
+        <details class="cur-sub" id="pq-form"><summary>Escribir una pregunta</summary>
+          <div class="cfg-grid">
+            <div class="f"><label for="pq-tipo">Tipo</label><select id="pq-tipo"><option value="mc">Opción múltiple</option><option value="vf">Verdadero o falso</option><option value="des">Desarrollo</option><option value="prob">Problema</option></select></div>
+            <div class="f"><label for="pq-tema">Tema</label><input id="pq-tema"></div>
+            <div class="f full"><label for="pq-e">Enunciado</label><textarea id="pq-e" rows="2"></textarea></div>
+            <div class="f full" id="pq-op-f"><label for="pq-op">Opciones, una por línea</label><textarea id="pq-op" rows="4"></textarea></div>
+            <div class="f" id="pq-ok-f"><label for="pq-ok">Respuesta correcta</label><select id="pq-ok"></select></div>
+            <div class="f" id="pq-vf-f" hidden=""><label for="pq-vf">La afirmación es</label><select id="pq-vf"><option value="V">Verdadera</option><option value="F">Falsa</option></select></div>
+            <div class="f"><label for="pq-pts">Puntaje (opcional)</label><input id="pq-pts" inputmode="decimal"></div>
+            <div class="f full"><label for="pq-r">Explicación o resolución (opcional)</label><textarea id="pq-r" rows="2" aria-describedby="pq-r-h"></textarea><p class="hint" id="pq-r-h">Sale en la clave, en los juegos para proyectar y en la práctica por QR, después de responder. En la prueba no aparece.</p></div>
+          </div>
+          <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pq-guardar">Guardar la pregunta</button><button type="button" class="btn btn-sm" id="pq-cancelar" hidden="">Cancelar</button></div>
+        </details>
+        <div class="f" id="pq-q-f"><label for="pq-q">Buscar en tu banco</label><input id="pq-q" type="search" placeholder="Palabras del enunciado, tema o materia"></div>
+        <div class="lf-est" id="pq-est" role="group" aria-label="Tipo de pregunta" hidden=""></div>
+        <div class="pq-linea"><p class="hint" id="pq-cuenta" aria-live="polite"></p>
+        <div class="cur-bar" id="pq-marcas" hidden=""><button type="button" class="linkbtn" id="pq-marcar">Marcar las que se ven</button><button type="button" class="linkbtn" id="pq-desmarcar">Desmarcar todas</button></div></div>
+        <div class="lib-list pq-list" id="pq-list"></div>
+        <div class="pq-barra" id="pq-barra" hidden=""><span id="pq-barra-n"></span><button type="button" class="btn btn-sm btn-primary" id="pq-ir">Armar la prueba</button></div>
+        </div>
+        <div class="pq-uso">
+        <details class="cur-sub" id="pr-armar" open=""><summary>Armar la prueba</summary>
+          <div class="cfg-grid">
+            <div class="f full"><label for="pr-tit">Título</label><input id="pr-tit" placeholder="Evaluación de…"></div>
+            <div class="f" id="pr-cid-f" hidden=""><label for="pr-cid">Curso</label><select id="pr-cid"></select></div>
+            <div class="f" id="pr-curso-f"><label for="pr-curso">Curso</label><input id="pr-curso"></div>
+            <div class="f"><label for="pr-fecha">Fecha</label><input id="pr-fecha" type="date"></div>
+            <div class="f"><label for="pr-ver">Versiones</label><select id="pr-ver"><option value="1">Una sola</option><option value="2">A y B (otro orden de preguntas y opciones)</option></select></div>
+          </div>
+          <div id="pr-av"></div>
+          <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="pr-word">Prueba en Word</button><button type="button" class="btn btn-sm" id="pr-pdf">Prueba en PDF</button></div>
+          <p class="pq-gr">Para corregir</p>
+          <div class="cur-bar"><button type="button" class="btn btn-sm" id="pr-clave">Clave de corrección</button><button type="button" class="btn btn-sm" id="pr-hoja">Hoja de respuestas</button><button type="button" class="btn btn-sm" id="pr-corregir">Corregir con foto</button></div>
+          <p class="hint">La hoja de respuestas sirve para opción múltiple y verdadero o falso: cada estudiante marca su número de lista y la corregís con una foto.</p>
+          <div class="pr-pie" id="pr-pie" hidden=""><div class="f" id="pr-ant-f"><label for="pr-ant">Retomar una prueba que descargaste</label><select id="pr-ant"></select></div><button type="button" class="linkbtn" id="pr-otra">Empezar otra prueba</button></div>
+        </details>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="salidas" aria-labelledby="salidas-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="salidas-t">Salidas educativas</h2><button type="button" class="linkbtn" data-cerrar="salidas">Cerrar</button></div>
+      <div class="lib-empty ppi-vacio" id="sal-vacio"><p>Con los datos de la salida se arman las autorizaciones para las familias (una por estudiante, con la lista de Mi curso) y la planilla del día.</p><button type="button" class="btn btn-sm btn-primary" id="sal-crear">Planificar una salida</button></div>
+      <div class="ppi" id="sal-cuerpo" hidden="">
+        <div class="sal-dos">
+          <div class="sal-cab"><div id="sal-cab"></div>
+            <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="sal-aut">Autorizaciones (Word)</button><button type="button" class="btn btn-sm" id="sal-plan">Planilla de la salida (Word)</button><button type="button" class="btn btn-sm" id="sal-ag">Agregar a la agenda</button></div></div>
+          <div class="sal-main"><h3 class="ent-h">Datos de la salida</h3><ul class="tra-filas" id="sal-form"></ul><div id="sal-lista"></div></div>
+          <div class="sal-fin"><div id="sal-otras"></div><div class="cur-bar"><button type="button" class="btn btn-sm" id="sal-nueva">Nueva salida</button><button type="button" class="linkbtn lib-del" id="sal-borrar">Borrar esta salida</button></div></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="ausdlg" aria-labelledby="ausdlg-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="ausdlg-t">Actividades para cuando no estés</h2><button type="button" class="linkbtn" data-cerrar="ausdlg">Cerrar</button></div>
+      <p class="hint">Una hoja por curso para que sigan con el tema sin vos, y las indicaciones para quien los acompañe.</p>
+      <div id="aus-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="grdlg" aria-labelledby="grdlg-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="grdlg-t">Grupos para acompañarse</h2><button type="button" class="linkbtn" data-cerrar="grdlg">Cerrar</button></div>
+      <div id="gp-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="licalc" aria-labelledby="licalc-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="licalc-t">Licencias y feriados</h2><button type="button" class="linkbtn" data-cerrar="licalc">Cerrar</button></div>
+      <div class="seg lc-tabs" role="group" aria-label="Qué querés hacer"><button type="button" data-lctab="calc" aria-pressed="true">Calcular una licencia</button><button type="button" data-lctab="plan" aria-pressed="false">Plan de descanso</button></div>
+      <label class="lc-horw" id="lc-horw" hidden=""><input type="checkbox" id="lc-hor"><span>Contar como libres los días en que no tenés clases<small>Según tu horario de Mi curso y tus cargos, tenés clases el <span id="lc-hor-d"></span>.</small></span></label>
+      <div id="lc-calc">
+      <div class="cfg-grid lc-form">
+        <div class="f full"><label for="lc-tipo">Licencia</label><select id="lc-tipo"></select></div>
+        <div class="f"><label for="lc-desde">Desde</label><input id="lc-desde" type="date"></div>
+        <div class="f"><label for="lc-n">Días</label><input id="lc-n" type="number" min="1" max="400" inputmode="numeric"></div>
+        <div class="f full" id="lc-esc-f" hidden=""><label for="lc-esc">En qué escuela</label><select id="lc-esc"></select></div>
+      </div>
+      <p class="sr-only" id="lc-voz" role="status"></p>
+      <div id="lc-res"></div>
+      <div id="lc-mej"></div>
+      </div>
+      <div id="lc-plan" hidden=""></div>
+      <details class="lt-como"><summary>De dónde salen estos datos</summary><p class="hint" id="lc-fuente"></p></details>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="conv" aria-labelledby="conv-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="conv-t">Convivencia: qué hacer</h2><button type="button" class="linkbtn" data-cerrar="conv">Cerrar</button></div>
+      <div id="cv-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="diasesc" aria-labelledby="diasesc-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="diasesc-t">Días sin clases de tu escuela</h2><button type="button" class="linkbtn" data-cerrar="diasesc">Cerrar</button></div>
+      <div id="de-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="muestra" aria-labelledby="muestra-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="muestra-t">Muestra de la escuela</h2><button type="button" class="linkbtn" data-cerrar="muestra">Cerrar</button></div>
+      <div id="mu-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="feria" aria-labelledby="feria-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="feria-t">Feria de ciencias</h2><button type="button" class="linkbtn" data-cerrar="feria">Cerrar</button></div>
+      <div class="fe-arr">
+        <div class="fe-dat">
+          <div class="f fe-todo"><label for="fe-tema">Tema</label><input id="fe-tema" autocomplete="off" placeholder="Ej.: energía mecánica, residuos"></div>
+          <div class="f"><label for="fe-mat">Espacio curricular</label><select id="fe-mat"></select></div>
+          <div class="f"><label for="fe-anio">Año</label><select id="fe-anio"></select></div>
+          <div class="f"><label for="fe-cur">Curso</label><input id="fe-cur" autocomplete="off" placeholder="Ej.: 3.º B"></div>
+          <div class="f"><label for="fe-fecha">Fecha de la feria</label><input id="fe-fecha" type="date"></div>
+        </div>
+        <fieldset id="fe-ideas"></fieldset>
+      <div class="f" id="fe-qf"><label for="fe-q">Pregunta del proyecto</label><textarea id="fe-q" rows="2" maxlength="400"></textarea><button type="button" class="linkbtn" id="fe-qv" hidden>Volver a la pregunta sugerida</button></div>
+      </div>
+      <h3 class="sal-t">Así queda el stand</h3>
+      <div id="fe-stand"></div>
+      <div class="fe-fin">
+        <div id="fe-res"></div>
+        <div>
+          <div id="fe-como"></div>
+          <h3 class="sal-t">Descargar</h3>
+          <p class="sal-cu">El proyecto trae el cronograma, el informe con sus partes, la carpeta de campo, la tabla de datos, el registro pedagógico, el guion del video y de la exposición, y los criterios con que lo van a valorar.</p>
+          <div class="fe-acc"><button type="button" class="btn btn-sm btn-primary" data-fe="docx">Descargar en Word</button><button type="button" class="btn btn-sm" data-fe="pdf">Descargar en PDF</button></div>
+          <p class="sal-cu" style="margin-top:18px">Para el día de la feria, qué llevar, las medidas y lo que no se permite.</p>
+          <div class="fe-acc"><button type="button" class="btn btn-sm" data-festand="">Lista para armar el stand</button></div>
+          <p class="hint">Sigue la estructura de la Feria Nacional 2026. Si la de tu escuela o la de la provincia pide algo distinto, ajustalo en el Word.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="lab" aria-labelledby="lab-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="lab-t">Prácticas de laboratorio</h2><button type="button" class="linkbtn" data-cerrar="lab">Cerrar</button></div>
+      <div id="lab-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="actos" aria-labelledby="actos-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="actos-t">Actos y efemérides</h2><button type="button" class="linkbtn" data-cerrar="actos">Cerrar</button></div>
+      <div class="ac-dos">
+        <div>
+          <section id="ac-prox" aria-label="Próximo acto"></section>
+          <details class="tra-abre" id="ac-datos"><summary><b>Datos para el guion</b><small id="ac-datos-r">Curso a cargo y docentes responsables.</small></summary><div class="tra-mas">
+            <div class="f"><label for="ac-cur">Curso a cargo del acto</label><input id="ac-cur" placeholder="Ej.: 3.º B"></div>
+            <div class="f"><label for="ac-resp">Docentes responsables</label><input id="ac-resp"></div>
+          </div></details>
+        </div>
+        <section aria-labelledby="ac-t2">
+          <div class="ac-cab"><h3 class="ent-h" id="ac-t2">Fechas del año</h3><label for="ac-anio">Año</label><select id="ac-anio"></select></div>
+          <div id="actos-list"></div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="actas" aria-labelledby="actas-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="actas-t">Actas de reunión</h2><button type="button" class="linkbtn" data-cerrar="actas">Cerrar</button></div>
+      <div class="lib-empty ppi-vacio" id="acta-vacio"><p>Registrá lo que se habló y lo que se acordó en reuniones con familias, de área o institucionales, y descargalo listo para firmar.</p><button type="button" class="btn btn-sm btn-primary" id="acta-crear">Nueva acta</button></div>
+      <div class="ppi" id="acta-cuerpo" hidden="">
+        <div class="sal-dos">
+          <div class="sal-cab"><div id="acta-hoja"></div>
+            <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="acta-word">Descargar en Word</button><button type="button" class="btn btn-sm" id="acta-pdf">Descargar en PDF</button></div></div>
+          <div class="sal-main"><h3 class="ent-h">Datos del acta</h3><ul class="tra-filas" id="acta-form"></ul></div>
+          <div class="sal-fin"><div id="acta-otras"></div><div class="cur-bar"><button type="button" class="btn btn-sm" id="acta-nueva">Nueva acta</button><button type="button" class="linkbtn lib-del" id="acta-borrar">Borrar esta acta</button></div></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="legajo" aria-labelledby="legajo-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="legajo-t">Mi legajo</h2><button type="button" class="linkbtn" data-cerrar="legajo">Cerrar</button></div>
+      <div class="seg tabs" role="group" aria-label="Sección del legajo" data-tabs="leg">
+        <button type="button" data-tab="titulos" aria-pressed="true">Títulos</button>
+        <button type="button" data-tab="cursos" aria-pressed="false">Capacitaciones</button>
+        <button type="button" data-tab="cargos" aria-pressed="false">Cargos</button>
+        <button type="button" data-tab="licencias" aria-pressed="false">Licencias</button>
+        <button type="button" data-tab="constancias" aria-pressed="false">Constancias</button>
+        <button type="button" data-tab="junta" aria-pressed="false">Junta</button>
+        <button type="button" data-tab="juntaf" aria-pressed="false">Fechas de la Junta</button>
+      </div>
+      <div class="leg-panel" id="leg-panel"></div>
+      <div class="lib-foot"><button type="button" class="btn btn-sm" id="leg-word">Legajo en Word</button><button type="button" class="btn btn-sm" id="leg-xlsx">Excel</button></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="cargos" aria-labelledby="cargos-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="cargos-t">Cargos disponibles</h2><button type="button" class="linkbtn" data-cerrar="cargos">Cerrar</button></div>
+      <div class="cg-acc">
+        <label class="btn btn-sm btn-primary foto-btn">Cargar capturas<input type="file" id="cg-file" accept="image/*" multiple="" hidden=""></label>
+        <button type="button" class="btn btn-sm" id="cg-pegar">Pegar listado</button>
+        <a class="btn btn-sm" href="https://sime.educaciontuc.gov.ar" target="_blank" rel="noopener">Abrir el SIME</a>
+      </div>
+      <p class="hint cg-estado" id="cg-estado"></p>
+      <p class="aviso-c" id="cg-leyendo" hidden="" role="status"></p>
+      <div class="f" id="cg-pegar-box" hidden=""><label for="cg-txt">En el SIME seleccioná todo el listado, copialo y pegalo acá</label><textarea id="cg-txt" rows="5"></textarea><div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" id="cg-leer">Armar la lista</button></div></div>
+      <div class="cg-panel" id="cg-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="capac" aria-labelledby="capac-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="capac-t">Capacitaciones con puntaje</h2><button type="button" class="linkbtn" data-cerrar="capac">Cerrar</button></div>
+      <div class="seg tabs" role="group" aria-label="Sección" data-tabs="cp">
+        <button type="button" data-tab="buscar" aria-pressed="true">Buscar cursos</button>
+        <button type="button" data-tab="suma" aria-pressed="false">¿Me suma?</button>
+        <button type="button" data-tab="mios" aria-pressed="false">Mis cursos</button>
+        <button type="button" data-tab="total" aria-pressed="false">Mi puntaje</button>
+        <button type="button" data-tab="puntaje" aria-pressed="false">Cuánto subo</button>
+      </div>
+      <div class="cp-panel" id="cp-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="carpeta" aria-labelledby="carpeta-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="carpeta-t">Mi carpeta digital</h2><button type="button" class="linkbtn" data-cerrar="carpeta">Cerrar</button></div>
+      <div class="seg tabs" role="group" aria-label="Sección" data-tabs="carp">
+        <button type="button" data-tab="docs" aria-pressed="true">Documentos</button>
+        <button type="button" data-tab="cv" aria-pressed="false">CV y escuelas privadas</button>
+      </div>
+      <div class="cp-panel" id="carp-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="fotoia" aria-labelledby="fotoia-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="fotoia-t">Subir una foto</h2><button type="button" class="linkbtn" data-cerrar="fotoia">Cerrar</button></div>
+      <div class="cp-panel" id="fi-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="corregir" aria-labelledby="corregir-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="corregir-t">Corregir con foto</h2><button type="button" class="linkbtn" data-cerrar="corregir">Cerrar</button></div>
+      <div class="cp-panel" id="cr-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="cole" aria-labelledby="cole-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="cole-t">Colectivos TESA y Exprebus</h2><button type="button" class="linkbtn" data-cerrar="cole">Cerrar</button></div>
+      <div class="cp-panel" id="co-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib hoja" id="hoja" aria-labelledby="hoja-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="hoja-t">Más</h2><button type="button" class="linkbtn" data-cerrar="hoja">Cerrar</button></div>
+      <div class="hoja-l" id="hoja-l"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bienv" id="bienv" aria-labelledby="bienv-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="bienv-t">Bienvenida a Lapacho</h2><button type="button" class="linkbtn" data-cerrar="bienv">Cerrar</button></div>
+      <div id="bienv-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib" id="gdrive" aria-labelledby="gdrive-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="gdrive-t">Google Drive</h2><button type="button" class="linkbtn" data-cerrar="gdrive">Cerrar</button></div>
+      <div class="cp-panel" id="gd-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="libreto" aria-labelledby="libreto-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="libreto-t">Clases desde un libreto</h2><button type="button" class="linkbtn" data-cerrar="libreto">Cerrar</button></div>
+      <div class="cp-panel" id="lb-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib bancodlg" id="devol" aria-labelledby="devol-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="devol-t">Devolución didáctica</h2><button type="button" class="linkbtn" data-cerrar="devol">Cerrar</button></div>
+      <div class="cp-panel" id="dv-panel"></div>
+    </div>
+  </dialog>
+
+  <dialog class="lib" id="coher" aria-labelledby="coher-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="coher-t">Coherencia de la planificación</h2><button type="button" class="linkbtn" data-cerrar="coher">Cerrar</button></div>
+      <div id="coh-res"></div>
+    </div>
+  </dialog>
+  <dialog class="lib" id="diag" aria-labelledby="diag-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="diag-t">Diagnóstico y errores</h2><button type="button" class="linkbtn" data-cerrar="diag">Cerrar</button></div>
+      <div class="cp-panel" id="diag-panel"></div>
+    </div>
+  </dialog>
+  <dialog class="lib" id="lib" aria-labelledby="lib-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="lib-t">Mis planificaciones</h2><button type="button" class="linkbtn" id="lib-cerrar">Cerrar</button></div>
+      <div class="lib-list" id="lib-list"></div>
+      <p class="hint lib-nota">Se guardan solas en este navegador a medida que escribís. Para pasarlas a otra computadora o compartirlas con un colega, descargá una copia y abrila allá con «Importar».</p>
+      <div class="lib-foot">
+        <button type="button" class="btn btn-sm" id="lib-export">Descargar copia (.json)</button>
+        <button type="button" class="btn btn-sm" id="lib-import">Importar…</button>
+        <input type="file" id="lib-file" accept="application/json,.json,.txt" hidden="">
+      </div>
+    </div>
+  </dialog>
+</div>
+<script>
+/*@@programa*/
+</script>
+<script type="text/plain" id="jspdf-lib">/*@@lib/jspdf-2.5.1.umd.min.js*/</script>
+<script type="text/plain" id="pdfjs-lib">/*@@lib/pdf-3.11.174.min.js*/</script>
+<script type="text/plain" id="pdfjs-worker">/*@@lib/pdf.worker-3.11.174.min.js*/</script>
+</body>
+</html>

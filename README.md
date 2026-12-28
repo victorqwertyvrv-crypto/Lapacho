@@ -14,6 +14,8 @@ Lapacho es software libre: podés usarlo, copiarlo, modificarlo y compartirlo se
 
 Lapacho se comparte con la esperanza de que sea útil, pero sin ninguna garantía, ni siquiera la implícita de comerciabilidad o de aptitud para un fin determinado. Ver la licencia para más detalles.
 
+El código está en [`fuente/`](fuente/) y [`complementos/`](complementos/); cómo se construye la aplicación, en [`herramientas/LEEME.md`](herramientas/LEEME.md).
+
 Quien comparta una copia, modificada o no, tiene que hacerlo con esta misma licencia y con el código a disposición. Así Lapacho sigue siendo libre y gratis para los docentes.
 
 ### Partes de terceros

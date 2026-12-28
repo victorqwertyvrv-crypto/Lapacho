@@ -1,6 +1,7 @@
-/* Arma el index.html de la aplicación instalada (Android) a partir de la página publicada como artifact.
-   Uso:  node herramientas/construir_android.js <pagina-del-artifact.html> <salida/index.html>
-   Pasos: (1) abre la página con Chromium, (2) usa su propia función «descargarSinConexion» para incluir jsPDF y pdf.js,
+/* Arma el index.html de la aplicación instalada (Android) a partir de la carpeta fuente/.
+   Uso:  node herramientas/construir_android.js fuente <salida/index.html>
+   (también acepta una página ya armada con armar_pagina.js, siempre que no tenga el bloque «lapacho-personal»)
+   Pasos: (1) junta la carpeta fuente/ en una página (armar_pagina.js) y la abre con Chromium, (2) usa su propia función «descargarSinConexion» para incluir jsPDF y pdf.js,
    (3) le suma el manifest, el ícono, el archivo de configuración y el registro del service worker y
    (4) saca el programa principal a app-<código>.js (borra el de la versión anterior) y
    (5) desde la versión 148, pasa todo por aligerar.js (ver ese archivo).
@@ -8,9 +9,10 @@
 const { execSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');
 const [entrada, salida] = process.argv.slice(2);
-if (!entrada || !salida) { console.error('Uso: node construir_android.js <entrada.html> <salida.html>'); process.exit(1); }
+if (!entrada || !salida) { console.error('Uso: node construir_android.js <fuente o página.html> <salida.html>'); process.exit(1); }
 let playwright;
-try { playwright = require('playwright'); } catch (e) { playwright = require('/opt/npm-tools/node_modules/playwright'); }
+for (const m of ['playwright', '../pruebas/node_modules/playwright', '/opt/npm-tools/node_modules/playwright']) try { playwright = playwright || require(m); } catch (e) {}
+if (!playwright){ console.error('Falta Playwright: npm install --prefix pruebas'); process.exit(1); }
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lapacho-'));
   const sh = c => execSync(c, {cwd: tmp, stdio: 'pipe'}).toString();
@@ -18,7 +20,9 @@ try { playwright = require('playwright'); } catch (e) { playwright = require('/o
   for (const f of fs.readdirSync(tmp).filter(f => f.endsWith('.tgz'))) sh(`mkdir -p ${f}.d && tar xzf ${f} -C ${f}.d`);
   const jspdf = path.join(tmp, fs.readdirSync(tmp).find(f => f.startsWith('jspdf') && f.endsWith('.d')), 'package/dist/jspdf.umd.min.js');
   const pdfjs = path.join(tmp, fs.readdirSync(tmp).find(f => f.startsWith('pdfjs-dist') && f.endsWith('.d')), 'package/build');
-  const src = fs.readFileSync(entrada, 'utf8');
+  const {armar, RX_PERSONAL} = require('./armar_pagina.js');
+  const src = fs.statSync(entrada).isDirectory() ? armar() : fs.readFileSync(entrada, 'utf8');
+  if (RX_PERSONAL.test(src)) throw new Error('Esa página es una copia privada, con enlaces propios. Usá la carpeta fuente/');
   const envuelto = /<html/i.test(src) ? src : `<!doctype html><html><head><meta charset="utf-8"></head><body>${src}</body></html>`;
   const pagina = path.join(tmp, 'pagina.html'); fs.writeFileSync(pagina, envuelto);
   const b = await playwright.chromium.launch(); const ctx = await b.newContext({acceptDownloads: true});

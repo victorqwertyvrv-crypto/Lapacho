@@ -1,11 +1,40 @@
 # Herramientas para publicar Lapacho
 
-`construir_android.js` arma el `index.html` de la aplicación instalada a partir de la página publicada de Lapacho
-(la que se actualiza con las revisiones semanales y mensuales).
+El código de Lapacho está en dos lugares: `fuente/` (la página: pantallas, diseño y programa) y `complementos/` (lo que
+se carga después). De ahí salen `index.html`, `app-<código>.js`, `datos-<código>.js`, `estilo-<código>.css` y
+`version.json`, que nunca se cambian a mano.
 
-    node herramientas/construir_android.js <pagina-publicada.html> index.html
+    node herramientas/construir_android.js fuente index.html     construye la aplicación
+    node herramientas/comprobar.js                               comprueba que lo publicado salga de fuente/
 
-Qué hace: abre la página con Chromium, usa su función «descargarSinConexion» (que incluye jsPDF y pdf.js) y le suma
+`comprobar.js` construye en una carpeta temporal y compara byte a byte; tarda unos diez segundos y no cambia nada. También
+corre con las demás pruebas (`pruebas/fuente.js`). Las versiones de `terser`, `acorn` y `lightningcss` están fijas en
+`aligerar.js`, porque con otra el mismo código da archivos distintos: si se cambian, hay que volver a construir.
+
+## La carpeta fuente/
+
+- `pagina.html`: el HTML. Las marcas `/*@@…*/` dicen dónde entra cada parte; `armar_pagina.js` las reemplaza.
+- `estilo.css`: el diseño.
+- `programa/`: el programa, en archivos que se unen en el orden de su número y forman un solo script. Comparten todo: una
+  función de un archivo se usa desde otro. Los números van de diez en diez para poder intercalar uno. Los archivos siguen
+  el orden en que se escribió el programa, así que una pantalla puede tener partes en más de uno: conviene buscar por el
+  nombre de la función.
+- jsPDF y pdf.js no están ahí: se toman de `lib/`.
+
+El repositorio es público y `fuente/` lleva también los comentarios, que no llegan a la aplicación. No escribir ahí nombres
+de personas, enlaces a archivos propios ni datos de una escuela o un curso real: `comprobar.js` reconoce solo los del autor.
+
+## La copia privada
+
+    node herramientas/armar_pagina.js <salida.html> --conservar <página-anterior.html>
+
+Arma la página entera en un solo archivo, para usarla fuera del sitio. Con `--conservar` pasa el bloque
+`lapacho-personal` de la copia anterior, que tiene los enlaces a los libros propios de quien la usa. Ese archivo no se sube
+al repositorio, y `construir_android.js` lo rechaza.
+
+## Cómo se construye
+
+`construir_android.js` junta `fuente/` en una página, la abre con Chromium, usa su función «descargarSinConexion» (que incluye jsPDF y pdf.js) y le suma
 el manifest, el ícono, `lapacho-config.js` y el registro del service worker. Desde la versión 77 (22/11/2026) además
 saca el programa principal a `app-<código>.js` (el código sale del contenido) y borra el de la versión anterior: el
 service worker lo guarda y Chrome conserva el programa ya compilado, así que la app abre unas dos veces más rápido
@@ -21,9 +50,8 @@ Desde la versión 148 (13/12/2026), al terminar llama a `aligerar.js`, que tambi
     node herramientas/aligerar.js index.html
 
 Qué hace `aligerar.js`:
-- Saca del programa los enlaces a la carpeta «Libros» de Drive del autor (la Biblioteca queda con las fichas, sin
-  abrir archivos de otra cuenta), el apellido del autor en un ejemplo y los comentarios del código. Si después queda
-  un nombre o un enlace personal conocido, corta con un aviso: hay que sacarlo de la página fuente.
+- Saca los comentarios del código y, si quedara alguno, los enlaces a archivos de Drive del autor (en `fuente/` ya no
+  están). Si después queda un nombre o un enlace personal conocido, corta con un aviso.
 - Pasa `NORMA_REVISION` y `CAPAC_ACT` de `const` a `let`, para que `complementos/normativa.js` las actualice desde
   `normativa.json`.
 - Separa los datos fijos (constantes de puro texto de más de 1,5 KB, salvo `NOVEDADES`) en `datos-<código>.js` y el
@@ -73,8 +101,9 @@ Qué hace `aligerar.js`:
 La primera vez instala `terser`, `acorn` y `lightningcss` en una carpeta temporal con npm.
 
 Para publicar una versión nueva:
-1. Armar `index.html` (y `app-<código>.js`, `datos-<código>.js`, `estilo-<código>.css` y `lib/`) con el comando de arriba.
-2. Subir los dos a la rama `main` (`git add -A` incluye el borrado del programa anterior). El service worker pide primero la red, así que los celulares con internet toman la versión
+1. Cambiar `fuente/` (con `LAPACHO_VERSION` y las novedades) o `complementos/`, y armar `index.html` (y `app-<código>.js`, `datos-<código>.js`, `estilo-<código>.css` y `lib/`) con el comando de arriba.
+   Correr las pruebas.
+2. Subir todo junto, también `fuente/`, a la rama `main` (`git add -A` incluye el borrado del programa anterior). El service worker pide primero la red, así que los celulares con internet toman la versión
    nueva la próxima vez que abren la app; no hace falta tocar nada más.
 3. Cambiar `VERSION` en `sw.js` solo si cambia la lista de archivos o la carpeta `ocr/`.
 

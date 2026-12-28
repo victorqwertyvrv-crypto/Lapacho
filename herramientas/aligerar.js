@@ -26,18 +26,16 @@ const DATOS_MIN = 1500; /* las constantes chicas no valen un movimiento */
 const COMPLEMENTOS = ['complementos/normativa.js', 'complementos/modo-simple.js', 'complementos/carga-sge.js', 'complementos/informe.js', 'complementos/celular.js', 'complementos/egresados.js', 'complementos/letra-grande.js', 'complementos/ia-rapida.js', 'complementos/preguntas-aula.js', 'complementos/carteles.js', 'complementos/lectura.js', 'complementos/ruido.js', 'complementos/accesible.js', 'complementos/tarjetas.js', 'complementos/banco-compartido.js', 'complementos/notas-ponderadas.js', 'complementos/recomendar.js', 'complementos/otra-ventana.js', 'complementos/mapa-aula.js', 'complementos/sopa-crucigrama.js', 'complementos/bingo-memotest.js', 'complementos/adivina.js', 'complementos/ruleta-temas.js', 'complementos/abecedario.js', 'complementos/palabras-qr.js', 'complementos/palabras-juegos.js', 'complementos/palabras-ia.js', 'complementos/librerias.js', 'complementos/formulas.js', 'complementos/leer-qr.js', 'complementos/graficos-curso.js', 'complementos/mapa-mental.js', 'complementos/buscador-tolerante.js', 'complementos/ordenar-arrastrando.js', 'complementos/calculadora.js', 'complementos/funciones.js', 'complementos/simulaciones.js', 'complementos/tabla-periodica.js', 'complementos/juntar-pdf.js', 'complementos/recortar-foto.js', 'complementos/festejo.js', 'complementos/actualidad.js', 'complementos/fisica-temas.js', 'complementos/fisica.js', 'complementos/planificar.js', 'complementos/griego-pdf.js', 'complementos/cuadros.js', 'complementos/cuadros-cronograma.js', 'complementos/cuadros-escala.js', 'complementos/mapa-editable.js', 'complementos/recorrido.js', 'complementos/cuentas.js'];
 /* Nombres de calles y escuelas que contienen «Víctor» o «Valdez» y no son del autor */
 const NOMBRE_PERMITIDO = /(Olegario V[ií]ctor Andrade|Lucio V[ií]ctor Mansilla|Joaquin V[ií]ctor Gonz[aá]lez|V[ií]ctor Mercante|Blas Victorio|Puesto (de )?los Valdez|Salas y Valdez|Juan M\. Valdez)/g;
-/* Ejemplos de la página que usan el apellido del autor: se cambian por otro */
-const EJEMPLOS = [[/Prof\. Valdez/g, 'Prof. Ruiz']];
+/* Versiones fijas: con otra, el mismo código fuente da archivos distintos de los publicados (ver comprobar.js) */
+const VERSIONES = {terser: '5.51.4', acorn: '8.19.2', lightningcss: '1.33.0'};
 
 function modulos(){
-  const probar = () => ({terser: require('terser'), acorn: require('acorn'), lightningcss: require('lightningcss')});
-  try { return probar(); } catch (e) {}
-  const dir = path.join(os.tmpdir(), 'lapacho-aligerar-mod');
+  const n = Object.keys(VERSIONES), dir = path.join(os.tmpdir(), 'lapacho-aligerar-' + n.map(k => VERSIONES[k]).join('-'));
+  const pedir = () => Object.fromEntries(n.map(k => [k, require(path.join(dir, 'node_modules', k))]));
+  try { return pedir(); } catch (e) {}
   fs.mkdirSync(dir, {recursive: true});
-  const req = n => require(path.join(dir, 'node_modules', n));
-  try { return {terser: req('terser'), acorn: req('acorn'), lightningcss: req('lightningcss')}; } catch (e) {}
-  execSync('npm init -y >/dev/null && npm install --silent --no-audit --no-fund terser@5 acorn@8 lightningcss@1', {cwd: dir, stdio: 'inherit', shell: '/bin/sh'});
-  return {terser: req('terser'), acorn: req('acorn'), lightningcss: req('lightningcss')};
+  execSync('npm init -y >/dev/null && npm install --silent --no-audit --no-fund ' + n.map(k => `${k}@${VERSIONES[k]}`).join(' '), {cwd: dir, stdio: 'inherit', shell: '/bin/sh'});
+  return pedir();
 }
 
 const hash = t => crypto.createHash('sha256').update(t).digest('hex').slice(0, 10);
@@ -139,8 +137,7 @@ async function aligerar(destino){
   const avisos = [];
   const original = fs.readFileSync(path.join(dir, ma[1]), 'utf8');
 
-  let cod = limpiar(original, acorn, avisos);
-  EJEMPLOS.forEach(([re, otro]) => { cod = cod.replace(re, otro); });
+  const cod = limpiar(original, acorn, avisos);
   const sep = separarDatos(cod, acorn);
   const fmt = {compress: false, mangle: false, ecma: 2020, format: {comments: false}};
   const prog = (await terser.minify(sep.programa, fmt)).code;
@@ -187,6 +184,7 @@ async function aligerar(destino){
 }
 
 module.exports = aligerar;
+module.exports.revisarNombre = revisarNombre;
 if (require.main === module){
   const dir = process.argv[2];
   if (!dir){ console.error('Uso: node herramientas/aligerar.js <index.html o su carpeta>'); process.exit(1); }
