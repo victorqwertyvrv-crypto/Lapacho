@@ -12,13 +12,15 @@ const SACA = [
   ['DNI 45.123.456', '45'], ['DNI: 45 123 456', '45'], ['CUIL 27-45123456-3', '45123456'], ['27451234563', '2745'], ['alguien@ejemplo.com', 'ejemplo'],
   ['cel 381 555 0101', '555'], ['3815550101', '555'], ['cel 0381 15 555 0101', '555'], ['+54 9 381 555 0101', '555'], ['(0381) 15-5550101', '555'], ['cel 11 5555 0101', '5555'], ['3865 550101', '5501'],
   ['Vive en calle San Martín 1234', '1234'], ['Domicilio: Av. Roca 550, 2.º B', '550'], ['Nació el 12/03/2011', '2011'], ['nacida el 3 de mayo de 2010', '2010'], ['Instagram @brunito11', 'brunito'],
-  ['tiene TEA', 'TEA'], ['Bruno Paz: autismo', 'autismo'], ['es autista', 'autista'], ['atraviesa una depresión', 'depresión'], ['tiene ansiedad y ataques de pánico', 'ansiedad'], ['es diabético', 'diabético'], ['está embarazada', 'embarazada'], ['tiene PPI', 'PPI'], ['un alumno con asma', 'asma'], ['se autolesiona', 'autolesiona'], ['sufre violencia en la casa', 'violencia']];
+  ['tiene TEA', 'TEA'], ['Bruno Paz: autismo', 'autismo'], ['es autista', 'autista'], ['atraviesa una depresión', 'depresión'], ['tiene ansiedad y ataques de pánico', 'ansiedad'], ['es diabético', 'diabético'], ['está embarazada', 'embarazada'], ['tiene PPI', 'PPI'], ['un alumno con asma', 'asma'], ['se autolesiona', 'autolesiona'], ['sufre violencia en la casa', 'violencia'],
+  ['https://wa.me/5493815550101', '555'], ['https://ejemplo.com/f?correo=alguien@ejemplo.org', 'alguien'], ['https://ejemplo.com/tareas/Bruno_Paz', 'Bruno'], ['Bruno Paz faltó.\nAsma desde chico.', 'Asma'], ['Bruno Paz\nmedicación diaria', 'medicación'],
+  ['11 5555 0101', '5555'], ['351 555 0101', '555'], ['(0385) 155550101', '555'], ['2964 15 550101', '5501'], ['documento de la madre: 9.123.456', '9\\.123'], ['9.123.456', '9\\.123'], ['555-0101', '555']];
 /* textos de clase: ni se cambian ni se preguntan */
 const QUEDA = ['La velocidad de la luz es 300.000.000 m/s', 'Tucumán tiene 1.731.820 habitantes', 'La distancia es de 1500000 m', 'La Tierra está a 150.000.000 km del Sol', 'G = 66743000', 'Presión: 101325 Pa', 'La rosa tiene flores y espinas', 'La luna gira y la paz dura',
   'Discapacidad visual y lentes: la óptica de los anteojos', 'La ceguera al color y los conos', 'El síndrome de Down es una trisomía del par 21', 'La diabetes es una enfermedad del metabolismo', 'El teléfono de emergencia es el 107', 'Línea 0800-222-1717', 'El sistema neurológico',
-  'La campaña de San Martín', 'El 9 de Julio de 1816', 'Medición: 3812 1500 2000', 'ISBN 978-950-12-3456-7', 'https://www.educ.ar/recursos/45123456', 'El jaguar vive en la selva', 'el Sol y la Luna', 'Me da pena', 'Tel. y fax'];
+  'La campaña de San Martín', 'El 9 de Julio de 1816', 'Medición: 1500 2000 2500', 'ISBN 978-950-12-3456-7', 'https://www.educ.ar/recursos/45123456', 'El jaguar vive en la selva', 'el Sol y la Luna', 'Me da pena', 'Tel. y fax'];
 /* pueden ser una persona o no: se preguntan */
-const DUDA = ['El tratado de Paz', 'Rosa trajo la tarea', 'La obra de Bruno Latour', 'La presidencia de Nicolás Avellaneda', 'Las personas con diabetes', 'El registro 45.123.456', 'Escribir a @algun_usuario'];
+const DUDA = ['Medición: 3812 1500 2000', 'El dato es 1.234.567', 'El tratado de Paz', 'Rosa trajo la tarea', 'La obra de Bruno Latour', 'La presidencia de Nicolás Avellaneda', 'Las personas con diabetes', 'El registro 45.123.456', 'Escribir a @algun_usuario'];
 (async () => {
   const b = await chromium.launch();
   for (const [w, tema] of [[390, 'dark'], [1280, 'light'], [320, 'light']]) {
@@ -32,6 +34,7 @@ const DUDA = ['El tratado de Paz', 'Rosa trajo la tarea', 'La obra de Bruno Lato
     if (w === 390) {
       const R = await E(([S, Q, D]) => ({s:S.map(([t, re]) => { const r = iaAnonimizar(t).texto; return new RegExp(re).test(r) ? [t, r] : null; }).filter(Boolean), q:Q.map(t => { const r = iaAnonimizar(t); return r.texto !== t || r.dudas.length ? [t, r.texto] : null; }).filter(Boolean), d:D.filter(t => iaAnonimizar(t).dudas.length !== 1)}), [SACA, QUEDA, DUDA]);
       ok(!R.s.length, `se sacan los ${SACA.length} datos personales`, R.s); ok(!R.q.length, `los ${QUEDA.length} textos de clase quedan igual`, R.q); ok(!R.d.length, `lo dudoso se pregunta`, R.d);
+      ok(await E(() => iaAnonimizar('síndrome de Paz, Bruno', {salud:false}).texto) === 'síndrome de Estudiante 1', 'si se eligió mandar los datos de salud, el nombre no va igual');
       ok(await E(() => iaAnonimizar('Martín Peña faltó').texto === 'Estudiante 1 faltó'), 'también quien está dado de baja');
       ok(await E(() => iaAnonimizar('Bruno Paz y Ana Li. Bruno volvió.').texto === 'Estudiante 1 y Estudiante 2. Estudiante 1 volvió.'), 'cada uno conserva su número');
       ok(await E(() => { localStorage.setItem(PPI_KEY, JSON.stringify([{id:'a', v:{est:'Zubizarreta, Ulises'}}])); return iaAnonimizar('Ulises Zubizarreta faltó').texto; }) === 'Estudiante 1 faltó', 'también quien tiene PPI');

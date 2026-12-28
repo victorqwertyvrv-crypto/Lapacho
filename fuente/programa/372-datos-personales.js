@@ -111,23 +111,26 @@ function iaBuscarNombres(t, sumar){
 }
 
 /* ---------- todo lo demás ---------- */
-function iaAnalizar(texto){
+function iaAnalizar(texto, conSalud){
   const t = String(texto == null ? "" : texto).normalize("NFC"), S = [], web = []; let m;
   const urls = /https?:\/\/[^\s<>«»"]+/g; while ((m = urls.exec(t))) web.push([m.index, m.index + m[0].length]);
-  const sumar = s => { if (s.web || !web.some(u => s.a < u[1] && s.b > u[0])) S.push(s); };
+  /* dentro de una dirección solo se pasan por alto los números sueltos y lo dudoso: un correo, un WhatsApp o un nombre se sacan igual */
+  const sumar = s => { if (s.web || (s.k === "n" && !s.duda) || !web.some(u => s.a < u[1] && s.b > u[0])) S.push(s); };
   /* cada búsqueda: el grupo 1 es lo que va antes y queda; el 2, lo que se saca */
-  const pasar = (re, k, rep, duda) => { re.lastIndex = 0; let q; while ((q = re.exec(t))){ const a = q.index + (q[1] || "").length, b = a + q[2].length; if (b <= a){ re.lastIndex = Math.max(re.lastIndex, q.index + 1); continue; } const d = typeof duda === "function" ? duda(a, b, q) : duda; if (d !== null) sumar({a, b, k, rep, duda:!!d}); re.lastIndex = Math.max(b, q.index + 1); } };
+  const pasar = (re, k, rep, duda, web) => { re.lastIndex = 0; let q; while ((q = re.exec(t))){ const a = q.index + (q[1] || "").length, b = a + q[2].length; if (b <= a){ re.lastIndex = Math.max(re.lastIndex, q.index + 1); continue; } const d = typeof duda === "function" ? duda(a, b, q) : duda; if (d !== null) sumar({a, b, k, rep, duda:!!d, web}); re.lastIndex = Math.max(b, q.index + 1); } };
   const O = "o", doc = "[documento omitido]", tel = "[teléfono omitido]", dom = "[domicilio omitido]", red = "[usuario omitido]", nac = "[fecha de nacimiento omitida]";
   const F = "(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}|\\d{1,2}\\s+de\\s+\\p{L}+\\s+(?:de|del)\\s+(?:19[89]\\d|20\\d\\d))";
-  IA_MAIL.lastIndex = 0; while ((m = IA_MAIL.exec(t))) sumar({a:m.index, b:m.index + m[0].length, k:O, rep:"[correo omitido]"});
-  pasar(/((?:wa\.me|api\.whatsapp\.com\/send\?phone=)\/?)(\d{8,15})/g, O, tel, false);
+  IA_MAIL.lastIndex = 0; while ((m = IA_MAIL.exec(t))) sumar({a:m.index, b:m.index + m[0].length, k:O, rep:"[correo omitido]", web:true});
+  pasar(/((?:wa\.me|api\.whatsapp\.com\/send\?phone=)\/?)(\d{8,15})/g, O, tel, false, true);
   pasar(/((?:^|[^\p{L}\d])(?:d\.?n\.?i\.?|documento|doc\.?|libreta c[ií]vica|c\.?u\.?i\.?[lt]\.?)[^\d\n\p{L}]{0,6}(?:n[°ºo.]*\s*)?)(\d[\d. \-]{5,13}\d)(?!\d)/giu, O, doc, false);
   pasar(/(^|[^\d.,\/-])((?:20|23|24|27)[-. ]\d{2}\.?\d{3}\.?\d{3}[-. ]\d|(?:20|23|24|27)\d{9})(?![\d\/])/g, O, doc, (a, b) => IA_UNIDAD.test(t.slice(b)) ? null : false);
   pasar(/((?:^|[^\p{L}\d])(?:tel(?:[eé]fono)?s?|cel(?:ular)?(?:es)?|whats?app|wsp|wpp|llam(?:ar|alo|ala)|contacto)[^\d\n(+]{0,18})(\+?\(?\d[\d ()\-]{5,18}\d)(?!\d)/giu, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, ""); return n.length < 7 || /^08\d0/.test(n) || IA_UNIDAD.test(t.slice(b)) ? null : false; });
   pasar(/(^|[^\d.,\/])(\+54[\d ()\-]{8,18}\d)(?!\d)/g, O, tel, false);
   pasar(/(^|[^\d.,\/-])(\(?0?(?:381|386\d|389\d|11)\)?[ \-]?(?:15[ \-]?)?\d{3,4}[ \-]?\d{3,4})(?![\d.,\/]\d|\d)/g, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, "").replace(/^0/, ""); return !(n.length === 10 || (n.length === 12 && /^(?:11|381|386\d|389\d)15/.test(n))) || IA_UNIDAD.test(t.slice(b)) ? null : false; });
+  /* con la característica de otra provincia se pregunta */
+  pasar(/(^|[^\d.,\/\-+$])(\(?0?[23]\d{2,3}\)?[ \-]?(?:15[ \-]?)?\d{2,4}[ \-]?\d{4})(?![\d\/]|[.,\-]\d)/g, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, "").replace(/^0/, ""); return !(n.length === 10 || (n.length === 12 && /^\d{3,4}15/.test(n))) || IA_UNIDAD.test(t.slice(b)) || /=\s*$/.test(t.slice(0, a)) ? null : true; });
   /* un número suelto con forma de DNI puede ser un dato de la clase */
-  pasar(/(^|[^\d.,\/\-+$])(\d{2}\.\d{3}\.\d{3}|[1-9]\d{7})(?![\d\/]|[.,\-]\d)/g, O, doc, (a, b) => IA_UNIDAD.test(t.slice(b)) || /000$/.test(t.slice(a, b)) || /=\s*$/.test(t.slice(0, a)) ? null : true);
+  pasar(/(^|[^\d.,\/\-+$])(\d{1,2}\.\d{3}\.\d{3}|[1-9]\d{6,7}|\d{3}-\d{4})(?![\d\/]|[.,\-]\d)/g, O, doc, (a, b) => IA_UNIDAD.test(t.slice(b)) || /000$/.test(t.slice(a, b)) || /=\s*$/.test(t.slice(0, a)) ? null : true);
   pasar(new RegExp(`((?:^|[^\\p{L}])(?:naci[oó]|nacid[oa]|nacimiento|cumplea[ñn]os|cumple)[^\\d\\n.;]{0,22})(${F})`, "giu"), O, nac, false);
   const via = "(?:calle|av\\.?|avda\\.?|avenida|pasaje|pje\\.?|barrio|b[°º]|mza\\.?|manzana|ruta|diagonal)";
   pasar(new RegExp(`((?:^|[^\\p{L}])(?:viv(?:e|en|[ií]a|imos)|domicili(?:o|ad[oa])|direcci[oó]n|se mud[oó])(?:\\s+(?:es|en|a))?\\s*:?\\s*(?:en\\s+)?)((?:(?:la|el)\\s+)?(?:${via}\\s[^\\n;.]{2,60}|\\p{Lu}[\\p{L}. ]{2,40}\\s\\d{2,5}))`, "gu"), O, dom, false);
@@ -136,19 +139,21 @@ function iaAnalizar(texto){
   pasar(/(^|[^\w.@\/])(@[\w.]{3,29}\w)(?![\w(])/g, O, red, true);
   iaBuscarNombres(t, sumar);
   /* salud: se saca si en la oración hay alguien del curso; si solo parece hablar de una persona, se pregunta */
-  const nom = S.filter(s => s.k === "n");
+  const nom = S.filter(s => s.k === "n"), parrafo = (a, b) => { const i = t.lastIndexOf("\n\n", a), f = t.indexOf("\n\n", b); return [Math.max(i, a - 300, 0), Math.min(f < 0 ? t.length : f, b + 300)]; };
   const salud = (re, sigla) => pasar(re, "s", "[dato de salud omitido]", (a, b) => {
     let i = a, f = b; while (i > 0 && !/[.;\n!?]/.test(t[i - 1])) i--; while (f < t.length && !/[.;\n!?]/.test(t[f])) f++;
     if (nom.some(s => s.a < f && s.b > i && !s.duda)) return false;
     if (sigla && t.slice(a, b) === "TEL" && /^[^\p{L}\n]{0,4}\d/u.test(t.slice(b))) return null;
     if (sigla && t.slice(a, b) !== "PPI" && t.slice(a, b) !== "TOC") return false;
+    /* «Bruno faltó. Tiene asma.»: si cerca se nombra a alguien del curso, se pregunta */
+    const [pi, pf] = parrafo(a, b); if (nom.some(s => s.a < pf && s.b > pi)) return true;
     /* «La diabetes es una enfermedad…» explica un tema */
     if (/(?:^|[^\p{L}])(?:es|son) (?:un|una|unos|unas)\s+$/iu.test(t.slice(i, a))) return null;
-    return nom.some(s => s.a < f && s.b > i) || IA_DE_ALGUIEN.test(t.slice(i, a)) || IA_PERSONA.test(t.slice(i, f)) ? true : null;
+    return IA_DE_ALGUIEN.test(t.slice(i, a)) || IA_PERSONA.test(t.slice(i, f)) ? true : null;
   });
-  salud(iaBorde(IA_SIGLAS, "gu"), true); salud(iaBorde(`${IA_SALUD_T}|certificado [uú]nico de discapacidad`, "giu"), false);
-  /* donde dos se pisan gana lo seguro y, después, lo más largo */
-  S.sort((p, q) => p.duda - q.duda || (q.b - q.a) - (p.b - p.a));
+  if (conSalud !== false){ salud(iaBorde(IA_SIGLAS, "gu"), true); salud(iaBorde(`${IA_SALUD_T}|certificado [uú]nico de discapacidad`, "giu"), false); }
+  /* donde dos se pisan gana lo seguro; después, un nombre, y después, lo más largo */
+  S.sort((p, q) => p.duda - q.duda || (q.k === "n") - (p.k === "n") || (q.b - q.a) - (p.b - p.a));
   const R = []; S.forEach(s => { if (!R.some(r => s.a < r.b && s.b > r.a)) R.push(s); });
   R.sort((p, q) => p.a - q.a);
   R.forEach(s => { if (!s.duda) return; s.w = t.slice(s.a, s.b).replace(/\s+/g, " "); const c = iaContexto(t, s.a, s.b); s.i = c[0]; s.f = c[1]; s.clave = norm(`${s.k}|${c[0]}|${s.w}|${c[1]}`); });
@@ -165,9 +170,8 @@ function iaContexto(t, a, b){
 const IA_DEC = new Map();
 /* op.quien: numeración que se comparte entre varios textos; op.salud === false deja los datos de salud */
 function iaAnonimizar(texto, op){
-  const o = op || {}, {t, S} = iaAnalizar(texto), quien = o.quien || new Map(), n = {n:0, s:0, o:0}, dudas = []; let out = "", p = 0;
+  const o = op || {}, {t, S} = iaAnalizar(texto, o.salud), quien = o.quien || new Map(), n = {n:0, s:0, o:0}, dudas = []; let out = "", p = 0;
   S.forEach(s => {
-    if (s.k === "s" && o.salud === false) return;
     if (s.duda){ const d = IA_DEC.get(s.clave); if (d === false) return; if (d === undefined) dudas.push({clave:s.clave, w:s.w, i:s.i, f:s.f, k:s.k}); }
     n[s.k]++;
     let r = s.rep; if (s.k === "n"){ if (s.P){ const k = [...s.P.t.keys()].join(" "); if (!quien.has(k)) quien.set(k, quien.size + 1); r = `Estudiante ${quien.get(k)}`; } else r = "Estudiante"; }
