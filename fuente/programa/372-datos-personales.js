@@ -111,9 +111,12 @@ function iaBuscarNombres(t, sumar){
 }
 
 /* ---------- todo lo demás ---------- */
-function iaAnalizar(texto, conSalud){
+/* Lee los códigos de una dirección («%C3%A9» y también el «%E9» de antes) */
+const iaLeerCod = u => u.replace(/(?:%[0-9a-f]{2})+/gi, x => { try { return decodeURIComponent(x); } catch (e) { return x.replace(/%([0-9a-f]{2})/gi, (m, h) => String.fromCharCode(parseInt(h, 16))); } });
+function iaAnalizar(texto, conSalud, nivel){
   const t = String(texto == null ? "" : texto).normalize("NFC"), S = [], web = []; let m;
-  const urls = /https?:\/\/[^\s<>«»"]+/g; while ((m = urls.exec(t))) web.push([m.index, m.index + m[0].length]);
+  /* direcciones, con o sin https, y cualquier palabra con códigos */
+  const urls = /[^\s<>«»"]+/g; while ((m = urls.exec(t))){ const i = m[0].search(/https?:\/\/|www\./i), c = /%[0-9a-f]{2}/i.test(m[0]); if (i >= 0 || c) web.push([m.index + (c ? 0 : i), m.index + m[0].length]); }
   /* dentro de una dirección solo se pasan por alto los números y usuarios sin nada que diga de quién son */
   const sumar = s => { if (s.web || s.k === "n" || !web.some(u => s.a >= u[0] && s.b <= u[1])) S.push(s); };
   /* cada búsqueda: el grupo 1 es lo que va antes y queda; el 2, lo que se saca */
@@ -125,7 +128,7 @@ function iaAnalizar(texto, conSalud){
   pasar(/((?:^|[^\p{L}\d])(?:d\.?n\.?i\.?|documento|doc\.?|libreta c[ií]vica|c\.?u\.?i\.?[lt]\.?)[^\d\n\p{L}]{0,6}(?:n[°ºo.]*\s*)?)(\d[\d. \-]{5,13}\d)(?!\d)/giu, O, doc, false, true);
   pasar(/(^|[^\d.,\/-])((?:20|23|24|27)[-. ]\d{2}\.?\d{3}\.?\d{3}[-. ]\d|(?:20|23|24|27)\d{9})(?![\d\/])/g, O, doc, (a, b) => IA_UNIDAD.test(t.slice(b)) ? null : false);
   pasar(/((?:^|[^\p{L}\d])(?:tel(?:[eé]fono)?s?|cel(?:ular)?(?:es)?|whats?app|wsp|wpp|llam(?:ar|alo|ala)|contacto)[^\d\n(+]{0,18})(\+?\(?\d[\d ()\-]{5,18}\d)(?!\d)/giu, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, ""); return n.length < 7 || /^08\d0/.test(n) || IA_UNIDAD.test(t.slice(b)) ? null : false; }, true);
-  pasar(/(^|[^\d.,\/])(\+54[\d ()\-]{8,18}\d)(?!\d)/g, O, tel, false, true);
+  pasar(/(^|[^\d.,])(\+54[\d ()\-]{8,18}\d)(?!\d)/g, O, tel, false, true);
   pasar(/(^|[^\d.,\/-])(\(?0?(?:381|386\d|389\d|11)\)?[ \-]?(?:15[ \-]?)?\d{3,4}[ \-]?\d{3,4})(?![\d.,\/]\d|\d)/g, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, "").replace(/^0/, ""); return !(n.length === 10 || (n.length === 12 && /^(?:11|381|386\d|389\d)15/.test(n))) || IA_UNIDAD.test(t.slice(b)) ? null : false; });
   /* con la característica de otra provincia se pregunta */
   pasar(/(^|[^\d.,\/\-+$])(\(?0?[23]\d{2,3}\)?[ \-]?(?:15[ \-]?)?\d{2,4}[ \-]?\d{4})(?![\d\/]|[.,\-]\d)/g, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, "").replace(/^0/, ""); return !(n.length === 10 || (n.length === 12 && /^\d{3,4}15/.test(n))) || IA_UNIDAD.test(t.slice(b)) || /=\s*$/.test(t.slice(0, a)) ? null : true; });
@@ -140,10 +143,10 @@ function iaAnalizar(texto, conSalud){
   iaBuscarNombres(t, sumar);
   /* una dirección puede llevar los datos con códigos («Mar%C3%ADa», «%2B549…»): se revisa ya leída y, si tiene algo, sale entera */
   web.forEach(([a, b]) => {
-    const u = t.slice(a, b); let d = u;
-    for (let i = 0; i < 3 && /%[0-9a-f]{2}|\+/i.test(d); i++) d = d.replace(/\+/g, " ").replace(/(?:%[0-9a-f]{2})+/gi, x => { try { return decodeURIComponent(x); } catch (e) { return " "; } });
-    if (d === u) return;
-    const D = iaAnalizar(d, conSalud).S; if (D.length) sumar({a, b, k:O, rep:"[enlace omitido]", duda:D.every(s => s.duda), web:true});
+    const u = t.slice(a, b), d = iaLeerCod(u), V = [d, d.replace(/\+/g, " ")].filter((x, i, L) => x !== u && L.indexOf(x) === i); if (!V.length) return;
+    /* un código adentro de otro se lee de nuevo; con más de tres vueltas, se pregunta */
+    const n = nivel || 0, D = n > 3 ? [{duda:true}] : V.flatMap(x => iaAnalizar(x, conSalud, n + 1).S);
+    if (D.length) sumar({a, b, k:O, rep:"[enlace omitido]", duda:D.every(x => x.duda), web:true});
   });
   /* salud: se saca si en la oración hay alguien del curso; si solo parece hablar de una persona, se pregunta */
   const nom = S.filter(s => s.k === "n"), parrafo = (a, b) => { const i = t.lastIndexOf("\n\n", a), f = t.indexOf("\n\n", b); return [Math.max(i, a - 300, 0), Math.min(f < 0 ? t.length : f, b + 300)]; };

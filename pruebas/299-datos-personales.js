@@ -18,9 +18,10 @@ const SACA = [
   ['Vive en calle González 1234', 'González|1234'], ['Vive en calle Bruno Paz 1234', 'Bruno|1234'], ['calle Bruno Paz 1234', 'Bruno|1234'], ['bruno.gonzalez@ejemplo.com', 'bruno|gonz|ejemplo'], ['Instagram @bruno.paz', 'bruno|paz'], ['Bruno tiene síndrome de González', 'Bruno|síndrome|González'],
   ['https://web.whatsapp.com/send?text=hola&phone=%2B5493815550101', '555'], ['https://wa.me/+5493815550101', '555'], ['https://ejemplo.com/?dni=45123456', '45123'], ['https://ejemplo.com/?tel=3815550101', '555'], ['https://ejemplo.com/ficha/Rosa', 'Rosa'],
   ['https://ejemplo.com/?tel=%2B5493815550101', '555'], ['https://ejemplo.com/Mar%C3%ADa%20Gonz%C3%A1lez', 'Mar|Gonz'], ['https://ejemplo.com/?n=Mar%25C3%25ADa+Gonz%25C3%25A1lez', 'Mar|Gonz'], ['https://ejemplo.com/?q=vive%20en%20calle%20Falsa%20123', 'Falsa'],
+  ['https://t.me/%2B5493815550101', '555'], ['https://t.me/+5493815550101', '555'], ['https://t.me/%252B5493815550101', '555'], ['HTTPS://EJEMPLO.COM/Mar%C3%ADa%20Gonz%C3%A1lez', 'Gonz'], ['www.ejemplo.com/Mar%C3%ADa_Gonz%C3%A1lez', 'Gonz'], ['ejemplo.com/Gonz%C3%A1lez%20P%C3%A9rez', 'Gonz'], ['ejemplo.com/?n=Mar%EDa%20Gonz%E1lez', 'Gonz'],
   ['https://ejemplo.com/?nacimiento=12/03/2011', '2011'], ['https://ejemplo.com/?instagram=@brunito11', 'brunito'], ['Vive en calle Falsa 1234 https://ejemplo.com/mapa', 'Falsa|1234']];
 /* textos de clase: ni se cambian ni se preguntan */
-const QUEDA = ['La velocidad de la luz es 300.000.000 m/s', 'Tucumán tiene 1.731.820 habitantes', 'La distancia es de 1500000 m', 'La Tierra está a 150.000.000 km del Sol', 'G = 66743000', 'Presión: 101325 Pa', 'La rosa tiene flores y espinas', 'La luna gira y la paz dura',
+const QUEDA = ['Un 20%50 y 35 % de humedad', 'https://es.wikipedia.org/wiki/Segunda_ley_de_la_termodin%C3%A1mica', 'La velocidad de la luz es 300.000.000 m/s', 'Tucumán tiene 1.731.820 habitantes', 'La distancia es de 1500000 m', 'La Tierra está a 150.000.000 km del Sol', 'G = 66743000', 'Presión: 101325 Pa', 'La rosa tiene flores y espinas', 'La luna gira y la paz dura',
   'Discapacidad visual y lentes: la óptica de los anteojos', 'La ceguera al color y los conos', 'El síndrome de Down es una trisomía del par 21', 'La diabetes es una enfermedad del metabolismo', 'El teléfono de emergencia es el 107', 'Línea 0800-222-1717', 'El sistema neurológico',
   'La campaña de San Martín', 'El 9 de Julio de 1816', 'Medición: 1500 2000 2500', 'ISBN 978-950-12-3456-7', 'https://www.educ.ar/recursos/45123456', 'https://es.wikipedia.org/wiki/Le%C3%ADes_de_Newton?a=1+2', 'El jaguar vive en la selva', 'el Sol y la Luna', 'Me da pena', 'Tel. y fax'];
 /* pueden ser una persona o no: se preguntan */
@@ -42,7 +43,7 @@ const DUDA = ['Medición: 3812 1500 2000', 'El dato es 1.234.567', 'El tratado d
       ok(await E(() => iaAnonimizar('Martín Peña faltó').texto === 'Estudiante 1 faltó'), 'también quien está dado de baja');
       ok(await E(() => iaAnonimizar('Bruno Paz y Ana Li. Bruno volvió.').texto === 'Estudiante 1 y Estudiante 2. Estudiante 1 volvió.'), 'cada uno conserva su número');
       ok(await E(() => { localStorage.setItem(PPI_KEY, JSON.stringify([{id:'a', v:{est:'Zubizarreta, Ulises'}}])); return iaAnonimizar('Ulises Zubizarreta faltó').texto; }) === 'Estudiante 1 faltó', 'también quien tiene PPI');
-      ok(await E(() => { const t = performance.now(); iaAnalizar(' tiene de y '.repeat(3000)); iaAnalizar('38 '.repeat(5000)); iaAnalizar('Vive en calle A' + ' b'.repeat(8000)); return performance.now() - t; }) < 1500, 'un texto muy largo no traba la pantalla');
+      ok(await E(() => { const t = performance.now(); iaAnalizar(' tiene de y '.repeat(3000)); iaAnalizar('38 '.repeat(5000)); iaAnalizar('a%25'.repeat(5000)); iaAnalizar('b'.repeat(50000)); iaAnalizar('Vive en calle A' + ' b'.repeat(8000)); return performance.now() - t; }) < 1500, 'un texto muy largo no traba la pantalla');
     }
     /* pedido a la IA con algo seguro y algo dudoso */
     await E(() => lpPedidosIA('adaptar', 'Bruno Paz trajo la tarea.\nRosa trajo la tarea.\nEl tratado de Paz se firmó.')); await W(200);
