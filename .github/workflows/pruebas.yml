@@ -1,0 +1,69 @@
+# Corre las pruebas de Lapacho (carpeta pruebas/) en cada pull request y en cada cambio de main.
+# Se reparten en cuatro equipos para que terminen antes. «Pruebas de Lapacho» junta el resultado:
+# es la que hay que pedir en la protección de main, así no importa en cuántas partes se dividan.
+name: Pruebas
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  parte:
+    name: Parte ${{ matrix.parte }} de 4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3, 4]
+    steps:
+      # Las acciones van con el código exacto de su versión: una etiqueta se puede cambiar, el código no
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Instalar Playwright y el navegador
+        working-directory: pruebas
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Correr las pruebas
+        working-directory: pruebas
+        env:
+          PARTE: ${{ matrix.parte }}/4
+          SALIDA: ${{ runner.temp }}/salida
+        run: node correr.js
+      - name: Guardar las salidas y capturas si algo falló
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: salida-parte-${{ matrix.parte }}
+          path: ${{ runner.temp }}/salida
+          retention-days: 7
+          if-no-files-found: ignore
+
+  resultado:
+    name: Pruebas de Lapacho
+    needs: parte
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Ver si pasaron las cuatro partes
+        env:
+          RESULTADO: ${{ needs.parte.result }}
+        run: |
+          echo "Resultado de las partes: $RESULTADO"
+          test "$RESULTADO" = success

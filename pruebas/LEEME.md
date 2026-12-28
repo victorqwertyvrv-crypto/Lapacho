@@ -17,6 +17,12 @@ Después:
 
 Al terminar dice cuántas pasaron, qué falló en las demás y en qué carpeta temporal quedaron las salidas y las capturas. Con `V=1 node correr.js notas` algunas guardan además fotos de cada pantalla. Usan el puerto 8803, que tiene que estar libre.
 
+## En GitHub
+
+Corren solas en cada pull request y en cada cambio de `main` (`.github/workflows/pruebas.yml`), repartidas en cuatro partes. El resultado se ve al pie del pull request, en «Pruebas de Lapacho». Si algo falla, el detalle está en la parte con la cruz roja y las salidas y capturas quedan una semana para descargar en «Artifacts». Una prueba nueva entra sola: no hay que anotarla en ningún lado.
+
+`PARTE=2/4 node correr.js` corre lo mismo que la segunda parte, y `SALIDA=carpeta` guarda ahí las salidas.
+
 ## Qué hay
 
 - `241-…` a `289-…`: una por pantalla o recorrido. El número es la versión en la que se rediseñó. Casi todas pasan por 320, 390, 760 y 1280 píxeles de ancho, en claro y en oscuro, y revisan la accesibilidad.
