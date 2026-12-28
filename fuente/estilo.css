@@ -2994,7 +2994,7 @@ details.sec[open] .sec-ic{background:var(--accent);color:var(--on-accent)}
 .ia-as>li:first-child{padding-top:0}
 #banco .ia-t{margin:0 0 6px;font-size:15px;overflow-wrap:anywhere}
 .ia-n{display:flex;align-items:center;gap:10px}
-.ia-n select,.ia-todas select{width:auto;max-width:100%;min-height:40px;font-size:15px;padding:6px 10px}
+.ia-n select,.ia-todas select{width:auto;min-width:0;max-width:100%;min-height:40px;font-size:15px;padding:6px 10px}
 .ia-todas{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px}
 .ia-resp .cur-bar{margin:12px 0}
 .ia-dl{margin:0;display:grid;gap:12px}

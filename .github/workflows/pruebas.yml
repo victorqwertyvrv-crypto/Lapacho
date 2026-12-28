@@ -36,9 +36,16 @@ jobs:
           package-manager-cache: false
       - name: Instalar Playwright y el navegador
         working-directory: pruebas
+        # A veces una descarga queda trabada: cada paso tiene un límite y se intenta hasta tres veces
         run: |
-          npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          insistir() { for i in 1 2 3; do "$@" && return; echo "Intento $i sin éxito: $1 $2 $3"; sleep 5; done; return 1; }
+          dependencias() {
+            sudo dpkg --configure -a
+            sudo env "PATH=$PATH" timeout -k 10 180 npx playwright install-deps chromium
+          }
+          insistir timeout -k 10 120 npm ci --no-audit --no-fund
+          insistir dependencias
+          insistir timeout -k 10 120 npx playwright install chromium
       - name: Correr las pruebas
         working-directory: pruebas
         env:
