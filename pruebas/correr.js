@@ -1,6 +1,7 @@
 // Corre las pruebas de Lapacho. Ver LEEME.md.
 //   node correr.js              todas
 //   node correr.js notas 246    las que tengan eso en el nombre
+//   PARTE=2/4 node correr.js    la segunda de cuatro partes (así se reparten en GitHub)
 const fs = require('fs'), http = require('http'), os = require('os'), path = require('path');
 const { spawn } = require('child_process');
 
@@ -20,8 +21,13 @@ const servidor = http.createServer((q, r) => {
 const pedidas = process.argv.slice(2);
 const pruebas = fs.readdirSync(__dirname).filter(f => f.endsWith('.js') && f !== 'correr.js' && (!pedidas.length || pedidas.some(p => f.includes(p)))).sort();
 /* Unas pocas prueban un solo ancho por vez: se corren una vez por cada uno */
-const trabajos = pruebas.flatMap(f => fs.readFileSync(path.join(__dirname, f), 'utf8').includes('const w=+process.env.W') ? [390, 320, 760, 1280].map(w => ({f, w})) : [{f}]);
-const salida = fs.mkdtempSync(path.join(os.tmpdir(), 'lapacho-pruebas-'));
+const todos = pruebas.flatMap(f => fs.readFileSync(path.join(__dirname, f), 'utf8').includes('const w=+process.env.W') ? [390, 320, 760, 1280].map(w => ({f, w})) : [{f}]);
+/* Se reparten salteadas, así cada parte lleva algunas de las largas */
+const [parte, partes] = (process.env.PARTE || '1/1').split('/').map(Number);
+if (!(Number.isInteger(parte) && Number.isInteger(partes) && parte >= 1 && parte <= partes)) { console.error('PARTE se escribe así: 2/4'); process.exit(1); }
+const trabajos = todos.filter((t, i) => i % partes === parte - 1);
+if (process.env.SALIDA) fs.mkdirSync(process.env.SALIDA, {recursive:true});
+const salida = process.env.SALIDA || fs.mkdtempSync(path.join(os.tmpdir(), 'lapacho-pruebas-'));
 
 function correr({f, w}) {
   return new Promise(listo => {
