@@ -9,15 +9,14 @@
    Al cambiar la versión: también las marcas de fuente/pagina.html, PDFJS_VER en fuente/programa/220-…, ARCHIVOS y VERSION
    en sw.js y lib/LICENCIAS.txt. */
 const { execFileSync } = require('child_process');
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), path = require('path');
 const VER = '4.10.38', ESBUILD = '0.28.2', OBJETIVO = ['es2020', 'chrome80', 'firefox78'];
 const NOMBRES = {lib: `pdf-${VER}.min.js`, worker: `pdf.worker-${VER}.min.js`};
 
 function cambiar(s, de, a){ if (s.split(de).length !== 2) throw new Error('pdf.js cambió por dentro; revisar en preparar_pdfjs.js: ' + de.slice(0, 60)); return s.replace(de, () => a); }
 function preparar(destino){
-  const dir = path.join(os.tmpdir(), `lapacho-pdfjs-${VER}-${ESBUILD}`);
+  const dir = require('./carpeta_propia.js')(`pdfjs-${VER}-${ESBUILD}`);
   if (!fs.existsSync(path.join(dir, 'listo'))){
-    fs.mkdirSync(dir, {recursive: true});
     execFileSync('npm', ['install', '--prefix', dir, '--no-save', '--omit=optional', '--ignore-scripts', '--silent', '--no-package-lock', `pdfjs-dist@${VER}`], {stdio: 'pipe'});
     execFileSync('npm', ['install', '--prefix', path.join(dir, 'esbuild'), '--no-save', '--silent', '--no-package-lock', `esbuild@${ESBUILD}`], {stdio: 'pipe'});
     fs.writeFileSync(path.join(dir, 'listo'), '');

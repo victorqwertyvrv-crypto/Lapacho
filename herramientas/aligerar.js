@@ -30,10 +30,9 @@ const NOMBRE_PERMITIDO = /(Olegario V[ií]ctor Andrade|Lucio V[ií]ctor Mansilla
 const VERSIONES = {terser: '5.51.4', acorn: '8.19.2', lightningcss: '1.33.0'};
 
 function modulos(){
-  const n = Object.keys(VERSIONES), dir = path.join(os.tmpdir(), 'lapacho-aligerar-' + n.map(k => VERSIONES[k]).join('-'));
+  const n = Object.keys(VERSIONES), dir = require('./carpeta_propia.js')('aligerar-' + n.map(k => VERSIONES[k]).join('-'));
   const pedir = () => Object.fromEntries(n.map(k => [k, require(path.join(dir, 'node_modules', k))]));
   try { return pedir(); } catch (e) {}
-  fs.mkdirSync(dir, {recursive: true});
   execSync('npm init -y >/dev/null && npm install --silent --no-audit --no-fund ' + n.map(k => `${k}@${VERSIONES[k]}`).join(' '), {cwd: dir, stdio: 'inherit', shell: '/bin/sh'});
   return pedir();
 }
