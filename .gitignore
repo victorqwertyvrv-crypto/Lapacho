@@ -30,4 +30,3 @@ graphify-out/
 
 # Pruebas: las librerías se instalan en cada equipo
 pruebas/node_modules/
-pruebas/package-lock.json
