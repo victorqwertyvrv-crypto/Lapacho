@@ -114,18 +114,18 @@ function iaBuscarNombres(t, sumar){
 function iaAnalizar(texto, conSalud){
   const t = String(texto == null ? "" : texto).normalize("NFC"), S = [], web = []; let m;
   const urls = /https?:\/\/[^\s<>«»"]+/g; while ((m = urls.exec(t))) web.push([m.index, m.index + m[0].length]);
-  /* dentro de una dirección solo se pasan por alto los números sueltos y lo dudoso: un correo, un WhatsApp o un nombre se sacan igual */
-  const sumar = s => { if (s.web || (s.k === "n" && !s.duda) || !web.some(u => s.a < u[1] && s.b > u[0])) S.push(s); };
+  /* dentro de una dirección solo se pasan por alto los números y usuarios sin nada que diga de quién son */
+  const sumar = s => { if (s.web || s.k === "n" || !web.some(u => s.a < u[1] && s.b > u[0])) S.push(s); };
   /* cada búsqueda: el grupo 1 es lo que va antes y queda; el 2, lo que se saca */
   const pasar = (re, k, rep, duda, web) => { re.lastIndex = 0; let q; while ((q = re.exec(t))){ const a = q.index + (q[1] || "").length, b = a + q[2].length; if (b <= a){ re.lastIndex = Math.max(re.lastIndex, q.index + 1); continue; } const d = typeof duda === "function" ? duda(a, b, q) : duda; if (d !== null) sumar({a, b, k, rep, duda:!!d, web}); re.lastIndex = Math.max(b, q.index + 1); } };
   const O = "o", doc = "[documento omitido]", tel = "[teléfono omitido]", dom = "[domicilio omitido]", red = "[usuario omitido]", nac = "[fecha de nacimiento omitida]";
   const F = "(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}|\\d{1,2}\\s+de\\s+\\p{L}+\\s+(?:de|del)\\s+(?:19[89]\\d|20\\d\\d))";
   IA_MAIL.lastIndex = 0; while ((m = IA_MAIL.exec(t))) sumar({a:m.index, b:m.index + m[0].length, k:O, rep:"[correo omitido]", web:true});
-  pasar(/((?:wa\.me|api\.whatsapp\.com\/send\?phone=)\/?)(\d{8,15})/g, O, tel, false, true);
-  pasar(/((?:^|[^\p{L}\d])(?:d\.?n\.?i\.?|documento|doc\.?|libreta c[ií]vica|c\.?u\.?i\.?[lt]\.?)[^\d\n\p{L}]{0,6}(?:n[°ºo.]*\s*)?)(\d[\d. \-]{5,13}\d)(?!\d)/giu, O, doc, false);
+  pasar(/((?:wa\.me\/|whatsapp\.com\/[^\s]{0,200}?phone=)(?:\+|%2B)?)(\d{8,15})/gi, O, tel, false, true);
+  pasar(/((?:^|[^\p{L}\d])(?:d\.?n\.?i\.?|documento|doc\.?|libreta c[ií]vica|c\.?u\.?i\.?[lt]\.?)[^\d\n\p{L}]{0,6}(?:n[°ºo.]*\s*)?)(\d[\d. \-]{5,13}\d)(?!\d)/giu, O, doc, false, true);
   pasar(/(^|[^\d.,\/-])((?:20|23|24|27)[-. ]\d{2}\.?\d{3}\.?\d{3}[-. ]\d|(?:20|23|24|27)\d{9})(?![\d\/])/g, O, doc, (a, b) => IA_UNIDAD.test(t.slice(b)) ? null : false);
-  pasar(/((?:^|[^\p{L}\d])(?:tel(?:[eé]fono)?s?|cel(?:ular)?(?:es)?|whats?app|wsp|wpp|llam(?:ar|alo|ala)|contacto)[^\d\n(+]{0,18})(\+?\(?\d[\d ()\-]{5,18}\d)(?!\d)/giu, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, ""); return n.length < 7 || /^08\d0/.test(n) || IA_UNIDAD.test(t.slice(b)) ? null : false; });
-  pasar(/(^|[^\d.,\/])(\+54[\d ()\-]{8,18}\d)(?!\d)/g, O, tel, false);
+  pasar(/((?:^|[^\p{L}\d])(?:tel(?:[eé]fono)?s?|cel(?:ular)?(?:es)?|whats?app|wsp|wpp|llam(?:ar|alo|ala)|contacto)[^\d\n(+]{0,18})(\+?\(?\d[\d ()\-]{5,18}\d)(?!\d)/giu, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, ""); return n.length < 7 || /^08\d0/.test(n) || IA_UNIDAD.test(t.slice(b)) ? null : false; }, true);
+  pasar(/(^|[^\d.,\/])(\+54[\d ()\-]{8,18}\d)(?!\d)/g, O, tel, false, true);
   pasar(/(^|[^\d.,\/-])(\(?0?(?:381|386\d|389\d|11)\)?[ \-]?(?:15[ \-]?)?\d{3,4}[ \-]?\d{3,4})(?![\d.,\/]\d|\d)/g, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, "").replace(/^0/, ""); return !(n.length === 10 || (n.length === 12 && /^(?:11|381|386\d|389\d)15/.test(n))) || IA_UNIDAD.test(t.slice(b)) ? null : false; });
   /* con la característica de otra provincia se pregunta */
   pasar(/(^|[^\d.,\/\-+$])(\(?0?[23]\d{2,3}\)?[ \-]?(?:15[ \-]?)?\d{2,4}[ \-]?\d{4})(?![\d\/]|[.,\-]\d)/g, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, "").replace(/^0/, ""); return !(n.length === 10 || (n.length === 12 && /^\d{3,4}15/.test(n))) || IA_UNIDAD.test(t.slice(b)) || /=\s*$/.test(t.slice(0, a)) ? null : true; });
@@ -152,9 +152,15 @@ function iaAnalizar(texto, conSalud){
     return IA_DE_ALGUIEN.test(t.slice(i, a)) || IA_PERSONA.test(t.slice(i, f)) ? true : null;
   });
   if (conSalud !== false){ salud(iaBorde(IA_SIGLAS, "gu"), true); salud(iaBorde(`${IA_SALUD_T}|certificado [uú]nico de discapacidad`, "giu"), false); }
-  /* donde dos se pisan gana lo seguro; después, un nombre, y después, lo más largo */
-  S.sort((p, q) => p.duda - q.duda || (q.k === "n") - (p.k === "n") || (q.b - q.a) - (p.b - p.a));
-  const R = []; S.forEach(s => { if (!R.some(r => s.a < r.b && s.b > r.a)) R.push(s); });
+  /* Donde dos se pisan gana lo seguro y, después, lo más largo. Lo que sobresale del otro no se pierde: si los dos son
+     seguros se saca junto, y si uno es dudoso, lo que sobra se pregunta. Así «calle González 1234» no deja el número */
+  S.sort((p, q) => p.duda - q.duda || (q.b - q.a) - (p.b - p.a));
+  const R = [], poner = s => {
+    const r = R.find(x => s.a < x.b && s.b > x.a); if (!r){ R.push(s); return; }
+    if (s.a >= r.a && s.b <= r.b) return;
+    [[s.a, Math.min(s.b, r.a)], [Math.max(s.a, r.b), s.b]].forEach(([a, b]) => { if (b > a && /[\p{L}\p{N}]/u.test(t.slice(a, b))) poner({...s, a, b, resto:1}); });
+  };
+  S.forEach(poner);
   R.sort((p, q) => p.a - q.a);
   R.forEach(s => { if (!s.duda) return; s.w = t.slice(s.a, s.b).replace(/\s+/g, " "); const c = iaContexto(t, s.a, s.b); s.i = c[0]; s.f = c[1]; s.clave = norm(`${s.k}|${c[0]}|${s.w}|${c[1]}`); });
   return {t, S:R};
