@@ -721,7 +721,7 @@ function cgCamposTipoV90(S){
   const t = S.tipo;
   if (t === "tabla") return `${cgCampo("cols", "Columnas (separadas por punto y coma)", cgIn("cols", (S.cols || ["Tiempo (s)", "Posición (m)"]).join("; ")))}
     ${cgCampo("datos", "Datos (opcional): un renglón por fila, valores separados por espacio, tab o punto y coma", `<textarea id="cgx-datos" rows="4" placeholder="0  0&#10;1  2,1&#10;2  3,9">${esc(S.texto || "")}</textarea>`)}
-    ${cgCampo("nfilas", "Filas en total (las que falten quedan vacías para completar)", `<input id="cgx-nfilas" type="number" min="0" max="30" inputmode="numeric" value="${S.nfilas ?? 8}">`)}`;
+    ${cgCampo("nfilas", "Filas en total (las que falten quedan vacías para completar)", `<input id="cgx-nfilas" type="number" min="0" max="30" inputmode="numeric" value="${esc(S.nfilas ?? 8)}">`)}`;
   if (t === "cuadro") return `${cgCampo("ccols", "Columnas (separadas por punto y coma)", cgIn("ccols", S.ccols ?? "Conductores; Aislantes"))}
     ${cgCampo("cfilas", "Filas: una por renglón", `<textarea id="cgx-cfilas" rows="4">${esc(S.cfilas ?? "Qué son\nEjemplos\nUsos")}</textarea>`)}
     <div class="cgx-2">${cgCampo("esquina", "Texto de la esquina (opcional)", cgIn("esquina", S.esquina || ""))}${cgCampo("calto", "Renglones para escribir en cada celda", `<input id="cgx-calto" type="number" min="1" max="5" inputmode="numeric" value="${esc(S.calto ?? "2")}">`)}</div>`;

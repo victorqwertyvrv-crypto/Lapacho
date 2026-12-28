@@ -562,7 +562,7 @@ function ixRpMarca(){
   const old = svg.querySelector("#ix-rp-asas"); if (old) old.remove();
   const L = ((IX.spec && IX.spec.extra) || []).filter(r => r && ixVeExtras(IX.spec)); if (!L.length) return;
   const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("id", "ix-rp-asas");
-  g.innerHTML = L.map(r => [r.ax != null ? `<circle cx="${r.ax}" cy="${r.ay}" r="6" fill="#ffffff" stroke="#b83c74" stroke-width="2"/>` : "", (r.f === "cota" || r.f === "zona") ? `<circle cx="${r.x}" cy="${r.y}" r="6" fill="#ffffff" stroke="#b83c74" stroke-width="2"/>` : ""].join("")).join("");
+  g.innerHTML = L.map(r => [r.ax != null ? `<circle cx="${+r.ax || 0}" cy="${+r.ay || 0}" r="6" fill="#ffffff" stroke="#b83c74" stroke-width="2"/>` : "", (r.f === "cota" || r.f === "zona") ? `<circle cx="${+r.x || 0}" cy="${+r.y || 0}" r="6" fill="#ffffff" stroke="#b83c74" stroke-width="2"/>` : ""].join("")).join("");
   svg.appendChild(g);
 }
 
