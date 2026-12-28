@@ -80,7 +80,7 @@ function napSugeridosV143(materia, anio, pesos, max, anual){
     const D = m && napDe(materia, anio);
     if (!D) return R;
     const out = [];
-    m[2].forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    m[2].forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false, cur:true}); })));
     if (!out.length) return R;
     return [...out, ...(R || []).filter(x => x.gen)];
   } catch (e) { logSilencioso(e); return R; }
@@ -297,7 +297,7 @@ function napSugeridosV144(materia, anio, pesos, max, anual){
     const D = m && napDe(materia, anio);
     if (!D) return R;
     const out = [];
-    m[2].forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    m[2].forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false, cur:true}); })));
     return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
   } catch (e) { logSilencioso(e); return R; }
 }
@@ -704,7 +704,7 @@ function napSugeridosV145(materia, anio, pesos, max, anual){
     const T = lenTema144(), D = T && napDe(materia, anio);
     if (!D) return R;
     const out = [];
-    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false, cur:true}); })));
     return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
   } catch (e) { logSilencioso(e); return R; }
 }

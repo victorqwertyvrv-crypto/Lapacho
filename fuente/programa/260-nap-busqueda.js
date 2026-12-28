@@ -63,6 +63,7 @@ function napAuto(ctx, contTxt){
   const anual = state.modo === "anual";
   const pesos = pesosDe([[ctx.tema, 3], [(anual ? ((CURRICULUM[ctx.materia] || {})[ctx.anio] || []) : (ctx.saberes || [])).join(" "), 1], [contTxt || "", 1]]);
   if (!pesos.size && state.modo !== "anual") return "";
+  if (String(ctx.tema || "").trim()) pesos.del300 = {tema:ctx.tema, saberes:ctx.saberes || [], manual:!!state.saberesSel};
   const L = napSugeridos(ctx.materia, ctx.anio, pesos, state.modo === "anual" ? 6 : 3, state.modo === "anual");
   return toList(L.map(x => napLinea(x.eje, x.t)));
 }
@@ -80,7 +81,7 @@ function renderNapV43(){
   const plano = []; D.grupos.forEach(g => g.items.forEach(it => plano.push({eje:g.eje, t:it.t, i:k++})));
   const on = plano.filter(x => napEnTexto(txt, x.t)), total = plano.length;
   const chip = x => `<button type="button" class="chip chip-sm" data-nap="${esc(x.i)}" aria-pressed="${napEnTexto(txt, x.t)}">${esc(x.t)}</button>`;
-  box.innerHTML = `${D.nota ? `<p class="hint">${esc(D.nota)}</p>` : ""}<p class="hint">${on.length ? (state.edited.nap ? "Elegidos a mano." : "Marcados según el tema y los saberes.") + " Tocá para quitar." : "Escribí el tema o elegí los NAP de la lista."}</p>
+  box.innerHTML = `${D.nota ? `<p class="hint">${esc(D.nota)}</p>` : ""}<p class="hint">${on.length ? (state.edited.nap ? "Elegidos a mano." : (on.every(x => naptGeneral(x.eje)) && !legado300(val("tema")) ? "Ningún NAP de este año nombra tu tema. Quedaron marcados los generales del área." : "Marcados según el tema y los saberes.")) + " Tocá para quitar." : napAviso300(on)}</p>
     ${on.length ? `<div class="chips">${on.map(chip).join("")}</div>` : ""}
     <details class="cur-sub nap-todos"${NAP_ABIERTO ? " open" : ""}><summary>Ver los ${total} NAP de ${esc(anioSec(anio) || "este año")}</summary>${D.grupos.map(g => `<div class="nap-g"><span class="nap-eje">${esc(g.eje)}</span><div class="chips">${plano.filter(x => x.eje === g.eje).map(chip).join("")}</div></div>`).join("")}</details>${fuente}`;
   box.querySelector(".nap-todos").addEventListener("toggle", e => { NAP_ABIERTO = e.target.open; });

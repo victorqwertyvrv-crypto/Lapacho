@@ -14,7 +14,7 @@ function aplicarV146(saved){
 }
 function his145(){ try { return mat136(val("materia")) === "historia" && !legado145(val("tema")); } catch (e) { return false; } }
 function hisTema145(){
-  try { const a = anio143(), tn = temaN143(val("tema")); return HIS145.find(x => x.a.includes(a) && x.k.test(tn)) || null; }
+  try { const a = anio143(), tn = temaN143(val("tema")); return HIS145.find(x => x.a.includes(a) && x.k.test(tn) && !(x.n300 && legado300(val("tema")))) || null; }
   catch (e) { logSilencioso(e); return null; }
 }
 
@@ -294,7 +294,7 @@ function napSugeridosV146(materia, anio, pesos, max, anual){
     const T = hisTema145(), D = T && napDe(materia, anio);
     if (!D) return R;
     const out = [];
-    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false, cur:true}); })));
     return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
   } catch (e) { logSilencioso(e); return R; }
 }
@@ -737,7 +737,7 @@ function napSugeridosV148(materia, anio, pesos, max, anual){
     const T = etiTema146(), D = T && napDe(materia, anio);
     if (!D) return R;
     const out = [];
-    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false, cur:true}); })));
     return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
   } catch (e) { logSilencioso(e); return R; }
 }
@@ -870,6 +870,7 @@ function fxDelTema(){
   try { return eti146() || sinFisica146() ? [] : L; } catch (e) { logSilencioso(e); return L; }
 }
 function initV146(){
+  initV300();
   try {
     FIG146.forEach(f => { if (!FIG_TEMA.some(x => x.id === f.id)) FIG_TEMA.push(f); });
     if (NAP_AREAS.fe && !NAP_AREAS.fe.cb1){

@@ -1,4 +1,7 @@
 const NOVEDADES = [
+  {id:"2026-12-28-mejoras300", fecha:"2026-12-28", items:["Los NAP que sugiere Lapacho ahora nombran tu tema: «Revolución de Mayo» ya no cita la Guerra Fría. Si ninguno corresponde, te lo dice y los elegís de la lista.",
+    "Revolución de Mayo, Operativo Independencia, Revolución Industrial, los derechos, el Chagas y el cambio climático en Química empiezan con una situación propia. Antes algunos abrían con la de otro tema.",
+    "Tus planificaciones guardadas quedan como estaban."]},
   {id:"2026-12-28-mejoras299", fecha:"2026-12-28", items:["Antes de armar un pedido para la IA, un enlace para un colega o una práctica por QR, Lapacho reconoce mejor los nombres de tus estudiantes: en cualquier orden, sin tildes, solo el nombre o abreviados. También saca domicilios, fechas de nacimiento y más datos de salud.",
     "Si no sabe si algo es de un estudiante, como «Rosa» o «Victoria», te lo muestra marcado y decidís vos. Ya no cambia palabras de la clase, como «teléfono». Igual revisá el texto antes de mandarlo: puede escaparse algún dato."]},
   {id:"2026-12-28-mejoras298", fecha:"2026-12-28", items:["En «IA en el aula», la lista para elegir el nivel ya no se sale del renglón en celulares angostos."]},
