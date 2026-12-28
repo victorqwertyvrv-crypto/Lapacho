@@ -213,7 +213,9 @@ function fiMotor(){
 }
 async function fiLeerUna(x, n){
   const w = await fiMotor(); if (n !== FI.n) return;
-  const r = await w.recognize(x.f), d = r.data || {};
+  /* el archivo se abre acá: si lo abre la librería y mientras tanto se para o se cierra, le habla a un lector ya apagado */
+  const b = new Uint8Array(await x.f.arrayBuffer()); if (n !== FI.n) return;
+  const r = await w.recognize(b), d = r.data || {};
   x.txt = d.text || ""; x.conf = d.confidence || 0;
   x.pal = (d.words || []).filter(w => w.bbox && /[a-z0-9]/i.test(norm(w.text))).map(w => ({t:w.text, b:w.bbox}));
 }

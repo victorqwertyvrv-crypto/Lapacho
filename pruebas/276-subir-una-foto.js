@@ -47,6 +47,9 @@ await p.setInputFiles('#fi-file',{name:'IMG_1.heic',mimeType:'image/heic',buffer
 await p.setInputFiles('#fi-file',F('curso'));await W(250);await ev(()=>cerrarDialogo('fotoia'));await W(1500);ok(await ev(()=>!FI.lee),'corta al cerrar');await ev(()=>abrirFotoIA());await listo();ok(/120 horas y la resolución 1234\/5/.test(await T()),'retoma '+(await T()).slice(0,200));await ax('curso');await click('[data-fi="ir"]');await W(400);ok(await ev(()=>$('capac').open&&CP.chk.horas===120&&CP.chk.res==='1234/5'),'capac');await ev(()=>cerrarDialogo('capac'));
 // parar
 await ev(()=>abrirFotoIA());await p.setInputFiles('#fi-file',[F('programa'),F('girada')]);await click('[data-fi="parar"]');await W(300);ok(/No reconocí|Programa/.test(await T()),'parar');await ev(()=>{fiVaciar();cerrarDialogo('fotoia')});
+// parar justo cuando se está abriendo el archivo para mandarlo al lector: antes daba un error
+await ev(()=>{window.R0=FileReader.prototype.readAsArrayBuffer;window.B0=Blob.prototype.arrayBuffer;window.ABRE=0;FileReader.prototype.readAsArrayBuffer=function(b){ABRE++;setTimeout(()=>R0.call(this,b),700)};Blob.prototype.arrayBuffer=async function(){ABRE++;await new Promise(r=>setTimeout(r,700));return B0.call(this)};abrirFotoIA()});
+await p.setInputFiles('#fi-file',F('curso'));await p.waitForFunction(()=>window.ABRE>0&&FI.w,null,{timeout:30000});await W(200);await click('[data-fi="parar"]');await W(1100);ok(await ev(()=>!FI.w&&!FI.lee),'para al abrir');await ev(()=>{FileReader.prototype.readAsArrayBuffer=R0;Blob.prototype.arrayBuffer=B0;fiVaciar();cerrarDialogo('fotoia')});
 }else{
 // evaluaciones, desde el inicio: elige el curso por los nombres
 await ev(()=>abrirFotoIA());await p.setInputFiles('#fi-file',[F('eval1'),F('eval2'),F('pizarron')]);await listo();

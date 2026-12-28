@@ -1,4 +1,7 @@
 const NOVEDADES = [
+  {id:"2026-12-28-mejoras301", fecha:"2026-12-28", items:["Historia y Ética: se revisaron los datos de las situaciones de inicio con leyes, documentos de la época y publicaciones oficiales, y se corrigieron los que estaban mal (la demolición de la Casa Histórica, el voto a los 16, la elección de 1916, el traslado de los quilmes…).",
+    "Seis temas que empezaban con una escena inventada ahora empiezan con una ley, un decreto o una guía oficial. Los casos que siguen siendo ficción lo dicen.",
+    "Las planificaciones que ya tenías guardadas no cambian."]},
   {id:"2026-12-28-mejoras300", fecha:"2026-12-28", items:["Los NAP que sugiere Lapacho ahora nombran tu tema: «Revolución de Mayo» ya no cita la Guerra Fría. Si ninguno corresponde, te lo dice y los elegís de la lista.",
     "Revolución de Mayo, Operativo Independencia, Revolución Industrial, los derechos, el Chagas y el cambio climático en Química empiezan con una situación propia. Antes algunos abrían con la de otro tema.",
     "Tus planificaciones guardadas quedan como estaban."]},
