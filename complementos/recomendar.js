@@ -36,7 +36,8 @@
   /* ---------- instalar ---------- */
   let pedido = null;
   const instalada = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch (e) { return false; } };
-  const esIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent || "") && !/CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent || "");
+  /* La página también reconoce los iPad que se presentan como una Mac, y no lo ofrece dentro de Claude */
+  const esIOS = () => { try { return typeof iosSuelto === "function" ? !!iosSuelto() : /iPhone|iPad|iPod/i.test(navigator.userAgent || ""); } catch (e) { return false; } };
   const puedeInstalar = () => !instalada() && (!!pedido || esIOS());
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedido = e; pintarInstalar(); });
   window.addEventListener("appinstalled", () => { pedido = null; pintarInstalar(); aviso("Lapacho quedó instalada. La encontrás entre tus aplicaciones."); });
@@ -46,7 +47,7 @@
       try { await p.prompt(); const r = await p.userChoice; if (r && r.outcome !== "accepted") pedido = p; } catch (e) { pedido = p; }
       pintarInstalar(); return;
     }
-    if (esIOS()){ aviso("En el iPhone o el iPad: tocá el botón Compartir de Safari y después «Agregar a inicio»."); return; }
+    if (esIOS()){ try { if (typeof iosMostrar === "function" && iosMostrar()) return; } catch (e) {} aviso("En el iPhone o el iPad: tocá el botón Compartir de Safari y después «Agregar a inicio». Antes guardá una copia: ahí Lapacho arranca vacío."); return; }
     aviso("Este navegador no ofrece instalarla. Abrí Lapacho en Chrome y buscá «Instalar aplicación» en el menú de los tres puntos.");
   }
   function pintarInstalar(){

@@ -25,6 +25,7 @@ Al terminar dice cuántas pasaron, qué falló en las demás y en qué carpeta t
 - `permisos-de-la-pagina`: qué programas de otros sitios puede cargar.
 - `sin-conexion`: abrir sin señal y actualizar con la descarga cortada.
 - `293-pin-y-nombres`: con PIN, «Hoy» no nombra a ningún estudiante hasta ingresarlo.
+- `294-iphone`: el aviso y los pasos para iPhone y iPad. Imita los equipos con Chromium: no reemplaza probarlo en uno de verdad.
 - `comun/`: lo que comparten varias.
 
 ## Al cambiar Lapacho
