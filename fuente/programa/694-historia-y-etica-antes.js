@@ -72,3 +72,9 @@ const ANTES301 = Object.assign({}, {
     q:"¿Eso es hacer política? ¿Qué diferencia hay entre un partido político, un sindicato y una organización social? ¿Por qué la gente se organiza?",
     de:{0:"Se analiza el caso del comedor: cómo empezó, qué hace hoy, con quién se relaciona y qué reclama."}}
 });
+/* Versión 302: la pregunta del Éxodo Jujeño decía que «no dejó nada»; así queda en lo guardado hasta la 301 */
+function preguntaAntes302(T){
+  try { if (T.e === "exodo" && state.leg302 && state.leg302 === claveLeg131(mat136(val("materia")), val("anio"), val("tema"))) return "¿Por qué el pueblo se fue y no dejó nada?"; }
+  catch (e) { logSilencioso(e); }
+  return T.q;
+}

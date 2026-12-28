@@ -365,7 +365,7 @@ function legado153(tema){
 }
 /* la bibliografía sugerida, sin tocar, se reconoce al reabrir: antes quedaba como editada y no seguía al tema */
 const bibAuto227 = () => { const el = $("bibliografia"); return !!(el && el.value.trim() && !state.edited.bibliografia && el.value === state.bibSug); };
-function foto(){ const f = fotoV153(); if (bibAuto227()) f.bibAuto = 1; f.r153 = 1; f.leg153 = state.leg153 || ""; f.r206 = 1; f.leg206 = state.leg206 || ""; f.r300 = 1; f.leg300 = state.leg300 || ""; f.r301 = 1; f.leg301 = state.leg301 || ""; return f; }
+function foto(){ const f = fotoV153(); if (bibAuto227()) f.bibAuto = 1; f.r153 = 1; f.leg153 = state.leg153 || ""; f.r206 = 1; f.leg206 = state.leg206 || ""; f.r300 = 1; f.leg300 = state.leg300 || ""; f.r301 = 1; f.leg301 = state.leg301 || ""; f.r302 = 1; f.leg302 = state.leg302 || ""; return f; }
 function aplicar(saved){
   /* las guardadas antes de la versión 206 conservan su texto (complementos/planificar.js) */
   state.bibSug = saved && saved.v && saved.bibAuto ? saved.v.bibliografia : undefined;
@@ -374,6 +374,7 @@ function aplicar(saved){
   state.leg300 = saved && saved.v ? (saved.r300 ? (saved.leg300 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   /* las guardadas antes de la versión 301 conservan las fuentes de Historia y Ética que tenían (694-historia-y-etica-antes.js) */
   state.leg301 = saved && saved.v ? (saved.r301 ? (saved.leg301 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  state.leg302 = saved && saved.v ? (saved.r302 ? (saved.leg302 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   state.leg153 = saved && saved.v ? (saved.r153 ? (saved.leg153 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV153(saved);
 }
@@ -787,7 +788,7 @@ const FIG153 = [
     const P = [["Agroexportador", "1880-1930", "carnes y granos", "para Europa"], ["Industrialización", "1930-1976", "sustitución de", "importaciones"], ["Apertura", "1976-2001", "deuda, finanzas,", "convertibilidad"], ["Desde 2002", "crisis, recuperación", "y debates sobre", "el modelo"]];
     let o = ""; P.forEach((L, i) => { const [f, k] = k153(i); o += c148(30 + i * 185, 66, 175, 170, f, k, L, {fs:14, b1:1}); });
     o += eje148(272, 30, 770); ["1880", "1930", "1976", "2002"].forEach((y, i) => { const x = 30 + i * 185; o += `<line x1="${x}" y1="262" x2="${x}" y2="282" stroke="${FT_TINTA}" stroke-width="2"/>` + ftT(x + 4, 300, y, {fs:13, b:true}); });
-    o += c148(30, 320, 740, 96, HIS_CLARO.naranja, FT_NARANJA, ["Tucumán", "los ingenios azucareros crecieron con el mercado interno", "1966: cierre de once ingenios y miles de puestos de trabajo perdidos"], {fs:14, b1:1});
+    o += c148(30, 320, 740, 96, HIS_CLARO.naranja, FT_NARANJA, ["Tucumán", "los ingenios azucareros crecieron con el mercado interno", "1966-1968: cierran once ingenios y se pierden miles de puestos de trabajo"], {fs:14, b1:1});
     return pie148(t148(o, "Modelos económicos argentinos"), "En cada modelo, unos sectores ganan y otros pierden."); }},
   {id:"eco153-comercio", mat:"economia", t:"Comercio internacional: cadena global y balanza comercial", svg:() => {
     let o = fila148([[["Diseño", "EE. UU."], ...k153(0)], [["Caucho", "Malasia"], ...k153(1)], [["Fábrica", "Vietnam"], ...k153(2)], [["Venta", "plataforma", "de China"], ...k153(3)], [["Compra", "Tucumán"], ...k153(5)]], 66, 96, true);

@@ -1,4 +1,7 @@
 const NOVEDADES = [
+  {id:"2026-12-28-mejoras302", fecha:"2026-12-28", items:["Historia: se corrigieron con documentos las escenas del Éxodo Jujeño, la Batalla de Tucumán y el Cruce de los Andes, y las fechas del cierre de ingenios, el censo de 1914 y las leyes de impunidad.",
+    "La lámina del Éxodo trae dos versiones que no coinciden, para compararlas en clase.",
+    "Las planificaciones y las figuras que ya tenías guardadas no cambian."]},
   {id:"2026-12-28-mejoras301", fecha:"2026-12-28", items:["Historia y Ética: se revisaron los datos de las situaciones de inicio con leyes, documentos de la época y publicaciones oficiales, y se corrigieron los que estaban mal (la demolición de la Casa Histórica, el voto a los 16, la elección de 1916, el traslado de los quilmes…).",
     "Seis temas que empezaban con una escena inventada ahora empiezan con una ley, un decreto o una guía oficial. Los casos que siguen siendo ficción lo dicen.",
     "Las planificaciones que ya tenías guardadas no cambian."]},
