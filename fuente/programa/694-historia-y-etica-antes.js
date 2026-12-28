@@ -11,7 +11,7 @@ function legado301(tema){
 }
 function antes301(T){
   const A = T && T.v301 && ANTES301[T.v301];
-  if (!A || !legado301(val("tema"))) return T;
+  if (!A || !legado301(val("tema"))) return antes303(T);
   const o = {...T};
   Object.entries(A).forEach(([k, v]) => { o[k] = Array.isArray(T[k]) ? T[k].map((x, i) => v[i] || x) : v; });
   return o;
@@ -72,6 +72,12 @@ const ANTES301 = Object.assign({}, {
     q:"¿Eso es hacer política? ¿Qué diferencia hay entre un partido político, un sindicato y una organización social? ¿Por qué la gente se organiza?",
     de:{0:"Se analiza el caso del comedor: cómo empezó, qué hace hoy, con quién se relaciona y qué reclama."}}
 });
+/* Versión 303: «votaron por primera vez en 1951» pasó a decir que fue en una elección nacional; así queda en lo guardado hasta la 302 */
+function antes303(T){
+  try { if (T && T.v301 === "voto1916" && state.leg303 && state.leg303 === claveLeg131(mat136(val("materia")), val("anio"), val("tema"))) return {...T, f:T.f.replace("por primera vez en una elección nacional en 1951", "por primera vez en 1951")}; }
+  catch (e) { logSilencioso(e); }
+  return T;
+}
 /* Versión 302: la pregunta del Éxodo Jujeño decía que «no dejó nada»; así queda en lo guardado hasta la 301 */
 function preguntaAntes302(T){
   try { if (T.e === "exodo" && state.leg302 && state.leg302 === claveLeg131(mat136(val("materia")), val("anio"), val("tema"))) return "¿Por qué el pueblo se fue y no dejó nada?"; }

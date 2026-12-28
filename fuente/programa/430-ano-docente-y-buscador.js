@@ -188,6 +188,11 @@ function buscarIr(a){
 /* En «Contame qué pasa»: a las situaciones se suman herramientas, tus cosas y normas */
 function ctBuscar(box, texto){
   clearTimeout(BQ.tm); BQ.hecho = String(texto || "").trim();
+  if (!BQ.hecho){
+    const o = box.querySelector(".ct-out"), i = box.querySelector("[data-ctin]");
+    if (o) o.innerHTML = `<p class="hint">Escribí qué pasa o qué buscás, o tocá uno de los ejemplos.</p>`;
+    if (i) i.focus(); return;
+  }
   ctBuscarV53(box, texto);
   try {
     const out = box.querySelector(".ct-out"); if (!out) return;

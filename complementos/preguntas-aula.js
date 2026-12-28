@@ -227,12 +227,12 @@ function crearCuestionario() {
     L.forEach(raw => {
       const s = limpiar(raw); if (!s) return;
       let m;
-      if ((m = /^(?:pregunta\s*)?\d{1,3}\s*[.)\-:]\s*(.+)$/i.exec(s))){ cerrar(); q = {e: m[1].trim(), op: [], ok: null, r: ""}; return; }
+      if ((m = /^(?:pregunta\s*)?\d{1,3}\s*[.)\-:]\s*(.+)$/i.exec(s))){ cerrar(); q = {e: m[1].trim(), op: [], ok: null, r: "", rt: ""}; return; }
       if (!q) return;
       if (/^(verdadero o falso|respuesta abierta|puntaje\s*:.*)$/i.test(s)) return;
       if ((m = /^(?:explicaci[oó]n|resoluci[oó]n(?:\s+esperada)?|justificaci[oó]n)\s*:\s*(.+)$/i.exec(s))){ q.r = m[1].trim(); return; }
       if ((m = /^(?:respuesta(?:\s+correcta)?|clave|correcta)\s*[:\-]\s*(.+)$/i.exec(s))){
-        const r = m[1].trim(), l = /^\(?([a-h])\s*[).]?(?:\s|$)/i.exec(r);
+        const r = q.rt = m[1].trim(), l = /^\(?([a-h])\s*[).]?(?:\s|$)/i.exec(r);
         if (/^(v|verdadero|verdadera)\b/i.test(r) && !q.op.length) q.ok = "V";
         else if (/^(f|falso|falsa)\b/i.test(r) && !q.op.length) q.ok = "F";
         else if (l) q.ok = l[1].toLowerCase().charCodeAt(0) - 97;
@@ -244,41 +244,124 @@ function crearCuestionario() {
       else if (!q.op.length) q.e += " " + s;
     });
     cerrar();
-    const tema = v("tema"), materia = v("materia"), listas = [], sinClave = [];
+    const listas = [];
     out.forEach(q => {
-      const n0 = listas.length;
       q.e = q.e.replace(/^(verdadero o falso|v o f)\s*[:\-]\s*/i, "").trim();
-      if (q.op.length >= 2){ if (typeof q.ok === "number" && q.ok < q.op.length) listas.push({tipo: "mc", e: q.e, op: q.op, ok: q.ok}); else sinClave.push(q.e); }
-      else if (q.ok === "V" || q.ok === "F") listas.push({tipo: "vf", e: q.e, op: [], ok: q.ok});
-      else listas.push({tipo: "des", e: q.e, op: [], ok: ""});
-      if (q.r && listas.length > n0) listas[n0].r = q.r.slice(0, 1500);
+      if (q.op.length >= 2) listas.push({tipo: "mc", e: q.e, op: q.op, ok: typeof q.ok === "number" && q.ok < q.op.length ? q.ok : null, r: q.r, rt: q.rt});
+      else if (q.ok === "V" || q.ok === "F") listas.push({tipo: "vf", e: q.e, op: [], ok: q.ok, r: q.r});
+      /* en una de desarrollo, la respuesta que trae es la resolución esperada */
+      else listas.push({tipo: "des", e: q.e, op: q.op, ok: "", r: q.r || q.rt});
     });
-    return {qs: listas.map(x => ({...x, pts: "", tema, materia})), sinClave};
+    return {todas: listas};
+  }
+  /* ---------- revisar una por una lo que se pegó (desde la versión 303) ----------
+     Nada entra al banco sin que el docente lo vea. Lapacho controla el formato, que esté la respuesta, las opciones
+     repetidas y las cuentas (window.lpRevisarCuentas, de calculadora.js); si el contenido es cierto no lo puede saber, y lo dice.
+     G queda solo en memoria. si: lo que se marcó o desmarcó a mano; ok: la respuesta elegida acá (las dos, por enunciado). */
+  const G = {txt: "", its: [], si: {}, ok: {}, cta: null, vez: 0, tm: 0};
+  const TIPO = {mc: "Opción múltiple", vf: "Verdadero o falso", des: "Desarrollo"};
+  const igual = t => String(t || "").normalize("NFC").toLowerCase().replace(/[\s.;:¿?¡!«»"“”]+/g, " ").trim();
+  function alertas(q){
+    const A = [], letra = i => String.fromCharCode(97 + i);
+    if (q.ya) A.push(q.ya);
+    if (q.tipo === "mc"){
+      if (q.ok == null) A.push(q.rt ? `La respuesta que trae («${q.rt.slice(0, 60)}») no coincide con ninguna opción. Elegí la correcta para poder sumarla.` : "Falta la respuesta. Elegí la correcta para poder sumarla.");
+      const N = q.op.map(igual), rep = N.map((o, i) => N.indexOf(o) < i ? [N.indexOf(o), i] : null).filter(Boolean);
+      rep.forEach(([a, b]) => A.push(`Las opciones ${letra(a)} y ${letra(b)} son iguales.`));
+      const m = /(?:^|[^n])correcta\s+es\s+(?:la\s+)?(?:opci[oó]n\s+)?\(?([a-h])(?=[).,;:]|\s+porque|\s*$)/i.exec(q.r) || /opci[oó]n\s+\(?([a-h])\)?\s+es\s+(?:la\s+)?correcta/i.exec(q.r);
+      if (m && q.ok != null && letra(q.ok) !== m[1].toLowerCase()) A.push(`La explicación habla de la opción ${m[1].toLowerCase()} y la respuesta marcada es la ${letra(q.ok)}.`);
+    }
+    if (q.tipo === "vf"){
+      const m = /^(?:es\s+)?(verdader[oa]|fals[oa])\b/i.exec(q.r);
+      if (m && (/^v/i.test(m[1]) ? "V" : "F") !== q.ok) A.push(`La explicación dice «${m[1].toLowerCase()}» y la respuesta es la contraria.`);
+    }
+    if (q.tipo === "des" && q.op.length === 1) A.push("Trae una sola opción: quedó como pregunta de desarrollo.");
+    (q.cta || []).forEach(c => A.push(`La cuenta «${c.cuenta}» no da: el resultado es ${c.da}.`));
+    return [...new Set(A)];
+  }
+  /* las cuentas que tienen que dar: la explicación, la respuesta correcta y el enunciado, salvo que sea una afirmación falsa */
+  function cuentasDe(q){
+    const L = [q.r], c = q.tipo === "mc" && q.ok != null ? q.op[q.ok] : "";
+    if (!(q.tipo === "vf" && q.ok === "F")) L.push(q.e);
+    if (c){ L.push(c); const m = /cu[aá]nto\s+(?:es|da|vale)\s+([^?]*\d[^?]*?)\s*\??\s*$/i.exec(q.e) || /([^:.¿?]*\d)\s*=\s*\??\s*$/.exec(q.e); if (m && !/=/.test(c)) L.push(`${m[1]} = ${c}`); }
+    return L.filter(Boolean).join("\n");
+  }
+  const puede = q => !q.fuera && (q.tipo !== "mc" || q.ok != null);
+  const va = q => puede(q) && (G.si[q.e] != null ? G.si[q.e] : !alertas(q).length);
+  function leerPegado(){
+    const banco = new Set(leerLista(PREG_KEY, []).map(x => igual(x.e))), vistas = new Set();
+    G.its = leerTexto(G.txt).todas.map(q => {
+      const k = igual(q.e), ya = banco.has(k) ? "Ya está en tu banco." : vistas.has(k) ? "Está repetida en lo que pegaste." : ""; vistas.add(k);
+      return {...q, ok: G.ok[q.e] != null && q.tipo !== "des" ? G.ok[q.e] : q.ok, ya, fuera: !!ya, cta: []};
+    });
+  }
+  function controlarCuentas(){
+    clearTimeout(G.tm); const vez = ++G.vez; G.cta = null;
+    G.tm = setTimeout(async () => {
+      let n = 0, falla = false;
+      const its = G.its;
+      for (const q of its){
+        if (vez !== G.vez) return;
+        try { const r = typeof window.lpRevisarCuentas === "function" ? await window.lpRevisarCuentas(cuentasDe(q)) : null; if (!r){ falla = true; break; } q.cta = r.mal; n += r.bien + r.mal.length; }
+        catch (e) { falla = true; break; }
+      }
+      if (vez !== G.vez) return;
+      G.cta = falla ? "falla" : n; pintarRev();
+    }, 250);
   }
   function panelPegar(){
     return `<p class="hint">Pegá las preguntas que te dio la IA, con este formato: «1. Enunciado», una opción por línea («a) …») y «Respuesta: b» (o «Respuesta: V» para verdadero o falso). Si trae «Explicación: …», se guarda y aparece después de responder. Las preguntas sin opciones ni respuesta se guardan como de desarrollo.</p>
-      <div class="f"><label for="lp-pqa-txt">Preguntas</label><textarea id="lp-pqa-txt" rows="8"></textarea></div>
+      <div class="f"><label for="lp-pqa-txt">Preguntas</label><textarea id="lp-pqa-txt" rows="8">${esc(G.txt)}</textarea></div>
       <p class="hint" id="lp-pqa-prev" aria-live="polite"></p>
+      <ol class="lp-rev" id="lp-pqa-rev"></ol>
+      <p class="hint" id="lp-pqa-ctrl" hidden></p>
       <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" data-pqa="sumar">Sumar al banco</button>${typeof window.lpPedidosIA === "function" ? `<button type="button" class="btn btn-sm" data-pqa="pedir">Pedirle preguntas a la IA</button>` : ""}</div>`;
   }
-  function previa(){
-    const t = $id("lp-pqa-txt"), p = $id("lp-pqa-prev"); if (!t || !p) return;
-    if (!t.value.trim()){ p.textContent = ""; return; }
-    const r = leerTexto(t.value), c = k => r.qs.filter(x => x.tipo === k).length;
-    p.textContent = r.qs.length ? `Lapacho encontró ${r.qs.length} ${r.qs.length === 1 ? "pregunta" : "preguntas"}: ${c("mc")} de opción múltiple, ${c("vf")} de verdadero o falso y ${c("des")} de desarrollo.${r.sinClave.length ? (r.sinClave.length === 1 ? " 1 tiene opciones pero no la respuesta correcta, y no se suma." : ` ${r.sinClave.length} tienen opciones pero no la respuesta correcta, y no se suman.`) : ""}` : "No se encontraron preguntas. Revisá que empiecen con un número («1.»).";
+  function htmlRev(q, i){
+    const ops = q.tipo === "mc" ? q.op.map((o, k) => [k, `${String.fromCharCode(97 + k)}) ${o}`]) : q.tipo === "vf" ? [["V", "Verdadero"], ["F", "Falso"]] : [];
+    return `<li data-rev="${i}"><label class="lp-rev-c"><input type="checkbox" data-revsi="${i}"><span><b>Pregunta ${i + 1}</b> ${TIPO[q.tipo]}</span></label>
+      <p class="lp-rev-e">${esc(q.e)}</p>
+      ${ops.length ? `<fieldset><legend class="sr-only">Respuesta correcta de la pregunta ${i + 1}</legend>${ops.map(([k, t]) => `<label><input type="radio" name="lp-rev-${i}" data-revok="${i}" value="${k}"${q.ok === k ? " checked" : ""}><span>${esc(t)}</span></label>`).join("")}</fieldset>` : ""}
+      ${q.r ? `<p class="hint">Explicación: ${esc(q.r)}</p>` : ""}
+      <ul class="lp-rev-a" hidden></ul></li>`;
   }
+  /* actualiza los avisos, las marcas y el botón sin volver a dibujar las preguntas, así no se pierde el foco */
+  function pintarRev(){
+    const R = $id("lp-pqa-rev"), p = $id("lp-pqa-prev"), c = $id("lp-pqa-ctrl"), b = document.querySelector("#lp-pqa-panel [data-pqa=sumar]"); if (!R) return;
+    const n = G.its.filter(va).length, T = k => G.its.filter(x => x.tipo === k).length, con = G.its.filter(q => alertas(q).length).length;
+    G.its.forEach((q, i) => {
+      const li = R.children[i]; if (!li) return;
+      const A = alertas(q), ul = li.querySelector(".lp-rev-a"), ch = li.querySelector("[data-revsi]"), h = A.map(a => `<li>${esc(a)}</li>`).join("");
+      ch.checked = va(q); ch.disabled = !puede(q); ul.hidden = !A.length; if (ul.innerHTML !== h) ul.innerHTML = h;
+      li.classList.toggle("no", !va(q));
+    });
+    p.textContent = !G.txt.trim() ? "" : !G.its.length ? "No se encontraron preguntas. Revisá que empiecen con un número («1.»)."
+      : `Lapacho encontró ${G.its.length} ${G.its.length === 1 ? "pregunta" : "preguntas"}: ${T("mc")} de opción múltiple, ${T("vf")} de verdadero o falso y ${T("des")} de desarrollo.${con ? ` ${con === 1 ? "Una tiene" : con + " tienen"} algo para revisar.` : ""}`;
+    c.hidden = !G.its.length;
+    c.textContent = `${G.cta === "falla" ? "No se pudieron comprobar las cuentas: conectate a internet una vez y volvé a pegar." : G.cta ? `Lapacho comprobó ${G.cta === 1 ? "una cuenta" : G.cta + " cuentas"}.` : ""} Lapacho mira el formato, las opciones repetidas y las cuentas que puede leer. No sabe si lo que dicen es correcto: leelas antes de sumarlas y confirmá los datos con una fuente.`.trim();
+    if (b) b.textContent = n ? `Sumar ${n} al banco` : "Sumar al banco";
+  }
+  function previa(){
+    const t = $id("lp-pqa-txt"), R = $id("lp-pqa-rev"); if (!t || !R) return;
+    G.txt = t.value; leerPegado();
+    R.innerHTML = G.its.map(htmlRev).join(""); pintarRev();
+    if (G.its.length) controlarCuentas(); else { clearTimeout(G.tm); G.vez++; }
+  }
+  /* lo que no se sumó queda en el cuadro para corregirlo */
+  const aTexto = (q, i) => [`${i + 1}. ${q.e}`, ...q.op.map((o, k) => `${String.fromCharCode(97 + k)}) ${o}`), q.tipo === "mc" && q.ok != null ? `Respuesta: ${String.fromCharCode(97 + q.ok)}` : q.tipo === "vf" ? `Respuesta: ${q.ok}` : "", q.r ? `Explicación: ${q.r}` : ""].filter(Boolean).join("\n");
   function sumarAlBanco(){
     const t = $id("lp-pqa-txt"); if (!t || !t.value.trim()){ aviso("Pegá las preguntas primero."); return; }
-    const r = leerTexto(t.value);
-    if (!r.qs.length){ aviso("No se encontraron preguntas. Revisá que empiecen con un número («1.»)."); return; }
-    const l = leerLista(PREG_KEY, []), nuevas = r.qs.filter(q => !l.some(x => x.e === q.e)).map(q => ({id: typeof nuevoIdC === "function" ? nuevoIdC("q") : "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...q}));
-    if (!nuevas.length){ aviso("Esas preguntas ya están en el banco."); return; }
+    if (!G.its.length){ aviso("No se encontraron preguntas. Revisá que empiecen con un número («1.»)."); return; }
+    const van = G.its.filter(va), quedan = G.its.filter(q => !va(q) && !q.fuera), antes = G.txt;
+    if (!van.length){ aviso(G.its.every(q => q.fuera) ? "Esas preguntas ya están en el banco." : "Marcá al menos una pregunta para sumarla."); return; }
+    const l = leerLista(PREG_KEY, []), tema = v("tema"), materia = v("materia");
+    const nuevas = van.map(q => { const o = {id: typeof nuevoIdC === "function" ? nuevoIdC("q") : "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo: q.tipo, e: q.e, op: q.tipo === "mc" ? q.op : [], ok: q.tipo === "des" ? "" : q.ok, pts: "", tema, materia}; if (q.r) o.r = q.r.slice(0, 1500); return o; });
     if (!guardarLista(PREG_KEY, [...nuevas, ...l])) return;
     const ids = nuevas.map(x => x.id);
     PRUEBA.sel = [...new Set([...(PRUEBA.sel || []), ...ids])];
-    t.value = ""; previa();
+    t.value = quedan.map(aTexto).join("\n\n"); previa();
     try { if (typeof renderPreg === "function") renderPreg(); } catch (e) {}
-    aviso(`Se sumaron ${nuevas.length} ${nuevas.length === 1 ? "pregunta" : "preguntas"} al banco y quedaron marcadas. Revisalas antes de usarlas.`, {label: "Deshacer", fn: () => { guardarLista(PREG_KEY, leerLista(PREG_KEY, []).filter(x => !ids.includes(x.id))); PRUEBA.sel = PRUEBA.sel.filter(x => !ids.includes(x)); try { renderPreg(); } catch (e) {} }});
+    aviso(`Se ${nuevas.length === 1 ? "sumó 1 pregunta" : `sumaron ${nuevas.length} preguntas`} al banco, ya ${nuevas.length === 1 ? "marcada" : "marcadas"} para la prueba.${quedan.length ? ` ${quedan.length === 1 ? "Quedó 1" : `Quedaron ${quedan.length}`} sin sumar en el cuadro.` : ""}`, {label: "Deshacer", fn: () => { guardarLista(PREG_KEY, leerLista(PREG_KEY, []).filter(x => !ids.includes(x.id))); PRUEBA.sel = PRUEBA.sel.filter(x => !ids.includes(x)); G.txt = antes; const c = $id("lp-pqa-txt"); if (c){ c.value = antes; previa(); } try { renderPreg(); } catch (e) {} }});
   }
 
   /* ================= la parte nueva en «Preguntas y pruebas» ================= */
@@ -294,7 +377,7 @@ function crearCuestionario() {
     const E = elegidas();
     switch (b.dataset.pqa){
       case "jugar": jugar(); return;
-      case "forms": case "pegar": vista = vista === b.dataset.pqa ? "" : b.dataset.pqa; pintarPanel(); if (vista === "pegar"){ const t = $id("lp-pqa-txt"); if (t) t.focus(); } return;
+      case "forms": case "pegar": vista = vista === b.dataset.pqa ? "" : b.dataset.pqa; pintarPanel(); if (vista === "pegar"){ previa(); const t = $id("lp-pqa-txt"); if (t) t.focus(); } return;
       case "script": aviso(await copiar(scriptForms(E.qs)) ? "Script copiado. Pegalo en un proyecto nuevo de script.google.com." : "No se pudo copiar. Bajá el script."); return;
       case "scriptbajar": if (!bajar(scriptForms(E.qs), archivo(".gs.txt"), "text/plain;charset=utf-8")) aviso("No se pudo bajar el archivo."); return;
       case "texto": aviso(await copiar(textoPlano(E.qs)) ? "Preguntas copiadas como texto." : "No se pudo copiar."); return;
@@ -319,6 +402,13 @@ function crearCuestionario() {
     det.insertAdjacentElement("afterend", d);
     d.addEventListener("click", clic);
     d.addEventListener("input", e => { if (e.target.id === "lp-pqa-txt") previa(); });
+    d.addEventListener("change", e => {
+      const x = e.target.dataset, q = G.its[+(x.revsi != null ? x.revsi : x.revok)]; if (!q) return;
+      if (x.revsi != null){ G.si[q.e] = e.target.checked; pintarRev(); return; }
+      const falta = q.ok == null; q.ok = q.tipo === "mc" ? +e.target.value : e.target.value; G.ok[q.e] = q.ok; q.cta = [];
+      if (falta) delete G.si[q.e];
+      pintarRev(); controlarCuentas();
+    });
   }
   if (!$id("lp-pqa-css")){
     const s = document.createElement("style"); s.id = "lp-pqa-css";
@@ -327,6 +417,13 @@ function crearCuestionario() {
 @media (min-width:700px) and (max-height:820px){.grande-in:has(.lp-porque) .pi-op{gap:6px;margin-block:8px}.grande-in:has(.lp-porque) .pi-op li{padding-block:6px}.grande-in:has(.lp-porque) .pi-q{font-size:clamp(22px,3vw,34px);margin-block:6px}.grande-in:has(.lp-porque) .pi-ctrl{margin-block:6px}}
 .lp-pqa-panel{margin-top:8px;padding:10px 12px;border:1px solid var(--line,#ccc);border-radius:10px}
 .lp-pqa-panel textarea{width:100%}
+.lp-rev{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.lp-rev>li{padding:10px 12px;background:var(--surface-2);border-radius:var(--radius-s,8px);overflow-wrap:anywhere}
+.lp-rev label{display:flex;gap:10px;align-items:flex-start;min-height:28px;padding:4px 0;cursor:pointer}
+.lp-rev input{accent-color:var(--accent);flex:none;width:20px;height:20px;margin:1px 0 0}
+.lp-rev fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;justify-items:start}
+.lp-rev-e{margin:4px 0;font-weight:600}
+.lp-rev-a{margin:8px 0 0;padding:8px 10px 8px 26px;background:var(--warn-soft);color:var(--ink);border-radius:var(--radius-xs,6px)}
 .lp-pqa-pasos{margin:6px 0 8px;padding-left:1.3em}
 .lp-pqa-pasos li{margin:2px 0}
 #lp-pqa .btn{white-space:normal;max-width:100%}

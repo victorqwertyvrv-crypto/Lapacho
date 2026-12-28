@@ -365,7 +365,7 @@ function legado153(tema){
 }
 /* la bibliografía sugerida, sin tocar, se reconoce al reabrir: antes quedaba como editada y no seguía al tema */
 const bibAuto227 = () => { const el = $("bibliografia"); return !!(el && el.value.trim() && !state.edited.bibliografia && el.value === state.bibSug); };
-function foto(){ const f = fotoV153(); if (bibAuto227()) f.bibAuto = 1; f.r153 = 1; f.leg153 = state.leg153 || ""; f.r206 = 1; f.leg206 = state.leg206 || ""; f.r300 = 1; f.leg300 = state.leg300 || ""; f.r301 = 1; f.leg301 = state.leg301 || ""; f.r302 = 1; f.leg302 = state.leg302 || ""; return f; }
+function foto(){ const f = fotoV153(); if (bibAuto227()) f.bibAuto = 1; f.r153 = 1; f.leg153 = state.leg153 || ""; f.r206 = 1; f.leg206 = state.leg206 || ""; f.r300 = 1; f.leg300 = state.leg300 || ""; f.r301 = 1; f.leg301 = state.leg301 || ""; f.r302 = 1; f.leg302 = state.leg302 || ""; f.r303 = 1; f.leg303 = state.leg303 || ""; return f; }
 function aplicar(saved){
   /* las guardadas antes de la versión 206 conservan su texto (complementos/planificar.js) */
   state.bibSug = saved && saved.v && saved.bibAuto ? saved.v.bibliografia : undefined;
@@ -375,6 +375,7 @@ function aplicar(saved){
   /* las guardadas antes de la versión 301 conservan las fuentes de Historia y Ética que tenían (694-historia-y-etica-antes.js) */
   state.leg301 = saved && saved.v ? (saved.r301 ? (saved.leg301 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   state.leg302 = saved && saved.v ? (saved.r302 ? (saved.leg302 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
+  state.leg303 = saved && saved.v ? (saved.r303 ? (saved.leg303 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   state.leg153 = saved && saved.v ? (saved.r153 ? (saved.leg153 || "") : claveLeg131(saved.v.materia, saved.v.anio, saved.v.tema)) : "";
   return aplicarV153(saved);
 }

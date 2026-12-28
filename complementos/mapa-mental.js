@@ -88,9 +88,11 @@
     R.innerHTML = `<div class="lp-mm-panel" id="lp-mm-pantalla"><svg id="lp-mm-svg" role="img" aria-label="Mapa mental: ${esc(M.tit || "sin título")}"></svg></div>
       <div class="cur-bar"><button type="button" class="btn btn-sm" data-lpmm="ajustar">Ver todo</button><button type="button" class="btn btn-sm" data-lpmm="pantalla">Pantalla completa</button><button type="button" class="btn btn-sm" data-lpmm="png">Descargar imagen</button></div>
       <p class="hint">Tocá el círculo de una idea para plegar o desplegar sus ramas. Con dos dedos lo agrandás o lo achicás.</p>`;
+    const vez = M.vez = (M.vez || 0) + 1;
     try { await window.lpLib("markmap"); } catch (e) { R.innerHTML = `<p class="lp-mm-notas">No se pudo cargar el dibujo del mapa. Conectate a internet una vez y volvé a probar.</p>`; return; }
     const {Markmap} = window.markmap;
-    const svg = $id("lp-mm-svg"); if (!svg) return;
+    /* se cerró la ventana o se volvió a armar mientras cargaba */
+    const svg = $id("lp-mm-svg"); if (!svg || vez !== M.vez || !$id("lp-mm").open) return;
     M.raiz = raiz;
     try { if (M.mm) M.mm.destroy(); } catch (e) {}
     const lento = (() => { try { return !matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return true; } })();
@@ -98,6 +100,8 @@
       autoFit: true, duration: lento ? 400 : 0, maxWidth: 240, paddingX: 10, spacingVertical: 8, spacingHorizontal: 70, initialExpandLevel: -1,
       color: node => { const p = String((node.state && node.state.path) || "").split("."); return p.length < 2 ? COL[0] : COL[(+p[1] || 0) % COL.length]; }
     }, raiz);
+    /* sin esto, el dibujo pide el ancho del SVG después de cerrar y falla, porque está en porcentaje */
+    M.mm.zoom.extent(() => [[0, 0], [svg.clientWidth || (svg.parentNode && svg.parentNode.clientWidth) || 1, svg.clientHeight || (svg.parentNode && svg.parentNode.clientHeight) || 1]]);
   }
   function pantalla(){
     const el = $id("lp-mm-pantalla"); if (!el) return;

@@ -214,7 +214,7 @@ const HIS145 = [
    nap:["Crisis de 1929", "Expansión imperialista"], fig:["h-mundo", "h-esq-d30"]},
   /* El voto secreto y obligatorio es de la ley 8.871, de 1912; en 1916 se lo usó por primera vez para elegir presidente. */
   {v301:"voto1916", a:["10", "11", "12"], k:/^argentina entre 1916 y 1955/,
-   f:"En 1916 se eligió por primera vez presidente con el voto secreto y obligatorio de los varones, que había establecido la Ley Sáenz Peña en 1912, y ganó Hipólito Yrigoyen. En 1930 un golpe de Estado lo derrocó. En 1947 la Ley 13.010 reconoció el voto de las mujeres, que votaron por primera vez en 1951. En 1955 otro golpe derrocó a Perón.",
+   f:"En 1916 se eligió por primera vez presidente con el voto secreto y obligatorio de los varones, que había establecido la Ley Sáenz Peña en 1912, y ganó Hipólito Yrigoyen. En 1930 un golpe de Estado lo derrocó. En 1947 la Ley 13.010 reconoció el voto de las mujeres, que votaron por primera vez en una elección nacional en 1951. En 1955 otro golpe derrocó a Perón.",
    fu:"cronología preparada para la clase",
    q:"¿Quiénes podían votar en 1916, en 1930 y en 1951? ¿Por qué la democracia se interrumpió dos veces? ¿Qué cambió en la vida de las mujeres con el voto?",
    og:"Que los estudiantes expliquen la Argentina entre 1916 y 1955 como una etapa de ampliación de la ciudadanía y de golpes de Estado.",
@@ -395,8 +395,10 @@ const FIG145 = [
     o += c145(30, 270, 740, 70, HIS_CLARO.gris, FT_SUAVE, ["No se enfrentan directamente: carrera armamentista y nuclear, guerras en otros países", "(Corea, Vietnam), crisis de los misiles en Cuba (1962)"], {fs:14});
     o += c145(30, 356, 740, 90, HIS_CLARO.verde, FT_VERDE, ["Descolonización y Tercer Mundo", "India (1947), Argelia (1962), «año de África» (1960): nuevos países que buscan", "no alinearse con ningún bloque"], {fs:14, b1:1});
     return ftSvg(t145(o, "Un mundo partido en dos (1947-1991)") + ftT(40, 482, "Esquema de Lapacho.", {fs:12, c:FT_SUAVE})); }},
+  /* 2005: fallo «Simón» de la Corte, del 14 de junio. 2006: primeras sentencias de los juicios reabiertos. argentina.gob.ar, «18 años de la
+     anulación de las leyes de Obediencia Debida y Punto Final», y Ministerio Público Fiscal, dossier de lesa humanidad 2022. */
   {id:"his145-memoria", mat:"historia", t:"Memoria, verdad y justicia: una línea de tiempo", k:/memoria, verdad y justicia/, svg:() => {
-    const F = [["1975", "Operativo Independencia en Tucumán", FT_ROJO], ["1976", "golpe de Estado", FT_ROJO], ["1983", "CONADEP", FT_VERDE], ["1985", "Juicio a las Juntas", FT_VERDE], ["1986-87", "leyes de Punto Final y Obediencia Debida", FT_NARANJA], ["1989-90", "indultos", FT_NARANJA], ["2003", "el Congreso anula las leyes", FT_VERDE], ["2006", "se reabren los juicios", FT_VERDE]];
+    const F = [["1975", "Operativo Independencia en Tucumán", FT_ROJO], ["1976", "golpe de Estado", FT_ROJO], ["1983", "CONADEP", FT_VERDE], ["1985", "Juicio a las Juntas", FT_VERDE], ["1986-87", "leyes de Punto Final y Obediencia Debida", FT_NARANJA], ["1989-90", "indultos", FT_NARANJA], ["2003", "el Congreso anula las leyes", FT_VERDE], ["2005", "la Corte declara inconstitucionales las leyes", FT_VERDE], ["2006", "primeras sentencias", FT_VERDE]];
     const x0 = 70, dx = 660 / (F.length - 1), eje = 250;
     let o = `<line x1="40" y1="${eje}" x2="760" y2="${eje}" stroke="${FT_TINTA}" stroke-width="3"/>`;
     F.forEach(([a, h, c], i) => {
@@ -407,7 +409,7 @@ const FIG145 = [
     });
     o += ftT(400, 400, "Madres y Abuelas de Plaza de Mayo sostuvieron el reclamo en todas las etapas.", {a:"middle", fs:14, b:true});
     o += ftT(400, 424, "En Tucumán, la Escuelita de Famaillá es hoy un sitio de memoria.", {a:"middle", fs:14, c:FT_SUAVE});
-    return pie145(t145(o, "Nunca más: un camino de casi cuarenta años"), "Verde: avances de verdad y justicia. Naranja: leyes e indultos que los frenaron."); }}
+    return pie145(t145(o, "Nunca más: un camino de más de treinta años"), "Verde: avances de verdad y justicia. Naranja: leyes e indultos que los frenaron."); }}
 ];
 
 /* En Historia, las figuras del tema (antes casi ningún tema del diseño curricular tenía figura) */
@@ -815,10 +817,11 @@ const FIG146 = [
     [["Debido proceso (art. 18)", "juicio previo, defensa,", "nadie declara contra sí mismo"], ["Amparo (art. 43)", "frente a un acto u omisión", "que lesiona un derecho"], ["Hábeas corpus (art. 43)", "frente a una detención", "ilegal o arbitraria"], ["Hábeas data (art. 43)", "para conocer y corregir", "datos personales"]].forEach(([a, b, c], i) => { o += c146(20 + (i % 2) * 390, 180 + Math.floor(i / 2) * 110, 370, 96, i ? HIS_CLARO.naranja : HIS_CLARO.gris, i ? FT_NARANJA : FT_SUAVE, [a, b, c]); });
     o += ftT(400, 426, "Las garantías limitan el poder del Estado frente a las personas.", {a:"middle", fs:15, b:true});
     return pie146(t146(o, "Tener derechos y poder defenderlos"), "Sin garantías, los derechos quedan solo en el papel."); }},
+  /* La reforma de 1949 se derogó por la proclama del 27 de abril de 1956: INCaP, «Constitucionalismo en Argentina», 3.5.1. */
   {id:"et146-constitucion", mat:"etica", t:"La Constitución Nacional: estructura y reformas", k:/constitucion/, svg:() => {
     let o = c146(30, 66, 360, 170, HIS_CLARO.azul, FT_AZUL, ["Parte dogmática", "declaraciones, derechos y garantías", "(arts. 1 a 43)", "nuevos derechos y garantías de 1994:", "ambiente, consumidores, amparo"]);
     o += c146(410, 66, 360, 170, HIS_CLARO.verde, FT_VERDE, ["Parte orgánica", "autoridades de la Nación:", "Poder Legislativo, Ejecutivo y Judicial", "gobiernos de provincia", "(arts. 44 a 129)"]);
-    const R = [[1853, "sanción"], [1860, "Buenos Aires se incorpora"], [1866, ""], [1898, ""], [1957, "art. 14 bis"], [1994, "tratados de DD. HH."]];
+    const R = [[1853, "sanción"], [1860, "Buenos Aires se incorpora"], [1866, ""], [1898, ""], [1949, "derogada en 1956"], [1957, "art. 14 bis"], [1994, "tratados de DD. HH."]];
     const X = a => 80 + (a - 1853) * 620 / 141;
     o += `<line x1="40" y1="330" x2="760" y2="330" stroke="${FT_TINTA}" stroke-width="3"/>`;
     R.forEach(([a, t], i) => { o += `<circle cx="${X(a)}" cy="330" r="8" fill="${i ? FT_NARANJA : FT_AZUL}"/>` + ftT(X(a), i % 2 ? 368 : 306, String(a), {a:"middle", fs:14, b:true}) + (t ? ftT(X(a), i % 2 ? 388 : 286, t, {a:"middle", fs:12, c:FT_SUAVE}) : ""); });

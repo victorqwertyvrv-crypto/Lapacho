@@ -80,6 +80,16 @@
     });
     return out.join("\n");
   }
+  /* desde la versión 303: qué conviene mirar en lo que mandó la IA */
+  function avisos(F){
+    const N = t => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u0302\u0304-\u036f]/g, "").normalize("NFC").trim(), W = F.map(f => N(f[0])), A = [];
+    const sin = F.filter(f => !f[1]).length, rep = [...new Set(F.filter((f, i) => W.indexOf(W[i]) < i).map(f => f[0]))], dice = F.filter((f, i) => f[1] && ` ${N(f[1]).replace(/[^\p{L}\d]+/gu, " ")} `.includes(` ${W[i]} `)).map(f => f[0]);
+    const lista = L => L.slice(0, 3).map(x => `«${x}»`).join(", ") + (L.length > 3 ? ` y ${L.length - 3} más` : "");
+    if (sin && sin < F.length) A.push(sin === 1 ? "Una no tiene pista." : `${sin} no tienen pista.`);
+    if (rep.length) A.push(rep.length === 1 ? `Está repetida ${lista(rep)}.` : `Están repetidas ${lista(rep)}.`);
+    if (dice.length) A.push(dice.length === 1 ? `La pista de ${lista(dice)} dice la misma palabra.` : `Las pistas de ${lista(dice)} dicen la misma palabra.`);
+    return A.length ? A.join(" ") + " " : "";
+  }
   function alPegar(e){
     const ta = e.target; if (!ta || ta.tagName !== "TEXTAREA") return;
     const d = ta.closest("dialog"); if (!d || !JUEGOS[d.id] || JUEGOS[d.id].pal !== ta.id) return;
@@ -94,8 +104,8 @@
     const pos = (antes + pre + limpio).length;
     try { ta.setSelectionRange(pos, pos); } catch (err) {}
     ta.dispatchEvent(new Event("input", {bubbles: true}));
-    const n = limpio.split("\n").length, nota = d.querySelector(".lp-pia-nota");
-    if (nota) nota.textContent = `Se pegaron ${n} ${n === 1 ? "palabra" : "palabras"}, ya ordenadas como «Palabra: pista». Revisalas antes de armar.`;
+    const F = limpio.split("\n").map(l => { const k = l.indexOf(":"); return k < 0 ? [l, ""] : [l.slice(0, k), l.slice(k + 1).trim()]; }), n = F.length, nota = d.querySelector(".lp-pia-nota");
+    if (nota) nota.textContent = `Se pegaron ${n} ${n === 1 ? "palabra" : "palabras"}, ya ordenadas como «Palabra: pista». ${avisos(F)}Revisalas antes de armar: Lapacho no sabe si las pistas son correctas.`;
   }
   document.addEventListener("paste", alPegar, true);
 

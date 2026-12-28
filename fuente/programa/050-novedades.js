@@ -1,4 +1,8 @@
 const NOVEDADES = [
+  {id:"2026-12-28-mejoras303", fecha:"2026-12-28", items:["Al pegar preguntas de la IA, las ves una por una antes de sumarlas. Lapacho avisa si falta la respuesta, si hay opciones repetidas o si una cuenta no da, y vos elegís cuáles van al banco. Si el contenido es correcto lo tenés que revisar vos.",
+    "Los pedidos a la IA usan la edad y el ciclo del año que elegiste: para 6.º año dicen 17 a 18 años.",
+    "Historia y Ética: se corrigieron con documentos fechas del peronismo, la Junta Grande, los juicios por delitos de lesa humanidad y la reforma constitucional de 1949. Lo que ya tenías guardado no cambia.",
+    "«Contame qué pasa» te avisa si tocás «Buscar ayuda» sin escribir nada, y el mapa mental ya no falla si lo cerrás mientras se dibuja."]},
   {id:"2026-12-28-mejoras302", fecha:"2026-12-28", items:["Historia: se corrigieron con documentos las escenas del Éxodo Jujeño, la Batalla de Tucumán y el Cruce de los Andes, y las fechas del cierre de ingenios, el censo de 1914 y las leyes de impunidad.",
     "La lámina del Éxodo trae dos versiones que no coinciden, para compararlas en clase.",
     "Las planificaciones y las figuras que ya tenías guardadas no cambian.",
