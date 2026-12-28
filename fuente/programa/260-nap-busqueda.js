@@ -108,9 +108,7 @@ function napToggle(i){
 const LB = {lineas:null, nombre:"", origen:"", an:null, cfg:null, gen:null, leyendo:false, estado:"", excl:new Set(), napSel:null, sabSel:null, claude:null, abierta:-1};
 function lbLineasTexto(txt){ return String(txt || "").replace(/\r/g, "").split("\n").map(t => ({t, h:false, pg:0})); }
 async function lbPdf(file){
-  if (!window.pdfjsLib) await cargarScript(urlLocal("pdfjs-lib") || PDFJS_URL);
-  window.pdfjsLib.GlobalWorkerOptions.workerSrc = urlLocal("pdfjs-worker") || PDFJS_WORKER;
-  const doc = await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()), isEvalSupported:false}).promise;
+  const doc = await abrirPdf(file);
   const L = [], n = Math.min(doc.numPages, 80);
   for (let p = 1; p <= n; p++){
     const pg = await doc.getPage(p), tc = await pg.getTextContent(), filas = lbFilasPagina(tc, pg.getViewport({scale:1}).width);

@@ -30,10 +30,9 @@ const NOMBRE_PERMITIDO = /(Olegario V[ií]ctor Andrade|Lucio V[ií]ctor Mansilla
 const VERSIONES = {terser: '5.51.4', acorn: '8.19.2', lightningcss: '1.33.0'};
 
 function modulos(){
-  const n = Object.keys(VERSIONES), dir = path.join(os.tmpdir(), 'lapacho-aligerar-' + n.map(k => VERSIONES[k]).join('-'));
+  const n = Object.keys(VERSIONES), dir = require('./carpeta_propia.js')('aligerar-' + n.map(k => VERSIONES[k]).join('-'));
   const pedir = () => Object.fromEntries(n.map(k => [k, require(path.join(dir, 'node_modules', k))]));
   try { return pedir(); } catch (e) {}
-  fs.mkdirSync(dir, {recursive: true});
   execSync('npm init -y >/dev/null && npm install --silent --no-audit --no-fund ' + n.map(k => `${k}@${VERSIONES[k]}`).join(' '), {cwd: dir, stdio: 'inherit', shell: '/bin/sh'});
   return pedir();
 }
@@ -168,7 +167,7 @@ async function aligerar(destino){
      index.html se permiten por su huella, así que esto va al final, cuando la página ya no cambia. De los sitios que alojan
      cualquier paquete se nombra solo el que usa Lapacho, con su versión: si se cambia una versión en la página, cambiarla acá. */
   const huellas = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${require('crypto').createHash('sha256').update(m[1]).digest('base64')}'`);
-  const csp = `script-src 'self' blob: 'unsafe-eval' ${huellas.join(' ')} https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'`;
+  const csp = `script-src 'self' blob: 'unsafe-eval' ${huellas.join(' ')} https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'`;
   /* Con esa etiqueta, Chrome deja de adelantar las descargas y baja los archivos de a uno: se los pide de entrada */
   const antes = [...h.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => `<link rel="preload" as="script" href="${m[1]}">`).join('\n');
   if (!/<meta charset="utf-8">/i.test(h)) throw new Error('No se encontró <meta charset> para poner la política de seguridad');
