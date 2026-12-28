@@ -114,14 +114,14 @@ function iaBuscarNombres(t, sumar){
 /* Lee los códigos de una dirección («%C3%A9» y también el «%E9» de antes) */
 const iaLeerCod = u => u.replace(/(?:%[0-9a-f]{2})+/gi, x => { try { return decodeURIComponent(x); } catch (e) { return x.replace(/%([0-9a-f]{2})/gi, (m, h) => String.fromCharCode(parseInt(h, 16))); } });
 function iaAnalizar(texto, conSalud, nivel){
-  const t = String(texto == null ? "" : texto).normalize("NFC"), S = [], web = []; let m;
-  /* direcciones, con o sin https, y cualquier palabra con códigos */
-  const urls = /[^\s<>«»"]+/g; while ((m = urls.exec(t))){ const i = m[0].search(/https?:\/\/|www\./i), c = /%[0-9a-f]{2}/i.test(m[0]); if (i >= 0 || c) web.push([m.index + (c ? 0 : i), m.index + m[0].length]); }
+  const t = String(texto == null ? "" : texto).normalize("NFC"), S = [], web = [], cod = []; let m;
+  /* web: direcciones, donde no se marcan los números sueltos. cod: esas y cualquier palabra con códigos, que se leen aparte */
+  const urls = /[^\s<>«»"]+/g; while ((m = urls.exec(t))){ const i = m[0].search(/https?:\/\/|www\./i), c = /%[0-9a-f]{2}/i.test(m[0]); const f = m.index + m[0].length; if (i >= 0) web.push([m.index + i, f]); if (i >= 0 || c) cod.push([m.index + (c ? 0 : i), f]); }
   /* dentro de una dirección solo se pasan por alto los números y usuarios sin nada que diga de quién son */
-  const sumar = s => { if (s.web || s.k === "n" || !web.some(u => s.a >= u[0] && s.b <= u[1])) S.push(s); };
+  const O = "o", sumar = s => { if (s.web || s.k !== O || !web.some(u => s.a >= u[0] && s.b <= u[1])) S.push(s); };
   /* cada búsqueda: el grupo 1 es lo que va antes y queda; el 2, lo que se saca */
   const pasar = (re, k, rep, duda, web) => { re.lastIndex = 0; let q; while ((q = re.exec(t))){ const a = q.index + (q[1] || "").length, b = a + q[2].length; if (b <= a){ re.lastIndex = Math.max(re.lastIndex, q.index + 1); continue; } const d = typeof duda === "function" ? duda(a, b, q) : duda; if (d !== null) sumar({a, b, k, rep, duda:!!d, web}); re.lastIndex = Math.max(b, q.index + 1); } };
-  const O = "o", doc = "[documento omitido]", tel = "[teléfono omitido]", dom = "[domicilio omitido]", red = "[usuario omitido]", nac = "[fecha de nacimiento omitida]";
+  const doc = "[documento omitido]", tel = "[teléfono omitido]", dom = "[domicilio omitido]", red = "[usuario omitido]", nac = "[fecha de nacimiento omitida]";
   const F = "(?:\\d{1,2}[\\/.-]\\d{1,2}[\\/.-]\\d{2,4}|\\d{1,2}\\s+de\\s+\\p{L}+\\s+(?:de|del)\\s+(?:19[89]\\d|20\\d\\d))";
   IA_MAIL.lastIndex = 0; while ((m = IA_MAIL.exec(t))) sumar({a:m.index, b:m.index + m[0].length, k:O, rep:"[correo omitido]", web:true});
   pasar(/((?:wa\.me\/|whatsapp\.com\/[^\s]{0,200}?phone=)(?:\+|%2B)?)(\d{8,15})/gi, O, tel, false, true);
@@ -142,7 +142,7 @@ function iaAnalizar(texto, conSalud, nivel){
   pasar(/(^|[^\w.@\/])(@[\w.]{3,29}\w)(?![\w(])/g, O, red, true);
   iaBuscarNombres(t, sumar);
   /* una dirección puede llevar los datos con códigos («Mar%C3%ADa», «%2B549…»): se revisa ya leída y, si tiene algo, sale entera */
-  web.forEach(([a, b]) => {
+  cod.forEach(([a, b]) => {
     const u = t.slice(a, b), d = iaLeerCod(u), V = [d, d.replace(/\+/g, " ")].filter((x, i, L) => x !== u && L.indexOf(x) === i); if (!V.length) return;
     /* un código adentro de otro se lee de nuevo; con más de tres vueltas, se pregunta */
     const n = nivel || 0, D = n > 3 ? [{duda:true}] : V.flatMap(x => iaAnalizar(x, conSalud, n + 1).S);
