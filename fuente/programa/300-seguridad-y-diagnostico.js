@@ -1,7 +1,7 @@
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "303 (28/12/2026)";
+const LAPACHO_VERSION = "304 (28/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -55,6 +55,11 @@ window.addEventListener("error", ev => {
   if (!ev || !ev.error && !ev.message) return;
   registrarError(errModulo(ev.error), ev.error || ev.message, "error");
   if (Date.now() - ERRLOG_TOAST > 20000){ ERRLOG_TOAST = Date.now(); avisoUsuario("Algo no salió como esperábamos. Quedó anotado en Ajustes › Diagnóstico.", {label:"Ver", fn:() => abrirDiag()}); }
+});
+/* Versión 304: si la política de la página frena una conexión, queda anotada en «Diagnóstico», solo con el sitio */
+document.addEventListener("securitypolicyviolation", ev => {
+  let sitio = ev.blockedURI || ""; try { if (/^https?:/.test(sitio)) sitio = new URL(sitio).host; } catch (e) { sitio = ""; }
+  registrarError("conexiones", new Error(`La página no dejó usar ${sitio || "una dirección"} (${ev.effectiveDirective || ev.violatedDirective})`), "aviso");
 });
 window.addEventListener("unhandledrejection", ev => {
   const r = ev && ev.reason;

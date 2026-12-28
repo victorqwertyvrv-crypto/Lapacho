@@ -188,7 +188,7 @@ function bindExtra(){
 /* ============================================================
    Cargos disponibles: vacantes del SIME leídas de capturas o texto
    ============================================================ */
-const JSPDF_URL = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+const JSPDF_URL = "lib/jspdf-4.2.1.umd.min.js"; /* desde la versión 304 va siempre con la aplicación: no se baja de otro sitio */
 const SIME_URL = "https://sime.educaciontuc.gov.ar";
 const PADRONES_URL = "https://padrones.educaciontuc.gov.ar";
 const JUNTA_KEY = "planificador-junta-v1";

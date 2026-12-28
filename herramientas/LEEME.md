@@ -111,5 +111,7 @@ Para publicar una versión nueva:
    nueva la próxima vez que abren la app; no hace falta tocar nada más.
 3. Cambiar `VERSION` en `sw.js` solo si cambia la lista de archivos o la carpeta `ocr/`.
 
+Una vez por mes GitHub corre `revisar_librerias.js`, que avisa si una librería de `lib/` u `ocr/` tiene fallas de seguridad conocidas.
+
 No hay datos de estudiantes ni de docentes en este repositorio, ni claves: `lapacho-config.js` solo lleva el ID de
 cliente de Google (que identifica a la aplicación, no a una persona).

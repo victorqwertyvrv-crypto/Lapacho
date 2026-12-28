@@ -22,9 +22,9 @@
    Los datos del docente no pasan por acá: se guardan en el navegador (IndexedDB y localStorage).
    Cambiá VERSION solo si cambia la lista de archivos o la carpeta ocr/: al cambiarla se borra la copia guardada
    y los celulares vuelven a descargar la lectura de fotos (unos 10 MB). */
-const VERSION = "lapacho-2026-12-28";
+const VERSION = "lapacho-2026-12-28b";
 const ARCHIVOS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./lapacho-config.js",
-  "./lib/jspdf-2.5.1.umd.min.js", "./lib/pdf-4.10.38.min.js", "./lib/pdf.worker-4.10.38.min.js"];
+  "./lib/jspdf-4.2.1.umd.min.js", "./lib/pdf-4.10.38.min.js", "./lib/pdf.worker-4.10.38.min.js"];
 /* Librerías que los complementos cargan solo cuando se usan (fórmulas, lector de QR, gráficos, búsqueda,
    ordenar arrastrando y mapas mentales): se guardan al instalar, para que anden sin conexión aunque no se hayan
    usado antes. Si falta espacio, la app sigue y se guardan la primera vez que se usan. */

@@ -164,7 +164,7 @@ function cargarJsPDF(){
   } catch (e) { logSilencioso(e); }
   if (!jsPDFCarga) jsPDFCarga = new Promise((res, rej) => {
     const sc = document.createElement("script");
-    sc.src = urlLib131("jspdf-lib") || "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+    sc.src = urlLib131("jspdf-lib") || JSPDF_URL;
     sc.onload = () => (window.jspdf && window.jspdf.jsPDF) ? res(window.jspdf.jsPDF) : rej(new Error("jspdf"));
     sc.onerror = () => { jsPDFCarga = null; rej(new Error("red")); };
     document.head.appendChild(sc);

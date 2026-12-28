@@ -71,6 +71,36 @@ function aplicar(src, cambios){
   return s;
 }
 
+/* Desde la versión 304 la política dice también a qué sitios se puede conectar la página: si algo malicioso llegara a correr,
+   no puede mandar los datos a otro lado. Cada sitio está por una función, y uno nuevo se suma acá, con su motivo, y en
+   privacidad.html. Nunca «*.googleapis.com» ni «*.supabase.co» enteros: ahí cualquiera puede abrir un depósito propio.
+   La dirección de la cuenta sale de lapacho-config.js: si se carga o se cambia, hay que volver a construir. */
+const TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/';
+function sitioCuenta(txt){
+  const m = txt.replace(/\/\*[\s\S]*?\*\//g, '').match(/LAPACHO_CUENTAS\s*=\s*\{\s*url\s*:\s*["']([^"']*)["']/);
+  if (!m) throw new Error('No se encontró la dirección de LAPACHO_CUENTAS en lapacho-config.js');
+  if (!m[1]) return '';
+  if (!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(m[1])) throw new Error('La url de LAPACHO_CUENTAS tiene que ser https://<algo>.supabase.co');
+  return m[1].replace(/\/$/, '');
+}
+function politica(huellas, cuenta = sitioCuenta(fs.readFileSync(path.join(__dirname, '..', 'lapacho-config.js'), 'utf8'))){
+  const CONEXIONES = [
+    TESS, 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/spa@1.0.0/', /* leer fotos, si falta la copia de ocr/ */
+    'https://commons.wikimedia.org https://upload.wikimedia.org https://api.openverse.org', /* buscar imágenes */
+    'https://www.googleapis.com https://oauth2.googleapis.com https://accounts.google.com', /* Google Drive, si se conecta */
+    cuenta]; /* «Mi cuenta», si está habilitada */
+  return Object.entries({
+    'default-src': "'self'",
+    'script-src': `'self' blob: 'unsafe-eval' ${huellas.join(' ')} ${TESS} https://accounts.google.com https://apis.google.com https://www.gstatic.com`,
+    'connect-src': `'self' data: blob: ${CONEXIONES.filter(Boolean).join(' ')}`,
+    'img-src': "'self' data: blob: https://upload.wikimedia.org https://api.openverse.org",
+    'style-src': "'self' 'unsafe-inline' https://accounts.google.com https://www.gstatic.com",
+    'font-src': "'self' data:", 'media-src': "'self' data: blob:", 'worker-src': "'self' blob:",
+    'frame-src': 'https://accounts.google.com https://docs.google.com https://drive.google.com', /* entrar con Google y elegir la carpeta */
+    'object-src': "'none'", 'base-uri': "'self'", 'form-action': "'self'"
+  }).map(([k, v]) => `${k} ${v}`).join('; ');
+}
+
 /* 1 y 2: datos personales y constantes editables, sobre el programa tal como sale de la página fuente */
 function limpiar(cod, acorn, avisos){
   const ast = acorn.parse(cod, {ecmaVersion: 'latest'});
@@ -167,7 +197,7 @@ async function aligerar(destino){
      index.html se permiten por su huella, así que esto va al final, cuando la página ya no cambia. De los sitios que alojan
      cualquier paquete se nombra solo el que usa Lapacho, con su versión: si se cambia una versión en la página, cambiarla acá. */
   const huellas = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${require('crypto').createHash('sha256').update(m[1]).digest('base64')}'`);
-  const csp = `script-src 'self' blob: 'unsafe-eval' ${huellas.join(' ')} https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/ https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1/ https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/ https://accounts.google.com https://apis.google.com https://www.gstatic.com; object-src 'none'; base-uri 'self'`;
+  const csp = politica(huellas);
   /* Con esa etiqueta, Chrome deja de adelantar las descargas y baja los archivos de a uno: se los pide de entrada */
   const antes = [...h.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => `<link rel="preload" as="script" href="${m[1]}">`).join('\n');
   if (!/<meta charset="utf-8">/i.test(h)) throw new Error('No se encontró <meta charset> para poner la política de seguridad');
@@ -184,6 +214,8 @@ async function aligerar(destino){
 
 module.exports = aligerar;
 module.exports.revisarNombre = revisarNombre;
+module.exports.politica = politica;
+module.exports.sitioCuenta = sitioCuenta;
 if (require.main === module){
   const dir = process.argv[2];
   if (!dir){ console.error('Uso: node herramientas/aligerar.js <index.html o su carpeta>'); process.exit(1); }

@@ -49,13 +49,15 @@ Son unos 20 minutos. Crear la cuenta de Supabase, aceptar sus términos y elegir
    (`https://<algo>.supabase.co`) y la **Publishable key** (empieza con `sb_publishable_`; si solo ves claves
    viejas, la «anon public»). **No copies la Secret key ni la service_role**: esa abre toda la base y nunca va en
    la app ni en GitHub.
-7. **Cargarlas en Lapacho.** En GitHub abrí `lapacho-config.js`, tocá el lápiz y completá:
+7. **Cargarlas en Lapacho.** En `lapacho-config.js` se completa:
 
    ```js
    window.LAPACHO_CUENTAS = {url:"https://<algo>.supabase.co", clavePublica:"sb_publishable_...", google:false};
    ```
 
-   Guardá con «Commit changes». También podés pasarle las dos a Claude para que abra el cambio: no son secretas.
+   No son secretas: pasale las dos a Claude para que abra el cambio. Desde la versión 304 la página solo se conecta con los
+   sitios que declara, así que después de cargar la dirección hay que volver a construir
+   (`node herramientas/construir_android.js fuente index.html`); si no, «Mi cuenta» no conecta y la prueba `fuente` falla.
 8. **Probar.** Abrí Lapacho › Ajustes › «Mi cuenta», escribí el correo con el que creaste Supabase, tildá la
    política y tocá «Mandarme el código». Probá entrar con el código y también con el enlace, poner un nombre, cerrar la
    sesión y «Borrar mi cuenta».
