@@ -1,6 +1,9 @@
-# Graphify: librerías de terceros, lectura de fotos y datos fijos
+# Graphify: librerías de terceros, lectura de fotos, lo construido (sale de fuente/) y datos fijos
 lib/
 ocr/
+app-*.js
 datos-*.js
+fuente/programa/170-datos-escuelas.js
+fuente/programa/400-datos-colectivos.js
 .claude/skills/impeccable/
 pruebas/
