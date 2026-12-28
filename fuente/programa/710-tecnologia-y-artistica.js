@@ -438,7 +438,7 @@ function napSugeridosV150(materia, anio, pesos, max, anual){
     const T = tema149(), D = T && napDe(materia, anio);
     if (!D) return R;
     const out = [];
-    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false, cur:true}); })));
     return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
   } catch (e) { logSilencioso(e); return R; }
 }

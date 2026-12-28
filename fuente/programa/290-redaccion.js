@@ -67,6 +67,8 @@ function taParteV143(p){
   if (n0 === "quijote" && ws.length === 1) return {txt:"el Quijote", pl:false, f:false};
   /* pueblos: «los incas», «los diaguitas» */
   if (/^(incas|mayas|aztecas|diaguitas|quechuas|aimaras|celtas|persas|lules|vilelas|tonocotes|calchaquies|guaranies|mapuches|wichis|onas|yamanas|comechingones|huarpes|pampas)$/.test(n0) && !(n0 === "pampas" && !/^P/.test(w0))) return {txt:`los ${p.charAt(0).toLowerCase() + p.slice(1)}`, pl:true, f:false};
+  /* la enfermedad lleva el apellido de Carlos Chagas: «el Chagas» */
+  if (n0 === "chagas" && !legado300(val("tema"))) return {txt:`el C${p.slice(1)}`, pl:false, f:false};
   if (/^\d|^[IVXLC]+$/.test(w0)) return {txt:p, pl:false, f:false};
   if (propio) return {txt:p, pl:false, f:false};
   const keepCap = acron || capSig || (TA_HIST.has(n0) && capLuego) || /^(imperio|virreinato|renacimiento|ilustracion|reforma|independencia)$/.test(n0) && /^[A-ZÁÉÍÓÚÑ]/.test(w0);

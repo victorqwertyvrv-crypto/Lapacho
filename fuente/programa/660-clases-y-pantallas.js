@@ -623,7 +623,7 @@ function legado132(tema){ return legado131(tema) || (!!state.leg132 && state.leg
 function autoSaberes(lista, tema){
   if (legado132(tema)) return autoSaberesV132(lista, tema);
   const sc = score; score = scoreInicio132;
-  try { return autoSaberesV132(lista, sinMateria132(tema)); }
+  try { return autoSaberesV132(lista, sinMateria132(legado300(tema) ? tema : tema300(tema))); }
   catch (e) { logSilencioso(e); return []; }
   finally { score = sc; }
 }

@@ -289,7 +289,7 @@ function napSugeridosV151(materia, anio, pesos, max, anual){
     const T = efTema150(), D = T && napDe(materia, anio);
     if (!D) return R;
     const out = [];
-    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false, cur:true}); })));
     return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
   } catch (e) { logSilencioso(e); return R; }
 }
@@ -680,7 +680,7 @@ function sugerenciasV112V152(ctx){
   return o;
 }
 
-function napSugeridos(materia, anio, pesos, max, anual){
+function napSugeridosV152(materia, anio, pesos, max, anual){
   const R = napSugeridosV151(materia, anio, pesos, max, anual);
   try {
     /* las planificaciones de Informática guardadas antes no tenían NAP sugeridos: se conservan así */
@@ -689,7 +689,7 @@ function napSugeridos(materia, anio, pesos, max, anual){
     const T = tema151(), D = T && napDe(materia, anio);
     if (!D) return R;
     const out = [];
-    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false}); })));
+    T.nap.forEach(p => D.grupos.forEach(g => g.items.forEach(it => { if (it.t.startsWith(p) && !out.some(o => o.t === it.t)) out.push({eje:g.eje, t:it.t, s:1, c:2, gen:false, cur:true}); })));
     return out.length ? [...out, ...(R || []).filter(x => x.gen)] : R;
   } catch (e) { logSilencioso(e); return R; }
 }
