@@ -54,6 +54,8 @@ const INI = [
     ok(await E(() => !!val('nap').trim() && /Elegidos a mano/.test(document.querySelector('.nap-todos').parentElement.textContent)), de('se puede elegir de la lista'));
     if (process.env.V) { await p.locator('#' + caja).scrollIntoViewIfNeeded(); await p.screenshot({path:`v300-${w}.png`}); }
     ok(await E(id => [...$(id).querySelectorAll('*')].every(e => e.scrollWidth <= e.clientWidth + 1 || getComputedStyle(e).display === 'inline'), caja), de('no se sale nada'));
+    /* las barras fijas y el aviso tapan a medias lo que va pasando por debajo al desplazar, y axe lo mide recortado: se sueltan para medir la lista (las barras se revisan en accesibilidad.js) */
+    await E(id => document.querySelectorAll('body *').forEach(e => { const q = getComputedStyle(e).position; if ((q === 'sticky' || q === 'fixed') && !$(id).contains(e) && !e.contains($(id))) e.style.setProperty('position', 'static', 'important'); }), caja);
     await E(AX + ';0'); const v = await E(async id => (await axe.run('#' + id, {runOnly:['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']})).violations.map(q => q.id), caja); ok(!v.length, de('accesibilidad'), v);
     ok(!errs.length, de('sin errores'), errs); await x.close();
   }
