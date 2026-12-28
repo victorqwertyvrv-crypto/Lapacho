@@ -36,7 +36,7 @@
     try { curso = v("curso") || (typeof anioSec === "function" ? anioSec(v("anio")) : ""); } catch (e) { curso = v("curso"); }
     let tema = "";
     try { tema = typeof temaVisible === "function" ? String(temaVisible() || "").trim() : v("tema"); } catch (e) { tema = v("tema"); }
-    return {materia, curso, tema, contenidos: corto(v("contenidos"), 700), nap: corto(v("nap"), 700), criterios: corto(v("criterios"), 500)};
+    return {materia, curso, tema, anio: v("anio"), contenidos: corto(v("contenidos"), 700), nap: corto(v("nap"), 700), criterios: corto(v("criterios"), 500)};
   }
 
   /* ---------- los cinco pedidos ---------- */
@@ -59,7 +59,7 @@
   let P = {k: "preguntas", nivel: "simple", cant: "10", clases: "4", dur: "80", diapos: "8", texto: "", texto2: "", editado: null};
 
   function encabezado(c){
-    const L = ["Soy docente de una escuela secundaria de Tucumán, Argentina (Ciclo Básico)."];
+    const L = [`Soy docente de una escuela secundaria de Tucumán, Argentina${+c.anio >= 10 ? " (Ciclo Orientado)" : +c.anio >= 7 ? " (Ciclo Básico)" : ""}.`];
     if (c.materia) L.push(`Espacio curricular: ${c.materia}.`);
     if (c.curso) L.push(`Curso: ${c.curso}.`);
     if (c.tema) L.push(`Tema: ${c.tema}.`);
@@ -71,7 +71,7 @@
   const curso = c => c.curso || "el curso";
 
   function armar(){
-    const c = contexto(), h = encabezado(c), cierre = "Escribí en español de Argentina, con un lenguaje claro para estudiantes de 12 a 15 años. No inventes datos: si algo no es seguro, decilo.";
+    const c = contexto(), h = encabezado(c), ed = typeof edadDeAnio === "function" ? edadDeAnio(c.anio) : "", cierre = `Escribí en español de Argentina, con un lenguaje claro para estudiantes de ${ed ? ed + " años" : "secundaria"}. No inventes datos: si algo no es seguro, decilo.`;
     switch (P.k){
       case "preguntas": return `${h}\n\nEscribí ${P.cant} preguntas sobre ${tema(c)} para una prueba de ${curso(c)}: la mayoría de opción múltiple con cuatro opciones y una sola correcta, y algunas de verdadero o falso. Que evalúen comprensión y no solo memoria, y que las opciones incorrectas sean errores comunes de los estudiantes.${P.texto ? " Basalas solo en el texto que va al final." : ""}\n\nUsá exactamente este formato, sin títulos ni comentarios, para poder pegarlas en mi banco de preguntas:\n\n1. Enunciado de la pregunta\na) Opción\nb) Opción\nc) Opción\nd) Opción\nRespuesta: b\nExplicación: por qué es la correcta, en una oración\n\n2. Afirmación para verdadero o falso\nRespuesta: V\nExplicación: por qué, en una oración\n\n${cierre}${P.texto ? `\n\nTexto:\n${P.texto}` : ""}`;
       case "ficha": return `${h}\n\nArmá una ficha de trabajo sobre ${tema(c)} para ${curso(c)}, para resolver en una clase de ${P.dur} minutos. Que tenga un título, una explicación breve o un texto corto para leer, y entre 4 y 6 consignas que vayan de lo más simple a lo más complejo (reconocer, relacionar, explicar, aplicar a un caso de Tucumán). Agregá al final una consigna de cierre para revisar lo aprendido. Que entre en una hoja A4 y se pueda imprimir en blanco y negro.\n\n${cierre}`;

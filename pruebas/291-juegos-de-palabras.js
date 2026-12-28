@@ -18,6 +18,8 @@ await Promise.all([[320,'light'],[390,'light'],[390,'dark'],[1280,'dark']].map(a
  await p.click('#lp-sc [data-pj=traer]');t=await pal('lp-sc');await p.click('#lp-sc [data-pj=traer]');ok(await pal('lp-sc')===t&&/ya están/.test(await nota('lp-sc')),'dos veces no repite');
  /* recorre los cuatro juegos: las palabras quedan */
  for(const [id,n] of J){if(id!=='lp-sc'){await p.click(`dialog[open] [data-pjir=${id}]`);await p.waitForTimeout(250)}
+  /* la ventana crece apenas al abrirse: se mide cuando termina, si no los botones dan menos de 44 */
+  await p.evaluate(id=>Promise.all($(id).getAnimations().map(a=>a.finished.catch(()=>{}))),id);
   ok(await p.evaluate(id=>{const d=document.querySelectorAll('dialog[open]');return d.length===1&&d[0].id===id&&d[0].contains(document.activeElement)},id),n+' abierto y con el foco adentro');
   ok(await pal(id)===t&&await p.inputValue('#'+id+'-tit')==='Leyes de Newton',n+' conserva las palabras');
   ok(await p.getAttribute(`#${id} [data-pjir=${id}]`,'aria-pressed')==='true'&&await p.locator(`#${id} [data-pjir][aria-pressed=true]`).count()===1,n+' marcado');

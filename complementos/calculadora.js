@@ -56,6 +56,11 @@
       .replace(/\btrue\b/g, "verdadero").replace(/\bfalse\b/g, "falso");
     return s;
   }
+  function unidades(math){
+    if (C.unidades) return;
+    try { math.createUnit("cal", {definition: "4.184 J", prefixes: "short", aliases: ["calorie", "calories"]}); } catch (e) {}
+    C.unidades = true;
+  }
   async function calcular(texto){
     const R = $id("lp-calc-res");
     const t = String(texto || "").trim();
@@ -63,10 +68,7 @@
     R.innerHTML = `<p class="hint">Calculando…</p>`;
     try { await window.lpLib("mathjs"); } catch (e) { R.innerHTML = `<p class="lp-calc-err">No se pudo cargar la calculadora. Conectate a internet una vez y volvé a probar.</p>`; return; }
     const math = window.math;
-    if (!C.unidades){
-      try { math.createUnit("cal", {definition: "4.184 J", prefixes: "short", aliases: ["calorie", "calories"]}); } catch (e) {}
-      C.unidades = true;
-    }
+    unidades(math);
     let r;
     try { r = math.evaluate(traducir(t)); }
     catch (e) {
@@ -86,6 +88,125 @@
     C.hist = [{t, res}, ...C.hist.filter(h => h.t !== t)].slice(0, 10);
     historial();
   }
+  /* ---------- controlar las cuentas de un texto (desde la versión 303) ----------
+     Lo usa «Pegar preguntas de la IA». Busca igualdades como «7 · 8 = 56» o «90 km/h = 25 m/s» y dice cuáles no dan.
+     Ante la duda no dice nada: con letras (v = 2 · t), palabras que cambian la cuenta (raíz de, mitad de) o unidades
+     que no se corresponden, la igualdad no cuenta ni como bien ni como mal. */
+  const UNI = {m: "m", cm: "cm", mm: "mm", km: "km", s: "s", seg: "s", min: "minute", h: "h", g: "g", kg: "kg", mg: "mg", N: "N", J: "J", kJ: "kJ", cal: "cal", kcal: "kcal", W: "W", kW: "kW", kWh: "kWh", Pa: "Pa", hPa: "hPa", kPa: "kPa", atm: "atm", L: "L", l: "L", mL: "mL", ml: "mL", V: "V", A: "A", "Ω": "ohm", Hz: "Hz", K: "K", "°C": "degC"};
+  const ANTES_OK = /^(es|son|da|dan|queda|quedan|hacemos|haciendo|calculamos|porque|entonces|cuenta|que|resulta|como|si|sería|luego|tenemos)$/i;
+  const DESPUES_MAL = /^(por|más|mas|menos|entre|sobre|veces|elevad[oa]|al|mil|mill[oó]n|millones|billones|cientos|docenas?|décimos|tercios?|cuartos?|medios?)$/i;
+  const EXP = {"⁰": 0, "¹": 1, "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9, "⁻": "-"};
+  function partes(t){
+    const out = [], re = /(\d+(?:[.,]\d+)*)|([⁰¹²³⁴-⁹⁻]+)|([=≈])|(°\s?C(?!\p{L}))|(\p{L}+)|([+\-−–*·×∙⋅\/÷^()√%:])|(\S)/gu;
+    let m;
+    while ((m = re.exec(t))){
+      const s = m[0], a = m.index, b = a + s.length, u = out[out.length - 1];
+      const pegado = u && u.b === a;
+      let k = m[1] ? "num" : m[2] ? "sup" : m[3] ? "eq" : m[4] ? "uni" : m[5] ? "pal" : m[6] ? "op" : "otro", c = s;
+      if (k === "uni") c = "°C";
+      if (k === "pal"){
+        const tras = u && (u.k === "num" || u.k === "uni" || u.k === "sup" || (u.k === "op" && u.uni));
+        if (/^x$/i.test(s) && u && /num|uni|sup/.test(u.k) && /^\s*\d/.test(t.slice(b))){ k = "op"; c = "*"; }
+        else if (tras && Object.prototype.hasOwnProperty.call(UNI, s)) k = "uni";
+        else if (pegado && u.k === "num") k = "mal";
+      }
+      if (k === "op" && s === ":" ) k = u && u.k !== "pal" && !pegado && /^\s+[\d(]/.test(t.slice(b)) ? "op" : pegado && /^\d/.test(t.slice(b)) ? "mal" : "otro";
+      const o = {k, s, c, a, b, pegado};
+      if (k === "op" && /[\/*·∙⋅)]/.test(s) && u && (u.k === "uni" || u.k === "sup")) o.uni = 1;
+      out.push(o);
+    }
+    return out;
+  }
+  const DENTRO = /^(num|sup|uni|op)$/;
+  function ladoIzq(T, desde, hasta){
+    let i = hasta; while (i > desde && DENTRO.test(T[i - 1].k)) i--;
+    /* un paréntesis que se abre y no se cierra es del texto, no de la cuenta */
+    let n = 0, abre = -1; for (let j = hasta - 1; j >= i; j--){ if (T[j].s === ")") n++; else if (T[j].s === "("){ if (n) n--; else { abre = j; break; } } }
+    if (n) return null;
+    const freno = abre < 0 && i > desde ? T[i - 1] : null;
+    if (abre >= 0){ if (abre > desde && T[abre - 1].k !== "pal" && DENTRO.test(T[abre - 1].k)) return null; i = abre + 1; }
+    if (freno && (freno.k === "mal" || (freno.k === "pal" && !ANTES_OK.test(freno.s)))) return null;
+    const L = T.slice(i, hasta); if (!L.length) return null;
+    if (L[0].k !== "num" && !(L[0].k === "op" && /[(√\-−]/.test(L[0].s))) return null;
+    return L;
+  }
+  function ladoDer(T, desde, hasta){
+    let i = desde, n = 0;
+    while (i < hasta && DENTRO.test(T[i].k)){ if (T[i].s === "(") n++; else if (T[i].s === ")"){ if (!n) break; n--; } i++; }
+    if (n) return null;
+    const freno = i < hasta && T[i].s !== ")" ? T[i] : null;
+    if (freno && (freno.k === "mal" || (freno.k === "pal" && (DESPUES_MAL.test(freno.s) || (freno.s.length <= 2 && !/^(y|o|a|es|en|de|la|el|se|no)$/i.test(freno.s)))))) return null;
+    const L = T.slice(desde, i); if (!L.length || (L[0].k !== "num" && !(L[0].k === "op" && /[(√\-−]/.test(L[0].s)))) return null;
+    const u = L[L.length - 1]; if (u.k === "op" && !/[)%]/.test(u.s)) return null;
+    return L;
+  }
+  /* «1.500» puede ser mil quinientos o uno y medio: se prueban las dos lecturas */
+  function numero(s, miles){
+    const p = s.lastIndexOf("."), c = s.lastIndexOf(",");
+    if (p >= 0 && c >= 0) return p > c ? s.replace(/,/g, "") : s.replace(/\./g, "").replace(",", ".");
+    if (/^[1-9]\d{0,2}([.,]\d{3})+$/.test(s) && (miles || /[.,].*[.,]/.test(s))) return s.replace(/[.,]/g, "");
+    return s.replace(",", ".");
+  }
+  function expresion(L, miles, sinUni){
+    let o = "";
+    for (let i = 0; i < L.length; i++){
+      const x = L[i], p = L[i - 1];
+      if (x.k === "num"){ if (p && /num|uni|sup/.test(p.k)) return null; o += " " + numero(x.s, miles); }
+      else if (x.k === "sup") o += `^(${[...x.s].map(c => EXP[c]).join("")})`;
+      else if (x.k === "uni"){ if (sinUni) return null; o += " " + UNI[x.c]; }
+      else if (x.s === "√"){ const q = L[i + 1]; if (!q) return null; if (q.s === "(") o += " sqrt"; else if (q.k === "num"){ o += ` sqrt(${numero(q.s, miles)})`; i++; } else return null; }
+      else if (x.s === "%") o += "/100";
+      else o += /[·×∙⋅*]/.test(x.c) ? "*" : /[÷:]/.test(x.c) ? "/" : /[−–]/.test(x.c) ? "-" : x.c;
+    }
+    return o;
+  }
+  const val1 = (math, e) => { if (!e) return null; try { return math.evaluate(e); } catch (x) { return null; } };
+  function comparar(math, A, B, aprox){
+    const uniA = A.filter(x => x.k === "uni"), k = B.findIndex(x => x.k === "uni"), num = k < 0 ? B : B.slice(0, k), uni = k < 0 ? [] : B.slice(k);
+    if (uni.some(x => x.k === "num" || x.s === "+" || x.s === "-")) return null;
+    if (A.concat(B).some(x => x.c === "°C") && (A.some(x => x.k === "op") || B.some(x => x.k === "op"))) return null;
+    const cuentaA = A.some(x => (x.k === "op" && !/[()]/.test(x.s) && !x.uni) || (x.k === "sup" && !uniA.length));
+    if (!cuentaA && !(uniA.length && uni.length && A.map(x => x.s).join("") !== B.map(x => x.s).join(""))) return null;
+    if (uniA.length && !uni.length) return null;
+    const porc = num.some(x => x.s === "%"), num2 = num.filter(x => x.s !== "%");
+    const solo = num2.length === 1 || (num2.length === 2 && /[-−]/.test(num2[0].s)), diez = num2.length > 2 && num2[0].k === "num" && /^10$/.test((num2[2] || {}).s) && /[·×*x]/i.test(num2[1].s);
+    const enteros = !uniA.length && A.every(x => (x.k === "num" && !/[.,]/.test(x.s)) || (x.k === "op" && /[+\-−–*·×∙⋅x()]/i.test(x.s)));
+    const u = uni.length ? expresion([{k: "num", s: "1"}, ...uni], false) : "";
+    let peor = null;
+    for (const ma of [true, false]) for (const mb of [true, false]){
+      let a = val1(math, expresion(A, ma)); const b = val1(math, expresion(num2, mb, true));
+      if (a == null || typeof b !== "number" || !isFinite(b)) return null;
+      if (uniA.length){
+        if (typeof a !== "object" || !a.toNumber) return null;
+        const base = val1(math, u); if (!base) return null;
+        try { a = a.toNumber(base.toString().replace(/^1\s*/, "")); } catch (e) { return null; }
+      }
+      if (typeof a !== "number" || !isFinite(a)) return null;
+      const n1 = num2.find(x => x.k === "num"), ds = n1 ? numero(n1.s, mb).split(".")[1] : "", v1 = n1 ? Math.abs(+numero(n1.s, mb)) : 0;
+      /* sin decimales, un número chico se toma como exacto: 10/4 no es 2 */
+      const paso = (solo || diez) && (ds || diez || Math.abs(a) >= 100) ? 0.51 * Math.pow(10, -(ds || "").length) * (diez && v1 ? Math.abs(b) / v1 : 1) : 0;
+      const tol = Math.max(enteros && solo && !aprox ? 1e-9 : Math.max(paso, Math.abs(a) * (aprox ? 0.03 : 0.002)), Math.abs(a) * 1e-9);
+      if ([a, ...(porc ? [a * 100] : [])].some(z => Math.abs(z - b) <= tol)) return {ok: true};
+      if (peor == null) peor = porc && Math.abs(a) <= 1 ? a * 100 : a;
+    }
+    const r = lindo(math, +(+peor).toPrecision(6));
+    return {ok: false, da: r + (uni.length ? " " + uni.map(x => x.s).join("") : porc ? " %" : "")};
+  }
+  window.lpRevisarCuentas = async function(texto){
+    const R = {bien: 0, mal: []}; if (!/\d[^\n]*[=≈]/.test(String(texto || ""))) return R;
+    await window.lpLib("mathjs");
+    const math = window.math; unidades(math);
+    String(texto).replace(/\\(?:cdot|times)\b/g, "·").replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\{,\}/g, ",").replace(/\\text\{\s*([^{}]*)\}/g, " $1").replace(/\\approx\b/g, "≈").replace(/\\[,;]/g, " ").replace(/\$/g, " ").split("\n").forEach(l => {
+      const T = partes(l), E = T.map((x, i) => x.k === "eq" ? i : -1).filter(i => i >= 0);
+      E.forEach((e, j) => {
+        const A = ladoIzq(T, j ? E[j - 1] + 1 : 0, e), B = ladoDer(T, e + 1, j + 1 < E.length ? E[j + 1] : T.length); if (!A || !B) return;
+        let r = null; try { r = comparar(math, A, B, T[e].s === "≈"); } catch (x) {}
+        if (!r) return;
+        if (r.ok) R.bien++; else R.mal.push({cuenta: l.slice(A[0].a, B[B.length - 1].b).trim(), da: r.da});
+      });
+    });
+    return R;
+  };
   function historial(){
     const H = $id("lp-calc-hist"); if (!H) return;
     H.innerHTML = C.hist.length > 1 ? `<h3 class="lp-calc-h">Cuentas anteriores</h3><ul class="lp-calc-lista">${C.hist.slice(1).map((h, i) => `<li><button type="button" class="linkbtn" data-lpcalc="usar" data-lpcalci="${i + 1}">${esc(h.t)}</button> = ${esc(h.res)}</li>`).join("")}</ul>` : "";

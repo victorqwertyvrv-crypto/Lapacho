@@ -484,9 +484,11 @@ function setGenerating(on, txt){
   ["img-gen"].forEach(id => { $(id).disabled = on; });
   document.querySelectorAll("[data-imgregen]").forEach(b => { b.disabled = on; });
 }
+/* la edad de cada año: también la usa complementos/ia-rapida.js */
+function edadDeAnio(anio){ return {7:"12 a 13", 8:"13 a 14", 9:"14 a 15", 10:"15 a 16", 11:"16 a 17", 12:"17 a 18"}[anio] || ""; }
 function promptImagen(tipo, detalle, momento){
   const anio = val("anio");
-  const edades = {7:"12 a 13", 8:"13 a 14", 9:"14 a 15", 10:"15 a 16", 11:"16 a 17", 12:"17 a 18"}[anio] || "12 a 15";
+  const edades = edadDeAnio(anio) || "12 a 18";
   const cont = itemsDeContenidos().join("; ");
   return `Sos ilustrador de material didáctico para escuelas secundarias de Argentina. Dibujá una imagen en SVG para usar en una clase.
 
