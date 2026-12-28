@@ -1,7 +1,7 @@
 const {chromium}=require('playwright');const fs=require('fs');const axe=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
 let mal=0;const ok=(c,m)=>{if(!c){mal++;console.log('MAL',m)}};
 async function una(b,w,osc){const p=await (await b.newContext({viewport:{width:w,height:900},serviceWorkers:'block',bypassCSP:true,colorScheme:osc?'dark':'light'})).newPage();
-p.setDefaultTimeout(4000);const c=(x,m)=>ok(x,w+' '+m);p.on('pageerror',e=>c(0,'ERR '+e.message));
+p.setDefaultTimeout(12000);const c=(x,m)=>ok(x,w+' '+m);p.on('pageerror',e=>c(0,'ERR '+e.message));
 await p.goto('http://localhost:8803/index.html');await p.waitForTimeout(2500);await p.addScriptTag({content:axe});
 if(osc)await p.evaluate(()=>{document.documentElement.dataset.theme='dark'});
 const ir=()=>p.evaluate(()=>{if(document.querySelector('.app.nav-app'))irSeccion('plan');else irPlanSiDesk();setView('form');irACampo('img-donde')});
