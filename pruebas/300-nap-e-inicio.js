@@ -12,9 +12,9 @@ const NAP = [
   ['lengua', '9', 'Teatro', 'Teatro', 'currículum'], ['etica', '8', 'Derechos del niño', 'niñas, niños', ''], ['fisica', '9', 'Leyes de Newton', 'Newton', '']];
 /* materia, año, tema, con qué tiene que abrir y lo que no puede aparecer en ningún campo */
 const INI = [
-  ['historia', '8', 'Revolución de Mayo', 'Castelli', 'Casa Histórica'], ['historia', '12', 'Revolución de Mayo', 'Castelli', 'Casa Histórica'], ['historia', '12', 'Operativo Independencia', 'Decreto 261', 'Casa Histórica|1816|1810'], ['historia', '8', 'Operativo Independencia', 'Decreto 261', 'Casa Histórica|1816|1810'],
-  ['historia', '11', 'Revolución Industrial', 'Manchester', 'África|colonias'], ['historia', '11', 'Revolución Industrial e imperialismo', 'África', ''], ['historia', '8', 'Independencia argentina', 'Casa Histórica', ''], ['historia', '9', 'Constitución de 1853', 'Santa Fe', 'derecho que se reclama'],
-  ['etica', '8', 'Constitución Nacional', 'artículo 14', 'derecho que se reclama'], ['etica', '10', 'Derechos humanos', 'elige un derecho', 'derecho que se reclama'], ['etica', '8', 'Discriminación', 'boliche', 'derecho que se reclama'], ['etica', '8', 'Derechos del niño', '12 años', 'derecho que se reclama'],
+  ['historia', '8', 'Revolución de Mayo', 'Saavedra', 'Casa Histórica|pedazo de España'], ['historia', '12', 'Revolución de Mayo', 'Saavedra', 'Casa Histórica|pedazo de España'], ['historia', '12', 'Operativo Independencia', '261/75', 'Casa Histórica|1816|1810'], ['historia', '8', 'Operativo Independencia', '261/75', 'Casa Histórica|1816|1810'],
+  ['historia', '11', 'Revolución Industrial', 'cinco y media', 'África|colonias|Manchester'], ['historia', '11', 'Revolución Industrial e imperialismo', 'África', ''], ['historia', '8', 'Independencia argentina', 'Casa Histórica', ''], ['historia', '9', 'Constitución de 1853', 'Santa Fe', 'derecho que se reclama'],
+  ['etica', '8', 'Constitución Nacional', 'artículo 14', 'derecho que se reclama'], ['etica', '10', 'Derechos humanos', 'elige un derecho', 'derecho que se reclama'], ['etica', '8', 'Discriminación', 'ley 23.592', 'derecho que se reclama|por la ropa'], ['etica', '8', 'Derechos del niño', 'ley 26.061', 'derecho que se reclama|12 años'],
   ['biologia', '8', 'Chagas', 'vinchuca', '[Ll]as chagas|dengue'], ['biologia', '8', 'La enfermedad de Chagas', 'vinchuca', 'casos de dengue'], ['quimica', '11', 'Cambio climático', 'nafta', 'helada|pasto'], ['quimica', '8', 'Cambios de estado', 'helada', '']];
 (async () => {
   const b = await chromium.launch();
@@ -44,7 +44,7 @@ const INI = [
         return {vieja, otra:val('inicio'), cambia, marca:!!g.r300 && !!g.leg300, nueva:abrir(true)};
       });
       ok(/Casa Histórica/.test(G.vieja.ini) && /Independencias/.test(G.vieja.nap), 'una planificación guardada antes queda como estaba', G.vieja); ok(G.marca && G.otra === G.vieja.ini, 'y también después de volver a guardarla y abrirla', G.otra);
-      ok(/Castelli/.test(G.cambia), 'si se le cambia el tema, toma lo nuevo', G.cambia); ok(/Decreto 261/.test(G.nueva.ini) && !G.nueva.leg, 'una guardada ahora abre con lo nuevo', G.nueva);
+      ok(/Saavedra/.test(G.cambia), 'si se le cambia el tema, toma lo nuevo', G.cambia); ok(/261\/75/.test(G.nueva.ini) && !G.nueva.leg, 'una guardada ahora abre con lo nuevo', G.nueva);
     }
     /* la pantalla: sin NAP del tema lo dice, y se elige de la lista */
     await E(() => { $('btn-nueva') && $('btn-nueva').click(); state.example = false; state.modo = 'clase'; [['materia', 'historia'], ['anio', '8'], ['tema', 'Neolítico']].forEach(([k, v]) => { $(k).value = v; $(k).dispatchEvent(new Event('input', {bubbles:true})); $(k).dispatchEvent(new Event('change', {bubbles:true})); }); refresh(); renderNap(); });
