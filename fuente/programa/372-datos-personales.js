@@ -115,7 +115,7 @@ function iaAnalizar(texto, conSalud){
   const t = String(texto == null ? "" : texto).normalize("NFC"), S = [], web = []; let m;
   const urls = /https?:\/\/[^\s<>«»"]+/g; while ((m = urls.exec(t))) web.push([m.index, m.index + m[0].length]);
   /* dentro de una dirección solo se pasan por alto los números y usuarios sin nada que diga de quién son */
-  const sumar = s => { if (s.web || s.k === "n" || !web.some(u => s.a < u[1] && s.b > u[0])) S.push(s); };
+  const sumar = s => { if (s.web || s.k === "n" || !web.some(u => s.a >= u[0] && s.b <= u[1])) S.push(s); };
   /* cada búsqueda: el grupo 1 es lo que va antes y queda; el 2, lo que se saca */
   const pasar = (re, k, rep, duda, web) => { re.lastIndex = 0; let q; while ((q = re.exec(t))){ const a = q.index + (q[1] || "").length, b = a + q[2].length; if (b <= a){ re.lastIndex = Math.max(re.lastIndex, q.index + 1); continue; } const d = typeof duda === "function" ? duda(a, b, q) : duda; if (d !== null) sumar({a, b, k, rep, duda:!!d, web}); re.lastIndex = Math.max(b, q.index + 1); } };
   const O = "o", doc = "[documento omitido]", tel = "[teléfono omitido]", dom = "[domicilio omitido]", red = "[usuario omitido]", nac = "[fecha de nacimiento omitida]";
@@ -131,13 +131,20 @@ function iaAnalizar(texto, conSalud){
   pasar(/(^|[^\d.,\/\-+$])(\(?0?[23]\d{2,3}\)?[ \-]?(?:15[ \-]?)?\d{2,4}[ \-]?\d{4})(?![\d\/]|[.,\-]\d)/g, O, tel, (a, b) => { const n = t.slice(a, b).replace(/\D/g, "").replace(/^0/, ""); return !(n.length === 10 || (n.length === 12 && /^\d{3,4}15/.test(n))) || IA_UNIDAD.test(t.slice(b)) || /=\s*$/.test(t.slice(0, a)) ? null : true; });
   /* un número suelto con forma de DNI puede ser un dato de la clase */
   pasar(/(^|[^\d.,\/\-+$])(\d{1,2}\.\d{3}\.\d{3}|[1-9]\d{6,7}|\d{3}-\d{4})(?![\d\/]|[.,\-]\d)/g, O, doc, (a, b) => IA_UNIDAD.test(t.slice(b)) || /000$/.test(t.slice(a, b)) || /=\s*$/.test(t.slice(0, a)) ? null : true);
-  pasar(new RegExp(`((?:^|[^\\p{L}])(?:naci[oó]|nacid[oa]|nacimiento|cumplea[ñn]os|cumple)[^\\d\\n.;]{0,22})(${F})`, "giu"), O, nac, false);
+  pasar(new RegExp(`((?:^|[^\\p{L}])(?:naci[oó]|nacid[oa]|nacimiento|cumplea[ñn]os|cumple)[^\\d\\n.;]{0,22})(${F})`, "giu"), O, nac, false, true);
   const via = "(?:calle|av\\.?|avda\\.?|avenida|pasaje|pje\\.?|barrio|b[°º]|mza\\.?|manzana|ruta|diagonal)";
   pasar(new RegExp(`((?:^|[^\\p{L}])(?:viv(?:e|en|[ií]a|imos)|domicili(?:o|ad[oa])|direcci[oó]n|se mud[oó])(?:\\s+(?:es|en|a))?\\s*:?\\s*(?:en\\s+)?)((?:(?:la|el)\\s+)?(?:${via}\\s[^\\n;.]{2,60}|\\p{Lu}[\\p{L}. ]{2,40}\\s\\d{2,5}))`, "gu"), O, dom, false);
   pasar(new RegExp(`(^|[^\\p{L}])((?:[Cc]alle|[Aa]v(?:da)?\\.|[Aa]venida|[Pp]asaje|[Pp]je\\.)\\s+\\p{Lu}[\\p{L}. ]{1,40}?\\s\\d{2,5})(?![\\d%]|\\s*(?:km|m)\\b)`, "gu"), O, dom, true);
-  pasar(/((?:instagram|insta|ig|tik ?tok|facebook|twitter|snapchat|discord|usuari[oa]|redes)[^\n@.]{0,25})(@[\w.]{2,29}\w)/giu, O, red, false);
+  pasar(/((?:instagram|insta|ig|tik ?tok|facebook|twitter|snapchat|discord|usuari[oa]|redes)[^\n@.]{0,25})(@[\w.]{2,29}\w)/giu, O, red, false, true);
   pasar(/(^|[^\w.@\/])(@[\w.]{3,29}\w)(?![\w(])/g, O, red, true);
   iaBuscarNombres(t, sumar);
+  /* una dirección puede llevar los datos con códigos («Mar%C3%ADa», «%2B549…»): se revisa ya leída y, si tiene algo, sale entera */
+  web.forEach(([a, b]) => {
+    const u = t.slice(a, b); let d = u;
+    for (let i = 0; i < 3 && /%[0-9a-f]{2}|\+/i.test(d); i++) d = d.replace(/\+/g, " ").replace(/(?:%[0-9a-f]{2})+/gi, x => { try { return decodeURIComponent(x); } catch (e) { return " "; } });
+    if (d === u) return;
+    const D = iaAnalizar(d, conSalud).S; if (D.length) sumar({a, b, k:O, rep:"[enlace omitido]", duda:D.every(s => s.duda), web:true});
+  });
   /* salud: se saca si en la oración hay alguien del curso; si solo parece hablar de una persona, se pregunta */
   const nom = S.filter(s => s.k === "n"), parrafo = (a, b) => { const i = t.lastIndexOf("\n\n", a), f = t.indexOf("\n\n", b); return [Math.max(i, a - 300, 0), Math.min(f < 0 ? t.length : f, b + 300)]; };
   const salud = (re, sigla) => pasar(re, "s", "[dato de salud omitido]", (a, b) => {
