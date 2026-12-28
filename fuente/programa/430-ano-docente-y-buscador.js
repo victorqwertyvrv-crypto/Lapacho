@@ -369,7 +369,7 @@ function cmpFiguras(L){
     if (!imagenOk(i.src) || !/^data:image\//i.test(i.src) || i.src.length > 1500000 || !num(i.w) || !num(i.h)) return null;
     o.src = i.src; o.w = num(i.w); o.h = num(i.h);
     if (i.alt) o.alt = t(i.alt, 1000);
-    if (i.spec && typeof i.spec === "object" && JSON.stringify(i.spec).length < 60000) o.spec = JSON.parse(JSON.stringify(i.spec));
+    if (i.spec && typeof i.spec === "object" && JSON.stringify(i.spec).length < 60000) o.spec = figuraSana(JSON.parse(JSON.stringify(i.spec)));
     return o;
   }).filter(Boolean);
 }

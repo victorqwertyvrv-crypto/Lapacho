@@ -1,4 +1,5 @@
 const NOVEDADES = [
+  {id:"2026-12-28-mejoras295", fecha:"2026-12-28", items:["Abrir una planificación que te mandó otra persona es más seguro: Lapacho revisa también los datos de sus figuras."]},
   {id:"2026-12-28-mejoras294", fecha:"2026-12-28", items:["Si usás Lapacho en un iPhone o un iPad desde el navegador, «Hoy» te avisa que los datos se pueden borrar por falta de uso y te guía para pasarlo a la pantalla de inicio sin perder nada."]},
   {id:"2026-12-28-mejoras293", fecha:"2026-12-28", items:["Si usás PIN, «Hoy» ya no muestra nombres de estudiantes hasta que lo ingresás: dice cuántos son y, al tocar el aviso, pide el PIN.", "Lapacho abre los PDF de forma más segura.", "La Ayuda decía que Lapacho cuenta visitas. Ya no lo hace, y ahora lo dice bien."]},
   {id:"2026-12-27-mejoras292", fecha:"2026-12-27", items:["En «Muestra de la escuela», la guía de temas ya no se cierra ni pierde el lugar del teclado después de cambiar un dato."]},

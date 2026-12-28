@@ -12,6 +12,18 @@ const FUENTE = (() => {
    descartan las imágenes que no son imágenes. Devuelve true si cambió algo. */
 const ID_MALO = /["'<>&`]/, CLAVE_ID = /^(id|aid|eid|cid|pid|tid)$|Id$/, CLAVE_PROTO = ["__proto__", "constructor", "prototype"];
 const imagenOk = s => typeof s === "string" && /^(data:image\/[a-z0-9.+-]+[;,]|https:\/\/|blob:)/i.test(s) && !/["<>]/.test(s);
+/* Los datos con los que se arma una figura: lo que se dibuja como número tiene que ser un número. Pasa por acá todo lo que
+   entra de un archivo (limpiarAjeno, cmpFiguras) y también lo ya guardado, al abrirlo para editar (igSpec) */
+function figuraSana(spec){
+  const S = spec && typeof spec === "object" && !Array.isArray(spec) ? spec : {}, num = v => v !== "" && v != null && typeof v !== "object" && isFinite(v) ? +v : null;
+  if (S.nfilas != null) S.nfilas = Math.max(0, Math.min(30, Math.round(num(S.nfilas) || 0)));
+  if (S.extra != null) S.extra = (Array.isArray(S.extra) ? S.extra : []).filter(r => r && typeof r === "object").map(r => {
+    const o = {...r, x:num(r.x) || 0, y:num(r.y) || 0, t:String(r.t ?? "")}, ax = num(r.ax), ay = num(r.ay);
+    if (ax != null && ay != null){ o.ax = ax; o.ay = ay; } else { delete o.ax; delete o.ay; }
+    return o;
+  });
+  return S;
+}
 function limpiarAjeno(raiz){
   const malos = new Set(); let cambio = false;
   const ver = (o, p) => {
@@ -25,7 +37,10 @@ function limpiarAjeno(raiz){
         else if (k === "logo" && v && !imagenOk(v)){ o[k] = ""; cambio = true; }
       } else if (k === "images" && Array.isArray(v)){
         const b = v.filter(i => i && typeof i === "object" && imagenOk(i.src));
-        b.forEach(i => { if (i.png != null && !imagenOk(i.png)){ delete i.png; cambio = true; } });
+        b.forEach(i => {
+          if (i.png != null && !imagenOk(i.png)){ delete i.png; cambio = true; }
+          if (i.spec != null){ const antes = JSON.stringify(i.spec); i.spec = figuraSana(i.spec); if (JSON.stringify(i.spec) !== antes) cambio = true; }
+        });
         if (b.length !== v.length){ o[k] = b; cambio = true; }
         ver(o[k], p + 1);
       } else ver(v, p + 1);

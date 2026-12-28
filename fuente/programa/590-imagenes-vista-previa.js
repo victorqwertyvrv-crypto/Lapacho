@@ -158,7 +158,7 @@ async function igRecortar(id){
 }
 function igGrande(id){ const im = igBuscar(id); if (im) pantallaGrande(`<img class="igm-gr" src="${esc(im.src)}" alt="${esc(im.alt || im.caption || "")}">${im.caption ? `<p>${esc(im.caption)}</p>` : ""}`); }
 /* Al volver a editar vale el epígrafe y el lugar que se ven en la lista, no los que tenía al armarla */
-function igSpec(img){ return {...JSON.parse(JSON.stringify(img.spec)), titulo:img.caption || "", momento:img.momento}; }
+function igSpec(img){ return {...figuraSana(JSON.parse(JSON.stringify(img.spec))), titulo:img.caption || "", momento:img.momento}; }
 function igInit(){
   try {
     document.addEventListener("click", e => {
@@ -196,7 +196,7 @@ function igInit(){
 }
 function ixDuplicar(id){
   const im = state.images.find(x => x.id === id); if (!im || !im.spec) return;
-  const S = JSON.parse(JSON.stringify(im.spec)); S.titulo = `${im.caption || ixTipoNombre(S.tipo)} (copia)`;
+  const S = figuraSana(JSON.parse(JSON.stringify(im.spec))); S.titulo = `${im.caption || ixTipoNombre(S.tipo)} (copia)`;
   const R = ixArmar(S);
   const nu = {id:newId(), kind:"dibujo", src:svgSrc(R.svg), w:R.w, h:R.h, caption:S.titulo, momento:im.momento || S.momento || "desarrollo", spec:S, alt:ixAlt(S), tam:im.tam};
   if (im.cl) nu.cl = im.cl;
