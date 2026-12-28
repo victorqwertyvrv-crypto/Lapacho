@@ -35,6 +35,7 @@ Corren solas en cada pull request y en cada cambio de `main` (`.github/workflows
 - `295-figuras-ajenas`: lo mismo que `archivos-ajenos`, con los datos de cada figura al abrirla para editar.
 - `296-lector-de-pdf`: lee un PDF con texto y uno escaneado en la app, sin segundo plano, sin conexión y en la copia descargada.
 - `297-copia-de-la-copia`: descarga la copia sin conexión, y otra desde esa, y otra más: tienen que abrir y ser iguales.
+- `299-datos-personales`: qué se saca, qué se pregunta y qué queda en lo que sale de Lapacho, y los recorridos que copian o mandan algo. Si se escapa un dato o se cambia un texto de clase, sumar el caso ahí, con datos inventados.
 - `fuente`: construye la aplicación desde `fuente/` y comprueba que sea idéntica a la publicada. Si falla después de un cambio, falta construir.
 - `comun/`: lo que comparten varias.
 

@@ -5,7 +5,7 @@
    ChatGPT en otra pestaña, como «Pedidos a la IA». La respuesta se pega en el mismo cuadro.
    Al pegar en ese cuadro, cualquier lista se ordena sola: se quitan números, viñetas, negritas, comillas y
    renglones de explicación, y «Palabra - pista» o «Palabra – pista» pasa a «Palabra: pista».
-   Lapacho no manda nada por su cuenta. Antes de copiar, el pedido pasa por iaAnonimizar. Si en Ajustes está
+   Lapacho no manda nada por su cuenta. Antes de copiar, el pedido pasa por iaSalida. Si en Ajustes está
    activado «Usar Lapacho sin IA», el botón no aparece (pegar y ordenar sigue andando).
    No guarda nada. Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
 (function(){
@@ -50,10 +50,6 @@
       "Palabra: pista"
     ];
     return lineas.join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  }
-  function anonimo(t){
-    try { if (typeof iaAnonimizar === "function") return iaAnonimizar(t); } catch (e) {}
-    return {texto: t, nombres: 0, salud: 0, otros: 0};
   }
   function copiarYa(t){
     /* sin await antes de abrir la pestaña: algunos navegadores bloquean la ventana si se pierde el toque */
@@ -118,7 +114,7 @@
         </details><p class="lp-pia-nota" role="status"></p>`;
         const f = d.querySelector(".lp-pj-t") || ta.closest(".f") || ta;
         f.insertAdjacentElement("afterend", caja);
-        caja.addEventListener("toggle", () => { const pre = caja.querySelector(".lp-pia-pre"); if (pre) pre.textContent = anonimo(pedido(id)).texto; }, true);
+        caja.addEventListener("toggle", () => { const pre = caja.querySelector(".lp-pia-pre"); if (pre) pre.textContent = iaMostrar(pedido(id)); }, true);
       }
       caja.querySelector("details").hidden = sinIA();
     });
@@ -127,7 +123,9 @@
     const b = e.target.closest && e.target.closest("[data-pia]"); if (!b) return;
     const d = b.closest("dialog"); if (!d || !JUEGOS[d.id]) return;
     if (sinIA()) return;
-    const a = anonimo(pedido(d.id)), ok = copiarYa(a.texto), nota = d.querySelector(".lp-pia-nota");
+    const nota = d.querySelector(".lp-pia-nota");
+    iaSalida(pedido(d.id), a => {
+    const ok = copiarYa(a.texto);
     const q = [];
     if (a.nombres) q.push(`${a.nombres} ${a.nombres === 1 ? "nombre" : "nombres"} de estudiantes`);
     if (a.salud) q.push(`${a.salud} ${a.salud === 1 ? "dato" : "datos"} de salud`);
@@ -140,6 +138,7 @@
       window.open(s[2], "_blank", "noopener");
       if (nota) nota.textContent = `${quito}${ok ? `El pedido quedó copiado: en ${s[1]}, pegalo en el chat y envialo. Después copiá la lista y pegala en el cuadro de palabras.` : "No se pudo copiar: abrí «Ver el pedido» y copialo a mano."}`;
     } else if (nota) nota.textContent = `${quito}${ok ? "Pedido copiado." : "No se pudo copiar: abrí «Ver el pedido» y copialo a mano."}`;
+    }, m => { if (nota) nota.textContent = m || "No se copió nada."; });
   });
 
   if (!$id("lp-pia-css")){

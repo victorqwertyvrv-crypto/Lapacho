@@ -404,25 +404,20 @@ function cmpSugeridas(d){
     return sugerencias(ctx) || {};
   });
 }
-/* Saca de los textos los nombres de estudiantes, docentes y escuela, y los correos */
+/* Saca de los textos los nombres de docentes y escuela, y los datos personales con la misma búsqueda que los pedidos a la IA */
 function cmpSinNombres(d){
-  const info = {est:0, prop:0, mail:0, en:{}}, limpio = t => String(t || "").replace(/\s+/g, " ").trim(), reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const mapa = new Map(), quien = new Map();
-  iaNombresEstudiantes().forEach(n => mapa.set(norm(n), "e"));
-  const propio = (t, por) => { const x = limpio(t); if (x.length > 4 && x.includes(" ") && !mapa.has(norm(x))) mapa.set(norm(x), por); };
+  const info = {est:0, prop:0, mail:0, salud:0, en:{}}, limpio = t => String(t || "").replace(/\s+/g, " ").trim(), reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const mapa = new Map(), quien = new Map(), propio = (t, por) => { const x = limpio(t); if (x.length > 4 && x.includes(" ")) mapa.set(norm(x), [x, por]); };
   propio(d.v.institucion, "[escuela]"); [d.v.docente, d.v.coformador, ...String(d.v.int_docentes || "").split(/[,;\n]/)].forEach(x => propio(x, "[docente]"));
-  const nombres = [...iaNombresEstudiantes(), limpio(d.v.institucion), ...[d.v.docente, d.v.coformador, ...String(d.v.int_docentes || "").split(/[,;\n]/)].map(limpio)].filter(x => x.length > 3 && mapa.has(norm(x))).sort((a, b) => b.length - a.length);
-  const re = nombres.length ? new RegExp(`(^|[^\\p{L}])(${nombres.map(reEsc).join("|")})(?=[^\\p{L}]|$)`, "giu") : null;
-  const pasar = (t, id) => {
-    let x = String(t || "");
-    if (re) x = x.replace(re, (m, pre, n) => {
-      const k = norm(n), q = mapa.get(k); if (!q) return m;
-      if (q !== "e"){ info.prop++; return pre + q; }
-      info.est++; if (id) info.en[id] = 1; if (!quien.has(k)) quien.set(k, `Estudiante ${quien.size + 1}`); return pre + quien.get(k);
-    });
-    return x.replace(IA_MAIL, () => { info.mail++; return "[correo]"; });
+  const N = [...mapa.values()].map(x => x[0]).sort((a, b) => b.length - a.length), re = N.length ? new RegExp(`(^|[^\\p{L}])(${N.map(reEsc).join("|")})(?=[^\\p{L}]|$)`, "giu") : null;
+  const propios = t => { let x = String(t || ""); if (re) x = x.replace(re, (m, pre, n) => { const q = mapa.get(norm(n)); if (!q) return m; info.prop++; return pre + q[1]; }); return x; };
+  /* con «todo», lo que el docente eligió mandar igual: van los datos de salud, los nombres no */
+  const pasar = (t, id, todo) => {
+    const r = iaAnonimizar(propios(t), {quien, salud:!todo});
+    info.est += r.nombres; info.mail += r.otros; info.salud += r.salud; if (r.nombres && id) info.en[id] = 1;
+    return r.texto;
   };
-  return {pasar, info};
+  return {pasar, propios, info};
 }
 /* Partes que suelen hablar de un estudiante en particular: si nombran a alguien o un dato de salud, no van salvo que se elija */
 const CMP_PERS = ["adecuaciones", "apoyo", "general", "diagnostica", "reajuste", "taller", "dua_rep", "dua_acc", "dua_imp", "int_acuerdos"];
@@ -438,10 +433,8 @@ function cmpArmar(){
     const auto = AUTO_IDS.includes(id) && !d0.edited[id];
     let t = d0.v[id] || "";
     if (auto && t === (S1[id] || "")) t = S2[id] || ""; else {
-      const antes = t; t = N.pasar(t, id);
-      IA_SALUD.lastIndex = 0;
-      if (!auto && d0.edited[id] && antes && CMP_PERS.includes(id) && (N.info.en[id] || IA_SALUD.test(antes))){ ret.push(id); if (!CMP.ok[id]) return; }
-      IA_SALUD.lastIndex = 0;
+      const antes = t; t = N.pasar(t, id, CMP.ok[id]);
+      if (!auto && d0.edited[id] && antes && CMP_PERS.includes(id) && (N.info.en[id] || iaSalud(antes))){ ret.push(id); if (!CMP.ok[id]) return; }
     }
     if (d0.edited[id]) edited[id] = true;
     if (t) v[id] = t;
@@ -528,8 +521,8 @@ function cmpHoja(d, enviar){
 }
 function cmpQueVa(){
   const I = CMP.info, s = [];
-  const q = [I.est ? (I.est === 1 ? "el nombre de un estudiante" : "nombres de estudiantes") : "", I.prop ? "el nombre de la escuela o de docentes" : "", I.mail ? "correos" : ""].filter(Boolean);
-  if (q.length) s.push(`De los textos se ${q.length === 1 && !/nombres|correos/.test(q[0]) ? "sacó" : "sacaron"} ${q.length > 1 ? q.slice(0, -1).join(", ") + " y " + q[q.length - 1] : q[0]}.`);
+  const q = [I.est ? (I.est === 1 ? "el nombre de un estudiante" : "nombres de estudiantes") : "", I.prop ? "el nombre de la escuela o de docentes" : "", I.salud ? "datos de salud" : "", I.mail ? "datos de contacto o documentos" : ""].filter(Boolean);
+  if (q.length) s.push(`De los textos se ${q.length === 1 && !/nombres|datos/.test(q[0]) ? "sacó" : "sacaron"} ${q.length > 1 ? q.slice(0, -1).join(", ") + " y " + q[q.length - 1] : q[0]}.`);
   if (I.subidas) s.push(I.subidas === 1 ? "La imagen que subiste no se manda." : `Las ${I.subidas} imágenes que subiste no se mandan.`);
   return s.length ? " " + esc(s.join(" ")) : "";
 }
@@ -574,6 +567,13 @@ async function cmpPreparar(){
   if (n !== CMP.n) return false;
   CMP.cod = a; CMP.arch = b; CMP.data = larga; return true;
 }
+/* Lo dudoso se pregunta antes de armar el enlace. Da false si el docente cancela o si no se pudo revisar */
+function cmpDudas(){
+  const N = cmpSinNombres(CMP.base), S1 = cmpSugeridas(CMP.base), B = CMP.base;
+  const T = ALL_IDS.filter(id => !CMP_PRIV.includes(id) && B.v[id] && !(AUTO_IDS.includes(id) && !B.edited[id] && B.v[id] === (S1[id] || ""))).map(id => B.v[id]);
+  B.images.forEach(i => { if (i.kind !== "upload") T.push(i.caption || "", i.alt || ""); }); ["key", "planea", "plNombre", "plTema"].forEach(k => T.push(B[k] || ""));
+  return new Promise(ok => iaSalida(T.map(N.propios), () => ok(true), () => ok(false)));
+}
 /* Sin id comparte la que está abierta; con id, una de «Mis planificaciones» */
 async function abrirCompartir(id){
   try { save(); } catch (e) { logSilencioso(e); }
@@ -585,6 +585,7 @@ async function abrirCompartir(id){
     if (!v.materia && !v.tema && !v.nombre) throw new Error("vacia");
     if (otra) cmpMarcas().forEach(k => { if (!f[k]) f["leg" + k.slice(1)] = claveLeg131(v.materia, v.anio, v.tema); });
     CMP.base = {...f, v, edited:{...(f.edited || {})}, images:(f.images || []).filter(i => i && imagenOk(i.src))};
+    if (!(await cmpDudas())) return;
     if (!(await cmpPreparar())) return;
   } catch (e) { if (!CMP_ERR[e && e.message]) registrarError("abrirCompartir", e); toast(CMP_ERR[e && e.message] || "No se pudo preparar la planificación para compartir."); return; }
   cmpDecir(""); renderCompartir(); abrirDialogo("compartir");

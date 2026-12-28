@@ -1,7 +1,7 @@
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "298 (28/12/2026)";
+const LAPACHO_VERSION = "299 (28/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -144,7 +144,7 @@ async function pinExito(pin){
   pinActividad = Date.now();
 }
 var pinActividad = Date.now();
-const DLG_SENSIBLES = ["gdrive", "micurso", "aula", "ppi", "actas", "legajo", "capac", "carpeta", "carp-ver", "salidas", "fotoia", "corregir", "respaldo", "cargos", "entregas", "lp-egr"];
+const DLG_SENSIBLES = ["gdrive", "micurso", "aula", "ppi", "actas", "legajo", "capac", "carpeta", "carp-ver", "salidas", "fotoia", "corregir", "respaldo", "cargos", "entregas", "lp-egr", "ia-dudas"];
 function bloquearAhora(motivo){
   if (!leerPref().pin) return;
   pinOk = false;

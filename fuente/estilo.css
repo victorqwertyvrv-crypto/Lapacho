@@ -5626,3 +5626,13 @@ button[data-goto]{min-height:24px}
 }
 /* Versión 291: botones que en el celular quedaban en menos de 36 px */
 @media (max-width:760px),(pointer:coarse){#cierreanio .ci-tareas li>.linkbtn[data-ciir],#banco .linkbtn:is([data-rutbanco],[data-iaeje]),#banco .ru-act .linkbtn,#coher .linkbtn{min-height:44px}}
+
+/* Versión 299: lo que Lapacho no sabe si es de un estudiante */
+#ia-dudas .lib-in{display:flex;flex-direction:column;min-height:0}
+.iad-q{margin:0 0 4px;font-size:15px;line-height:1.45}
+.iad-s{min-height:0;overflow:auto}
+.iad-l{list-style:none;margin:0;padding:0}
+.iad-l li+li{border-top:1px solid var(--line)}
+.iad-l .cmh-ck{padding:12px 0;font-size:15px;line-height:1.45}
+.iad-l mark{background:var(--warn-soft);color:var(--ink);font-weight:700;padding:1px 3px;border-radius:var(--radius-xs)}
+.iad-b{margin-top:12px}

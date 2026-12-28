@@ -310,7 +310,7 @@ function init82(){
     B.addEventListener("click", e => {
       const v = e.target.closest("[data-iaver]"), c = e.target.closest("[data-iaped]");
       if (v){ iaProyectar(v.dataset.iaver); return; }
-      if (c){ copiarTexto(iaPedido(c.dataset.iaped), "Copiado. Pegalo en el chat."); return; }
+      if (c){ e.preventDefault(); const u = c.href; iaSalida(iaPedido(c.dataset.iaped), r => { copiarTexto(r.texto, "Copiado. Pegalo en el chat."); if (u) window.open(u, "_blank", "noopener"); }); return; }
       if (e.target.closest("[data-iaeje]")){ const x = document.querySelector('[data-transv="edig"]'); if (x){ x.click(); lpIaPintar(); ruFoco("[data-ia-sumar],[data-ru='ia-niv']>summary"); toast("Eje sumado en «Ejes transversales»."); } return; }
       if (e.target.closest("[data-ia-sumar]")){
         const L = lpIaTextoActividades(); if (!L.length) return;

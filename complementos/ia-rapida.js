@@ -10,7 +10,7 @@
    y los NAP de la planificación abierta, y se puede editar antes de usarlo.
    Lapacho no manda nada por su cuenta: copia el pedido y abre Claude, Gemini o ChatGPT en otra pestaña,
    donde el docente lo pega y lo envía. Antes de copiar, quita nombres de estudiantes de sus cursos,
-   documentos, correos, teléfonos y datos de salud (iaAnonimizar), igual que el resto de la app.
+   documentos, correos, teléfonos y datos de salud (iaSalida), igual que el resto de la app.
    Si en Ajustes está activado «Usar Lapacho sin IA», el acceso no se muestra.
    No guarda nada. Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
 (function(){
@@ -129,7 +129,7 @@
       ${datos ? "" : `<p class="hint">No hay espacio curricular ni tema en la planificación abierta: completalos o escribilos en el pedido.</p>`}
       <div class="lp-iar-ped" role="group" aria-label="Pedido">${PEDIDOS.map(x => `<button type="button" class="lp-iar-b" data-iar="pedido" data-iark="${x.k}" aria-pressed="${x.k === P.k}"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></button>`).join("")}</div>
       ${extra ? `<div class="cfg-grid">${extra}</div>` : ""}
-      ${p.texto ? `<div class="f"><label for="lp-iar-texto">${esc(p.texto)}</label><textarea id="lp-iar-texto" data-iar-v="texto" rows="5">${esc(P.texto)}</textarea><small class="hint">Lapacho quita los nombres de los estudiantes de tus cursos. Si el texto tiene otros nombres o datos personales, borralos antes.</small></div>` : ""}
+      ${p.texto ? `<div class="f"><label for="lp-iar-texto">${esc(p.texto)}</label><textarea id="lp-iar-texto" data-iar-v="texto" rows="5">${esc(P.texto)}</textarea><small class="hint">Al copiar, Lapacho quita los nombres de tus estudiantes y otros datos personales, y te pregunta por lo dudoso. Puede escaparse alguno: revisá el texto antes.</small></div>` : ""}
       <div class="f"><label for="lp-iar-pedido">El pedido (podés cambiarlo)</label><textarea id="lp-iar-pedido" data-iar-v="pedido" rows="9">${esc(pedido)}</textarea>${P.editado != null ? `<button type="button" class="linkbtn" data-iar="rehacer">Volver al pedido armado por Lapacho</button>` : ""}</div>
       <div class="cur-bar lp-iar-ir">${SITIOS.map(([k, n], i) => `<button type="button" class="btn btn-sm${i ? "" : " btn-primary"}" data-iar="ir" data-iars="${k}">Abrir en ${n}</button>`).join("")}<button type="button" class="btn btn-sm" data-iar="copiar">Solo copiar</button></div>
       <p class="hint" id="lp-iar-nota" aria-live="polite"></p>
@@ -139,8 +139,7 @@
   function texto(){
     const ta = document.getElementById("lp-iar-pedido");
     const t = ta ? ta.value : armar();
-    try { if (typeof iaAnonimizar === "function") return iaAnonimizar(t); } catch (e) {}
-    return {texto: t, nombres: 0, salud: 0, otros: 0};
+    return t;
   }
   function nota(a){
     const q = [];
@@ -164,13 +163,16 @@
       case "pedido": if (P.k !== b.dataset.iark) P.texto = ""; P.k = b.dataset.iark; P.editado = null; pintar(); { const x = document.querySelector(`#lp-iar [data-iark="${P.k}"]`); if (x) x.focus(); } return;
       case "rehacer": P.editado = null; pintar(); return;
       case "copiar": case "ir": {
-        const a = texto(), ok = copiarYa(a.texto), n = nota(a), el = document.getElementById("lp-iar-nota");
+        const el = document.getElementById("lp-iar-nota");
+        iaSalida(texto(), a => {
+        const ok = copiarYa(a.texto), n = nota(a);
         if (b.dataset.iar === "ir"){
           const s = SITIOS.find(x => x[0] === b.dataset.iars);
           if (!navigator.onLine){ if (el) el.textContent = `${n} Sin conexión: el pedido quedó copiado para cuando tengas internet.`.trim(); return; }
           window.open(s[2], "_blank", "noopener");
           if (el) el.textContent = `${n} ${ok ? `El pedido quedó copiado: en ${s[1]}, pegalo en el chat y envialo.` : "No se pudo copiar: seleccioná el pedido y copialo a mano."}`.trim();
         } else if (el) el.textContent = `${n} ${ok ? "Pedido copiado." : "No se pudo copiar: seleccioná el pedido y copialo a mano."}`.trim();
+        }, m => { if (el) el.textContent = m || "No se copió nada."; });
         return;
       }
     }

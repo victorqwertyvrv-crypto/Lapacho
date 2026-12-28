@@ -9,7 +9,7 @@
    3. «Abrir preguntas de un colega»: pegar un enlace o un código que llegó por WhatsApp o por correo.
    Todo viaja dentro del enlace, comprimido como el «Compartir con un colega» de la planificación: no hay servidor.
    Viajan solo el enunciado, las opciones, la respuesta, el puntaje, el tema, la materia y la resolución esperada.
-   Antes de armar el enlace se pasan por iaAnonimizar (nombres de estudiantes del curso, datos de salud, correos y
+   Antes de armar el enlace se pasan por iaAnonimizar y se pregunta por lo dudoso (nombres de estudiantes del curso, datos de salud, correos y
    teléfonos), y nunca viajan ids, nombres del docente, cursos ni notas.
    Este archivo no depende de la página fuente: lo suma herramientas/aligerar.js al publicar. */
 (function(){
@@ -32,8 +32,7 @@
   function preguntaLimpia(q, anon){
     const limpio = t => {
       const s = corta(t, 2000).trim(); if (!s) return "";
-      if (typeof iaAnonimizar !== "function") return s;
-      try { const r = iaAnonimizar(s); anon.nombres += r.nombres || 0; anon.salud += r.salud || 0; anon.otros += r.otros || 0; return r.texto; } catch (e) { return s; }
+      const r = iaAnonimizar(s, {quien: anon.quien}); anon.nombres += r.nombres; anon.salud += r.salud; anon.otros += r.otros; anon.dudas.push(...r.dudas); return r.texto;
     };
     const tipo = TIPOS.includes(q.tipo) ? q.tipo : "des";
     const o = {e: limpio(q.e), tipo};
@@ -46,10 +45,10 @@
     return o;
   }
   function paquete(qs, titulo){
-    const anon = {nombres: 0, salud: 0, otros: 0};
+    const anon = {nombres: 0, salud: 0, otros: 0, dudas: [], quien: new Map()};
     const q = qs.filter(x => x && String(x.e || "").trim()).slice(0, 200).map(x => preguntaLimpia(x, anon)).filter(x => x.e && (x.tipo !== "mc" || x.op.length >= 2));
     let tit = corta(titulo, 120).trim();
-    if (tit && typeof iaAnonimizar === "function"){ try { const r = iaAnonimizar(tit); anon.nombres += r.nombres || 0; anon.salud += r.salud || 0; anon.otros += r.otros || 0; tit = r.texto; } catch (e) {} }
+    if (tit){ const r = iaAnonimizar(tit, {quien: anon.quien}); anon.nombres += r.nombres; anon.salud += r.salud; anon.otros += r.otros; anon.dudas.push(...r.dudas); tit = r.texto; }
     return {datos: {t: "preg", n: 1, tit, q}, anon};
   }
   async function codificar(obj){
@@ -126,7 +125,7 @@
     const p = [];
     if (a.nombres) p.push(plural(a.nombres, "nombre de estudiante", "nombres de estudiantes"));
     if (a.salud) p.push(plural(a.salud, "dato de salud", "datos de salud"));
-    if (a.otros) p.push(plural(a.otros, "correo o teléfono", "correos o teléfonos"));
+    if (a.otros) p.push(plural(a.otros, "dato de contacto o documento", "datos de contacto o documentos"));
     return p.length ? `<p class="lp-bco-ojo">Antes de armar el enlace saqué ${p.join(", ")}. Revisá las preguntas por si algo quedó raro.</p>` : "";
   }
   function pintar(){
@@ -247,7 +246,11 @@
     if (!E){ const l = leerLista(PREG_KEY, []), sel = ((typeof PRUEBA === "object" && PRUEBA.sel) || []).map(id => l.find(x => x.id === id)).filter(Boolean); E = {qs: sel.length ? sel : l, todas: !sel.length}; }
     let tit = "";
     try { tit = ($id("pr-tit") && $id("pr-tit").value.trim()) || (typeof val === "function" ? String(val("tema") || "").trim() : ""); } catch (e) {}
-    const {datos, anon} = paquete(E.qs, tit);
+    /* si no se pudo revisar los datos personales, no se arma ningún enlace */
+    const arma = () => { try { return paquete(E.qs, tit); } catch (e) { aviso(IA_FALLA); return null; } };
+    let R = arma(); if (!R) return;
+    if (R.anon.dudas.length){ if (!(await new Promise(ok => iaPreguntar(R.anon.dudas, () => ok(true), () => ok(false))))) return; R = arma(); if (!R) return; }
+    const {datos, anon} = R;
     B.n = datos.q.length; B.todas = E.todas; B.tit = datos.tit; B.anon = anon; B.cod = ""; B.link = "";
     abrirDlg();
     if (!B.n) return;

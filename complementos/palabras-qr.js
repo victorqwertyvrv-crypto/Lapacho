@@ -43,12 +43,13 @@
     return lista.slice(0, MAXP);
   }
   function paquete(){
-    const anon = {nombres: 0, salud: 0, otros: 0};
+    const anon = {nombres: 0, salud: 0, otros: 0, dudas: [], quien: new Map()};
     const limpio = t => {
-      if (!t || typeof iaAnonimizar !== "function") return t;
-      try { const r = iaAnonimizar(t); anon.nombres += r.nombres || 0; anon.salud += r.salud || 0; anon.otros += r.otros || 0; return r.texto; } catch (e) { return t; }
+      if (!t) return t;
+      const r = iaAnonimizar(t, {quien: anon.quien}); anon.nombres += r.nombres; anon.salud += r.salud; anon.otros += r.otros; anon.dudas.push(...r.dudas); return r.texto;
     };
-    const p = leer().map(x => [x.w, limpio(x.p)]);
+    /* una palabra del juego que resulta ser de un estudiante no se puede cambiar por otra cosa: no va */
+    const p = leer().map(x => [limpio(x.w) === x.w ? x.w : "", limpio(x.p)]).filter(x => x[0]);
     const tit = limpio(String(T.tit || "").trim().slice(0, 120));
     return {datos: {t: "pal", n: 1, tit, p}, anon};
   }
@@ -114,7 +115,7 @@
     const p = [];
     if (a.nombres) p.push(plural(a.nombres, "nombre de estudiante", "nombres de estudiantes"));
     if (a.salud) p.push(plural(a.salud, "dato de salud", "datos de salud"));
-    if (a.otros) p.push(plural(a.otros, "correo o teléfono", "correos o teléfonos"));
+    if (a.otros) p.push(plural(a.otros, "dato de contacto o documento", "datos de contacto o documentos"));
     return p.length ? `<p class="lp-bco-ojo">Antes de armar el enlace saqué ${p.join(", ")}. Revisá las pistas por si algo quedó raro.</p>` : "";
   }
   function pintar(){
@@ -133,7 +134,10 @@
       </ul>${notaAnon()}`;
   }
   async function abrir(){
-    const {datos, anon} = paquete();
+    const arma = () => { try { return paquete(); } catch (e) { aviso(IA_FALLA); return null; } };
+    let R = arma(); if (!R) return;
+    if (R.anon.dudas.length){ if (!(await new Promise(ok => iaPreguntar(R.anon.dudas, () => ok(true), () => ok(false))))) return; R = arma(); if (!R) return; }
+    const {datos, anon} = R;
     D.n = datos.p.length; D.sp = datos.p.filter(x => !x[1]).length; D.anon = anon; D.tit = datos.tit; D.datos = datos; D.cod = ""; D.link = "";
     dialogo(); pintar();
     const d = $id("lp-pqr");
