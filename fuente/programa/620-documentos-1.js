@@ -100,7 +100,7 @@ function sugerenciasV111(ctx){
   try {
     const t = ctx.tema ? temaArt(ctx.tema) : "el tema", gr = grupoDe(ctx.materia), mat = nombreMateria(ctx.materia) || "el espacio";
     const T = ctx.tema && typeof IX_TEMAS !== "undefined" ? IX_TEMAS.find(x => x.k.test(norm(ctx.tema))) : null;
-    o.pregunta_g = T && T.q ? T.q.split("?")[0] + "?" : `¿Qué nos permite explicar ${t} de lo que pasa a nuestro alrededor?`;
+    o.pregunta_g = T && T.q ? preguntaAntes302(T).split("?")[0] + "?" : `¿Qué nos permite explicar ${t} de lo que pasa a nuestro alrededor?`;
     o.devolucion = toList(["Devolución escrita con los criterios de evaluación: qué está logrado, qué falta y cuál es el paso siguiente.", "Tiempo en clase para revisar la producción con esa devolución antes de la nota.", "Autoevaluación breve al terminar: «qué aprendí, qué me costó, qué voy a hacer distinto»."]);
     o.reajuste = toList([`Nueva consigna sobre ${t} para quien no alcanzó los criterios, con un ejemplo resuelto y los pasos separados.`, "Nueva fecha de entrega acordada y registrada; se evalúa con los mismos criterios."]);
     o.metodologia = toList(gr === "cn" ? ["Indagación a partir de preguntas investigables, con hipótesis y registro de datos.", "Trabajo experimental que no termina en la comprobación: se discuten los resultados y sus límites.", "Modelización con esquemas, analogías y simulaciones.", "Argumentación con evidencia en debates y estudios de caso."]

@@ -37,6 +37,7 @@ Corren solas en cada pull request y en cada cambio de `main` (`.github/workflows
 - `297-copia-de-la-copia`: descarga la copia sin conexión, y otra desde esa, y otra más: tienen que abrir y ser iguales.
 - `299-datos-personales`: qué se saca, qué se pregunta y qué queda en lo que sale de Lapacho, y los recorridos que copian o mandan algo. Si se escapa un dato o se cambia un texto de clase, sumar el caso ahí, con datos inventados.
 - `300-nap-e-inicio`: los NAP que se sugieren nombran el tema, cada tema abre con una situación propia y lo guardado antes no cambia. Si se encuentra un tema con un NAP o un inicio de otro, sumarlo a `NAP` o a `INI`.
+- `302-escenas-de-historia`: las escenas y las líneas de tiempo de Historia dicen los datos corregidos, entran completas y lo guardado antes no cambia.
 - `fuente`: construye la aplicación desde `fuente/` y comprueba que sea idéntica a la publicada. Si falla después de un cambio, falta construir.
 - `comun/`: lo que comparten varias.
 
