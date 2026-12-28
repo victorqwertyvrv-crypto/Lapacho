@@ -1,4 +1,5 @@
 const NOVEDADES = [
+  {id:"2026-12-28-mejoras297", fecha:"2026-12-28", items:["Si descargabas la versión sin conexión desde otra versión sin conexión, la nueva no abría. Ahora sale completa y también sin internet."]},
   {id:"2026-12-28-mejoras296", fecha:"2026-12-28", items:["El lector de PDF que usa Lapacho pasó a una versión más nueva y segura. Lo usás igual que antes para leer programas, libretos y fotos en PDF."]},
   {id:"2026-12-28-mejoras295", fecha:"2026-12-28", items:["Abrir una planificación que te mandó otra persona es más seguro: Lapacho revisa también los datos de sus figuras."]},
   {id:"2026-12-28-mejoras294", fecha:"2026-12-28", items:["Si usás Lapacho en un iPhone o un iPad desde el navegador, «Hoy» te avisa que los datos se pueden borrar por falta de uso y te guía para pasarlo a la pantalla de inicio sin perder nada."]},

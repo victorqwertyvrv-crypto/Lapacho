@@ -28,6 +28,7 @@ Al terminar dice cuántas pasaron, qué falló en las demás y en qué carpeta t
 - `294-iphone`: el aviso y los pasos para iPhone y iPad. Imita los equipos con Chromium: no reemplaza probarlo en uno de verdad.
 - `295-figuras-ajenas`: lo mismo que `archivos-ajenos`, con los datos de cada figura al abrirla para editar.
 - `296-lector-de-pdf`: lee un PDF con texto y uno escaneado en la app, sin segundo plano, sin conexión y en la copia descargada.
+- `297-copia-de-la-copia`: descarga la copia sin conexión, y otra desde esa, y otra más: tienen que abrir y ser iguales.
 - `fuente`: construye la aplicación desde `fuente/` y comprueba que sea idéntica a la publicada. Si falla después de un cambio, falta construir.
 - `comun/`: lo que comparten varias.
 
