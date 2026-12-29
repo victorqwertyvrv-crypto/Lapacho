@@ -93,6 +93,7 @@ async function autodiagnostico(){
   const malos = [];
   Object.entries(datosLocales()).forEach(([k, v]) => { if (k !== NOV_KEY) try { JSON.parse(v); } catch (e) { malos.push(k.replace("planificador-", "")); } });
   ok(!malos.length, "Integridad de los datos", malos.length ? `Hay datos dañados en: ${malos.join(", ")}. Recuperá una copia de seguridad.` : "Todos los registros se leen sin errores.");
+  { const m = esqMarca(), f = esqAca(); ok(f === ESQ.n, "Formato de los datos", f === ESQ.n ? `Formato ${f}, el de esta versión${m && m.app ? ` (${numVersion(m.app)})` : ""}.` : "Los datos están guardados de otra forma que la de esta versión: no se guardan cambios."); }
   try { await fotosTodas(); ok(true, "Base de fotos", "Las fotos se pueden leer."); } catch (e) { ok(false, "Base de fotos", "No se pudo abrir la base de fotos de este navegador."); }
   try { const e = await idbGet("espejo", "ultimo"); ok(true, "Copia interna", e && e.fecha ? `Última copia interna: ${new Date(e.fecha).toLocaleString("es-AR", {dateStyle:"short", timeStyle:"short"})}.` : "Todavía no hay copia interna: se guarda sola al minuto de usar Lapacho."); }
   catch (e) { ok(false, "Copia interna", "El navegador no permite la copia interna (IndexedDB)."); }
@@ -637,16 +638,13 @@ const DATOS_VER_KEY = "planificador-version-datos";
 let SOLO_LECTURA = false;
 function numVersion(s){ const m = /(\d+)(?:\.(\d+))?/.exec(String(s || "")); return m ? +m[1] + (+m[2] || 0) / 100 : 0; }
 function revisarVersionDatos(){
-  let r = null;
-  try { r = JSON.parse(localStorage.getItem(DATOS_VER_KEY) || "null"); } catch (e) { logSilencioso(e); }
-  if (r && numVersion(r.app) > numVersion(LAPACHO_VERSION)){
-    activarSoloLectura(r.app);
-    return;
-  }
-  try { localStorage.setItem(DATOS_VER_KEY, JSON.stringify({app:LAPACHO_VERSION, esquema:2, fecha:new Date().toISOString()})); } catch (e) { logSilencioso(e); }
+  const r = esqMarca();
+  if (r && (numVersion(r.app) > numVersion(LAPACHO_VERSION) || esqDe(r) !== ESQ.n)){ activarSoloLectura(r.app); return; }
+  try { esqMarcar(); } catch (e) { logSilencioso(e); }
 }
 /* Si los datos los guardó una versión más nueva, esta versión no escribe nada hasta que la docente lo decida */
 function activarSoloLectura(vNueva){
+  if (SOLO_LECTURA) return;
   SOLO_LECTURA = true; congelado = true;
   const orig = Storage.prototype.setItem;
   Storage.prototype.setItem = function(k, v){
@@ -654,12 +652,12 @@ function activarSoloLectura(vNueva){
     return orig.call(this, k, v);
   };
   const st = $("status"); if (st) st.textContent = "Solo lectura: los cambios no se guardan";
-  document.body.insertAdjacentHTML("afterbegin", `<div class="aviso-version" id="aviso-version" role="alert"><p><b>Estos datos los guardó una versión más nueva de Lapacho (${esc(String(vNueva))}).</b> Esta es la ${esc(LAPACHO_VERSION)}. Para no perder información, Lapacho no guarda cambios desde esta versión. Abrí la versión más nueva o descargá una copia de seguridad antes de seguir.</p><div><button type="button" class="btn btn-sm" id="av-copia">Descargar una copia</button><button type="button" class="btn btn-sm" id="av-seguir">Guardar igual con esta versión</button></div></div>`);
+  document.body.insertAdjacentHTML("afterbegin", `<div class="aviso-version" id="aviso-version" role="alert"><p>${ESQ.falla ? `<b>No se pudieron pasar tus datos a la forma de guardar de esta versión.</b> Están todos, como los dejaste. Para no perder información, Lapacho no guarda cambios por ahora: recargá la página y, si sigue igual, descargá una copia de seguridad.` : `<b>Estos datos los guardó una versión más nueva de Lapacho (${esc(String(vNueva))}).</b> Esta es la ${esc(LAPACHO_VERSION)}. Para no perder información, Lapacho no guarda cambios desde esta versión. Abrí la versión más nueva o descargá una copia de seguridad antes de seguir.`}</p><div><button type="button" class="btn btn-sm" id="av-copia">Descargar una copia</button>${esqAca() === ESQ.n ? `<button type="button" class="btn btn-sm" id="av-seguir">Guardar igual con esta versión</button>` : "" /* con otro formato se mezclarían los datos */}</div></div>`);
   $("av-copia").addEventListener("click", () => { const b = $("btn-respaldo"); if (b) b.click(); });
-  $("av-seguir").addEventListener("click", () => {
+  if ($("av-seguir")) $("av-seguir").addEventListener("click", () => {
     if (!window.confirm("Si guardás con esta versión, los datos nuevos que esta versión no conoce pueden perderse. ¿Seguimos?")) return;
     SOLO_LECTURA = false; congelado = false;
-    try { localStorage.setItem(DATOS_VER_KEY, JSON.stringify({app:LAPACHO_VERSION, esquema:2, fecha:new Date().toISOString()})); } catch (e) { logSilencioso(e); }
+    try { esqMarcar(); } catch (e) { logSilencioso(e); }
     $("aviso-version").remove(); save();
   });
 }

@@ -163,7 +163,7 @@ async function exportarLib(){
   save();
   const lib = libLeer();
   if (!lib.length){ toast("Todavía no hay planificaciones para descargar."); return; }
-  const data = JSON.stringify({app:"planificador-clases", version:2, exportado:new Date().toISOString(), planes:lib, banco:bancoLeer(), estados:lpEstados(), actividad:lpActividad()}, null, 1);
+  const data = JSON.stringify({app:"planificador-clases", version:2, esquema:esqAca(), exportado:new Date().toISOString(), planes:lib, banco:bancoLeer(), estados:lpEstados(), actividad:lpActividad()}, null, 1);
   const hoy = new Date().toISOString().slice(0, 10);
   await guardarArchivo(`planificaciones-${hoy}.json`, new Blob([data], {type:"application/json"}), lib.length === 1 ? "Se descargó 1 planificación." : `Se descargaron ${lib.length} planificaciones.`);
 }
@@ -175,6 +175,11 @@ function importarLib(file){
     if (cmpExtraer(rd.result, CMP_MAX_ARCH)){ cerrarLib(); cmpRecibir(rd.result, true); return; } /* la compartió un colega */
     try { entrada = JSON.parse(rd.result); } catch (e) { toast("Ese archivo no es una copia del planificador."); return; }
     limpiarAjeno(entrada);
+    if (entrada && !Array.isArray(entrada) && esqDe(entrada) !== ESQ.n){ /* de otro formato: se pasa al de ahora, o se avisa */
+      const K = {[LIB_KEY]:"planes", [BANCO_KEY]:"banco"}, d = esqVersion({esquema:entrada.esquema, datos:Object.fromEntries(Object.entries(K).filter(([, c]) => entrada[c]).map(([k, c]) => [k, JSON.stringify(entrada[c])]))});
+      if (!d){ toast(ESQ_NUEVA); return; }
+      Object.entries(K).forEach(([k, c]) => { if (d[k]) entrada[c] = JSON.parse(d[k]); });
+    }
     if (entrada && Array.isArray(entrada.banco)){
       const b = bancoLeer();
       entrada.banco.filter(x => x && x.texto && !b.some(y => y.texto === x.texto)).forEach(x => b.push({...x, id:x.id || "b" + Math.random().toString(36).slice(2, 8)}));

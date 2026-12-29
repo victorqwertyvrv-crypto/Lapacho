@@ -51,7 +51,7 @@ async function prepararRespaldo(btn, ext){
   const txtBtn = btn.textContent; btn.disabled = true; btn.textContent = cif ? "Cifrando la copia…" : "Armando la copia…";
   try {
     const contenido = await armarContenidoRespaldo($("resp-fotos").checked);
-    const cab = {app:"planificador-clases", tipo:"respaldo", version:2, fecha:new Date().toISOString(), appVersion:LAPACHO_VERSION};
+    const cab = {app:"planificador-clases", tipo:"respaldo", version:respVer(contenido.esquema), esquema:contenido.esquema, fecha:new Date().toISOString(), appVersion:LAPACHO_VERSION};
     let o;
     if (cif) o = {...cab, cifrado:true, ...(await cifrarRespaldo(JSON.stringify(contenido), pass))};
     else { const txt = JSON.stringify(contenido); o = {...cab, cifrado:false, integridad:{alg:"SHA-256", valor:await sha256Hex(txt)}, contenido}; }

@@ -1,4 +1,6 @@
 const NOVEDADES = [
+  {id:"2026-12-29-mejoras305", fecha:"2026-12-29", items:["Tus datos y tus copias de seguridad ahora dicen con qué forma de guardar se hicieron. Si más adelante eso cambia, Lapacho pasa lo tuyo solo y guarda antes cómo estaba. Hoy no cambia nada de lo que tenés.",
+    "Si abrís una copia hecha con un Lapacho más nuevo, te avisa antes de usarla."]},
   {id:"2026-12-28-mejoras304", fecha:"2026-12-28", items:["Más protección para tus datos: Lapacho solo se puede conectar con los sitios que usa (buscar imágenes, tu Google Drive si lo conectaste y la lectura de fotos). Si un archivo dañino llegara a meter algo, no podría mandar tus datos a otro lado.",
     "Se actualizó el programa que arma los PDF a una versión sin fallas de seguridad conocidas. Los documentos salen iguales."]},
   {id:"2026-12-28-mejoras303", fecha:"2026-12-28", items:["Al pegar preguntas de la IA, las ves una por una antes de sumarlas. Lapacho avisa si falta la respuesta, si hay opciones repetidas o si una cuenta no da, y vos elegís cuáles van al banco. Si el contenido es correcto lo tenés que revisar vos.",

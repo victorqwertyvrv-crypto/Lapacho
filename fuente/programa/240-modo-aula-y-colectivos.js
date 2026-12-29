@@ -170,7 +170,7 @@ function gdRespaldo(){
   try { save(); } catch (e) { logSilencioso(e); }
   const datos = {};
   CLAVES_RESPALDO.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) datos[k] = v; } catch (e) { logSilencioso(e); } });
-  return {app:"planificador-clases", tipo:"respaldo", version:1, fecha:new Date().toISOString(), origen:"drive", datos, fotos:[]};
+  return {app:"planificador-clases", tipo:"respaldo", version:1, fecha:new Date().toISOString(), origen:"drive", datos, fotos:[], esquema:esqAca()};
 }
 function gdNombreCurso(c){ return `Lapacho · ${nombreCurso(c)}${c.ciclo ? ` · ${c.ciclo}` : ""}.xlsx`.replace(/[\\/:*?"<>|]/g, "-"); }
 /* Busca en Drive lo que Lapacho subió desde cualquier dispositivo (el permiso alcanza solo a los archivos de la aplicación) */
@@ -301,10 +301,10 @@ async function gdSincronizar(manual){
     const falta = copia && !GD.pass;
     if (copia && GD.pass){
       gdPaso("Preparando la copia…");
-      const datos = gdRespaldo().datos, h = await gdHuella(datos), ref = arch.respaldoC;
+      const {datos, esquema} = gdRespaldo(), h = await gdHuella(datos), ref = arch.respaldoC;
       if (GD.claveNueva) GD.claveOk = GD.pass; else await gdRevisarClave(ref);
       gdPaso("Subiendo la copia completa…");
-      const r = await gdSubirSeguro("lapacho-copia-cifrada.json", "application/json", async () => JSON.stringify({app:"planificador-clases", tipo:"respaldo", version:2, fecha:new Date().toISOString(), appVersion:LAPACHO_VERSION, origen:"drive", cifrado:true, ...(await cifrarRespaldo(JSON.stringify({datos, fotos:[]}), GD.pass))}), carpeta, ref, {que:"copia", h:GD.claveNueva ? "" : h, nombres});
+      const r = await gdSubirSeguro("lapacho-copia-cifrada.json", "application/json", async () => JSON.stringify({app:"planificador-clases", tipo:"respaldo", version:respVer(esquema), esquema, fecha:new Date().toISOString(), appVersion:LAPACHO_VERSION, origen:"drive", cifrado:true, ...(await cifrarRespaldo(JSON.stringify({datos, fotos:[], esquema}), GD.pass))}), carpeta, ref, {que:"copia", h:GD.claveNueva ? "" : h, nombres});
       GD.claveNueva = false; GD.claveOk = GD.pass;
       anotar("respaldoC", r, {n:"Copia completa", base:"lapacho-copia-cifrada.json", h}); gdGuardarEstado({ultC:Date.now()});
     }
@@ -358,8 +358,8 @@ async function gdTraer(id){
     /* con la contraseña de la sesión se abre sola; si no coincide, la pide la pantalla de la copia */
     if (o.cifrado && GD.pass){
       try {
-        const c = JSON.parse(await descifrarRespaldo(o, GD.pass)), datos = {...(c.datos || {})}, txt = JSON.stringify({datos, fotos:[]});
-        o = {app:"planificador-clases", tipo:"respaldo", version:2, origen:"drive", fecha:o.fecha, cifrado:false, integridad:{alg:"SHA-256", valor:await sha256Hex(txt)}, contenido:{datos, fotos:[]}};
+        const c = JSON.parse(await descifrarRespaldo(o, GD.pass)), esquema = esqDe(c), contenido = {datos:{...(c.datos || {})}, fotos:[], esquema};
+        o = {app:"planificador-clases", tipo:"respaldo", version:respVer(esquema), esquema, origen:"drive", fecha:o.fecha, appVersion:o.appVersion, cifrado:false, integridad:{alg:"SHA-256", valor:await sha256Hex(JSON.stringify(contenido))}, contenido};
       } catch (e) { logSilencioso(e); }
     }
     cerrarDialogo("gdrive"); abrirRespaldo(); /* ahí se ve qué trae la copia antes de sumarla */

@@ -463,8 +463,23 @@ async function ldbMigrarDesdeLocal(){
   if (malas.length) registrarError("ldb.migracion", `No se verificaron ${malas.length} partes: ${malas.join(", ")}`, "aviso");
   return res;
 }
+/* La base interna lleva su propia marca de formato: puede tener algo que no llegó al navegador. Pasa lo suyo en una sola operación,
+   o da la marca si es de una versión más nueva que esta no sabe leer */
+async function ldbEsquema(idb){
+  const m = await ldbMeta("esquema"), de = esqDe(m);
+  if (de === ESQ.n) return null;
+  const antes = Object.fromEntries(Object.entries(idb).filter(([, x]) => x && typeof x.v === "string").map(([k, x]) => [k, x.v])), d = esqLlevar(antes, de), t = Date.now();
+  if (!d) return m;
+  await ldbTx(["datos", "meta"], "readwrite", tx => {
+    const os = tx.objectStore("datos");
+    Object.keys(antes).forEach(k => { if (!(k in d)){ os.delete(k); delete idb[k]; } });
+    Object.keys(d).forEach(k => { if (d[k] !== antes[k]) os.put(idb[k] = {v:d[k], t, n:d[k].length}, k); });
+    tx.objectStore("meta").put({app:LAPACHO_VERSION, esquema:ESQ.n, fecha:new Date().toISOString()}, "esquema");
+  });
+  return null;
+}
 async function ldbConciliar(){
-  const idb = await ldbLeerTodo(), pend = new Set((await ldbMeta("pendLocal")) || []);
+  const idb = await ldbLeerTodo(), masNueva = await ldbEsquema(idb), pend = new Set((await ldbMeta("pendLocal")) || []);
   let recuperadas = 0, sinEspacio = 0; const claves = [];
   for (const k of LDB_CLAVES){
     let ls = null; try { ls = localStorage.getItem(k); } catch (e) { logSilencioso(e); }
@@ -480,6 +495,10 @@ async function ldbConciliar(){
   pend.forEach(k => LDB.pend.add(k));
   await ldbMetaPut("pendLocal", [...LDB.pend]);
   LDB.conc = true; ldbVaciar();
+  if (masNueva && (recuperadas || sinEspacio)){ /* volvieron datos que guardó una versión más nueva: no se escribe encima */
+    try { LDB.set0.call(localStorage, DATOS_VER_KEY, JSON.stringify(masNueva)); } catch (e) { logSilencioso(e); }
+    activarSoloLectura(masNueva.app);
+  } else await ldbMetaPut("esquema", esqMarca());
   if (recuperadas || sinEspacio){
     /* lo que la página ya había leído es anterior a lo recuperado */
     CD = null; refrescarTrasDeshacer();
@@ -495,7 +514,7 @@ async function ldbVersionDiaria(){
   const ks = await ldbTx(["historial"], "readonly", tx => ldbRq(tx.objectStore("historial").getAllKeys()));
   if ((ks || []).includes(hoy)) return false;
   const viejas = (ks || []).slice().sort().slice(0, Math.max(0, (ks || []).length - 6));
-  await ldbTx(["historial"], "readwrite", tx => { const os = tx.objectStore("historial"); os.put({id:hoy, fecha:new Date().toISOString(), app:LAPACHO_VERSION, datos:d, resumen:resumenDatos(d)}); viejas.forEach(k => os.delete(k)); });
+  await ldbTx(["historial"], "readwrite", tx => { const os = tx.objectStore("historial"); os.put({id:hoy, fecha:new Date().toISOString(), app:LAPACHO_VERSION, esquema:esqAca(), datos:d, resumen:resumenDatos(d)}); viejas.forEach(k => os.delete(k)); });
   return true;
 }
 async function ldbHistorial(){
@@ -542,18 +561,21 @@ async function armarContenidoRespaldo(conFotos){
   if (sel.length === MODULOS_RESP.length) return c;
   const claves = new Set(MODULOS_RESP.filter(m => sel.includes(m.k)).flatMap(m => m.claves));
   const datos = {}; Object.entries(c.datos).forEach(([k, v]) => { if (claves.has(k)) datos[k] = v; });
-  return {datos, fotos:c.fotos.filter(f => rspFotoVa(f, sel)), modulos:sel};
+  return {datos, fotos:c.fotos.filter(f => rspFotoVa(f, sel)), modulos:sel, esquema:c.esquema};
 }
 function htmlModulosResp(){
   return `<fieldset class="resp-mods"><legend class="sr-only">Partes que lleva la copia</legend>${MODULOS_RESP.map(m => `<label class="cp-ck"><input type="checkbox" data-respmod="${esc(m.k)}" checked> <span>${esc(m.n)}</span></label>`).join("")}</fieldset>`;
 }
 async function respValidarYMostrar(c, o){
-  if (o.version === 2 && !o.cifrado){
+  if (o.version >= 2 && !o.cifrado){
     const ok = o.contenido ? o.integridad && o.integridad.alg === "SHA-256" && (await sha256Hex(JSON.stringify(c))) === o.integridad.valor : o.suma ? (await sha256Hex(JSON.stringify({datos:c.datos, fotos:c.fotos || []}))) === o.suma : true;
     if (!ok){ respMal("La copia está dañada o alguien la modificó. Probá con otra."); registrarError("restaurarRespaldo", "verificación de integridad fallida", "aviso"); return; }
   }
   const v = validarContenidoResp(c);
   if (!v.ok){ respMal(v.motivo); return; }
+  try { v.datos = esqLlevar(v.datos, Math.max(esqDe(c), esqDe(o))); } catch (e) { registrarError("esquema.copia", e); respMal("No se pudo pasar la copia a la forma de guardar de esta versión. El archivo está bien: guardalo."); return; }
+  if (!v.datos){ respMal(ESQ_NUEVA); return; }
+  v.appNueva = numVersion(o.appVersion) > numVersion(LAPACHO_VERSION) ? String(numVersion(o.appVersion)) : "";
   v.mezclar = o.origen === "drive";
   const mods = Array.isArray(c.modulos) ? c.modulos.filter(k => MODULOS_RESP.some(m => m.k === k)) : null;
   v.alcance = mods && mods.length < MODULOS_RESP.length ? MODULOS_RESP.filter(m => mods.includes(m.k)).flatMap(m => m.claves) : null;
