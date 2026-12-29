@@ -40,6 +40,7 @@ Corren solas en cada pull request y en cada cambio de `main` (`.github/workflows
 - `302-escenas-de-historia`: las escenas y las líneas de tiempo de Historia dicen los datos corregidos, entran completas y lo guardado antes no cambia.
 - `303-ia-y-errores-menores`: las preguntas pegadas de la IA se revisan antes de sumarlas, las cuentas que dan y las que no, la edad en los pedidos, «Buscar ayuda» vacío y el mapa mental al cerrarlo. Si el control de cuentas avisa de más o se le escapa una, sumarla a `BIEN`, `MAL` o `NADA`.
 - `303-fechas-argentinas`: las fechas argentinas corregidas con documentos, que las figuras entren sin pisarse y que lo guardado antes no cambie.
+- `304-conexiones-y-librerias`: la página se conecta con lo que usa cada función y con nada más, las fotos de la búsqueda, el PDF con la versión nueva de jsPDF y la lectura de fotos con los archivos propios y con los de respaldo. Si una función nueva usa otro sitio, sumarlo a la lista de lo permitido.
 - `fuente`: construye la aplicación desde `fuente/` y comprueba que sea idéntica a la publicada. Si falla después de un cambio, falta construir.
 - `comun/`: lo que comparten varias.
 

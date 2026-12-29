@@ -10,7 +10,8 @@ try{const c=await b.newContext({viewport:{width:w,height:h},isMobile:!!m,hasTouc
 await p.clock.install({time:new Date('2026-09-07T10:00:00')});await p.goto('http://localhost:8803/index.html',{waitUntil:'networkidle'});await T(2000);await E(prep);const k=await E(F);await T(5000);if(w===760)console.log(k);
 let t=await hoy('2026-11-20');ok('antes nada',!t,t);
 t=await hoy('2026-12-10');ok('aparece dic',/^Van? a diciembre en 2.º A/.test(t)&&/Falta la fecha/.test(t),t);ok('tras el cierre',await orden()==='despues');await axe('#tudia');await foto('cierre');
-await p.click('#mesas summary');await T(200);await hoy();ok('queda abierto',await E(()=>document.querySelector('#mesas details').open));
+/* el navegador avisa que se abrió un momento después del toque: volver a dibujar antes lo perdía */
+await p.click('#mesas summary');await p.waitForFunction(()=>Object.values(MES.ab).some(Boolean),null,{polling:50}).catch(()=>{});await T(200);await hoy();ok('queda abierto',await E(()=>document.querySelector('#mesas details').open));
 await p.click('[data-mes=fec]');await T(400);ok('fechas',await E(()=>document.activeElement.id==='acp-desde'&&CER.inst==='dic'),await E(()=>document.activeElement.id));
 await p.fill('#acp-desde','2026-12-14');await p.fill('#acp-hasta','2026-12-17');await p.fill('#cer-mesa','2026-12-21');await T(200);
 await p.fill('#cer-mesa','2026-12-21');await E(()=>document.activeElement.blur());t=await hoy();ok('cuando',/La mesa es el lunes 21 de diciembre, en 11 días. Encuentros: del lunes 14 de diciembre al jueves 17/.test(t),t);

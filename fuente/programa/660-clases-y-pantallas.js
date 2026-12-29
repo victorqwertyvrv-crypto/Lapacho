@@ -1233,6 +1233,9 @@ function ibTexto(html){
 }
 function ibRecorta(s, n){ s = String(s || "").trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; }
 function ibHttps(u){ return /^https:\/\//i.test(u || "") ? u : ""; }
+/* Desde la versión 304 la página solo se conecta con los sitios que declara (CONEXIONES, en herramientas/aligerar.js):
+   las fotos salen de Wikimedia o de la miniatura que da Openverse, nunca del sitio de origen */
+function ibFoto(u){ return /^https:\/\/(upload\.wikimedia\.org|api\.openverse\.org)\//i.test(u || "") ? u : ""; }
 async function ibJson(url){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), 12000);
   try { const r = await fetch(url, {signal:ac.signal}); if (!r.ok) throw new Error("HTTP " + r.status); return await r.json(); }
@@ -1246,7 +1249,7 @@ async function ibCommons(q){
   return Object.values((j.query && j.query.pages) || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).map(p => {
     const ii = (p.imageinfo || [])[0];
     if (!ii || !/^image\/(jpeg|png|gif|webp|svg\+xml)$/.test(ii.mime || "")) return null;
-    const m = ii.extmetadata || {}, g = k => ibTexto(m[k] && m[k].value), lic = g("LicenseShortName").replace(/^public domain$/i, "Dominio público"), img = ibHttps(ii.thumburl || ii.url);
+    const m = ii.extmetadata || {}, g = k => ibTexto(m[k] && m[k].value), lic = g("LicenseShortName").replace(/^public domain$/i, "Dominio público"), img = ibFoto(ii.thumburl) || ibFoto(ii.url);
     if (!lic || !img) return null;
     const titulo = g("ObjectName") || String(p.title || "").replace(/^(Archivo|File):/i, "").replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " ");
     return {fuente:"Wikimedia Commons", titulo:ibRecorta(titulo, 90), autor:ibRecorta(g("Artist"), 70) || "autor sin indicar", licencia:lic,
@@ -1262,7 +1265,7 @@ function ibLicenciaOv(r){
 async function ibOpenverse(q){
   const j = await ibJson("https://api.openverse.org/v1/images/?" + new URLSearchParams({q, page_size:String(IB_POR_FUENTE), mature:"false"}));
   return (j.results || []).map(r => {
-    const img = ibHttps(r.thumbnail || r.url), lic = ibLicenciaOv(r);
+    const img = ibFoto(r.thumbnail) || (r.id ? ibFoto(`https://api.openverse.org/v1/images/${encodeURIComponent(r.id)}/thumb/`) : ""), lic = ibLicenciaOv(r);
     if (!img || !lic) return null;
     return {fuente:"Openverse" + (r.provider ? " · " + r.provider : ""), titulo:ibRecorta(ibTexto(r.title) || q, 90), autor:ibRecorta(ibTexto(r.creator), 70) || "autor sin indicar",
       licencia:lic, licUrl:ibHttps(r.license_url), pagina:ibHttps(r.foreign_landing_url), img};

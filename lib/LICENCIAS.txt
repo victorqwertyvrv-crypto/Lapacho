@@ -7,13 +7,13 @@ Copyright © 2026 Proyecto Lapacho). Las licencias de estas librerías (MIT, ISC
 las fuentes DejaVu) permiten usarlas junto con la GPL-3.0; la GPL-3.0 no las reemplaza.
 
 ================================================================
-jspdf  ->  jspdf-2.5.1.umd.min.js (MIT)
+jspdf  ->  jspdf-4.2.1.umd.min.js (MIT)
 ================================================================
 El archivo trae al principio su aviso completo y, dentro, los de las partes que incluye (MIT, BSD u
 otros avisos permisivos: FPDF, omggif y el codificador JPEG de Adobe, entre otras).
 
-Copyright (c) 2010-2021 James Hall <james@parall.ax>, https://github.com/MrRio/jsPDF
-              2015-2021 yWorks GmbH, http://www.yworks.com
+Copyright (c) 2010-2025 James Hall <james@parall.ax>, https://github.com/MrRio/jsPDF
+              2015-2025 yWorks GmbH, http://www.yworks.com
               y los demás autores que nombra el archivo
 
 Permission is hereby granted, free of charge, to any person obtaining

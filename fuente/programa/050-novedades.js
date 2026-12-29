@@ -1,4 +1,6 @@
 const NOVEDADES = [
+  {id:"2026-12-28-mejoras304", fecha:"2026-12-28", items:["Más protección para tus datos: Lapacho solo se puede conectar con los sitios que usa (buscar imágenes, tu Google Drive si lo conectaste y la lectura de fotos). Si un archivo dañino llegara a meter algo, no podría mandar tus datos a otro lado.",
+    "Se actualizó el programa que arma los PDF a una versión sin fallas de seguridad conocidas. Los documentos salen iguales."]},
   {id:"2026-12-28-mejoras303", fecha:"2026-12-28", items:["Al pegar preguntas de la IA, las ves una por una antes de sumarlas. Lapacho avisa si falta la respuesta, si hay opciones repetidas o si una cuenta no da, y vos elegís cuáles van al banco. Si el contenido es correcto lo tenés que revisar vos.",
     "Los pedidos a la IA usan la edad y el ciclo del año que elegiste: para 6.º año dicen 17 a 18 años.",
     "Historia y Ética: se corrigieron con documentos fechas del peronismo, la Junta Grande, los juicios por delitos de lesa humanidad y la reforma constitucional de 1949. Lo que ya tenías guardado no cambia.",

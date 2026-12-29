@@ -16,7 +16,7 @@ if (!playwright){ console.error('Falta Playwright: npm install --prefix pruebas'
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lapacho-'));
   const sh = c => execSync(c, {cwd: tmp, stdio: 'pipe'}).toString();
-  sh('npm pack jspdf@2.5.1 --silent');
+  sh('npm pack jspdf@4.2.1 --silent');
   for (const f of fs.readdirSync(tmp).filter(f => f.endsWith('.tgz'))) sh(`mkdir -p ${f}.d && tar xzf ${f} -C ${f}.d`);
   const jspdf = path.join(tmp, fs.readdirSync(tmp).find(f => f.startsWith('jspdf') && f.endsWith('.d')), 'package/dist/jspdf.umd.min.js');
   const {preparar, NOMBRES} = require('./preparar_pdfjs.js'), pdfjs = path.join(tmp, 'pdfjs'); preparar(pdfjs);
@@ -26,7 +26,6 @@ if (!playwright){ console.error('Falta Playwright: npm install --prefix pruebas'
   const envuelto = /<html/i.test(src) ? src : `<!doctype html><html><head><meta charset="utf-8"></head><body>${src}</body></html>`;
   const pagina = path.join(tmp, 'pagina.html'); fs.writeFileSync(pagina, envuelto);
   const b = await playwright.chromium.launch(); const ctx = await b.newContext({acceptDownloads: true});
-  await ctx.route('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', r => r.fulfill({path: jspdf, contentType: 'application/javascript'}));
   const errs = []; const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto('file://' + pagina); await pg.waitForTimeout(600);
   const [d] = await Promise.all([pg.waitForEvent('download'), pg.evaluate(() => descargarSinConexion())]);
@@ -53,7 +52,7 @@ if (!playwright){ console.error('Falta Playwright: npm install --prefix pruebas'
   /* Desde la versión 131, jsPDF y pdf.js (1,7 MB) van en archivos aparte, en lib/. Antes viajaban como texto dentro
      de index.html, que se pide a la red cada vez que se abre la app y competía con el programa en la primera carga.
      El service worker los guarda una sola vez; la página los encuentra por el atributo data-src. */
-  const LIBS = [['jspdf-lib', 'jspdf-2.5.1.umd.min.js', jspdf], ['pdfjs-lib', NOMBRES.lib, path.join(pdfjs, NOMBRES.lib)], ['pdfjs-worker', NOMBRES.worker, path.join(pdfjs, NOMBRES.worker)]];
+  const LIBS = [['jspdf-lib', 'jspdf-4.2.1.umd.min.js', jspdf], ['pdfjs-lib', NOMBRES.lib, path.join(pdfjs, NOMBRES.lib)], ['pdfjs-worker', NOMBRES.worker, path.join(pdfjs, NOMBRES.worker)]];
   fs.mkdirSync(path.join(dir, 'lib'), {recursive: true});
   for (const [id, archivo, origen] of LIBS){
     const re = new RegExp(`<script type="text/plain" id="${id}">([\\s\\S]*?)<\\/script>`), m = s.match(re);
