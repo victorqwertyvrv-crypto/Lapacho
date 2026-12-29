@@ -1,7 +1,7 @@
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "304 (28/12/2026)";
+const LAPACHO_VERSION = "305 (29/12/2026)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -204,7 +204,7 @@ async function espejoGuardar(){
     if (!ESPEJO_LISTO || s === ESPEJO_ULT || s === "{}") return;
     /* el navegador quedó vacío y la copia interna todavía tiene los datos: no se pisa */
     if (ESPEJO_VACIO){ const r = resumenDatos(d); if (!r.cursos && !r.planificaciones) return; ESPEJO_VACIO = false; }
-    await idbPut("espejo", "ultimo", {fecha:new Date().toISOString(), datos:d});
+    await idbPut("espejo", "ultimo", {fecha:new Date().toISOString(), datos:d, esquema:esqAca()});
     ESPEJO_ULT = s; ESPEJO_FECHA = new Date().toISOString();
   } catch (e) { logSilencioso(e); }
 }
@@ -229,9 +229,10 @@ async function espejoRevisar(){
 }
 async function espejoRecuperar(e){
   if (!(await exigirPIN())) return;
-  const r = resumenDatos(e.datos);
+  const datos = esqVersion(e); if (!datos){ toast(ESQ_NUEVA); return; }
+  const r = resumenDatos(datos);
   if (!window.confirm(`Se recuperan los datos de la copia interna del ${fechaCortaIso(diaLocal(e.fecha))}: ${r.cursos} cursos, ${r.estudiantes} estudiantes y ${r.planificaciones} planificaciones. ¿Seguimos?`)) return;
-  try { Object.entries(e.datos).forEach(([k, v]) => localStorage.setItem(k, k === PREF_KEY ? prefDelEquipo(v) : v)); toast("Datos recuperados. Se recarga la página…"); recargarConDatos(900); }
+  try { Object.entries(datos).forEach(([k, v]) => localStorage.setItem(k, k === PREF_KEY ? prefDelEquipo(v) : v)); toast("Datos recuperados. Se recarga la página…"); recargarConDatos(900); }
   catch (err) { registrarError("espejoRecuperar", err); toast("No se pudieron recuperar los datos: no hay espacio en este navegador."); }
 }
 async function pedirAlmacenamientoPersistente(){
@@ -284,7 +285,7 @@ async function armarContenidoRespaldoV43(conFotos){
   const datos = datosLocales();
   let fotos = [];
   if (conFotos){ try { fotos = await fotosTodas(); } catch (e) { registrarError("respaldo", e); toast("No se pudieron leer las fotos: la copia sale sin fotos."); } }
-  return {datos, fotos};
+  return {datos, fotos, esquema:esqAca()};
 }
 const RESP_PEND = {o:null, nombre:""};
 function respPaso(html){ const P = $("resp-paso"); P.hidden = !html; P.innerHTML = html || ""; }
@@ -300,14 +301,14 @@ async function restaurarRespaldo(file){
   if (!o || typeof o !== "object" || Array.isArray(o)){ respMal("Ese archivo no es una copia de Lapacho."); return; }
   if (o.planes){ respMal("Esa es una copia de «Mis planificaciones»: abrila desde «Mis planificaciones › Importar»."); return; }
   if (o.tipo !== "respaldo" && o.tipo !== "respaldo-cifrado"){ respMal("Ese archivo no es una copia de Lapacho."); return; }
-  if (+o.version > 2){ respMal("Esta copia es de una versión más nueva de Lapacho. Actualizá la aplicación para abrirla."); return; }
+  if (+o.version > 3 || !esqCamino(esqDe(o), ESQ.n)){ respMal(ESQ_NUEVA); return; }
   RESP_PEND.o = o; RESP_PEND.nombre = file.name || "copia";
   if (o.cifrado){
     respPaso(`<h4>Esta copia tiene contraseña</h4><div class="f"><label for="resp-abrir-pass">Contraseña de la copia</label><input type="password" id="resp-abrir-pass" autocomplete="off"></div><p class="pin-err" id="resp-abrir-err" role="alert"></p><div class="rsp-bot"><button type="button" class="btn btn-primary" data-rp="descifrar">Abrir la copia</button><button type="button" class="btn" data-rp="cancelar">Cancelar</button></div>`);
     setTimeout(() => $("resp-abrir-pass") && $("resp-abrir-pass").focus(), 50);
     return;
   }
-  await respValidarYMostrar(o.version === 2 && o.contenido ? o.contenido : {datos:o.datos, fotos:o.fotos || []}, o);
+  await respValidarYMostrar(o.version >= 2 && o.contenido ? o.contenido : {datos:o.datos, fotos:o.fotos || []}, o);
 }
 async function respDescifrar(){
   const o = RESP_PEND.o, pass = $("resp-abrir-pass").value, err = $("resp-abrir-err");
@@ -333,9 +334,9 @@ function validarContenidoResp(c){
   if (limpiarAjeno({leidos, fotos})) Object.keys(leidos).forEach(k => { datos[k] = JSON.stringify(leidos[k]); });
   return {ok:Object.keys(datos).length > 0, motivo:"La copia no tiene datos que se puedan recuperar.", datos, fotos, descartadas};
 }
-async function guardarPrevia(){
+async function guardarPrevia(o){
   const fecha = new Date().toISOString();
-  await idbPut("previas", fecha, {fecha, datos:datosLocales()});
+  await idbPut("previas", fecha, {fecha, ...(o || {datos:datosLocales(), esquema:esqAca()})});
   const ks = (await idbKeys("previas")).sort();
   for (const k of ks.slice(0, Math.max(0, ks.length - 3))) await idbDel("previas", k);
   return fecha;
@@ -482,9 +483,10 @@ async function rspTraer(ver, F){
 async function renderPrevias(){
   const B = $("resp-previas"); if (!B) return;
   const V = [], tanda = ++RSP.tanda;
-  (await ldbHistorial()).forEach(x => V.push({id:"d:" + x.id, fecha:x.fecha, datos:x.datos || {}, app:x.app}));
-  try { for (const k of await idbKeys("previas")){ const p = await idbGet("previas", k); if (p) V.push({id:"p:" + k, fecha:k, datos:p.datos || {}, previa:true}); } } catch (e) { logSilencioso(e); }
+  (await ldbHistorial()).forEach(x => V.push({id:"d:" + x.id, fecha:x.fecha, crudos:x.datos || {}, esquema:x.esquema, app:x.app}));
+  try { for (const k of await idbKeys("previas")){ const p = await idbGet("previas", k); if (p) V.push({id:"p:" + k, fecha:k, crudos:p.datos || {}, esquema:p.esquema, motivo:p.motivo, previa:true}); } } catch (e) { logSilencioso(e); }
   if (tanda !== RSP.tanda) return;
+  V.forEach(v => { const d = esqVersion({datos:v.crudos, esquema:v.esquema}); v.nueva = !d; v.datos = d || {}; });
   V.sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
   RSP.ver = Object.fromEntries(V.map(v => [v.id, v]));
   B.hidden = !V.length; if (!V.length) return;
@@ -492,20 +494,21 @@ async function renderPrevias(){
   B.innerHTML = `<h3>Volver a un día anterior</h3><p class="hint">Cada día que abrís Lapacho se guarda una versión sin que hagas nada, y otra antes de recuperar una copia. Quedan las últimas siete en ${donde131()}, sin las fotos ni los documentos.</p>
     <ul class="rsp-dias">${V.map(v => { v.falta = rspFaltan(v.datos, loc); const r = resumenDatos(v.datos), n = rspDias(new Date(v.fecha)), igual = !v.falta.length && MODULOS_RESP.filter(m => m.k !== "ajustes").every(m => m.claves.every(k => (v.datos[k] || "") === (loc[k] || "")));
       const F = rspFecha(v.fecha), nom = n <= 1 ? `${n <= 0 ? "Hoy" : "Ayer"}, ${F}` : F.charAt(0).toUpperCase() + F.slice(1), N = v.falta.reduce((a, x) => a + x.ids.length, 0);
-      const tiene = !r.cursos && !r.planificaciones ? "Sin cursos ni planificaciones" : [rspN(r.cursos, "curso", "cursos"), rspN(r.planificaciones, "planificación", "planificaciones")].join(" y ");
-      return `<li><details class="rsp-dia" data-rsv="${esc(v.id)}"${RSP.abierto === v.id ? " open" : ""}><summary><b>${esc(nom)}, ${esc(horaLocal(v.fecha))}</b><small>${v.previa ? "Antes de recuperar una copia. " : ""}${igual ? "Igual que ahora." : `${tiene}.`}${N ? ` <span class="mas">${N === 1 ? "Tiene algo que hoy no está." : `Tiene ${N} cosas que hoy no están.`}</span>` : ""}</small></summary><div>
-        ${v.falta.length ? `<fieldset class="rsp-tra"><legend>Estaba ese día y hoy no está</legend>${v.falta.map((x, i) => `<label><input type="checkbox" data-rst="${i}"${v.falta.length === 1 ? " checked" : ""}> <span>${x.pre ? `${esc(x.pre)} ` : ""}<b>${esc(x.t)}</b></span></label>`).join("")}</fieldset><div class="rsp-bot"><button type="button" class="btn btn-primary" data-rsa="traer">Traer lo marcado</button></div><p class="hint">Se suma a lo que tenés ahora, sin cambiar nada más.</p>` : igual ? "" : `<p class="hint">No falta ningún curso ni planificación de ese día. Si cambiaste algo por error, podés volver todo a como estaba.</p>`}
-        <div class="rsp-bot">${igual ? "" : `<button type="button" class="btn" data-rsa="volver">Volver todo a ese momento</button>`}<button type="button" class="btn" data-rsa="bajar">Descargar esa versión</button></div></div></details></li>`; }).join("")}</ul>`;
+      const tiene = v.nueva ? "La guardó una versión más nueva de Lapacho" : !r.cursos && !r.planificaciones ? "Sin cursos ni planificaciones" : [rspN(r.cursos, "curso", "cursos"), rspN(r.planificaciones, "planificación", "planificaciones")].join(" y ");
+      return `<li><details class="rsp-dia" data-rsv="${esc(v.id)}"${RSP.abierto === v.id ? " open" : ""}><summary><b>${esc(nom)}, ${esc(horaLocal(v.fecha))}</b><small>${v.motivo === "formato" ? "Antes de cambiar la forma de guardar los datos. " : v.previa ? "Antes de recuperar una copia. " : ""}${igual ? "Igual que ahora." : `${tiene}.`}${N ? ` <span class="mas">${N === 1 ? "Tiene algo que hoy no está." : `Tiene ${N} cosas que hoy no están.`}</span>` : ""}</small></summary><div>
+        ${v.falta.length ? `<fieldset class="rsp-tra"><legend>Estaba ese día y hoy no está</legend>${v.falta.map((x, i) => `<label><input type="checkbox" data-rst="${i}"${v.falta.length === 1 ? " checked" : ""}> <span>${x.pre ? `${esc(x.pre)} ` : ""}<b>${esc(x.t)}</b></span></label>`).join("")}</fieldset><div class="rsp-bot"><button type="button" class="btn btn-primary" data-rsa="traer">Traer lo marcado</button></div><p class="hint">Se suma a lo que tenés ahora, sin cambiar nada más.</p>` : igual ? "" : v.nueva ? `<p class="hint">Para volver a ella, actualizá la aplicación. Mientras tanto la podés descargar.</p>` : `<p class="hint">No falta ningún curso ni planificación de ese día. Si cambiaste algo por error, podés volver todo a como estaba.</p>`}
+        <div class="rsp-bot">${igual || v.nueva ? "" : `<button type="button" class="btn" data-rsa="volver">Volver todo a ese momento</button>`}<button type="button" class="btn" data-rsa="bajar">Descargar esa versión</button></div></div></details></li>`; }).join("")}</ul>`;
 }
 async function rspVersion(id, acc){
   const v = RSP.ver[id]; if (!v) return;
   if (!(await exigirPIN())) return;
   if (acc === "bajar"){
-    const contenido = {datos:v.datos, fotos:[]}, txt = JSON.stringify(contenido);
-    const o = {app:"planificador-clases", tipo:"respaldo", version:2, fecha:v.fecha, appVersion:v.app || LAPACHO_VERSION, cifrado:false, integridad:{alg:"SHA-256", valor:await sha256Hex(txt)}, contenido};
+    const esq = esqDe(v), contenido = {datos:v.crudos, fotos:[], esquema:esq}, txt = JSON.stringify(contenido);
+    const o = {app:"planificador-clases", tipo:"respaldo", version:respVer(esq), esquema:esq, fecha:v.fecha, appVersion:v.app || LAPACHO_VERSION, cifrado:false, integridad:{alg:"SHA-256", valor:await sha256Hex(txt)}, contenido};
     await guardarArchivo(`${v.previa ? "copia-automatica" : "version-diaria"}-lapacho-${diaLocal(v.fecha)}.json`, new Blob([JSON.stringify(o)], {type:"application/json"}), "Versión descargada. No lleva contraseña: guardala en un lugar seguro.");
     return;
   }
+  if (v.nueva) return;
   if (SOLO_LECTURA){ toast("Lapacho está en solo lectura: abrí la versión más nueva."); return; }
   const X = rspCarga(new Date(v.fecha).getTime()).l;
   if (!window.confirm(`Todo vuelve a como estaba el ${rspFecha(v.fecha)} a las ${horaLocal(v.fecha)}.${X.length ? ` Se saca lo que cargaste después: ${listaNatural(X)}.` : ""} Lo de ahora queda guardado en esta misma lista, por si querés deshacerlo. ¿Seguimos?`)) return;
@@ -543,6 +546,7 @@ function rspVista(o){
   const dsp = ms && !isNaN(ms) ? rspCarga(ms).l : [];
   respPaso(`<h4 tabindex="-1" id="resp-paso-t">${ms && !isNaN(ms) ? `Copia ${rspDias(ms) <= 0 ? `de hoy, ${esc(horaLocal(ms))}` : rspDias(ms) === 1 ? `de ayer, ${esc(horaLocal(ms))}` : `del ${esc(rspFecha(ms))}, ${rspHace(rspDias(ms))}`}` : "Copia sin fecha"}</h4>
     <p>${trae.length ? `Trae ${esc(listaNatural(trae))}.` : "Trae ajustes, pero ningún curso ni planificación."}${v.alcance ? " Es una copia de algunas partes: las demás quedan como están." : ""}</p>
+    ${v.appNueva ? `<p class="aviso-c">La hizo Lapacho ${esc(v.appNueva)}, y esta es la ${esc(String(numVersion(LAPACHO_VERSION)))}. Se puede abrir, pero conviene actualizar antes: lo que se sumó después puede perderse al guardar.</p>` : ""}
     ${v.descartadas.length ? `<p class="aviso-c">${v.descartadas.length === 1 ? "Una parte de la copia no se reconoce o está dañada, y no se usa." : `${v.descartadas.length} partes de la copia no se reconocen o están dañadas, y no se usan.`}</p>` : ""}
     ${vacio ? "" : `<fieldset class="rsp-modo"><legend>Qué hacemos con lo que ya tenés acá</legend>
       <label><input type="radio" name="resp-modo" value="incorporar" checked> <span><b>Sumar lo que falta</b><small>${v.mezclar ? "No se borra nada. A los cursos que están en los dos lados se les suman los estudiantes, asistencias y notas que falten." : "No se borra nada. Un curso que está en los dos lados queda como está acá."}</small></span></label>
