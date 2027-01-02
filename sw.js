@@ -13,7 +13,8 @@
      desde la copia (cache first). Los anteriores se borran después de guardar la página que usa los nuevos. Si una versión no
      cambia los datos fijos, el celular no los vuelve a bajar. Servido desde la copia, Chrome guarda además el
      programa ya compilado y Lapacho abre más rápido.
-   - Los complementos (complementos/*.js) entran con la página y siguen la regla del resto de los archivos propios.
+   - Los complementos van desde la versión 308 en un solo archivo, complementos/todos-<código>.js, con la misma regla que el
+     programa: una página nueva se guarda cuando también bajaron los suyos.
    - El resto de los archivos propios: la copia guardada al instante y se actualiza en segundo plano
      (stale-while-revalidate).
    - version.json (la versión publicada), noticias.json (las noticias para docentes) y normativa.json (fechas,
@@ -56,8 +57,8 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 /* Archivos que la página nombra y hacen falta para abrirla sin conexión */
 const PROPIOS = /<(?:script src|link rel="stylesheet" href)="((?:app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css|complementos\/[a-z0-9-]+\.js)"/g;
 const deLaPagina = h => [...h.matchAll(PROPIOS)].map(m => m[1]);
-/* app-, datos- y estilo- llevan el código de su contenido en el nombre */
-const CON_CODIGO = /\/((?:app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css)$/;
+/* app-, datos-, estilo- y complementos/todos- llevan el código de su contenido en el nombre */
+const CON_CODIGO = /\/((?:app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css|complementos\/todos-[0-9a-f]+\.js)$/;
 const guardar = (r, res) => { if (res && res.ok){ const copia = res.clone(); caches.open(VERSION).then(c => c.put(r, copia)); } return res; };
 /* Baja y guarda un archivo; si la página y el service worker lo piden a la vez, se baja una sola vez */
 const absoluta = u => new URL("./" + u, self.registration.scope).href;
@@ -82,7 +83,7 @@ async function guardarPagina(res, todo){
   await Promise.all(nombres.map(u => claves.includes(u) ? (faltan.includes(u) ? traer(absoluta(u)) : null)
     : nueva || faltan.includes(u) ? traer(absoluta(u), "no-cache").catch(err => console.warn("complemento", u, err)) : null));
   for (const k of ["./", "./index.html"]) await c.put(new URL(k, self.registration.scope).href, res.clone());
-  for (const k of await c.keys()){ const p = new URL(k.url).pathname; if (CON_CODIGO.test(p) && !claves.includes(p.replace(/^.*\//, ""))) await c.delete(k); }
+  for (const k of await c.keys()){ const p = new URL(k.url).pathname, m = CON_CODIGO.exec(p) || /\/(complementos\/[^/]+\.js)$/.exec(p) /* los sueltos de antes de la 308 */; if (m && !nombres.includes(m[1])) await c.delete(k); }
 }
 const copiaPagina = () => caches.open(VERSION).then(c => c.match(new URL("./index.html", self.registration.scope).href));
 function pagina(e, u){

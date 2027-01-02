@@ -12,6 +12,7 @@
       "!ocr/**",
       "!app-*.js",
       "!datos-*.js",
+      "!complementos/todos-*.js",
       "!graphify-out/**",
       "!.serena/**",
       "!.claude/skills/impeccable/**",

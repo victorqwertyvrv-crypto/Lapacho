@@ -4,7 +4,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const { execFileSync } = require('child_process');
 const {armar, RX_PERSONAL} = require('./armar_pagina.js'), {revisarNombre} = require('./aligerar.js');
-const RAIZ = path.join(__dirname, '..'), GENERADO = /^(index\.html|version\.json|(app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css)$/;
+const RAIZ = path.join(__dirname, '..'), GENERADO = /^(index\.html|version\.json|(app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css|complementos\/todos-[0-9a-f]+\.js)$/;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lapacho-comprobar-')), mal = [];
 try {
   /* La fuente es pública, también sus comentarios, que no llegan a la aplicación */
@@ -12,7 +12,7 @@ try {
   if (RX_PERSONAL.test(pagina)) mal.push('fuente/ tiene un bloque «lapacho-personal»');
   fs.cpSync(path.join(RAIZ, 'complementos'), path.join(tmp, 'complementos'), {recursive: true});
   console.log(execFileSync(process.execPath, [path.join(__dirname, 'construir_android.js'), path.join(RAIZ, 'fuente'), path.join(tmp, 'index.html')], {encoding: 'utf8'}).trim());
-  const aca = fs.readdirSync(RAIZ).filter(f => GENERADO.test(f)), alla = fs.readdirSync(tmp).filter(f => GENERADO.test(f));
+  const ver = d => [...fs.readdirSync(d), ...fs.readdirSync(path.join(d, 'complementos')).map(f => 'complementos/' + f)].filter(f => GENERADO.test(f)), aca = ver(RAIZ), alla = ver(tmp);
   aca.filter(f => !alla.includes(f)).forEach(f => mal.push(`${f} está publicado y no sale de fuente/`));
   alla.filter(f => !aca.includes(f)).forEach(f => mal.push(`${f} sale de fuente/ y no está publicado`));
   const iguales = [...alla.filter(f => aca.includes(f)), ...fs.readdirSync(path.join(tmp, 'lib')).map(f => 'lib/' + f)];

@@ -2,7 +2,7 @@
    Guardado local
    ============================================================ */
 let saveTimer;
-function scheduleSave(){ clearTimeout(saveTimer); try { if (!congelado) $("status").textContent = "Guardando…"; } catch (e) { logSilencioso(e); } saveTimer = setTimeout(() => document.readyState === "loading" ? scheduleSave() : save(), 400); } /* mientras cargan los complementos no se guarda: las sugerencias todavía no están completas */
+function scheduleSave(){ clearTimeout(saveTimer); try { if (!congelado) $("status").textContent = "Guardando…"; } catch (e) { logSilencioso(e); } saveTimer = setTimeout(() => document.readyState === "loading" || CPL.falta ? scheduleSave() : save(), 400); } /* mientras cargan los complementos no se guarda: las sugerencias todavía no están completas */
 function fotoV43(){
   const v = {};
   ALL_IDS.forEach(id => { v[id] = $(id).value; });

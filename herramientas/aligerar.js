@@ -11,7 +11,8 @@
       colectivo) van a datos-<código>.js y el diseño a estilo-<código>.css. Los dos llevan el código de su contenido
       en el nombre: si una versión nueva no los cambia, el celular no los vuelve a bajar. El programa se publica
       sin comentarios ni espacios de más.
-   4. Suma los complementos propios del repositorio (complementos/*.js), que no dependen de la página fuente, y
+   4. Suma los complementos propios del repositorio (complementos/*.js), que no dependen de la página fuente (desde la
+      versión 308, juntos en complementos/todos-<código>.js), y
       marca la página como español de la Argentina (lang="es-AR").
    Uso:  node herramientas/aligerar.js <index.html o su carpeta>
    Necesita: Node y acceso a npm la primera vez (instala terser, acorn y lightningcss en una carpeta temporal). */
@@ -156,6 +157,14 @@ function revisarNombre(textos){
   if (malos.length) throw new Error('El programa publicado todavía tiene datos personales. Sacalos de la página fuente o sumalos a la lista permitida si no son tuyos:\n' + malos.slice(0, 10).join('\n'));
 }
 
+/* El diseño de la pantalla de espera, tomado de fuente/estilo.css: los renglones que hablan solo de ella */
+function estiloEspera(css, lightningcss){
+  const L = css.split('\n').filter(r => /^(\.splash|\.sp-(in|flor|nom|tag|bar|lento)\b|@keyframes sp-|@media \(prefers-reduced-motion:reduce\)\{\.sp-|:root\{--marca-verde)/.test(r));
+  if (L.length < 12) throw new Error('Falta el diseño de la pantalla de espera en fuente/estilo.css');
+  const t = 'body{margin:0}:root{--f-ui:"Asap","Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;--f-doc-serif:var(--f-ui)}\n' + L.join('\n');
+  return lightningcss.transform({filename: 'espera.css', code: Buffer.from(t), minify: true}).code.toString();
+}
+
 async function aligerar(destino){
   const {terser, acorn, lightningcss} = modulos();
   const ix = /\.html?$/.test(destino) ? path.resolve(destino) : path.join(destino, 'index.html'), dir = path.dirname(ix);
@@ -176,7 +185,17 @@ async function aligerar(destino){
   if (!mc) throw new Error('No se encontró el programa de los datos cifrados (fuente/cifrado.js) en index.html');
   const cifrado = (await terser.minify(mc[1], {...fmt, mangle: true})).code;
   h = h.replace(mc[0], () => `<script>${cifrado}</script>`);
-  revisarNombre([['programa', prog], ['datos', datos], ['cifrado', cifrado]]);
+  /* Desde la versión 308 los complementos se publican juntos, en complementos/todos-<código>.js, que baja cuando «Hoy» ya se
+     ve. Cada uno va en su try: si uno falla, los demás siguen, y el error se ve igual (se vuelve a lanzar aparte). */
+  const comps = COMPLEMENTOS.filter(c => fs.existsSync(path.join(dir, c)));
+  if (comps.length < COMPLEMENTOS.length) avisos.push('Aviso: faltan complementos junto a index.html: ' + COMPLEMENTOS.filter(c => !comps.includes(c)).join(', '));
+  const junto = comps.map(c => {
+    const t = fs.readFileSync(path.join(dir, c), 'utf8');
+    if (acorn.parse(t, {ecmaVersion: 2022}).body.some(n => n.type !== 'ExpressionStatement')) throw new Error(`${c}: un complemento tiene que ir entero adentro de una función, porque se publican todos en un archivo`);
+    return `try {\n${t}\n} catch (e) { setTimeout(() => { throw e; }, 0); }`;
+  }).join('\n') + '\nwindow.dispatchEvent(new Event("lp-completo"));';
+  const todos = (await terser.minify(junto, {...fmt, mangle: true})).code;
+  revisarNombre([['programa', prog], ['datos', datos], ['cifrado', cifrado], ['complementos', todos]]);
 
   /* El diseño: un solo bloque <style> en la cabecera, que pasa a su propio archivo */
   const estilos = [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)];
@@ -191,12 +210,25 @@ async function aligerar(destino){
   fs.writeFileSync(path.join(dir, nD), datos);
   fs.writeFileSync(path.join(dir, nE), cssTxt);
 
-  const comps = COMPLEMENTOS.filter(c => fs.existsSync(path.join(dir, c)));
-  if (comps.length < COMPLEMENTOS.length) avisos.push('Aviso: faltan complementos junto a index.html: ' + COMPLEMENTOS.filter(c => !comps.includes(c)).join(', '));
-  h = h.replace(estilos[0][0], () => `<link rel="stylesheet" href="${nE}">`);
-  h = h.replace(ma[0], () => `<script src="${nD}"></script>\n<script src="${nP}"></script>\n` + comps.map(c => `<script src="${c}"></script>`).join('\n'));
-  /* Idioma de la página: español de la Argentina, para que los lectores de pantalla pronuncien como acá */
-  h = h.replace(/<html lang="es">/, '<html lang="es-AR">');
+  const nC = `complementos/todos-${hash(todos)}.js`;
+  for (const f of fs.readdirSync(path.join(dir, 'complementos'))) if (/^todos-[0-9a-f]+\.js$/.test(f) && 'complementos/' + f !== nC) fs.unlinkSync(path.join(dir, 'complementos', f));
+  fs.writeFileSync(path.join(dir, nC), todos);
+  /* Lo primero que se ve es la pantalla de espera: su diseño va adentro de la página y el resto, detrás de ella. Con la hoja
+     de estilos en la cabecera, la pantalla quedaba en blanco hasta que terminaba de bajar. */
+  h = h.replace(estilos[0][0], () => `<style id="lp-ini">${estiloEspera(estilos[0][1], lightningcss)}</style>`);
+  const conEspera = h.replace(/(<div class="splash" id="splash"[\s\S]*?)(\n\s*<a class="skip")/, (m, a, z) => `${a}\n<link rel="stylesheet" href="${nE}">${z}`);
+  if (conEspera === h) throw new Error('No se encontró la pantalla de espera (#splash) al comienzo de #app');
+  h = conEspera;
+  /* «defer»: se pide y corre después del programa, sin frenar lo que ya se ve. Va sin «preload», para que no compita */
+  h = h.replace(ma[0], () => `<script src="${nD}"></script>\n<script src="${nP}"></script>\n<script src="${nC}" defer></script>`);
+  /* El service worker baja todo de nuevo para guardarlo: recién cuando la página terminó */
+  const sw = 'navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));';
+  if (!h.includes(sw)) throw new Error('No se encontró el registro del service worker');
+  h = h.replace(sw, () => `window.addEventListener("load", () => { ${sw} }, {once:true});`);
+  /* Idioma de la página: español de la Argentina, para que los lectores de pantalla pronuncien como acá.
+     data-espera: todavía faltan los complementos (ver fuente/programa/245-complementos-al-final.js) */
+  if (!/<html lang="es">/.test(h)) throw new Error('No se encontró <html lang="es">');
+  h = h.replace(/<html lang="es">/, '<html lang="es-AR" data-espera>');
   /* Desde la versión 214: política de seguridad de la página. El navegador solo ejecuta los archivos propios y los de Google
      y de respaldo que Lapacho usa; un «onerror=» o un script metidos en un dato no corren. Los scripts escritos dentro de
      index.html se permiten por su huella, así que esto va al final, cuando la página ya no cambia. De los sitios que alojan

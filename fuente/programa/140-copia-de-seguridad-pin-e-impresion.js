@@ -4,7 +4,7 @@
 const FUENTE = (() => {
   try {
     const s = document.currentScript;
-    return {js:s ? s.textContent : "", src:s && s.src ? s.src : "", app:document.getElementById("app") ? document.getElementById("app").outerHTML : "", css:[...document.querySelectorAll("style")].map(x => x.textContent).join("\n")};
+    return {js:s ? s.textContent : "", src:s && s.src ? s.src : "", app:document.getElementById("app") ? document.getElementById("app").outerHTML.replace(/<link rel="stylesheet"[^>]*>\n?/g, "") /* el diseño, que va detrás de la pantalla de espera */ : "", css:[...document.querySelectorAll("style:not(#lp-ini)")].map(x => x.textContent).join("\n")};
   } catch (e) { return {js:"", app:"", css:""}; }
 })();
 /* Lo que llega en un archivo de otra persona o en una copia pasa por acá antes de guardarse. Los textos no se tocan (se
