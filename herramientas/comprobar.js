@@ -4,7 +4,7 @@
 const fs = require('fs'), os = require('os'), path = require('path');
 const { execFileSync } = require('child_process');
 const {armar, RX_PERSONAL} = require('./armar_pagina.js'), {revisarNombre} = require('./aligerar.js');
-const RAIZ = path.join(__dirname, '..'), GENERADO = /^(index\.html|version\.json|(app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css|complementos\/todos-[0-9a-f]+\.js)$/;
+const RAIZ = path.join(__dirname, '..'), GENERADO = /^(index\.html|version\.json|(app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css|complementos\/(todos|textos)-[0-9a-f]+\.js)$/;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lapacho-comprobar-')), mal = [];
 try {
   /* La fuente es pública, también sus comentarios, que no llegan a la aplicación */

@@ -13,6 +13,7 @@
       "!app-*.js",
       "!datos-*.js",
       "!complementos/todos-*.js",
+      "!complementos/textos-*.js",
       "!graphify-out/**",
       "!.serena/**",
       "!.claude/skills/impeccable/**",

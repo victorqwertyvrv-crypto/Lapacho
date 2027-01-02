@@ -1,4 +1,5 @@
 const NOVEDADES = [
+  {id:"2027-01-02-mejoras309", fecha:"2027-01-02", items:["Con poca señal, «Hoy» aparece todavía antes la primera vez: los textos de las materias, las figuras, el listado de escuelas y los colectivos bajan después. Tus datos quedan como estaban."]},
   {id:"2027-01-02-mejoras308", fecha:"2027-01-02", items:["Lapacho abre más rápido la primera vez y después de cada versión nueva, sobre todo con poca señal: primero muestra «Hoy» y después termina de bajar el resto.",
     "Si tocás algo que todavía no terminó de bajar, espera y lo abre solo."]},
   {id:"2027-01-02-mejoras307", fecha:"2027-01-02", items:["Podés ponerle una contraseña a tus datos, en Ajustes › «Contraseña para tus datos». Cifra todo lo guardado en el dispositivo: cursos, notas, planificaciones, legajo, fotos y «Mi carpeta digital». Lapacho la pide al abrirse.",

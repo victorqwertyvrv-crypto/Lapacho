@@ -12,7 +12,8 @@
       en el nombre: si una versión nueva no los cambia, el celular no los vuelve a bajar. El programa se publica
       sin comentarios ni espacios de más.
    4. Suma los complementos propios del repositorio (complementos/*.js), que no dependen de la página fuente (desde la
-      versión 308, juntos en complementos/todos-<código>.js), y
+      versión 308, juntos en complementos/todos-<código>.js, y desde la 309 con las tablas que «Hoy» no usa aparte, en
+      complementos/textos-<código>.js), y
       marca la página como español de la Argentina (lang="es-AR").
    Uso:  node herramientas/aligerar.js <index.html o su carpeta>
    Necesita: Node y acceso a npm la primera vez (instala terser, acorn y lightningcss en una carpeta temporal). */
@@ -24,6 +25,18 @@ const EDITABLES_LET = ['NORMA_REVISION', 'CAPAC_ACT'];
 /* Datos que cambian en casi todas las versiones: quedan en el programa para no obligar a bajar los datos fijos */
 const DATOS_EN_PROGRAMA = new Set(['NOVEDADES', 'LAPACHO_VERSION']);
 const DATOS_MIN = 1500; /* las constantes chicas no valen un movimiento */
+/* Desde la versión 309: tablas que «Hoy» no usa y que llegan después (complementos/textos-<código>.js). Ver separarTarde() y
+   fuente/programa/245-complementos-al-final.js. Antes de sumar una, mirar quién la lee al abrir: la va a encontrar vacía. */
+const TARDE = new Set(['ESC_TUC', 'LOC_TUC', 'NOVEDADES', 'COL_DATA', 'COLE_DATA',
+  'ANT139', 'ART149', 'BARRERAS', 'BIB_CRIT', 'BIB_ESQ', 'BIB_IP', 'BIB_LIBROS', 'BIB_NUEVOS', 'BIB_PROB', 'COM152', 'CONV', 'DER_DOC', 'DER_EST',
+  'DER_SIT', 'DF_ITEMS', 'DINAM', 'ECO153', 'EF150', 'ENT_NOTAS', 'ETI146', 'FERIA_IDEAS', 'FIG136', 'FIG137', 'FIG137Q', 'FIG139', 'FIG141',
+  'FIG142', 'FIG143', 'FIG144', 'FIG145', 'FIG146', 'FIG148', 'FIG149', 'FIG150', 'FIG151', 'FIG152', 'FIG153', 'FIG_MAS', 'FIG_MAS2', 'FIG_TEMA',
+  'FIL153', 'GEO143', 'HIS145', 'HIS300', 'HIS_LIBROS', 'HIS_TEMAS', 'IDEAS_PREVIAS', 'INF151', 'ING148', 'IX_EPOCA', 'IX_ESCENAS', 'IX_ESC_NOM',
+  'IX_EXTRA', 'IX_OBJ', 'IX_TEMAS', 'LAB_DIB', 'LAB_PRACTICAS', 'LECTURAS', 'LEN144', 'LEN_ANT', 'MAT141', 'MU_ACT', 'MU_ACT_TXT', 'MU_ESP',
+  'MU_ESP_TXT', 'PSI151', 'RUTINAS', 'SOC153', 'TAL152', 'TEC149', 'TRA_CICLO', 'TRA_F', 'TRA_SIT']);
+/* Funciones que completan esas tablas: la sentencia que llama a una se pasa con ellas */
+const LLENAN = new Set(['ixAntes', 'bibActualizar']);
+const TARDE_DEJA = {NOVEDADES: 1}; /* los primeros que quedan en el programa: la novedad de esta versión se muestra al abrir */
 const COMPLEMENTOS = ['complementos/normativa.js', 'complementos/modo-simple.js', 'complementos/carga-sge.js', 'complementos/informe.js', 'complementos/celular.js', 'complementos/egresados.js', 'complementos/letra-grande.js', 'complementos/ia-rapida.js', 'complementos/preguntas-aula.js', 'complementos/carteles.js', 'complementos/lectura.js', 'complementos/ruido.js', 'complementos/accesible.js', 'complementos/tarjetas.js', 'complementos/banco-compartido.js', 'complementos/notas-ponderadas.js', 'complementos/recomendar.js', 'complementos/otra-ventana.js', 'complementos/mapa-aula.js', 'complementos/sopa-crucigrama.js', 'complementos/bingo-memotest.js', 'complementos/adivina.js', 'complementos/ruleta-temas.js', 'complementos/abecedario.js', 'complementos/palabras-qr.js', 'complementos/palabras-juegos.js', 'complementos/palabras-ia.js', 'complementos/librerias.js', 'complementos/formulas.js', 'complementos/leer-qr.js', 'complementos/graficos-curso.js', 'complementos/mapa-mental.js', 'complementos/buscador-tolerante.js', 'complementos/ordenar-arrastrando.js', 'complementos/calculadora.js', 'complementos/funciones.js', 'complementos/simulaciones.js', 'complementos/tabla-periodica.js', 'complementos/juntar-pdf.js', 'complementos/recortar-foto.js', 'complementos/festejo.js', 'complementos/actualidad.js', 'complementos/fisica-temas.js', 'complementos/fisica.js', 'complementos/planificar.js', 'complementos/griego-pdf.js', 'complementos/cuadros.js', 'complementos/cuadros-cronograma.js', 'complementos/cuadros-escala.js', 'complementos/mapa-editable.js', 'complementos/recorrido.js', 'complementos/cuentas.js'];
 /* Nombres de calles y escuelas que contienen «Víctor» o «Valdez» y no son del autor */
 const NOMBRE_PERMITIDO = /(Olegario V[ií]ctor Andrade|Lucio V[ií]ctor Mansilla|Joaquin V[ií]ctor Gonz[aá]lez|V[ií]ctor Mercante|Blas Victorio|Puesto (de )?los Valdez|Salas y Valdez|Juan M\. Valdez)/g;
@@ -42,12 +55,12 @@ const hash = t => crypto.createHash('sha256').update(t).digest('hex').slice(0, 1
 const esIdDrive = v => typeof v === 'string' && /^[A-Za-z0-9_-]{25,60}$/.test(v) && /[0-9]/.test(v) && /[A-Za-z]/.test(v);
 const enlaceDrive = /https:\/\/drive\.google\.com\/(?:drive\/folders|file\/d)\/[A-Za-z0-9_-]{20,}/;
 
-function esPuro(n){
+function esPuro(n, rx){
   switch (n.type){
-    case 'Literal': return !n.regex;
+    case 'Literal': return rx || !n.regex;
     case 'TemplateLiteral': return n.expressions.length === 0;
-    case 'ArrayExpression': return n.elements.every(e => e === null || esPuro(e));
-    case 'ObjectExpression': return n.properties.every(p => p.type === 'Property' && !p.computed && p.kind === 'init' && !p.method && !p.shorthand && esPuro(p.value));
+    case 'ArrayExpression': return n.elements.every(e => e === null || esPuro(e, rx));
+    case 'ObjectExpression': return n.properties.every(p => p.type === 'Property' && !p.computed && p.kind === 'init' && !p.method && !p.shorthand && esPuro(p.value, rx));
     case 'UnaryExpression': return (n.operator === '-' || n.operator === '+') && n.argument.type === 'Literal';
     default: return false;
   }
@@ -131,6 +144,59 @@ function limpiar(cod, acorn, avisos){
   return aplicar(cod, cambios);
 }
 
+/* Las tablas de TARDE quedan vacías en el programa, para que quien ya las nombra siga viendo la misma lista. Su contenido va a
+   «textos» si es texto fijo y a «cola» si nombra otra cosa o cambia en cada versión: así, mientras las tablas no cambien, el
+   celular no las baja de nuevo. Detrás va, en orden, cada sentencia suelta que las usa. */
+function separarTarde(cod, acorn){
+  const B = acorn.parse(cod, {ecmaVersion: 'latest'}).body, textos = [], cola = [], cambios = [], vistas = new Set();
+  const nombres = (n, dentro) => { const s = new Set(); const ir = n => {
+    if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(ir); if (typeof n.type !== 'string') return;
+    if (n.type === 'Identifier') return s.add(n.name);
+    if (!dentro && /Function/.test(n.type)) return;
+    if (n.type === 'MemberExpression'){ ir(n.object); if (n.computed) ir(n.property); return; }
+    if (n.type === 'Property'){ if (n.computed) ir(n.key); ir(n.value); return; }
+    for (const k in n) if (k !== 'start' && k !== 'end') ir(n[k]); }; ir(n); return s; };
+  const usa = s => [...s].find(x => TARDE.has(x));
+  /* funciones que las usan: una sentencia que llama a una de ellas también se pasa */
+  const fun = new Map();
+  for (const st of B){
+    if (st.type === 'FunctionDeclaration') fun.set(st.id.name, nombres(st.body, true));
+    else if (st.type === 'VariableDeclaration') for (const d of st.declarations) if (d.init && /Function/.test(d.init.type)) fun.set(d.id.name, nombres(d.init.body, true));
+  }
+  const directa = s => usa(s) || [...s].find(x => fun.has(x) && usa(fun.get(x)));
+  const escucha = e => e.type === 'CallExpression' && e.callee.type === 'MemberExpression' && /^(addEventListener)$/.test(e.callee.property.name);
+  for (const st of B){
+    if (st.type === 'VariableDeclaration'){
+      for (const d of st.declarations){
+        const n = d.id.name;
+        if (!TARDE.has(n)){
+          const u = d.init && !/Function/.test(d.init.type) && directa(nombres(d.init));
+          if (u) throw new Error(`«${n || cod.slice(d.start, d.start + 40)}» se arma al abrir con «${u}», que llega después (TARDE, en aligerar.js)`);
+          continue;
+        }
+        if (st.declarations.length > 1) throw new Error(`«${n}» tiene que ir en su propia declaración`);
+        vistas.add(n);
+        const i = d.init, t = cod.slice(i.start, i.end), L = i.type === 'ArrayExpression', O = i.type === 'ObjectExpression' || (i.type === 'CallExpression' && /^Object\./.test(t)), deja = TARDE_DEJA[n] || 0;
+        let sale = t;
+        if (deja){ if (!L) throw new Error(`«${n}» no es una lista`); cambios.push({ini: i.elements[deja - 1].end, fin: i.elements[i.elements.length - 1].end, txt: ''}); sale = '[' + cod.slice(i.elements[deja].start, i.end); }
+        else if (L || O) cambios.push({ini: i.start, fin: i.end, txt: L ? '[]' : '{}'});
+        else if (i.type === 'TemplateLiteral' || i.type === 'Literal') cambios.push({ini: st.start, fin: st.end, txt: `let ${n} = "";`});
+        else throw new Error(`No sé separar «${n}» (${i.type})`);
+        (esPuro(i, true) && !DATOS_EN_PROGRAMA.has(n) ? textos : cola).push(L ? `${n}.push(...${sale});` : O ? `Object.assign(${n}, ${sale});` : `${n} = ${sale};`);
+      }
+    } else if (st.type !== 'FunctionDeclaration' && !(st.type === 'ExpressionStatement' && escucha(st.expression))){
+      const hondo = nombres(st, true), u = usa(hondo) || [...hondo].find(x => LLENAN.has(x)) || directa(nombres(st));
+      if (!u) continue;
+      if (hondo.has('cplConTextos')) continue; /* el arranque: lo que necesita las tablas ya va con cplConTextos() */
+      if (st.type !== 'ExpressionStatement') throw new Error(`Esta sentencia usa «${u}», que llega después: ` + cod.slice(st.start, st.start + 80));
+      cola.push(cod.slice(st.start, st.end).replace(/;?\s*$/, ';')); cambios.push({ini: st.start, fin: st.end, txt: ''});
+    }
+  }
+  const faltan = [...TARDE].filter(x => !vistas.has(x)); if (faltan.length) throw new Error('No están en el programa (TARDE, en aligerar.js): ' + faltan.join(', '));
+  const marca = 'const TXT = {aparte:false,', p = aplicar(cod, cambios); if (!p.includes(marca)) throw new Error('No se encontró TXT en 245-complementos-al-final.js');
+  return {programa: p.replace(marca, 'const TXT = {aparte:true,'), textos: textos.join('\n') + '\ncplTextos();', cola: cola.join('\n') + '\ncplCola();'};
+}
+
 /* 3: separa las constantes de puro texto (datos fijos) del programa */
 function separarDatos(cod, acorn){
   const ast = acorn.parse(cod, {ecmaVersion: 'latest'});
@@ -176,7 +242,8 @@ async function aligerar(destino){
   const original = fs.readFileSync(path.join(dir, ma[1]), 'utf8');
 
   const cod = limpiar(original, acorn, avisos);
-  const sep = separarDatos(cod, acorn);
+  const tarde = separarTarde(cod, acorn);
+  const sep = separarDatos(tarde.programa, acorn);
   const fmt = {compress: false, mangle: false, ecma: 2020, format: {comments: false}};
   const prog = (await terser.minify(sep.programa, fmt)).code;
   const datos = (await terser.minify(sep.datos, fmt)).code;
@@ -189,13 +256,13 @@ async function aligerar(destino){
      ve. Cada uno va en su try: si uno falla, los demás siguen, y el error se ve igual (se vuelve a lanzar aparte). */
   const comps = COMPLEMENTOS.filter(c => fs.existsSync(path.join(dir, c)));
   if (comps.length < COMPLEMENTOS.length) avisos.push('Aviso: faltan complementos junto a index.html: ' + COMPLEMENTOS.filter(c => !comps.includes(c)).join(', '));
-  const junto = comps.map(c => {
+  const junto = 'cplTodos((function(){\n' + tarde.cola + '\n' + comps.map(c => {
     const t = fs.readFileSync(path.join(dir, c), 'utf8');
     if (acorn.parse(t, {ecmaVersion: 2022}).body.some(n => n.type !== 'ExpressionStatement')) throw new Error(`${c}: un complemento tiene que ir entero adentro de una función, porque se publican todos en un archivo`);
     return `try {\n${t}\n} catch (e) { setTimeout(() => { throw e; }, 0); }`;
-  }).join('\n') + '\nwindow.dispatchEvent(new Event("lp-completo"));';
-  const todos = (await terser.minify(junto, {...fmt, mangle: true})).code;
-  revisarNombre([['programa', prog], ['datos', datos], ['cifrado', cifrado], ['complementos', todos]]);
+  }).join('\n') + '\nwindow.dispatchEvent(new Event("lp-completo"));\n}));';
+  const todos = (await terser.minify(junto, {...fmt, mangle: true})).code, textos = (await terser.minify(tarde.textos, fmt)).code;
+  revisarNombre([['programa', prog], ['datos', datos], ['cifrado', cifrado], ['complementos', todos], ['textos', textos]]);
 
   /* El diseño: un solo bloque <style> en la cabecera, que pasa a su propio archivo */
   const estilos = [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)];
@@ -210,9 +277,10 @@ async function aligerar(destino){
   fs.writeFileSync(path.join(dir, nD), datos);
   fs.writeFileSync(path.join(dir, nE), cssTxt);
 
-  const nC = `complementos/todos-${hash(todos)}.js`;
-  for (const f of fs.readdirSync(path.join(dir, 'complementos'))) if (/^todos-[0-9a-f]+\.js$/.test(f) && 'complementos/' + f !== nC) fs.unlinkSync(path.join(dir, 'complementos', f));
+  const nC = `complementos/todos-${hash(todos)}.js`, nT = `complementos/textos-${hash(textos)}.js`;
+  for (const f of fs.readdirSync(path.join(dir, 'complementos'))) if (/^(todos|textos)-[0-9a-f]+\.js$/.test(f) && ![nC, nT].includes('complementos/' + f)) fs.unlinkSync(path.join(dir, 'complementos', f));
   fs.writeFileSync(path.join(dir, nC), todos);
+  fs.writeFileSync(path.join(dir, nT), textos);
   /* Lo primero que se ve es la pantalla de espera: su diseño va adentro de la página y el resto, detrás de ella. Con la hoja
      de estilos en la cabecera, la pantalla quedaba en blanco hasta que terminaba de bajar. */
   h = h.replace(estilos[0][0], () => `<style id="lp-ini">${estiloEspera(estilos[0][1], lightningcss)}</style>`);
@@ -220,7 +288,7 @@ async function aligerar(destino){
   if (conEspera === h) throw new Error('No se encontró la pantalla de espera (#splash) al comienzo de #app');
   h = conEspera;
   /* «defer»: se pide y corre después del programa, sin frenar lo que ya se ve. Va sin «preload», para que no compita */
-  h = h.replace(ma[0], () => `<script src="${nD}"></script>\n<script src="${nP}"></script>\n<script src="${nC}" defer></script>`);
+  h = h.replace(ma[0], () => `<script src="${nD}"></script>\n<script src="${nP}"></script>\n<script src="${nT}" defer></script>\n<script src="${nC}" defer></script>`);
   /* El service worker baja todo de nuevo para guardarlo: recién cuando la página terminó */
   const sw = 'navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw", e));';
   if (!h.includes(sw)) throw new Error('No se encontró el registro del service worker');

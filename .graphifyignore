@@ -4,6 +4,7 @@ ocr/
 app-*.js
 datos-*.js
 complementos/todos-*.js
+complementos/textos-*.js
 fuente/programa/170-datos-escuelas.js
 fuente/programa/400-datos-colectivos.js
 .claude/skills/impeccable/
