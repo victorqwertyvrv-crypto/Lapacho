@@ -1,5 +1,5 @@
 /* ============================================================
-   Versión 306: datos cifrados en el dispositivo
+   Versiones 306 y 307: datos cifrados en el dispositivo
    ------------------------------------------------------------
    Corre antes que los datos fijos, el programa y los complementos, que leen lo guardado apenas cargan. Sin la marca
    «lapacho-cifrado-v1» no hace nada. Con la marca, frena el resto de la página, pide la contraseña, abre los datos y recién
@@ -9,14 +9,15 @@
    recuperación (PBKDF2-SHA-256). Cambiar la contraseña no vuelve a cifrar los datos. Nada de esto sale del dispositivo.
    Lo cifrado se reconoce por su comienzo, «LPC1:», así que una mezcla de partes cifradas y sin cifrar (si se cortó a la mitad)
    se lee bien y se termina de pasar al abrir. La marca va primero al activar y se saca al final al desactivar.
-   Las fotos y la carpeta digital todavía no se cifran: la opción no se muestra hasta que estén.
+   Las fotos y «Mi carpeta digital» (versión 307) van con AES-256-GCM del navegador, que es mucho más rápido con archivos grandes
+   y acá se puede esperar: una foto se da por guardada recién cuando terminó. De cada una queda a la vista solo su identificador.
    ============================================================ */
 (function(){
 "use strict";
 const MARCA = "lapacho-cifrado-v1", VER = "planificador-version-datos", PRE = "LPC1:", ITER = 600000, DOC = document;
-/* Todo lo que va en la copia de seguridad, menos lo que es solo aspecto. Una clave nueva con datos va acá y en CLAVES_RESPALDO */
+/* Todo lo que va en la copia de seguridad, menos lo que es solo aspecto, y los títulos de la actividad reciente. Una clave nueva con datos va acá y en CLAVES_RESPALDO */
 const CLAVES = ["planificador-hojas-v1", "planificador-clases-v2", "planificador-biblioteca-v1", "planificador-encabezado-v1", "planificador-preferencias-v1", "planificador-banco-v1", "planificador-seguimiento-v1", "planificador-ppi-v1", "planificador-cursos-v1", "planificador-preguntas-v1", "planificador-salidas-v1", "planificador-actas-v1", "planificador-legajo-v1", "planificador-junta-v1",
-  "planificador-entregas-v1", "planificador-egresados-v1", "lapacho-votos-v1", "lapacho-estados-v1", "lapacho-ia-niveles-v1", "lapacho-sinvoz-v1", "lapacho-cierre-v1"];
+  "planificador-entregas-v1", "planificador-egresados-v1", "lapacho-votos-v1", "lapacho-estados-v1", "lapacho-ia-niveles-v1", "lapacho-sinvoz-v1", "lapacho-cierre-v1", "lapacho-actividad-v1"];
 const LEGIBLES = ["planificador-formato-v1", "planificador-estilo-v1", "planificador-novedades-visto"];
 const va = new Set(CLAVES), P = Storage.prototype, get0 = P.getItem, set0 = P.setItem, rem0 = P.removeItem;
 const G = k => { try { return get0.call(localStorage, k); } catch (e) { return null; } }, S = (k, v) => set0.call(localStorage, k, v), R = k => rem0.call(localStorage, k);
@@ -52,14 +53,22 @@ const leerMarca = t => { try { const m = JSON.parse(t); return m && m.v === 1 &&
 const ponerMarca = m => S(MARCA, JSON.stringify(m));
 const largoMin = 10;
 const exigir = p => { if (igualar(p).length < largoMin) throw new Error(`Usá ${largoMin} letras o más.`); };
-/* Deja todo listo para cifrar: se cifra al volver a abrir, con la contraseña puesta. Quien llama muestra el código y recarga */
-async function activar(pass, iter){
+/* Arma la clave, cerrada con la contraseña y con un código nuevo. No guarda nada: eso lo hace poner(), cuando el docente ya anotó el código */
+async function preparar(pass, iter){
   if (G(MARCA)) throw new Error("ya está protegido");
   exigir(pass);
   const k = azar(32), id = a64(azar(9)), cod = codigoNuevo(), m = {v:1, id, estado:"activando", pass:await guardarClave(igualar(pass), k, id, "pass", iter), cod:await guardarClave(igualarCod(cod), k, id, "cod")};
   for (const x of [await sacarClave(igualar(pass), m, "pass"), await sacarClave(igualarCod(cod), m, "cod")]) if (a64(x) !== a64(k)) throw new Error("la clave no se pudo comprobar");
-  ponerMarca(m);
-  return cod;
+  return {cod, m};
+}
+/* Se cifra al volver a abrir, con la contraseña puesta. Quien llama recarga */
+function poner(m){ if (G(MARCA)) throw new Error("ya está protegido"); ponerMarca(m); }
+async function activar(pass, iter){ const x = await preparar(pass, iter); poner(x.m); return x.cod; }
+const probar = (sec, con) => sacarClave(con === "cod" ? igualarCod(sec) : igualar(sec), leerMarca(G(MARCA)), con || "pass").then(() => true, () => false);
+/* Un código de recuperación nuevo: el anterior deja de servir */
+async function otroCodigo(pass){
+  const m = leerMarca(G(MARCA)), k = await sacarClave(igualar(pass), m, "pass"), cod = codigoNuevo(), n = {...m, cod:await guardarClave(igualarCod(cod), k, m.id, "cod")};
+  await sacarClave(igualarCod(cod), n, "cod"); ponerMarca(n); marca = n; await marcaBase(n).catch(() => {}); return cod;
 }
 const desactivar = () => { const m = leerMarca(G(MARCA)); if (!m || !clave) throw new Error("no está protegido"); ponerMarca({...m, estado:"desactivando"}); };
 /* con = "pass" o "cod": con qué se comprueba que es el docente */
@@ -107,6 +116,34 @@ async function pasarBases(a){
     } finally { db.close(); }
   }
 }
+/* ---------- Fotos y «Mi carpeta digital» ---------- */
+let kFotos = null, avance = () => {};
+function claveFotos(){ /* sale de la clave de los datos, pero es otra: cada una se usa para un solo tipo de cifrado */
+  return kFotos || (kFotos = crypto.subtle.importKey("raw", clave, "HKDF", false, ["deriveKey"]).then(b => crypto.subtle.deriveKey({name:"HKDF", hash:"SHA-256", salt:U(marca.id), info:U("lapacho|fotos")}, b, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"])));
+}
+const modoFoto = (id, iv) => ({name:"AES-GCM", iv, additionalData:U(`${marca.id}|foto|${id}`)});
+async function abrirFoto(x){ return !x || !x.cif || !clave ? x : JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(modoFoto(x.id, x.iv), await claveFotos(), x.cif))); }
+async function cerrarFoto(x){
+  if (!clave || !x || x.cif) return x;
+  const t = JSON.stringify(x), iv = azar(12), o = {id:x.id, iv, cif:new Uint8Array(await crypto.subtle.encrypt(modoFoto(x.id, iv), await claveFotos(), U(t)))};
+  if (JSON.stringify(await abrirFoto(o)) !== t) throw new Error("la foto cifrada no coincide con la original");
+  return o;
+}
+/* De a una: si se corta, cada foto quedó entera, de una forma o de la otra, y al volver a abrir sigue */
+async function pasarFotos(a){
+  const db = await base("planificador-fotos"); if (!db) return;
+  try {
+    if (!db.objectStoreNames.contains("fotos")) return;
+    const K = await tx(db, "fotos", "readonly", s => s.getAllKeys()), huella = x => x.cif ? x.iv.join() : JSON.stringify(x);
+    for (let i = 0; i < K.length; i++){
+      const x = await tx(db, "fotos", "readonly", s => s.get(K[i])); if (!x || !!x.cif === a) continue;
+      avance(i + 1, K.length);
+      let y; try { y = a ? await cerrarFoto(x) : await abrirFoto(x); } catch (e) { if (a) throw e; rotas.push("una foto"); continue; } /* dañada: no se borra */
+      const h = huella(x);
+      await tx(db, "fotos", "readwrite", s => { const q = s.get(K[i]); q.onsuccess = () => { if (q.result && huella(q.result) === h) s.put(y); }; }); /* si otra ventana la cambió o la borró, no se pisa */
+    }
+  } finally { db.close(); }
+}
 /* La marca va también en la base interna: si el navegador borra lo suyo y queda la base, sin ella no se podría abrir nunca más */
 async function marcaBase(m){
   const db = await base("lapacho-datos"); if (!db) return;
@@ -123,13 +160,13 @@ function formato(a){
 async function cifrarTodo(){
   formato(true); await marcaBase({...marca, estado:"activo"});
   for (const k of CLAVES){ const v = G(k); if (v == null || esCif(v)) continue; S(k, cifSeguro(k, v)); if (des(k, G(k)) !== v){ S(k, v); throw new Error("no se pudo comprobar " + k); } }
-  await pasarBases(true);
-  marca = {...marca, estado:"activo"}; ponerMarca(marca);
+  await pasarBases(true); await pasarFotos(true);
+  marca = {...marca, estado:"activo", fotos:1}; ponerMarca(marca);
 }
 async function descifrarTodo(){
   for (const k of CLAVES){ const v = G(k); if (!esCif(v)) continue; let t; try { t = des(k, v); } catch (e) { apartar(k, v); continue; } S(k, t); }
-  await pasarBases(false); await marcaBase(null);
-  formato(false); R(MARCA); clave = marca = null;
+  await pasarBases(false); await pasarFotos(false); await marcaBase(null);
+  formato(false); R(MARCA); clave = marca = kFotos = null;
 }
 /* Algo que no se puede leer: no se borra, queda aparte con otro nombre */
 function apartar(k, v){ rotas.push(k); try { S("lapacho-danado-" + k, v); } catch (e) { /* sin lugar */ } R(k); }
@@ -148,7 +185,7 @@ async function entrar(k){
     marca = m;
     if (m.estado === "desactivando") return descifrarTodo();
     const suelto = CLAVES.some(c => { const v = G(c); return v != null && !esCif(v); });
-    if (m.estado === "activando" || suelto) try { await cifrarTodo(); } catch (e) {
+    if (m.estado === "activando" || suelto || !m.fotos) try { await cifrarTodo(); } catch (e) {
       if (m.estado !== "activando"){ API.falla = String(e && e.message || e); return leerTodo(); } /* ya estaba protegido: se entra igual y la próxima vez se reintenta */
       /* no entró o falló: todo vuelve a como estaba */
       await descifrarTodo(); API.aviso = "No se pudieron proteger los datos: falta espacio en este navegador. Quedó todo como estaba."; API.falla = String(e && e.message || e); return;
@@ -180,7 +217,7 @@ function interceptar(){
   P.removeItem = function(k){ k = String(k); if (mia(this, k)){ if (cerrado || !sigue()) return; cache.delete(k); } return rem0.call(this, k); };
 }
 const API = window.LPCIF = {
-  MARCA, CLAVES, LEGIBLES, aviso:"", falla:"", rotas, activar, desactivar, cambiar, abrirFila, cerrarFila, marcaDeBase, leerMarca, ponerMarca, igualar,
+  MARCA, CLAVES, LEGIBLES, aviso:"", falla:"", rotas, largoMin, preparar, poner, probar, otroCodigo, abrirFoto, cerrarFoto, pasarFotos, activar, desactivar, cambiar, abrirFila, cerrarFila, marcaDeBase, leerMarca, ponerMarca, igualar,
   fuente:(DOC.currentScript && DOC.currentScript.textContent) || "",
   get activa(){ return !!clave; }, get cerrada(){ return cerrado; },
   /* ¿esta ventana puede escribir copias internas? No, si otra activó o sacó la protección, ni en una práctica abierta sin contraseña */
@@ -188,7 +225,8 @@ const API = window.LPCIF = {
   /* lo que va a la base interna es el mismo texto cifrado que está en el navegador */
   guardar:(k, v) => { if (!clave || !va.has(k)) return v; const x = cache.get(k); return x && x.t === v ? x.c : cif(k, v); },
   leer:(k, v) => { if (!clave || !esCif(v)) return v; const x = cache.get(k); return x && x.c === v ? x.t : des(k, v); }, esCif,
-  tema:t => { if (marca && marca.tema !== t && sigue()){ marca = {...marca, tema:t}; ponerMarca(marca); } }
+  /* se parte de la marca guardada: otra ventana pudo cambiar la contraseña */
+  tema:t => { if (marca && marca.tema !== t && sigue()){ const m = leerMarca(G(MARCA)); if (m){ marca = {...m, tema:t}; ponerMarca(marca); } } }
 };
 const crudo = G(MARCA), PRACTICA = /^#\/(practica|palabras)\//; if (!crudo) return;
 
@@ -223,7 +261,22 @@ const campo = (id, et, ac, ayuda) => `<label for="${id}">${et}</label><input id=
 const nada = () => marca && marca.estado === "activando" && !CLAVES.some(k => esCif(G(k)));
 const caja = DOC.createElement("main"); caja.id = "lp-cif"; DOC.body.insertBefore(caja, DOC.getElementById("lp-resto"));
 const q = s => caja.querySelector(s), err = t => { q("#lpc-e").textContent = t; };
+const sacarBase = n => new Promise((ok, mal) => { const r = indexedDB.deleteDatabase(n); r.onsuccess = () => ok(); r.onerror = () => mal(r.error); r.onblocked = () => mal(new Error("ocupada")); });
+async function empezarDeNuevo(){
+  for (const n of new Set([...BASES.map(x => x[0]), "planificador-fotos"])) await sacarBase(n);
+  for (const k of CLAVES){ R(k); R("lapacho-danado-" + k); }
+  R(VER); R(MARCA);
+}
 function pintar(modo){
+  if (modo === "sin"){
+    caja.innerHTML = `<form class="lpc" novalidate><h1 tabindex="-1">Sin la contraseña ni el código</h1>
+      <p>Nadie puede abrir estos datos, tampoco quienes hacen Lapacho. Antes de seguir, buscá el papel donde anotaste el código.</p>
+      <p>Si tenés una copia de seguridad, podés borrar lo de este dispositivo, empezar de nuevo y traer la copia. La que guardaste al proteger tus datos se abre con la contraseña que elegiste ese día.</p>
+      <label for="lpc-b">Para borrar todo, escribí BORRAR</label><input id="lpc-b" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <p id="lpc-e" role="alert"></p>
+      <button type="submit" class="btn">Borrar todo y empezar de nuevo</button><button type="button" class="linkbtn" data-lpc="pass">Volver a la contraseña</button></form>`;
+    return q("h1").focus();
+  }
   const cod = modo === "cod", est = marca && marca.estado;
   caja.innerHTML = `<form class="lpc" novalidate><h1 tabindex="-1">${cod ? "Entrar con el código de recuperación" : est === "activando" ? "Escribí la contraseña que elegiste" : "Ingresá tu contraseña"}</h1>
     <p>${cod ? "Es el que anotaste cuando protegiste tus datos. Después elegís una contraseña nueva." : est === "activando" ? "Con ella se terminan de proteger tus datos en este dispositivo." : est === "desactivando" ? "Con ella se termina de sacar la protección de tus datos." : "Tus datos están protegidos en este dispositivo."}</p>
@@ -233,6 +286,7 @@ function pintar(modo){
     <p id="lpc-e" role="alert"></p>
     <button type="submit" class="btn btn-primary">${cod ? "Cambiar la contraseña y entrar" : "Abrir Lapacho"}</button>
     <button type="button" class="linkbtn" data-lpc="${cod ? "pass" : "cod"}">${cod ? "Volver a la contraseña" : "Olvidé la contraseña"}</button>
+    ${cod ? `<button type="button" class="linkbtn" data-lpc="sin">No tengo ninguno de los dos</button>` : ""}
     ${nada() ? `<button type="button" class="linkbtn" data-lpc="no">No proteger mis datos</button>` : ""}</form>`;
   q(cod ? "#lpc-c" : "#lpc-p").focus();
 }
@@ -245,6 +299,13 @@ caja.addEventListener("click", e => {
 let ocupado = false;
 caja.addEventListener("submit", async e => {
   e.preventDefault(); if (ocupado) return;
+  const bo = q("#lpc-b");
+  if (bo){
+    if (bo.value.trim().toUpperCase() !== "BORRAR"){ err("No se borró nada. Para seguir, escribí BORRAR."); bo.focus(); return; }
+    ocupado = true;
+    try { await empezarDeNuevo(); location.reload(); } catch (x) { ocupado = false; err("No se pudo borrar todo. Cerrá las otras ventanas de Lapacho y probá de nuevo."); }
+    return;
+  }
   const cod = q("#lpc-c"), bt = q("[type=submit]"), txt = bt.textContent, falta = [...caja.querySelectorAll("input[required]")].find(i => !i.value.trim());
   const mal = (t, c) => { err(t); ocupado = false; bt.textContent = txt; bt.removeAttribute("aria-disabled"); if (c){ c.setAttribute("aria-invalid", "true"); c.focus(); c.select(); } };
   err(""); caja.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid"));
@@ -255,7 +316,8 @@ caja.addEventListener("submit", async e => {
   try { k = cod ? await cambiar(cod.value, "cod", q("#lpc-n").value) : await sacarClave(igualar(q("#lpc-p").value), marca, "pass"); }
   catch (x) { return crypto.subtle ? mal(cod ? "Ese código no es. Revisá que estén las 25 letras y números." : "Esa contraseña no es. Fijate en las mayúsculas.", cod || q("#lpc-p")) : mal("Este navegador no puede abrir los datos protegidos. Entrá a Lapacho con https."); }
   if (cod) API.aviso = "Listo, cambiaste la contraseña. El código de recuperación sigue siendo el mismo.";
-  try { await entrar(k); } catch (x) { clave = null; return mal("No se pudieron abrir los datos. Están guardados, no se cambió nada. Cerrá las otras ventanas de Lapacho y probá de nuevo."); }
+  const saca = marca.estado === "desactivando"; avance = (i, n) => { bt.textContent = `${saca ? "Abriendo" : "Protegiendo"} tus fotos: ${i} de ${n}`; };
+  try { await entrar(k); } catch (x) { clave = kFotos = null; return mal("No se pudieron abrir los datos. Están guardados, no se cambió nada. Cerrá las otras ventanas de Lapacho y probá de nuevo."); }
   await seguir();
 });
 (async () => {

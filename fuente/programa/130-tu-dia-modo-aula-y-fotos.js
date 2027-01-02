@@ -514,9 +514,17 @@ function fotosDB(){
 async function fotosTodas(){
   if (LPCIF.cerrada) return []; /* sin la contraseña no se muestran ni se cambian */
   const db = await fotosDB();
-  return new Promise((res, rej) => { const q = db.transaction("fotos").objectStore("fotos").getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
+  const L = await new Promise((res, rej) => { const q = db.transaction("fotos").objectStore("fotos").getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
+  if (!LPCIF.activa) return L.filter(x => !x.cif);
+  /* con los datos protegidos están cifradas. Una que dejó sin cifrar otra versión se cifra ahora */
+  if (L.some(x => !x.cif) && LPCIF.puede()) LPCIF.pasarFotos(true).catch(e => registrarError("fotos.cifrar", e));
+  return (await Promise.all(L.map(x => LPCIF.abrirFoto(x).catch(e => { registrarError("fotos.abrir", "una foto no se pudo abrir", "aviso"); return null; })))).filter(Boolean);
 }
-async function fotoPut(o){ if (LPCIF.cerrada) throw new Error("datos protegidos"); const db = await fotosDB(); return new Promise((res, rej) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").put(o); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error("sin espacio para la foto")); }); }
+async function fotoPut(o){
+  const db = await fotosDB(), x = await LPCIF.cerrarFoto(o);
+  if (!LPCIF.puede()) throw new Error("la protección de los datos cambió en otra ventana");
+  return new Promise((res, rej) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").put(x); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error("sin espacio para la foto")); });
+}
 async function fotoDel(id){ if (LPCIF.cerrada) throw new Error("datos protegidos"); const db = await fotosDB(); return new Promise((res, rej) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
 async function achicarFoto(file){
   const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });

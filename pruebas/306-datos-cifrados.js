@@ -1,4 +1,4 @@
-/* Los datos cifrados en el dispositivo (fuente/cifrado.js). La opción todavía no se muestra: acá se activa desde el programa.
+/* Los datos cifrados en el dispositivo (fuente/cifrado.js). Acá se activa desde el programa; la pantalla y las fotos, en la 307.
    1280: con lo que guardaron de verdad seis versiones anteriores, activar, usar, buscar los nombres en todo lo guardado y desactivar.
    390: la pantalla de la contraseña, el código de recuperación, la práctica por QR, dos ventanas y el navegador vaciado.
    320: cortar en cada paso, quedarse sin espacio, una parte dañada, y la copia sin conexión. Solo datos inventados. */

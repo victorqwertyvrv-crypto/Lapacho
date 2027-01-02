@@ -105,6 +105,7 @@
           <button type="button" class="aj-item" id="btn-respaldo"><b>Copia de seguridad</b><small>Guardá todo en un archivo o pasalo a otro dispositivo</small></button>
           <button type="button" class="aj-item" id="btn-offline"><b>Usar sin internet</b><small>Descargá el planificador para abrirlo sin conexión</small></button>
           <button type="button" class="aj-item" id="btn-pin"><b>Proteger con PIN</b><small>Para los datos de tus estudiantes</small></button>
+          <button type="button" class="aj-item" id="btn-cifra"><b>Contraseña para tus datos</b><small id="aj-cifra">Cifra todo lo que guardás en este dispositivo</small></button>
           <button type="button" class="aj-item" id="btn-gdrive"><b>Sincronizar con Google Drive</b><small>Una copia de tus datos en tu propio Drive</small></button>
           <button type="button" class="aj-item" id="btn-bloquear" hidden=""><b>Bloquear ahora</b><small>Pide el PIN para volver a ver los datos</small></button>
           <button type="button" class="aj-item" id="btn-diag"><b>Diagnóstico y errores</b><small>Qué falló, espacio usado y un informe para exportar</small></button>
@@ -388,6 +389,13 @@
         <button type="button" class="btn btn-sm" id="pin-no">Cancelar</button>
       </div>
     </form>
+  </dialog>
+
+  <dialog class="lib chico" id="cifra" aria-labelledby="cifra-t">
+    <div class="lib-in">
+      <div class="lib-head"><h2 id="cifra-t">Contraseña para tus datos</h2><button type="button" class="linkbtn" data-cerrar="cifra">Cerrar</button></div>
+      <div id="cifra-p"></div>
+    </div>
   </dialog>
 
   <dialog class="lib" id="respaldo" aria-labelledby="respaldo-t">

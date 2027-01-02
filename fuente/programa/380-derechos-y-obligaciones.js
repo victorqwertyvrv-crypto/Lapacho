@@ -360,6 +360,7 @@ const CT_RUTAS = [
   {id:"legajo", t:"Mi legajo", d:"Títulos, capacitaciones, Junta y licencias.", a:ctBtn("btn-legajo"), p:[[/legajo|mis titulos|antiguedad|mis certificados|\bcv\b|curriculum/, 5]]},
   {id:"respaldo", k:["copia", "respa", "perde", "perdi", "borro", "datos"], t:"Copia de seguridad", d:"Para no perder tus datos o pasarlos a otro dispositivo.", a:ctBtn("btn-respaldo"), p:[[/copia de seguridad|respaldo|cambie de celular|celular nuevo|pasar (mis |los )?datos|perdi (mis |los )?datos|se (me )?borr(o|aron)/, 6]]},
   {id:"pin", t:"Proteger con PIN", d:"Bloquea la pantalla en un dispositivo compartido.", a:ctBtn("btn-pin"), p:[[/\bpin\b|que no vean (mis|los) datos|celular compartido|computadora compartida|bloquear (la )?app/, 5]]},
+  {id:"cifra", k:["cifra", "contra", "robar", "robo"], t:"Contraseña para tus datos", d:"Cifra lo guardado, por si perdés el dispositivo.", a:ctBtn("btn-cifra"), p:[[/cifrar|contrasena|me (robaron|roben)|perdi el (celular|telefono)|si me roban/, 6]]},
   {id:"cole", t:"Colectivos TESA y Exprebus", d:"Horarios y pasajes.", a:ctBtn("btn-cole"), p:[[/colectivo\w*|\btesa\b|exprebus|pasaje\w*|horario del (colectivo|omnibus)/, 6]]}
 ];
 const ctTexto = s => " " + norm(String(s || "")).replace(/[¿?¡!.,;:()«»"]/g, m => (m === "." ? "." : " ")).replace(/\s+/g, " ") + " ";
