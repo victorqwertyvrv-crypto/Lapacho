@@ -106,6 +106,11 @@ function bindBienv(){
 /* Pantalla de carga: se ve mientras arranca la app (una vez por sesión) */
 function ocultarSplash(){
   const sp = document.getElementById("splash"); if (!sp) return;
+  /* un enlace compartido lo abren los complementos: se espera a que estén, para no mostrar antes otra pantalla */
+  if (CPL.falta && /^#\/(practica|palabras|abrir|preguntas)\//.test(HASH_INICIO)){
+    const seguir = () => setTimeout(ocultarSplash, 60), v = setInterval(() => { if (CPL.falta) return; clearInterval(v); if (document.readyState === "complete") seguir(); else window.addEventListener("load", seguir, {once:true}); }, 60);
+    return;
+  }
   let visto = false; try { visto = !!sessionStorage.getItem("lapacho-splash"); sessionStorage.setItem("lapacho-splash", "1"); } catch (e) { logSilencioso(e); }
   const quitar = () => { sp.classList.add("fuera"); setTimeout(() => sp.remove(), 450); };
   if (navigator.webdriver || visto) { sp.remove(); return; }

@@ -1,4 +1,6 @@
 const NOVEDADES = [
+  {id:"2027-01-02-mejoras308", fecha:"2027-01-02", items:["Lapacho abre más rápido la primera vez y después de cada versión nueva, sobre todo con poca señal: primero muestra «Hoy» y después termina de bajar el resto.",
+    "Si tocás algo que todavía no terminó de bajar, espera y lo abre solo."]},
   {id:"2027-01-02-mejoras307", fecha:"2027-01-02", items:["Podés ponerle una contraseña a tus datos, en Ajustes › «Contraseña para tus datos». Cifra todo lo guardado en el dispositivo: cursos, notas, planificaciones, legajo, fotos y «Mi carpeta digital». Lapacho la pide al abrirse.",
     "Es optativo. Para activarla guardás antes una copia de seguridad y anotás en papel un código, por si te la olvidás. Si no la activás, no cambia nada."]},
   {id:"2027-01-02-mejoras306", fecha:"2027-01-02", items:["Lapacho ya sabe guardar tus datos cifrados con una contraseña tuya. Todavía no se puede activar: falta sumar las fotos y «Mi carpeta digital», para no dejar nada a la vista. Por ahora no cambia nada de lo que tenés."]},

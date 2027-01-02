@@ -44,6 +44,7 @@ Corren solas en cada pull request y en cada cambio de `main` (`.github/workflows
 - `305`: el número de formato de los datos. Abre lo que guardaron seis versiones publicadas (106 a 285) y recupera sus copias, que están en `datos/`; con un formato 3 inventado prueba pasar, cortarse a la mitad, fallar, volver atrás y un Lapacho viejo frente a datos nuevos.
 - `306-datos-cifrados`: los datos cifrados con contraseña: activa y desactiva con lo que guardaron seis versiones anteriores, busca los nombres en todo lo guardado, corta el pase en distintos momentos y prueba la falta de espacio, dos ventanas, el código de recuperación y una parte dañada.
 - `307-contrasena-y-fotos`: la pantalla «Contraseña para tus datos» de punta a punta y el cifrado de las fotos: la copia obligatoria y comprobada, el código, cambiarla, sacarla, los cortes, una foto dañada y empezar de nuevo.
+- `308-primera-apertura`: qué se ve y qué se puede tocar mientras bajan los complementos, si se corta la señal o uno falla, los enlaces de práctica y lo que queda guardado para usar sin conexión.
 - `fuente`: construye la aplicación desde `fuente/` y comprueba que sea idéntica a la publicada. Si falla después de un cambio, falta construir.
 - `comun/`: lo que comparten varias.
 
