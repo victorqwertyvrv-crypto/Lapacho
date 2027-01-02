@@ -334,7 +334,7 @@ function htmlPrivacidadIAV90(){
     <p class="hint">Las funciones con IA solo existen dentro de Claude. Antes de cada envío, Lapacho quita los nombres de tus estudiantes, documentos, correos, teléfonos, domicilios y datos de salud, te pregunta por lo dudoso y te dice qué se envía, a quién y para qué. No reconoce todo: no escribas datos de nadie en un pedido. Las imágenes se consultan siempre.</p>
     <label class="cp-ck"><input type="checkbox" data-iapref="iaOff"${p.iaOff ? " checked" : ""}> Usar Lapacho sin IA (oculta los botones de Claude)</label>
     <label class="cp-ck"><input type="checkbox" data-iapref="iaTextoOk"${p.iaTextoOk === 1 ? " checked" : ""}${p.iaOff ? " disabled" : ""}> Enviar textos sin preguntar cada vez (los datos se quitan igual)</label>
-    <p class="hint"><b>El PIN no cifra los datos.</b> Bloquea la pantalla de Lapacho en este dispositivo. Lo que sí se cifra, con AES-256-GCM y la contraseña que elijas, es la copia de seguridad.</p></section>`;
+    <p class="hint"><b>El PIN no cifra los datos.</b> Bloquea la pantalla de Lapacho en este dispositivo. Para cifrar lo guardado está «Contraseña para tus datos», en Ajustes, y las copias de seguridad también pueden llevar contraseña.</p></section>`;
 }
 
 /* ---------- 6. Persistencia: base IndexedDB «lapacho-datos» ----------

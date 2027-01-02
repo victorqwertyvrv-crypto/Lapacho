@@ -1,7 +1,7 @@
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "306 (02/01/2027)";
+const LAPACHO_VERSION = "307 (02/01/2027)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -97,7 +97,7 @@ async function renderDiagBase(){
       <div class="cur-bar"><button type="button" class="btn btn-sm btn-primary" data-dg="exportar">Exportar el diagnóstico</button></div></section>
     <section aria-labelledby="dg-dis-t"><h3 class="ent-h" id="dg-dis-t">Este dispositivo</h3>
       <dl class="dg-dl"><div><dt>Versión de Lapacho</dt><dd>${esc(D.version)}</dd></div><div><dt>Espacio usado</dt><dd>${typeof A === "object" ? `${mb(A.usadoMB)} de ${mb(A.cuotaMB)}` : "No disponible"}</dd></div>
-      <div><dt>Datos protegidos</dt><dd>${pr == null ? "No disponible" : pr ? "Sí, el navegador no los borra solo" : "No, el navegador podría borrarlos si falta espacio: hacé copias de seguridad"}</dd></div><div><dt>Conexión</dt><dd>${D.enLinea ? "Con internet" : "Sin internet"}</dd></div></dl></section>`;
+      <div><dt>Guardado permanente</dt><dd>${pr == null ? "No disponible" : pr ? "Sí, el navegador no los borra solo" : "No, el navegador podría borrarlos si falta espacio: hacé copias de seguridad"}</dd></div><div><dt>Contraseña para tus datos</dt><dd>${LPCIF.activa ? "Activada" : "No"}</dd></div><div><dt>Conexión</dt><dd>${D.enLinea ? "Con internet" : "Sin internet"}</dd></div></dl></section>`;
 }
 function bindDiag(){
   $("diag").addEventListener("click", async e => {
@@ -149,7 +149,7 @@ async function pinExito(pin){
   pinActividad = Date.now();
 }
 var pinActividad = Date.now();
-const DLG_SENSIBLES = ["gdrive", "micurso", "aula", "ppi", "actas", "legajo", "capac", "carpeta", "carp-ver", "salidas", "fotoia", "corregir", "respaldo", "cargos", "entregas", "lp-egr", "ia-dudas"];
+const DLG_SENSIBLES = ["gdrive", "micurso", "aula", "ppi", "actas", "legajo", "capac", "carpeta", "carp-ver", "salidas", "fotoia", "corregir", "respaldo", "cargos", "entregas", "lp-egr", "ia-dudas", "cifra"];
 function bloquearAhora(motivo){
   if (!leerPref().pin) return;
   pinOk = false;
@@ -266,7 +266,7 @@ async function conVariantes(pass, abrir){
   throw err;
 }
 async function cifrarRespaldo(texto, pass){
-  pass = String(pass).normalize("NFC");
+  pass = String(pass || "").normalize("NFC"); if (!pass.trim()) throw new Error("falta la contraseña de la copia");
   const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = await iteracionesKDF();
   const key = await derivarClaveResp(pass, sal, iter);
   const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv, additionalData:RESP_AAD}, key, new TextEncoder().encode(texto)));
@@ -420,7 +420,10 @@ function rspPartes(d, k){
 /* Cuentan sin guardar en memoria las fotos enteras */
 async function rspFotos(){
   const T = {f:0, d:0, b:0, bf:0, bd:0};
-  try { const db = await fotosDB(); await new Promise((res, rej) => { const q = db.transaction("fotos").objectStore("fotos").openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return res(); const x = c.value || {}, n = typeof x.data === "string" ? x.data.length : 0; if (x.carpeta){ T.d++; T.bd += n; } else { T.f++; T.bf += n; } c.continue(); }; q.onerror = () => rej(q.error); }); }
+  try {
+    const db = await fotosDB(), pedir = f => new Promise((res, rej) => { const q = f(db.transaction("fotos").objectStore("fotos")); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+    for (const id of await pedir(s => s.getAllKeys())){ const x = await pedir(s => s.get(id)).then(LPCIF.abrirFoto).catch(() => null); if (!x) continue; const n = typeof x.data === "string" ? x.data.length : 0; if (x.carpeta){ T.d++; T.bd += n; } else { T.f++; T.bf += n; } }
+  }
   catch (e) { logSilencioso(e); }
   RSP.fotos = T; rspLleva();
 }

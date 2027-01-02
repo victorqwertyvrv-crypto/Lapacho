@@ -155,7 +155,7 @@ function dialogoPIN(modo){
     pinRes = res;
     $("pin").dataset.modo = modo;
     $("pin-t").textContent = modo === "crear" ? "Proteger con PIN" : modo === "quitar" ? "Quitar el PIN" : "Ingresá tu PIN";
-    $("pin-msg").textContent = modo === "crear" ? "Elegí un PIN de 4 a 8 números. Se pide al abrir Mi curso, el modo aula, el PPI, las actas y tu legajo, y la app se bloquea sola después de un rato sin uso. Ojo: el PIN no cifra los datos guardados en el navegador; para eso usá la copia de seguridad con contraseña." : modo === "quitar" ? "Escribí el PIN actual para quitarlo." : "Para ver los datos de tus estudiantes.";
+    $("pin-msg").textContent = modo === "crear" ? "Elegí un PIN de 4 a 8 números. Se pide al abrir Mi curso, el modo aula, el PPI, las actas y tu legajo, y la app se bloquea sola después de un rato sin uso. El PIN tapa la pantalla, pero no cifra lo guardado: para eso está «Contraseña para tus datos», en Ajustes." : modo === "quitar" ? "Escribí el PIN actual para quitarlo." : "Para ver los datos de tus estudiantes.";
     $("pin-in").value = ""; $("pin-in2").value = ""; $("pin-in2").hidden = modo !== "crear"; $("pin-err").textContent = "";
     abrirDialogo("pin");
     setTimeout(() => $("pin-in").focus(), 50);
@@ -179,7 +179,7 @@ function exigirPIN(){
   /* en una práctica abierta sin contraseña no se puede leer si hay PIN: no se pasa a nada que lo pida */
   if (LPCIF.cerrada){ toast("Tus datos están protegidos. Para verlos, poné la contraseña."); return Promise.resolve(false); }
   if (!leerPref().pin || pinOk) return Promise.resolve(true); return dialogoPIN("pedir"); }
-function renderAjustesPIN(){ const b = $("btn-pin"); if (b) b.querySelector("b").textContent = leerPref().pin ? "Quitar el PIN" : "Proteger con PIN"; try { renderAjustes37(); renderPanel(); } catch (e) { logSilencioso(e); } }
+function renderAjustesPIN(){ const b = $("btn-pin"); if (b) b.querySelector("b").textContent = leerPref().pin ? "Quitar el PIN" : "Proteger con PIN"; try { renderAjustes37(); cifAjuste(); renderPanel(); } catch (e) { logSilencioso(e); } }
 function imprimirDocV69(){ document.body.classList.add("imprimiendo"); document.body.classList.toggle("imp-gris", !!leerPref().impGris); setTimeout(() => { try { window.print(); } catch (e) { toast("Este navegador no permite imprimir desde acá. Probá con Word o PDF."); } setTimeout(() => document.body.classList.remove("imprimiendo"), 500); }, 50); }
 
 /* ============================================================

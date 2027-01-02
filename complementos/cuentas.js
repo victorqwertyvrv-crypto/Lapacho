@@ -25,7 +25,7 @@
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(BASE) || !CLAVE) return;
   if (!document.getElementById("app") || typeof abrirDialogo !== "function") return;
 
-  const VERSION_PRIVACIDAD = "2026-12-28";
+  const VERSION_PRIVACIDAD = "2027-01-02";
   const K_SES = "lapacho-cuenta", K_PLUS = "lapacho-cuenta-plus", K_CONS = "lapacho-cuenta-consiente", K_PKCE = "lapacho-cuenta-pkce";
   const DURA_PKCE = 3600000; /* lo mismo que dura el enlace del correo */
   const $id = id => document.getElementById(id);
