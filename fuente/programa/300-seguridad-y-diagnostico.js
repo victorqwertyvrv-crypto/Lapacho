@@ -266,7 +266,7 @@ async function conVariantes(pass, abrir){
   throw err;
 }
 async function cifrarRespaldo(texto, pass){
-  pass = String(pass).normalize("NFC");
+  pass = String(pass || "").normalize("NFC"); if (!pass.trim()) throw new Error("falta la contraseña de la copia");
   const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = await iteracionesKDF();
   const key = await derivarClaveResp(pass, sal, iter);
   const ct = new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM", iv, additionalData:RESP_AAD}, key, new TextEncoder().encode(texto)));

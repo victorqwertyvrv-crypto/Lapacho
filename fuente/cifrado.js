@@ -65,10 +65,11 @@ async function preparar(pass, iter){
 function poner(m){ if (G(MARCA)) throw new Error("ya está protegido"); ponerMarca(m); }
 async function activar(pass, iter){ const x = await preparar(pass, iter); poner(x.m); return x.cod; }
 const probar = (sec, con) => sacarClave(con === "cod" ? igualarCod(sec) : igualar(sec), leerMarca(G(MARCA)), con || "pass").then(() => true, () => false);
-/* Un código de recuperación nuevo: el anterior deja de servir */
+/* Un código de recuperación nuevo. El anterior sirve hasta que se llama a guardar(), cuando el docente ya anotó este */
 async function otroCodigo(pass){
-  const m = leerMarca(G(MARCA)), k = await sacarClave(igualar(pass), m, "pass"), cod = codigoNuevo(), n = {...m, cod:await guardarClave(igualarCod(cod), k, m.id, "cod")};
-  await sacarClave(igualarCod(cod), n, "cod"); ponerMarca(n); marca = n; await marcaBase(n).catch(() => {}); return cod;
+  const m = leerMarca(G(MARCA)), k = await sacarClave(igualar(pass), m, "pass"), cod = codigoNuevo(), c = await guardarClave(igualarCod(cod), k, m.id, "cod");
+  await sacarClave(igualarCod(cod), {...m, cod:c}, "cod");
+  return {cod, guardar:async () => { const h = leerMarca(G(MARCA)); if (!sigue() || !h) throw new Error("la protección cambió en otra ventana"); marca = {...h, cod:c}; ponerMarca(marca); await marcaBase(marca).catch(() => {}); }};
 }
 const desactivar = () => { const m = leerMarca(G(MARCA)); if (!m || !clave) throw new Error("no está protegido"); ponerMarca({...m, estado:"desactivando"}); };
 /* con = "pass" o "cod": con qué se comprueba que es el docente */
@@ -130,7 +131,7 @@ async function cerrarFoto(x){
   return o;
 }
 /* De a una: si se corta, cada foto quedó entera, de una forma o de la otra, y al volver a abrir sigue */
-async function pasarFotos(a){
+async function pasarFotos(a, vale){
   const db = await base("planificador-fotos"); if (!db) return;
   try {
     if (!db.objectStoreNames.contains("fotos")) return;
@@ -139,6 +140,7 @@ async function pasarFotos(a){
       const x = await tx(db, "fotos", "readonly", s => s.get(K[i])); if (!x || !!x.cif === a) continue;
       avance(i + 1, K.length);
       let y; try { y = a ? await cerrarFoto(x) : await abrirFoto(x); } catch (e) { if (a) throw e; rotas.push("una foto"); continue; } /* dañada: no se borra */
+      if (vale && !vale()) return;
       const h = huella(x);
       await tx(db, "fotos", "readwrite", s => { const q = s.get(K[i]); q.onsuccess = () => { if (q.result && huella(q.result) === h) s.put(y); }; }); /* si otra ventana la cambió o la borró, no se pisa */
     }
@@ -198,7 +200,8 @@ async function entrar(k){
 }
 
 /* ---------- Mientras Lapacho está abierto ---------- */
-const sigue = () => { const t = G(MARCA); return clave ? !!t && t.includes(marca.id) : !t; };
+/* Mientras se está sacando la contraseña tampoco: lo que se cifrara ahora quedaría con una clave que va a dejar de existir */
+const sigue = () => { const t = G(MARCA); return clave ? !!t && t.includes(marca.id) && !t.includes('"estado":"desactivando"') : !t; };
 function interceptar(){
   const mia = (st, k) => { try { return st === localStorage && va.has(k); } catch (e) { return false; } };
   P.getItem = function(k){
@@ -217,11 +220,13 @@ function interceptar(){
   P.removeItem = function(k){ k = String(k); if (mia(this, k)){ if (cerrado || !sigue()) return; cache.delete(k); } return rem0.call(this, k); };
 }
 const API = window.LPCIF = {
-  MARCA, CLAVES, LEGIBLES, aviso:"", falla:"", rotas, largoMin, preparar, poner, probar, otroCodigo, abrirFoto, cerrarFoto, pasarFotos, activar, desactivar, cambiar, abrirFila, cerrarFila, marcaDeBase, leerMarca, ponerMarca, igualar,
+  MARCA, CLAVES, LEGIBLES, aviso:"", falla:"", rotas, largoMin, preparar, poner, probar, otroCodigo, abrirFoto, cerrarFoto, activar, desactivar, cambiar, abrirFila, cerrarFila, marcaDeBase, leerMarca, ponerMarca, igualar,
   fuente:(DOC.currentScript && DOC.currentScript.textContent) || "",
   get activa(){ return !!clave; }, get cerrada(){ return cerrado; },
   /* ¿esta ventana puede escribir copias internas? No, si otra activó o sacó la protección, ni en una práctica abierta sin contraseña */
   puede:() => !cerrado && sigue(),
+  /* con Lapacho abierto: cifra las fotos que otra versión dejó sin cifrar, sin cruzarse con una ventana que activa o saca la contraseña */
+  cifrarSueltas:() => unoSolo(() => API.puede() ? pasarFotos(true, API.puede) : null),
   /* lo que va a la base interna es el mismo texto cifrado que está en el navegador */
   guardar:(k, v) => { if (!clave || !va.has(k)) return v; const x = cache.get(k); return x && x.t === v ? x.c : cif(k, v); },
   leer:(k, v) => { if (!clave || !esCif(v)) return v; const x = cache.get(k); return x && x.c === v ? x.t : des(k, v); }, esCif,
@@ -264,8 +269,10 @@ const q = s => caja.querySelector(s), err = t => { q("#lpc-e").textContent = t; 
 const sacarBase = n => new Promise((ok, mal) => { const r = indexedDB.deleteDatabase(n); r.onsuccess = () => ok(); r.onerror = () => mal(r.error); r.onblocked = () => mal(new Error("ocupada")); });
 async function empezarDeNuevo(){
   for (const n of new Set([...BASES.map(x => x[0]), "planificador-fotos"])) await sacarBase(n);
-  for (const k of CLAVES){ R(k); R("lapacho-danado-" + k); }
-  R(VER); R(MARCA);
+  /* todo lo de Lapacho, también la sesión de la cuenta; la marca, al final: si algo falla antes, se puede volver a intentar */
+  for (const k of Object.keys(localStorage)) if (/^(planificador|lapacho)-/.test(k) && k !== MARCA) R(k);
+  try { sessionStorage.clear(); } catch (e) { /* no disponible */ }
+  R(MARCA);
 }
 function pintar(modo){
   if (modo === "sin"){

@@ -517,7 +517,7 @@ async function fotosTodas(){
   const L = await new Promise((res, rej) => { const q = db.transaction("fotos").objectStore("fotos").getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
   if (!LPCIF.activa) return L.filter(x => !x.cif);
   /* con los datos protegidos están cifradas. Una que dejó sin cifrar otra versión se cifra ahora */
-  if (L.some(x => !x.cif) && LPCIF.puede()) LPCIF.pasarFotos(true).catch(e => registrarError("fotos.cifrar", e));
+  if (L.some(x => !x.cif) && LPCIF.puede()) LPCIF.cifrarSueltas().catch(e => registrarError("fotos.cifrar", e));
   return (await Promise.all(L.map(x => LPCIF.abrirFoto(x).catch(e => { registrarError("fotos.abrir", "una foto no se pudo abrir", "aviso"); return null; })))).filter(Boolean);
 }
 async function fotoPut(o){
