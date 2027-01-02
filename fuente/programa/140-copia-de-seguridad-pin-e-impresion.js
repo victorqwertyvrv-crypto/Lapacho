@@ -132,7 +132,7 @@ async function descargarSinConexion(){
     if (L.length) compl = (await Promise.all([leer("lib/griego-dejavu-2.37b.js").catch(() => ""), ...L.map(x => leer(x.src))])).map(t => enLinea(t, "complemento")).join("");
     else compl = dentro("complemento").map(t => enLinea(t, "complemento")).join("");
   } catch (e) { logSilencioso(e); compl = ""; }
-  let html = `<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Lapacho, planificador docente</title>\n<style>body{margin:0}\n${css}</style>\n</head>\n<body>\n${FUENTE.app}\n${datosJs}<script>${js}<\/script>\n${compl}${pdfLib ? `<script type="text/plain" id="jspdf-lib">${pdfLib}<\/script>\n` : ""}</body>\n</html>\n`;
+  let html = `<!doctype html>\n<html lang="es">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Lapacho, planificador docente</title>\n<style>body{margin:0}\n${css}</style>\n</head>\n<body>\n${FUENTE.app}\n<script>${LPCIF.fuente.replace(/<\/script/gi, "<\\/script")}<\/script>\n${datosJs}<script>${js}<\/script>\n${compl}${pdfLib ? `<script type="text/plain" id="jspdf-lib">${pdfLib}<\/script>\n` : ""}</body>\n</html>\n`;
   let pdfjs = "";
   try { const [a, b] = await Promise.all([textoLib("pdfjs-lib", PDFJS_URL), textoLib("pdfjs-worker", PDFJS_WORKER)]); pdfjs = `<script type="text/plain" id="pdfjs-lib">${a.replace(/<\/script/gi, "<\\/script")}<\/script>\n<script type="text/plain" id="pdfjs-worker">${b.replace(/<\/script/gi, "<\\/script")}<\/script>\n`; } catch (e) { logSilencioso(e); }
   if (pdfjs){ const k = html.lastIndexOf("</body>"); html = html.slice(0, k) + pdfjs + html.slice(k); }
@@ -140,7 +140,7 @@ async function descargarSinConexion(){
   await guardarArchivo("lapacho.html", new Blob([html], {type:"text/html"}), "Versión sin conexión descargada. Abrila con el navegador del celular o la computadora.");
 }
 /* PIN: evita que otra persona vea los datos de estudiantes en el dispositivo. No cifra los datos. */
-let pinOk = false, pinRes = null;
+let pinOk = LPCIF.activa /* ya puso la contraseña */, pinRes = null;
 /* Versión 293: con PIN y sin haberlo ingresado, «Hoy» dice cuántos estudiantes son y no quiénes. pinTapa() lo pregunta al
    escribir un nombre; al ingresar el PIN o al bloquearse, pinHoy() vuelve a dibujar «Hoy» */
 const pinTapa = () => !!leerPref().pin && !pinOk;

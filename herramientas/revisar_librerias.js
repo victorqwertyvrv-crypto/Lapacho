@@ -8,7 +8,7 @@ const RAIZ = path.join(__dirname, '..'), URL_NPM = 'https://registry.npmjs.org/-
 /* Comienzo del nombre del archivo → nombre en npm. Una librería nueva en lib/ tiene que estar acá, si no la revisión falla */
 const NOMBRES = {confetti: 'canvas-confetti', cropper: 'cropperjs', d3: 'd3', driver: 'driver.js', 'frappe-gantt': 'frappe-gantt', 'function-plot': 'function-plot',
   fuse: 'fuse.js', jsmind: 'jsmind', jspdf: 'jspdf', jsqr: 'jsqr', katex: 'katex', 'markmap-view': 'markmap-view', mathjs: 'mathjs', matter: 'matter-js',
-  mermaid: 'mermaid', pdf: 'pdfjs-dist', 'pdf.worker': 'pdfjs-dist', 'pdf-lib': 'pdf-lib', sortable: 'sortablejs', uplot: 'uplot', 'vis-timeline': 'vis-timeline'};
+  mermaid: 'mermaid', 'noble-ciphers': '@noble/ciphers', pdf: 'pdfjs-dist', 'pdf.worker': 'pdfjs-dist', 'pdf-lib': 'pdf-lib', sortable: 'sortablejs', uplot: 'uplot', 'vis-timeline': 'vis-timeline'};
 const SIN_CODIGO = /^(LICENCIAS\.txt|tabla-periodica-.*|griego-dejavu-.*)$/; /* textos, datos y letras */
 
 function versiones(){

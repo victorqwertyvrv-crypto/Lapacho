@@ -42,6 +42,7 @@ Corren solas en cada pull request y en cada cambio de `main` (`.github/workflows
 - `303-fechas-argentinas`: las fechas argentinas corregidas con documentos, que las figuras entren sin pisarse y que lo guardado antes no cambie.
 - `304-conexiones-y-librerias`: la página se conecta con lo que usa cada función y con nada más, las fotos de la búsqueda, el PDF con la versión nueva de jsPDF y la lectura de fotos con los archivos propios y con los de respaldo. Si una función nueva usa otro sitio, sumarlo a la lista de lo permitido.
 - `305`: el número de formato de los datos. Abre lo que guardaron seis versiones publicadas (106 a 285) y recupera sus copias, que están en `datos/`; con un formato 3 inventado prueba pasar, cortarse a la mitad, fallar, volver atrás y un Lapacho viejo frente a datos nuevos.
+- `306-datos-cifrados`: los datos cifrados con contraseña: activa y desactiva con lo que guardaron seis versiones anteriores, busca los nombres en todo lo guardado, corta el pase en distintos momentos y prueba la falta de espacio, dos ventanas, el código de recuperación y una parte dañada.
 - `fuente`: construye la aplicación desde `fuente/` y comprueba que sea idéntica a la publicada. Si falla después de un cambio, falta construir.
 - `comun/`: lo que comparten varias.
 

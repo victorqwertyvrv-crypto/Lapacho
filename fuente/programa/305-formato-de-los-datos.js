@@ -14,11 +14,13 @@
    más bajo que conserve el paso.
    ============================================================ */
 const ESQ_BASE = 2, ESQ = {n:2, pasos:[], falla:false};
-const esqDe = x => { const n = Number(x && x.esquema); return Number.isInteger(n) && n > ESQ_BASE ? n : ESQ_BASE; };
+/* con los datos cifrados, el número de afuera es mil más, para que los Lapacho anteriores no los toquen, y el suyo va en «datos» */
+const esqDe = x => { const n = Number(x && (x.cif === 1 ? x.datos : x.esquema)); return Number.isInteger(n) && n > ESQ_BASE ? n : ESQ_BASE; };
 function esqMarca(){ try { return JSON.parse(localStorage.getItem(DATOS_VER_KEY) || "null"); } catch (e) { logSilencioso(e); return null; } }
 /* El formato de lo que está guardado acá: en solo lectura puede no ser el de esta versión */
 const esqAca = () => esqDe(esqMarca());
-function esqMarcar(){ localStorage.setItem(DATOS_VER_KEY, JSON.stringify({app:LAPACHO_VERSION, esquema:ESQ.n, fecha:new Date().toISOString()})); }
+const esqMarcaNueva = () => ({app:LAPACHO_VERSION, ...(LPCIF.activa ? {esquema:1000 + ESQ.n, datos:ESQ.n, cif:1} : {esquema:ESQ.n}), fecha:new Date().toISOString()});
+function esqMarcar(){ if (LPCIF.puede()) localStorage.setItem(DATOS_VER_KEY, JSON.stringify(esqMarcaNueva())); }
 /* Los pasos que llevan de un formato a otro, o null si a esta versión le falta alguno */
 function esqCamino(de, a){
   const L = [], sube = a > de;

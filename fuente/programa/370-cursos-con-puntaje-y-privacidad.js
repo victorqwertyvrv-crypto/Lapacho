@@ -385,13 +385,14 @@ function ldbEncolar(k, v){
 }
 async function ldbVaciar(){
   LDB.prog = false;
+  if (!LPCIF.puede()){ LDB.cola.clear(); return; } /* otra ventana activó o sacó la protección de los datos */
   if (!LDB.cola.size || !LDB.conc) return; /* primero se concilia: ahí se sabe qué quedó pendiente de la vez anterior */
   const lote = [...LDB.cola]; LDB.cola.clear();
   try {
     const t = Date.now();
     await ldbTx(["datos", "meta"], "readwrite", tx => {
       const os = tx.objectStore("datos");
-      lote.forEach(([k, v]) => { if (v == null) os.delete(k); else os.put({v, t, n:v.length}, k); });
+      lote.forEach(([k, v]) => { if (v == null) os.delete(k); else os.put({v:LPCIF.guardar(k, v), t, n:v.length}, k); });
       tx.objectStore("meta").put([...LDB.pend], "pendLocal");
     });
     LDB.ult = t; LDB.escrituras += lote.length; LDB.error = ""; LDB.reintentos = 0; LDB.ok = true;
@@ -444,7 +445,7 @@ async function ldbLeerTodo(){
   return ldbTx(["datos"], "readonly", tx => {
     const os = tx.objectStore("datos"), out = {};
     const rq = os.openCursor();
-    rq.onsuccess = () => { const c = rq.result; if (c){ out[c.key] = c.value; c.continue(); } };
+    rq.onsuccess = () => { const c = rq.result; if (c){ const x = c.value; if (x && typeof x.v === "string"){ x.suelto = LPCIF.activa && LPCIF.CLAVES.includes(c.key) && !LPCIF.esCif(x.v); try { x.v = LPCIF.leer(c.key, x.v); } catch (e) { x.v = null; registrarError("ldb.leer", `${c.key}: no se pudo abrir`, "aviso"); } } out[c.key] = x; c.continue(); } };
     return out;
   });
 }
@@ -454,7 +455,7 @@ async function ldbMigrarDesdeLocal(){
   const m = await ldbMeta("migracion");
   if (m && m.estado === "completa"){ LDB.migracion = m; return m; }
   const loc = datosLocales(), t = Date.now();
-  await ldbTx(["datos"], "readwrite", tx => { const os = tx.objectStore("datos"); Object.entries(loc).forEach(([k, v]) => os.put({v, t, n:v.length}, k)); });
+  await ldbTx(["datos"], "readwrite", tx => { const os = tx.objectStore("datos"); Object.entries(loc).forEach(([k, v]) => os.put({v:LPCIF.guardar(k, v), t, n:v.length}, k)); });
   const leido = await ldbLeerTodo();
   const malas = Object.keys(loc).filter(k => !leido[k] || leido[k].v !== loc[k]);
   const res = {estado:malas.length ? "incompleta" : "completa", fecha:new Date().toISOString(), claves:Object.keys(loc).length, version:LDB.version, app:LAPACHO_VERSION, fallidas:malas};
@@ -473,8 +474,8 @@ async function ldbEsquema(idb){
   await ldbTx(["datos", "meta"], "readwrite", tx => {
     const os = tx.objectStore("datos");
     Object.keys(antes).forEach(k => { if (!(k in d)){ os.delete(k); delete idb[k]; } });
-    Object.keys(d).forEach(k => { if (d[k] !== antes[k]) os.put(idb[k] = {v:d[k], t, n:d[k].length}, k); });
-    tx.objectStore("meta").put({app:LAPACHO_VERSION, esquema:ESQ.n, fecha:new Date().toISOString()}, "esquema");
+    Object.keys(d).forEach(k => { if (d[k] !== antes[k]){ idb[k] = {v:d[k], t, n:d[k].length}; os.put({...idb[k], v:LPCIF.guardar(k, d[k])}, k); } });
+    tx.objectStore("meta").put(esqMarcaNueva(), "esquema");
   });
   return null;
 }
@@ -489,7 +490,7 @@ async function ldbConciliar(){
     if (x && x.v != null && (pend.has(k) || ls == null) && x.v !== ls){
       try { LDB.set0.call(localStorage, k, x.v); /* la original: un complemento puede haber envuelto setItem */ pend.delete(k); recuperadas++; claves.push(k); }
       catch (e) { if (esCuota(e)){ sinEspacio++; LDB.pend.add(k); LDB.mem.set(k, x.v); } else logSilencioso(e); }
-    } else if (ls != null && (!x || x.v !== ls)) ldbEncolar(k, ls);
+    } else if (ls != null && (!x || x.v !== ls || x.suelto)) ldbEncolar(k, ls);
     else pend.delete(k);
   }
   pend.forEach(k => LDB.pend.add(k));
@@ -510,20 +511,23 @@ async function ldbConciliar(){
 /* Una versión por día de todos los datos (las últimas siete), para volver atrás */
 async function ldbVersionDiaria(){
   const hoy = hoyIso(), d = datosLocales();
-  if (!Object.keys(d).length) return false;
+  if (!Object.keys(d).length || !LPCIF.puede()) return false;
   const ks = await ldbTx(["historial"], "readonly", tx => ldbRq(tx.objectStore("historial").getAllKeys()));
   if ((ks || []).includes(hoy)) return false;
-  const viejas = (ks || []).slice().sort().slice(0, Math.max(0, (ks || []).length - 6));
-  await ldbTx(["historial"], "readwrite", tx => { const os = tx.objectStore("historial"); os.put({id:hoy, fecha:new Date().toISOString(), app:LAPACHO_VERSION, esquema:esqAca(), datos:d, resumen:resumenDatos(d)}); viejas.forEach(k => os.delete(k)); });
+  const fila = LPCIF.cerrarFila({id:hoy, fecha:new Date().toISOString(), app:LAPACHO_VERSION, esquema:esqAca(), datos:d, resumen:resumenDatos(d)}), viejas = (ks || []).slice().sort().slice(0, Math.max(0, (ks || []).length - 6));
+  await ldbTx(["historial"], "readwrite", tx => { const os = tx.objectStore("historial"); os.put(fila); viejas.forEach(k => os.delete(k)); });
   return true;
 }
 async function ldbHistorial(){
-  try { return ((await ldbTx(["historial"], "readonly", tx => ldbRq(tx.objectStore("historial").getAll()))) || []).sort((a, b) => b.id.localeCompare(a.id)); }
+  try { return ((await ldbTx(["historial"], "readonly", tx => ldbRq(tx.objectStore("historial").getAll()))) || []).map(LPCIF.abrirFila).sort((a, b) => b.id.localeCompare(a.id)); }
   catch (e) { logSilencioso(e); return []; }
 }
 async function ldbIniciar(){
+  if (LPCIF.cerrada) return; /* una práctica abierta sin contraseña: no hay datos para conciliar */
   try {
     await ldbAbrir();
+    /* el navegador borró lo suyo y la base interna quedó cifrada: vuelve la marca y se pide la contraseña para recuperar todo */
+    if (!LPCIF.activa){ const m = LPCIF.leerMarca(JSON.stringify((await ldbMeta("cifrado")) || null)); if (m && LPCIF.puede()){ RECARGANDO = true; LPCIF.ponerMarca(m); location.reload(); return; } }
     await ldbMigrarDesdeLocal();
     const r = await ldbConciliar();
     await ldbVersionDiaria();
@@ -534,6 +538,8 @@ async function ldbIniciar(){
     if (importantes.length && libre) toast(`Se recuperaron ${importantes.length} ${importantes.length === 1 ? "parte" : "partes"} de tus datos desde la base interna.`, {label:"Recargar", fn:() => location.reload()});
     if (r.sinEspacio) toast("Hay cambios que solo están en la base interna porque este navegador no tiene espacio. Descargá una copia de seguridad.", {label:"Copia de seguridad", fn:() => { const b = $("btn-respaldo"); if (b) b.click(); }});
   } catch (e) { LDB.conc = true; LDB.error = String((e && e.message) || e); registrarError("ldb.iniciar", e, "aviso"); if (LDB.cola.size) ldbVaciar(); }
+  if (LPCIF.falla) registrarError("cifrado", LPCIF.falla); if (LPCIF.rotas.length) registrarError("cifrado.dañado", LPCIF.rotas.join(", "));
+  if (LPCIF.aviso){ toast(LPCIF.aviso); LPCIF.aviso = ""; }
   try { renderPanel(); } catch (e) { logSilencioso(e); }
 }
 function ldbResumenTextoV135(){

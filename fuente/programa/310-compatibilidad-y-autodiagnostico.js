@@ -53,7 +53,7 @@ async function descifrarLegado(c, pass){
 }
 /* Copias automáticas que esa versión guardó en la base «planificador-seguridad»: se suman a las de ahora sin borrar las originales */
 function migrarPreviasLegado(){
-  if (!window.indexedDB || leerPref().previasMigradas) return;
+  if (!window.indexedDB || LPCIF.cerrada || leerPref().previasMigradas) return;
   let nueva = false;
   try {
     const r = indexedDB.open("planificador-seguridad", 1);
@@ -66,7 +66,7 @@ function migrarPreviasLegado(){
         const q = db.transaction("previas").objectStore("previas").getAll();
         q.onsuccess = async () => {
           try {
-            for (const p of (q.result || [])){
+            for (const p of (q.result || []).map(LPCIF.abrirFila)){
               if (!p || !p.o || !p.o.datos) continue;
               const fecha = new Date(p.id).toISOString();
               if (!(await idbGet("previas", fecha))) await idbPut("previas", fecha, {fecha, datos:p.o.datos, origen:"versión del 23/10"});
