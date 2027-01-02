@@ -14,7 +14,8 @@
      cambia los datos fijos, el celular no los vuelve a bajar. Servido desde la copia, Chrome guarda además el
      programa ya compilado y Lapacho abre más rápido.
    - Los complementos van desde la versión 308 en un solo archivo, complementos/todos-<código>.js, con la misma regla que el
-     programa: una página nueva se guarda cuando también bajaron los suyos.
+     programa: una página nueva se guarda cuando también bajaron los suyos. Desde la 309, igual con las tablas que llegan después
+     de «Hoy» (complementos/textos-<código>.js).
    - El resto de los archivos propios: la copia guardada al instante y se actualiza en segundo plano
      (stale-while-revalidate).
    - version.json (la versión publicada), noticias.json (las noticias para docentes) y normativa.json (fechas,
@@ -57,8 +58,8 @@ self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Pr
 /* Archivos que la página nombra y hacen falta para abrirla sin conexión */
 const PROPIOS = /<(?:script src|link rel="stylesheet" href)="((?:app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css|complementos\/[a-z0-9-]+\.js)"/g;
 const deLaPagina = h => [...h.matchAll(PROPIOS)].map(m => m[1]);
-/* app-, datos-, estilo- y complementos/todos- llevan el código de su contenido en el nombre */
-const CON_CODIGO = /\/((?:app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css|complementos\/todos-[0-9a-f]+\.js)$/;
+/* app-, datos-, estilo-, complementos/todos- y complementos/textos- (las tablas, desde la 309) llevan el código de su contenido en el nombre */
+const CON_CODIGO = /\/((?:app|datos)-[0-9a-f]+\.js|estilo-[0-9a-f]+\.css|complementos\/(?:todos|textos)-[0-9a-f]+\.js)$/;
 const guardar = (r, res) => { if (res && res.ok){ const copia = res.clone(); caches.open(VERSION).then(c => c.put(r, copia)); } return res; };
 /* Baja y guarda un archivo; si la página y el service worker lo piden a la vez, se baja una sola vez */
 const absoluta = u => new URL("./" + u, self.registration.scope).href;

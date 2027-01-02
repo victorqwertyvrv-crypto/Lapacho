@@ -45,6 +45,7 @@ Corren solas en cada pull request y en cada cambio de `main` (`.github/workflows
 - `306-datos-cifrados`: los datos cifrados con contraseña: activa y desactiva con lo que guardaron seis versiones anteriores, busca los nombres en todo lo guardado, corta el pase en distintos momentos y prueba la falta de espacio, dos ventanas, el código de recuperación y una parte dañada.
 - `307-contrasena-y-fotos`: la pantalla «Contraseña para tus datos» de punta a punta y el cifrado de las fotos: la copia obligatoria y comprobada, el código, cambiarla, sacarla, los cortes, una foto dañada y empezar de nuevo.
 - `308-primera-apertura`: qué se ve y qué se puede tocar mientras bajan los complementos, si se corta la señal o uno falla, los enlaces de práctica y lo que queda guardado para usar sin conexión.
+- `309-textos-y-tablas-al-final`: las tablas que bajan después de «Hoy»: que lo escrito mientras faltan quede igual que si hubieran estado, la señal cortada, el orden, el peso de lo que baja antes y la copia sin conexión.
 - `fuente`: construye la aplicación desde `fuente/` y comprueba que sea idéntica a la publicada. Si falla después de un cambio, falta construir.
 - `comun/`: lo que comparten varias.
 
