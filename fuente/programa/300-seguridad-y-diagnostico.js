@@ -1,7 +1,7 @@
 /* ============================================================
    Versión 37: seguridad, diagnóstico, copias cifradas, panel principal y navegación de escritorio
    ============================================================ */
-const LAPACHO_VERSION = "305 (29/12/2026)";
+const LAPACHO_VERSION = "306 (02/01/2027)";
 
 /* ---------- Registro de errores ----------
    Autocontenido (sin constantes externas) porque se usa desde cualquier punto del script, incluso durante la carga.
@@ -185,10 +185,11 @@ async function idbOp(store, modo, fn){
     tx.oncomplete = () => { db.close(); res(out); }; tx.onerror = () => { db.close(); rej(tx.error); }; tx.onabort = () => { db.close(); rej(tx.error); };
   });
 }
-const idbPut = (s, k, v) => idbOp(s, "readwrite", os => os.put(v, k));
-const idbGet = (s, k) => idbOp(s, "readonly", os => os.get(k));
-const idbDel = (s, k) => idbOp(s, "readwrite", os => os.delete(k));
-const idbKeys = s => idbOp(s, "readonly", os => os.getAllKeys());
+/* Con los datos protegidos (fuente/cifrado.js), lo que se guarda acá también va cifrado */
+const idbPut = (s, k, v) => { if (!LPCIF.puede()) return Promise.reject(new Error("la protección de los datos cambió en otra ventana")); const x = LPCIF.cerrarFila(v); return idbOp(s, "readwrite", os => os.put(x, k)); };
+const idbGet = (s, k) => LPCIF.cerrada ? Promise.resolve(undefined) : idbOp(s, "readonly", os => os.get(k)).then(LPCIF.abrirFila);
+const idbDel = (s, k) => LPCIF.cerrada ? Promise.reject(new Error("datos protegidos")) : idbOp(s, "readwrite", os => os.delete(k));
+const idbKeys = s => LPCIF.cerrada ? Promise.resolve([]) : idbOp(s, "readonly", os => os.getAllKeys());
 function datosLocales(){
   const d = {};
   CLAVES_RESPALDO.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) d[k] = v; } catch (e) { logSilencioso(e); } });
@@ -653,7 +654,7 @@ function refrescarTrasDeshacer(){
 /* ---------- Tema claro, oscuro o automático ---------- */
 function aplicarTema(t){
   const r = document.documentElement;
-  if (t === "claro") r.setAttribute("data-theme", "light"); else if (t === "oscuro") r.setAttribute("data-theme", "dark"); else r.removeAttribute("data-theme");
+  LPCIF.tema(t || "auto"); if (t === "claro") r.setAttribute("data-theme", "light"); else if (t === "oscuro") r.setAttribute("data-theme", "dark"); else r.removeAttribute("data-theme");
   document.querySelectorAll("[data-tema]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.tema || "auto") === (t || "auto"))));
 }
 aplicarTema(leerPref().tema || "auto");

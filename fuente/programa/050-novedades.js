@@ -1,4 +1,5 @@
 const NOVEDADES = [
+  {id:"2027-01-02-mejoras306", fecha:"2027-01-02", items:["Lapacho ya sabe guardar tus datos cifrados con una contraseña tuya. Todavía no se puede activar: falta sumar las fotos y «Mi carpeta digital», para no dejar nada a la vista. Por ahora no cambia nada de lo que tenés."]},
   {id:"2026-12-29-mejoras305", fecha:"2026-12-29", items:["Tus datos y tus copias de seguridad ahora dicen con qué forma de guardar se hicieron. Si más adelante eso cambia, Lapacho pasa lo tuyo solo y guarda antes cómo estaba. Hoy no cambia nada de lo que tenés.",
     "Si abrís una copia hecha con un Lapacho más nuevo, te avisa antes de usarla."]},
   {id:"2026-12-28-mejoras304", fecha:"2026-12-28", items:["Más protección para tus datos: Lapacho solo se puede conectar con los sitios que usa (buscar imágenes, tu Google Drive si lo conectaste y la lectura de fotos). Si un archivo dañino llegara a meter algo, no podría mandar tus datos a otro lado.",

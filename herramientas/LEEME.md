@@ -15,11 +15,12 @@ corre con las demás pruebas (`pruebas/fuente.js`). Las versiones de `terser`, `
 
 - `pagina.html`: el HTML. Las marcas `/*@@…*/` dicen dónde entra cada parte; `armar_pagina.js` las reemplaza.
 - `estilo.css`: el diseño.
+- `cifrado.js`: abre los datos cuando están protegidos con contraseña. Corre antes que todo lo demás y va dentro de `index.html`.
 - `programa/`: el programa, en archivos que se unen en el orden de su número y forman un solo script. Comparten todo: una
   función de un archivo se usa desde otro. Los números van de diez en diez para poder intercalar uno. Los archivos siguen
   el orden en que se escribió el programa, así que una pantalla puede tener partes en más de uno: conviene buscar por el
   nombre de la función.
-- jsPDF y pdf.js no están ahí: se toman de `lib/`.
+- jsPDF y pdf.js no están ahí: se toman de `lib/`, igual que noble-ciphers, que usa `cifrado.js`.
 
 El repositorio es público y `fuente/` lleva también los comentarios, que no llegan a la aplicación. No escribir ahí nombres
 de personas, enlaces a archivos propios ni datos de una escuela o un curso real: `comprobar.js` reconoce solo los del autor.

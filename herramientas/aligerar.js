@@ -171,7 +171,12 @@ async function aligerar(destino){
   const fmt = {compress: false, mangle: false, ecma: 2020, format: {comments: false}};
   const prog = (await terser.minify(sep.programa, fmt)).code;
   const datos = (await terser.minify(sep.datos, fmt)).code;
-  revisarNombre([['programa', prog], ['datos', datos]]);
+  /* Lo que abre los datos cifrados va dentro de index.html, porque tiene que correr antes que todo */
+  const mc = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(m => m[1].includes('lapacho-cifrado-v1'));
+  if (!mc) throw new Error('No se encontró el programa de los datos cifrados (fuente/cifrado.js) en index.html');
+  const cifrado = (await terser.minify(mc[1], {...fmt, mangle: true})).code;
+  h = h.replace(mc[0], () => `<script>${cifrado}</script>`);
+  revisarNombre([['programa', prog], ['datos', datos], ['cifrado', cifrado]]);
 
   /* El diseño: un solo bloque <style> en la cabecera, que pasa a su propio archivo */
   const estilos = [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)];

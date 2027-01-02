@@ -499,6 +499,7 @@ function dictar(ta, b){
 /* ---------- Fotos (IndexedDB, solo en este dispositivo) ---------- */
 let FDB = null;
 function fotosDB(){
+  if (LPCIF.cerrada) return Promise.reject(new Error("datos protegidos"));
   return new Promise((res, rej) => {
     if (FDB) return res(FDB);
     if (!window.indexedDB) return rej(new Error("sin"));
@@ -511,11 +512,12 @@ function fotosDB(){
   });
 }
 async function fotosTodas(){
+  if (LPCIF.cerrada) return []; /* sin la contraseña no se muestran ni se cambian */
   const db = await fotosDB();
   return new Promise((res, rej) => { const q = db.transaction("fotos").objectStore("fotos").getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); });
 }
-async function fotoPut(o){ const db = await fotosDB(); return new Promise((res, rej) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").put(o); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error("sin espacio para la foto")); }); }
-async function fotoDel(id){ const db = await fotosDB(); return new Promise((res, rej) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+async function fotoPut(o){ if (LPCIF.cerrada) throw new Error("datos protegidos"); const db = await fotosDB(); return new Promise((res, rej) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").put(o); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => rej(tx.error || new Error("sin espacio para la foto")); }); }
+async function fotoDel(id){ if (LPCIF.cerrada) throw new Error("datos protegidos"); const db = await fotosDB(); return new Promise((res, rej) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
 async function achicarFoto(file){
   const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
   const im = await loadImg(url), k = Math.min(1, 1100 / Math.max(im.naturalWidth, im.naturalHeight));
