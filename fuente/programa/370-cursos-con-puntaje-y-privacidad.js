@@ -519,6 +519,7 @@ async function ldbVersionDiaria(){
   return true;
 }
 async function ldbHistorial(){
+  if (LPCIF.cerrada) return [];
   try { return ((await ldbTx(["historial"], "readonly", tx => ldbRq(tx.objectStore("historial").getAll()))) || []).map(LPCIF.abrirFila).sort((a, b) => b.id.localeCompare(a.id)); }
   catch (e) { logSilencioso(e); return []; }
 }

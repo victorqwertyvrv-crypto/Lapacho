@@ -187,9 +187,9 @@ async function idbOp(store, modo, fn){
 }
 /* Con los datos protegidos (fuente/cifrado.js), lo que se guarda acá también va cifrado */
 const idbPut = (s, k, v) => { if (!LPCIF.puede()) return Promise.reject(new Error("la protección de los datos cambió en otra ventana")); const x = LPCIF.cerrarFila(v); return idbOp(s, "readwrite", os => os.put(x, k)); };
-const idbGet = (s, k) => idbOp(s, "readonly", os => os.get(k)).then(LPCIF.abrirFila);
-const idbDel = (s, k) => idbOp(s, "readwrite", os => os.delete(k));
-const idbKeys = s => idbOp(s, "readonly", os => os.getAllKeys());
+const idbGet = (s, k) => LPCIF.cerrada ? Promise.resolve(undefined) : idbOp(s, "readonly", os => os.get(k)).then(LPCIF.abrirFila);
+const idbDel = (s, k) => LPCIF.cerrada ? Promise.reject(new Error("datos protegidos")) : idbOp(s, "readwrite", os => os.delete(k));
+const idbKeys = s => LPCIF.cerrada ? Promise.resolve([]) : idbOp(s, "readonly", os => os.getAllKeys());
 function datosLocales(){
   const d = {};
   CLAVES_RESPALDO.forEach(k => { try { const v = localStorage.getItem(k); if (v != null) d[k] = v; } catch (e) { logSilencioso(e); } });

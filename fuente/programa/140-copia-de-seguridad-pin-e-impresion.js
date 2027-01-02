@@ -143,7 +143,7 @@ async function descargarSinConexion(){
 let pinOk = LPCIF.activa /* ya puso la contraseña */, pinRes = null;
 /* Versión 293: con PIN y sin haberlo ingresado, «Hoy» dice cuántos estudiantes son y no quiénes. pinTapa() lo pregunta al
    escribir un nombre; al ingresar el PIN o al bloquearse, pinHoy() vuelve a dibujar «Hoy» */
-const pinTapa = () => !!leerPref().pin && !pinOk;
+const pinTapa = () => LPCIF.cerrada || (!!leerPref().pin && !pinOk);
 const pinCuantos = n => `${n} ${n === 1 ? "estudiante" : "estudiantes"}`;
 function pinHoy(){ try { renderTuDia(); } catch (e) { registrarError("pinHoy", e, "aviso"); } }
 async function hashPIN(p){
@@ -175,7 +175,10 @@ async function confirmarPIN(){
   if (modo === "quitar"){ prefSet("pin", ""); toast("PIN quitado."); renderAjustesPIN(); }
   pinOk = true; pinHoy(); cerrarDialogo("pin"); pinRes && pinRes(true);
 }
-function exigirPIN(){ if (!leerPref().pin || pinOk) return Promise.resolve(true); return dialogoPIN("pedir"); }
+function exigirPIN(){
+  /* en una práctica abierta sin contraseña no se puede leer si hay PIN: no se pasa a nada que lo pida */
+  if (LPCIF.cerrada){ toast("Tus datos están protegidos. Para verlos, poné la contraseña."); return Promise.resolve(false); }
+  if (!leerPref().pin || pinOk) return Promise.resolve(true); return dialogoPIN("pedir"); }
 function renderAjustesPIN(){ const b = $("btn-pin"); if (b) b.querySelector("b").textContent = leerPref().pin ? "Quitar el PIN" : "Proteger con PIN"; try { renderAjustes37(); renderPanel(); } catch (e) { logSilencioso(e); } }
 function imprimirDocV69(){ document.body.classList.add("imprimiendo"); document.body.classList.toggle("imp-gris", !!leerPref().impGris); setTimeout(() => { try { window.print(); } catch (e) { toast("Este navegador no permite imprimir desde acá. Probá con Word o PDF."); } setTimeout(() => document.body.classList.remove("imprimiendo"), 500); }, 50); }
 
